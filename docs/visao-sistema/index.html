@@ -93,7 +93,7 @@
 <section id="inicio">
   <!-- Só a data muda aqui. A entrega nova entra na tabela de Revisões (#revisoes) e num
        CHANGELOG-AAAA-MM-DD-<assunto>.md próprio: acrescentada a esta linha, ela já passou de 4 mil caracteres antes do título. -->
-  <p class="trilha">Atualizada em 30/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
+  <p class="trilha">Atualizada em 31/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
   <h1>GPS — Gestão de Processos Seletivos</h1>
   <p class="lead">
     O GPS é o sistema em que o Cefor/Ifes prepara, publica, conduz e conclui os seus processos
@@ -389,7 +389,7 @@
     <a class="cartao" href="#documentos-da-convocacao"><span class="etiqueta">Conferir <span class="selo selo-impl">Implementado</span></span><h4>Documentos da convocação</h4><p>A lista do que cada convocado apresenta, o envio pelo portal ou a entrega no balcão, como o Edital disser (217), e a conferência item a item com o documento à vista.</p></a>
     <a class="cartao" href="#formalizacao"><span class="etiqueta">Entregar <span class="selo selo-parc">Parcial</span></span><h4>Entrega à formalização</h4><p>O setor designado vê quem falta exportar, quem já saiu e quem deixou de ser apto, e baixa os documentos por pessoa ou num pacote.</p></a>
     <a class="cartao" href="#registro-academico"><span class="etiqueta">Matricular <span class="selo selo-parc">Parcial</span></span><h4>Requerimento e exportação</h4><p>O Requerimento de Matrícula no portal e a planilha de quem foi aceito, para o Registro Acadêmico, que diz o que não sabe.</p></a>
-    <a class="cartao" href="#encerramento-seguro"><span class="etiqueta">Encerrar <span class="selo selo-impl">Implementado</span></span><h4>Encerramento seguro</h4><p>Encerrar o Edital e o Processo só quando a conclusão é regular, e advertir o que ainda está em aberto.</p></a>
+    <a class="cartao" href="#encerramento-seguro"><span class="etiqueta">Encerrar <span class="selo selo-impl">Implementado</span></span><h4>Encerramento seguro</h4><p>Encerrar o Edital e o Processo só quando a conclusão é regular e nada se deve a quem recorreu, e advertir o que ainda está em aberto.</p></a>
   </div>
   <h3>Conduzir, acompanhar e comunicar</h3>
   <div class="cartoes">
@@ -517,8 +517,9 @@
     <a class="cartao" href="#minhas-atividades"><p>O que me cabe fazer agora</p></a>
     <a class="cartao" href="#relatorio-do-edital"><p>Como relatar um Edital a quem não opera o sistema</p></a>
     <a class="cartao" href="#encerramento-seguro"><p>Quando posso encerrar um Edital</p></a>
+    <a class="cartao" href="#encerrar-processo-impede"><p>Por que o Processo não encerra com recurso por cumprir</p></a>
     <a class="cartao" href="#pg-catalogo"><p>Se o sistema suporta o meu cenário</p></a>
-    <a class="cartao" href="#assistente-do-edital"><p>Se o candidato já tira dúvidas com um assistente (ainda não; só no desenvolvimento local)</p></a>
+    <a class="cartao" href="#assistente-do-edital"><p>Se o candidato já tira dúvidas com um assistente (ainda não: a página pública não abre em produção)</p></a>
     <a class="cartao" href="#pg-evolucoes"><p>O que ainda não funciona</p></a>
   </div>
 </section>
@@ -1650,7 +1651,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
     <ul>
       <li>Acompanhe tudo pelo <a href="#painel">painel do Processo</a>: inscrições recebidas, condições de atenção por papel.</li>
       <li>Precisou corrigir o Edital? <a href="#retificacao">Retificação</a> — e veja antes <a href="#pg-impacto">o que acontece se eu mudar isso</a>.</li>
-      <li>Encerre o Edital (Gestor, com motivo) quando o certame tiver de fato concluído: desde a 113, a confirmação recusa enquanto houver inscrições por abrir ou abertas, prazo de recurso correndo, recurso por decidir ou Retificação homologada sem publicar — ver <a href="#encerramento-seguro">Encerrar o Edital</a>. Quando todos estiverem encerrados ou cancelados, encerre o Processo.</li>
+      <li>Encerre o Edital (Gestor, com motivo) quando o certame tiver de fato concluído: desde a 113, a confirmação recusa enquanto houver inscrições por abrir ou abertas, prazo de recurso correndo, recurso por decidir ou Retificação homologada sem publicar — ver <a href="#encerramento-seguro">Encerrar o Edital</a>. Quando todos estiverem encerrados ou cancelados, encerre o Processo: desde a 256, ele também recusa enquanto se dever algo a quem recorreu (<a href="#encerrar-processo-impede">ver</a>).</li>
       <li>Outros formatos de processo — só sorteio, sorteio depois da análise, prova em duas fases — em <a href="#pg-receitas">Exemplos de configuração</a>.</li>
     </ul>
   </section>
@@ -5651,8 +5652,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <thead><tr><th>Impede encerrar</th><th>Só adverte — <em>“Continuam depois do encerramento”</em></th></tr></thead>
       <tbody>
         <tr><td>Período de inscrições em curso, com término (<em>“Encerrar antes disso não é conclusão regular: altere o período por Retificação ou cancele o Edital”</em>), ou ainda por abrir (<em>“Para desistir do Edital, cancele-o”</em>)</td><td>Período de inscrições sem término declarado</td></tr>
-        <tr><td>Prazo de recurso ainda correndo</td><td>— <em>(até a 209, o prazo recursal não declarado; a situação deixou de existir)</em></td></tr>
-        <tr><td>Recurso aguardando admissibilidade ou julgamento; reavaliação determinada em recurso, ou providência, ainda não cumprida</td><td>Retificação em elaboração ou em revisão, que <em>“não poderá mais prosseguir”</em></td></tr>
+        <tr><td>Prazo de recurso ainda correndo, inclusive, desde a 256, o da análise das inscrições e o do resultado próprio da Etapa</td><td>— <em>(até a 209, o prazo recursal não declarado; a situação deixou de existir)</em></td></tr>
+        <tr><td>Recurso aguardando admissibilidade ou julgamento; reavaliação determinada em recurso, ou providência, ainda não cumprida; e, desde a 256, <em>“Correção determinada em recurso ainda não publicada em …”</em> e o resultado próprio da Etapa por divulgar, que só se publica com o Edital em andamento</td><td>Retificação em elaboração ou em revisão, que <em>“não poderá mais prosseguir”</em></td></tr>
         <tr><td>Retificação homologada e não publicada (<em>“Publique-a ou devolva-a”</em>)</td><td>As providências do <a href="#relatorio-do-edital">relatório do Edital</a>: convocação sem comunicação enviada, aguardando ou vencida, resultado não divulgado, definitivo não publicado, apuração desatualizada — em contagens, nunca nomes</td></tr>
       </tbody>
     </table></div>
@@ -5683,8 +5684,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       pendentes (até lá, tudo continua operável e o ato só adverte); a janela de impasse entre encerrar e
       publicar uma Retificação ao mesmo tempo, que trava as mesmas linhas em ordens diferentes
       (<code>specs/113-encerramento-seguro-do-edital/verificacao.md</code>); e o que o encerramento do
-      <em>Processo</em> impede, que é incoerente — convocação e apuração sim, julgamento, resultado e
-      matrícula não (C-7 do parecer da A-11).</p>
+      <em>Processo</em> impede (C-7 do parecer da A-11), que a 256 decidiu para o que se deve a quem recorreu
+      (<a href="#encerrar-processo-impede">ver</a>).</p>
     <p class="miudo">
       Nos detalhes do Processo, do Edital e da Retificação, cada ato sem volta traz ao lado a marca
       <em>irreversível</em>, e desde a 090 ela é também a descrição acessível do botão: quem chega a ele
@@ -5705,6 +5706,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </div>
 
     <h3 id="encerrar-processo-adverte">Encerrar o Processo: a confirmação adverte o que está em aberto nos Editais (130) <span class="selo selo-impl">Implementado</span></h3>
+    <p class="miudo">Desde 30/12/2026, o que se deve a quem recorreu <strong>impede</strong>, e não só adverte (<a href="#encerrar-processo-impede">256</a>). O que esta parte descreve vale para o restante.</p>
     <p class="miudo">A mesma advertência da <a href="#passagem-ao-setor">passagem ao setor</a> (153) entra na confirmação do Processo, sob <em>“Em aberto nos Editais deste Processo”</em>, para os Editais finais publicados.</p>
     <p>
       O encerramento do Edital (<a href="#encerramento-seguro">113</a>) já diz, antes do ato, o que fica pendente. O do
@@ -5712,8 +5714,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       aceitar alteração, o convocado que ainda está no prazo é recusado ao apresentar documento e ao enviar o Requerimento
       de Matrícula, a comissão não confere mais documento e ninguém mais é convocado do cadastro de reserva. A 130 faz a
       confirmação de <span class="rotulo-ui">Encerrar Processo</span> <strong>advertir</strong>. É advertência, e não
-      impedimento: o comando aceita e recusa exatamente nos mesmos casos de antes, e a única exigência continua sendo que
-      cada Edital esteja Encerrado ou Cancelado.
+      impedimento: na 130, a única exigência do comando era que cada Edital estivesse Encerrado ou Cancelado. A 256
+      acrescentou a segunda, a do recurso.
     </p>
     <p>
       <strong>O que a tela mostra.</strong> Só quando oferece o <span class="rotulo-ui">Confirmar: Encerrar Processo</span>
@@ -5730,7 +5732,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <tbody>
           <tr><td>Convocações sem comunicação enviada, aguardando resposta (com a data mais distante) e com prazo encerrado sem registro de resposta — somadas no Edital</td><td>O período de inscrições: o Edital final já não recebe</td></tr>
           <tr><td>Resultado não divulgado; resultado definitivo não publicado; apuração desatualizada</td><td>Retificação em elaboração, em revisão ou homologada: o Edital final recusa os atos dela (A-09)</td></tr>
-          <tr><td>Prazo de recurso em curso; recurso aguardando decisão; reavaliação e providência determinadas em recurso e pendentes — aqui só advertência, mesmo as que <em>impedem</em> encerrar o Edital</td><td>Edital que nunca foi publicado, e Edital final sem nada em aberto</td></tr>
+          <tr><td>Prazo de recurso em curso; recurso aguardando decisão; reavaliação e providência determinadas em recurso e pendentes — desde a 256, advertência só no Edital <strong>cancelado</strong>; no encerrado, impedem</td><td>Edital que nunca foi publicado, e Edital final sem nada em aberto</td></tr>
           <tr><td>Desde a 187, a <a href="#validade">validade do processo seletivo</a> que ainda permitiria convocar: <em>“A validade do processo seletivo vai até dd/mm/aaaa. Encerrar o Processo impede as convocações que ela ainda permitiria.”</em>, com <span class="rotulo-ui">Ver a validade</span>; ou, com o início pendente, <em>“O resultado definitivo foi publicado e o início da validade não foi registrado: o GPS não sabe até quando a reserva vale. …”</em>, com <span class="rotulo-ui">Registrar início da validade</span></td><td>A validade expirada, a que ainda aguarda o resultado final e a não estruturada: nada a dizer</td></tr>
         </tbody>
       </table>
@@ -5761,13 +5763,13 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <p class="miudo">
       <span class="rotulo-ui">Cancelar Processo</span> não muda e não adverte, embora também corte o convocado; estender a
       advertência a ele é decisão do usuário. O ato continua gravando só o motivo: a advertência não é registrada e não
-      pede declaração de ciência. A confirmação lê o relatório de cada Edital final publicado — 145 consultas com um
-      Edital, 142 a mais por Edital, fixadas por teste de igualdade —, e a lista e o detalhe do Processo não pagam esse
+      pede declaração de ciência. A confirmação lê o relatório de cada Edital final publicado — 153 consultas com um
+      Edital, 150 a mais por Edital, fixadas por teste de igualdade —, e a lista e o detalhe do Processo não pagam esse
       custo.
     </p>
     <div class="aviso aviso-lacuna"><span class="titulo">O que a 130 deixa aberto</span>
-      <p>Se o encerramento do Processo deve <em>impedir</em> com providência em aberto é outra decisão de domínio, e não foi
-        tomada. Aviso aos candidatos confirmado e ainda não despachado não é representado: nenhum tipo do encerramento do
+      <p>Se o encerramento do Processo deve <em>impedir</em> era outra decisão de domínio: a 256 a tomou para o recurso, e
+        convocação, apuração, definitivo por publicar e renúncia por registrar continuam advertência. Aviso aos candidatos confirmado e ainda não despachado não é representado: nenhum tipo do encerramento do
         Edital o conhece. Num Edital abaixo do limiar de privacidade do relatório, a contagem de convocações aparece somada
         no Edital, onde o relatório a omite — herança da 113, registrada e não alterada. Os achados de domínio A-1 a A-6
         seguem sem decisão. <span class="selo selo-parc">Parcial</span></p>
@@ -5777,6 +5779,35 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>A tela e a renovação</dt><dd><code>praticar_ato_processo</code> e <code>_situacao_do_ato_processo</code> em <code>interface/views.py</code> · <code>processo_confirmar.html</code></dd>
       <dt>O custo</dt><dd><code>tests/performance/test_confirmacao_do_encerramento_do_processo.py</code></dd>
       <dt>Especificação</dt><dd><code>specs/130-advertencia-no-encerramento-do-processo/</code></dd>
+    </dl></div></details>
+
+    <h3 id="encerrar-processo-impede">O Processo não encerra devendo a quem recorreu (256) <span class="selo selo-impl">Implementado</span></h3>
+    <p class="miudo">Mergeada em 30/12/2026 (#814). Sem migration, tela, estado nem permissão nova.</p>
+    <p>
+      Encerrado o Processo, o GPS recusa redistribuir, consolidar, refazer a classificação e publicar. Uma decisão favorável que chegasse depois ficava sem cumprimento. Por isso o encerramento agora espera, enquanto algum Edital <strong>encerrado</strong> do Processo tiver:
+    </p>
+    <ul>
+      <li>prazo de recurso em curso, inclusive o da <a href="#encerramento-seguro">análise das inscrições e o do resultado próprio da Etapa</a>;</li>
+      <li>recurso aguardando decisão;</li>
+      <li>reavaliação ou providência determinada em recurso e ainda não cumprida;</li>
+      <li>nota corrigida em recurso que ainda não chegou ao resultado publicado: <em>“Correção determinada em recurso ainda não publicada em …”</em>;</li>
+      <li>resultado pronto cuja divulgação ainda abriria prazo: <em>“O resultado de … ainda não foi divulgado, e a divulgação abre prazo de recurso”</em>.</li>
+    </ul>
+    <p>
+      <strong>O que a tela mostra.</strong> <em>“Antes de encerrar o Processo, resolva o que se deve a quem recorreu.”</em>, antes das advertências, com um grupo por Edital. Cada item leva à tela que o resolve ou diz a quem pedir, e o <span class="rotulo-ui">Confirmar: Encerrar Processo</span> não aparece. Quem envia mesmo assim recebe <code>409 pendencias_impeditivas</code>, com o Edital e a pendência nomeados.
+    </p>
+    <ul>
+      <li><strong>Publicar a correção reabre o prazo.</strong> O Processo só encerra depois que ele vence.</li>
+      <li><strong>O Edital cancelado não segura o Processo.</strong> O recurso continua como estava, dito como advertência.</li>
+      <li><strong>O marco que não admite recurso</strong> e o recorte que saiu da operação também não impedem.</li>
+      <li><strong>Depois do fim do Processo</strong>, a divulgação que abriria prazo é recusada; a que não abre continua aceita.</li>
+      <li><strong><span class="rotulo-ui">Cancelar Processo</span></strong> não mudou, e os Processos já encerrados não mudam nem reabrem.</li>
+    </ul>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>A regra</dt><dd><code>processos/application/pendencias_do_edital.py</code> (<code>TIPOS_NO_PROCESSO</code>, <code>impedimentos_do_processo</code>) · <code>processos/application/finalizacao.py</code> (<code>close_process</code>)</dd>
+      <dt>A recusa depois do fim</dt><dd><code>divulgacao/application/publicar.py</code> · <code>divulgacao/application/inscricoes.py</code></dd>
+      <dt>A tela</dt><dd><code>interface/encerramento.py</code> (<code>do_processo</code>) · <code>processo_confirmar.html</code></dd>
+      <dt>Especificação</dt><dd><code>specs/256-encerramento-com-recurso/</code></dd>
     </dl></div></details>
 
     <h3>O que o ato de publicar faz, numa transação</h3>
@@ -6593,7 +6624,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       um protótipo de como isso apareceria ao candidato. Desde a 074, o painel do protótipo abre também
       na própria página pública da seleção — fora de produção, e desde a 170 por ato do Administrador
       institucional, Edital a Edital. Desde 30/12, o <a href="#servico-de-ia">serviço de IA do Ifes</a> se configura pela tela (252), e o
-      administrador <a href="#experimentar-assistente">conversa com o assistente sem abri-lo a ninguém</a> (253). O selo é <em>Parcial</em> porque o ator a quem tudo isso se destina
+      administrador <a href="#experimentar-assistente">conversa com o assistente sem abri-lo a ninguém</a> (253). Quando a página pública estiver aberta, o visitante diz <a href="#resposta-esclareceu">se a resposta esclareceu</a> (257), e a comissão lê as <a href="#duvidas-dos-visitantes">dúvidas dos visitantes</a> (258). O selo é <em>Parcial</em> porque o ator a quem tudo isso se destina
       — o candidato — não tem, em produção, canal para chegar a elas.
     </p>
     <div class="aviso aviso-chave">
@@ -6602,7 +6633,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         As três telas estão sob <code>/gestao/</code>, que exige identificação, e não há rota do
         assistente na API pública. O piloto é <strong>interno</strong>, com participantes escolhidos; o
         protótipo é uma tela de avaliação da experiência, sem especificação própria. As únicas rotas do
-        assistente no portal são as três da 074, que respondem <code>404</code> enquanto a página pública
+        assistente no portal são as três da 074 e a da avaliação (257), que respondem <code>404</code> enquanto a página pública
         do Edital não estiver habilitada — pela chave <code>ASSISTENTE_NA_PAGINA_DO_EDITAL</code>, que
         é demonstração local, ou por ato do Administrador institucional (170), e só fora de produção. Em
         produção a página pública não abre, nem por ato gravado: a recusa nomeia os doze requisitos da
@@ -6635,12 +6666,13 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       agora.”</em>. A conversa é da sessão e do Edital, separada da do protótipo. Cada sessão abre até
       <code>ASSISTENTE_CONVERSAS_POR_SESSAO</code> conversas por Edital (3 por padrão); na seguinte, o painel
       diz <em>“Esta sessão chegou ao limite de conversas sobre este Edital.”</em>. As trocas ficam na mesma
-      tabela das do piloto, sem identidade, e o mesmo comando as exclui. Os estados simulados ficam só no
+      tabela das do piloto, sem identidade; desde a 257 têm origem própria, e o comando que exclui o piloto não as alcança:
+      quem as apaga é a <a href="#duvidas-dos-visitantes">limpeza diária</a> (258). Os estados simulados ficam só no
       protótipo.
     </p>
     <p>
       <strong>O que o candidato vê: nada disso, em produção.</strong> A chave vem desligada, e a produção
-      recusa subir com ela ligada; sem chave e sem ato, a página não traz o painel e as três rotas
+      recusa subir com ela ligada; sem chave e sem ato, a página não traz o painel e as rotas dele
       respondem <code>404</code>. Com o ato, num ambiente que não é de produção, o painel aparece, e
       quem desabilita no meio da conversa deixa o visitante com <em>“O assistente desta seleção foi
       encerrado. As informações oficiais estão nesta página e no Edital.”</em>. Com o
@@ -6665,7 +6697,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <tr><td><span class="rotulo-ui">Serviço de IA</span> (252)</td><td>Endereço, modelo, quem cadastrou a chave, a última conferência e o que ela não comprovou. Abrir a página <strong>não chama o serviço</strong>.</td></tr>
         <tr><td><span class="rotulo-ui">Quem pode usar</span></td><td><span class="rotulo-ui">Habilitar para a equipe</span> / <span class="rotulo-ui">Desabilitar para a equipe</span>, uma vez por implantação, e a situação da página dos candidatos. Habilitar exige um serviço configurado.</td></tr>
         <tr><td><span class="rotulo-ui">Editais com página pública</span></td><td>A tabela dos Editais com página pública, cada um com <em>Habilitado desde…</em> ou <em>Não habilitado</em> e a ação <span class="rotulo-ui">Habilitar</span> / <span class="rotulo-ui">Desabilitar</span>. A linha <em>Assistente na página pública: aberto desde…</em> aparece também na página do Edital e no Centro de Controle.</td></tr>
-        <tr><td><span class="rotulo-ui">O que falta para abrir aos candidatos em produção</span></td><td>Os doze requisitos, <code>RA-1</code> a <code>RA-12</code>: cinco institucionais, dois por Edital e cinco de software. Um está cumprido, o <code>RA-10</code>. São texto da recusa e da documentação, e não dado cadastrado.</td></tr>
+        <tr><td><span class="rotulo-ui">O que falta para abrir aos candidatos em produção</span></td><td>Os doze requisitos, <code>RA-1</code> a <code>RA-12</code>: cinco institucionais, dois por Edital e cinco de software. Um está cumprido, o <code>RA-10</code>, e o <code>RA-12</code>, a retenção própria, está <em>Parcial</em> desde a 258: o GPS já apaga no prazo proposto, e falta aprová-lo. São texto da recusa e da documentação, e não dado cadastrado.</td></tr>
         <tr><td><span class="rotulo-ui">Histórico</span></td><td>Cada habilitação, desabilitação e, desde a 252, mudança do serviço, com quando, onde, quem e o motivo. <em>“Sem ato, o assistente está desabilitado.”</em></td></tr>
       </tbody>
     </table>
@@ -6713,6 +6745,45 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <li><strong>As conversas são só de quem as começou</strong>, e se apagam 30 dias depois. A de outro administrador, a do piloto e a de visitante respondem como inexistentes.</li>
     </ul>
 
+    <h3 id="resposta-esclareceu">O candidato diz se a resposta esclareceu (257) <span class="selo selo-parc">Parcial</span></h3>
+    <p class="miudo">Mergeada em 30/12/2026 (#816 e #817), com as migrations <code>duvidas/0005</code> e <code>0006</code>. Parcial porque a página pública não abre em produção.</p>
+    <p>
+      Abaixo de cada resposta mostrada, o painel da página da seleção pergunta <em>“Essa resposta esclareceu sua dúvida?”</em>, com <span class="rotulo-ui">Sim</span> e <span class="rotulo-ui">Não</span>. Avaliar é opcional, funciona sem script e pode ser alterado.
+    </p>
+    <ul>
+      <li><strong>Sim</strong> agradece. <strong>Não</strong> mostra por onde falar com a comissão, com o contato que o Edital declara.</li>
+      <li><strong>Só fica o Sim ou o Não</strong>, na própria troca, sem identidade, comentário nem hora. Só a sessão da conversa pode avaliar, e avaliar não chama o modelo.</li>
+      <li><strong>Falha não pergunta nada</strong>, porque ali não houve resposta. O protótipo da gestão e o Experimentar também não perguntam.</li>
+      <li><strong>As perguntas da página pública têm origem própria.</strong> A exportação e a exclusão do piloto não as alcançam.</li>
+    </ul>
+
+    <h3 id="duvidas-dos-visitantes">Dúvidas dos visitantes: o que perguntaram, e por quanto tempo fica (258) <span class="selo selo-parc">Parcial</span></h3>
+    <p class="miudo">Mergeada em 30/12/2026 (#819 e #820), com a migration <code>duvidas/0007</code>. Parcial pela mesma razão, e porque <strong>o prazo de 90 dias é uma proposta</strong> que ainda espera o encarregado de dados.</p>
+    <p>
+      A página serve para agir enquanto a seleção corre: um comunicado ou uma Retificação ainda alcança quem não entendeu. Abre pelo link <span class="rotulo-ui">Dúvidas dos visitantes</span>, na linha <em>Assistente na página pública</em> da página do Edital e do Centro de Controle. Quem lê é quem gere a comissão daquele Processo: o Gestor da unidade e a presidência. Publicar, só avaliar ou administrar a instituição não dá acesso.
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>Parte da página</th><th>O que traz</th></tr></thead>
+      <tbody>
+        <tr><td>O resumo</td><td>Conversas, perguntas escritas e sugeridas, respostas mostradas e as sem resposta. Dois percentuais, sempre com as quantidades: quantas avaliações dizem que esclareceu, e quantas respostas foram avaliadas.</td></tr>
+        <tr><td><span class="rotulo-ui">Perguntas</span></td><td>Quatro filtros: <em>Merecem atenção</em>, que é o padrão, <em>Informação não encontrada</em>, <em>Não esclareceu</em> e <em>Todas as perguntas</em>. Cada pergunta abre a resposta e os trechos do Edital que ela apontou.</td></tr>
+        <tr><td><span class="rotulo-ui">Como o assistente respondeu</span></td><td>As perguntas por tipo de resposta, com o que esclareceu, o que não esclareceu e o que ninguém avaliou.</td></tr>
+        <tr><td><span class="rotulo-ui">Partes do Edital mais citadas</span></td><td>As dez que mais aparecem nas respostas.</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>“Não encontrada” não quer dizer que falta no Edital.</strong> O assistente pode não ter achado, e a página pede para conferir o texto antes.</li>
+      <li><strong>O texto sai, e os números ficam.</strong> A limpeza diária (<code>limpar_registros_expirados</code>) apaga cada pergunta dentro de 90 dias e soma as contagens por Edital e mês, no mesmo ato. As contagens não guardam texto, conversa nem hora.</li>
+      <li><strong>O que os números não dizem</strong>, e a página avisa: quantas pessoas usaram, e quantos e-mails a comissão deixou de receber.</li>
+      <li><strong>A página só lê.</strong> Não exporta nem grava.</li>
+    </ul>
+    <p>
+      <strong>No painel, o candidato lê</strong> <em>“Não informe seu nome, CPF ou outros dados pessoais. Suas perguntas podem ser consultadas pela equipe responsável pela seleção e ficam armazenadas por até 90 dias.”</em> Quando o assistente não acha a informação, ele diz <em>“Não encontrei essa informação no Edital.”</em>
+    </p>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que os 90 dias não alcançam</span>
+      <p>O prazo vale para o banco do GPS. As cópias de segurança guardam o texto por mais tempo, e o que o serviço de IA do Ifes registra o GPS não consegue verificar.</p>
+    </div>
+
     <h3>De onde vem a resposta</h3>
     <p>
       Da versão consolidada <strong>vigente no instante</strong>, a mesma que a página pública usa — nunca
@@ -6739,7 +6810,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <strong>não são ato do certame</strong>: não estão entre as tabelas append-only, e
       <code>manage.py excluir_registros_do_piloto --relatorio-final-em AAAA-MM-DD</code> os apaga 90 dias
       depois do relatório final do piloto. A data é a que a equipe digita no comando — não fica
-      gravada em lugar nenhum, e nada agenda a exclusão. Antes do prazo, o comando recusa.
+      gravada em lugar nenhum, e nada agenda a exclusão. Antes do prazo, o comando recusa. As perguntas da
+      página pública não entram aqui: têm <a href="#duvidas-dos-visitantes">prazo próprio</a>.
     </p>
 
     <h3>O que o piloto pede de fora do repositório, no desenvolvimento</h3>
@@ -6766,7 +6838,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <li><strong>O piloto no serviço local</strong> (T058 a T060 da 071): a verificação, a rodada completa com revisão humana e as medições de GPU esperam acesso à máquina; até lá, o que houve foi um ensaio no OpenRouter, em 14/10.</li>
       <li><strong>A sessão acompanhada com o setor</strong> (T065 da 071).</li>
       <li><strong>A pergunta livre pela página da seleção, com o modelo real</strong> (T013 da 074): é do responsável pelo produto, porque sai para o OpenRouter e custa. As sugestões foram percorridas no navegador.</li>
-      <li><strong>Os doze requisitos para abrir ao público</strong> (<code>RA-1</code> a <code>RA-12</code>, da 170), que a recusa de produção nomeia; um está cumprido, o <code>RA-10</code>, e o registro dos demais pela tela é de uma entrega futura: o relatório final do piloto com os critérios de aceite, a revisão da fonte de consulta com o setor de seleção, a manifestação do encarregado de dados sobre o texto livre e a retenção, o texto da natureza não oficial das respostas, a medição da carga pública, a cláusula de exclusividade do canal de dúvidas no Edital, a revisão das fontes de cada Edital, o limite por visitante e a proteção contra uso automatizado, o texto definitivo das falhas e do painel, a correção do documento ligado, a emenda do canal de dúvidas e a retenção própria dos registros da página pública. O teto de conversas por sessão escapa a quem descarta o cookie.</li>
+      <li><strong>Os doze requisitos para abrir ao público</strong> (<code>RA-1</code> a <code>RA-12</code>, da 170), que a recusa de produção nomeia; um está cumprido, o <code>RA-10</code>, o <code>RA-12</code> está parcial, e o registro dos demais pela tela é de uma entrega futura: o relatório final do piloto com os critérios de aceite, a revisão da fonte de consulta com o setor de seleção, a manifestação do encarregado de dados sobre o texto livre e a retenção, o texto da natureza não oficial das respostas, a medição da carga pública, a cláusula de exclusividade do canal de dúvidas no Edital, a revisão das fontes de cada Edital, o limite por visitante e a proteção contra uso automatizado, o texto definitivo das falhas e do painel, a correção do documento ligado, a emenda do canal de dúvidas e a retenção própria dos registros da página pública. O teto de conversas por sessão escapa a quem descarta o cookie.</li>
       <li>A validação interna acusa, como ponto para revisão, quando o documento do alto da página pública não contém uma Retificação publicada depois dele. A própria página já diz o que falta nele.</li>
     </ul>
 
@@ -6780,7 +6852,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>A habilitação (170)</dt><dd><code>interface/habilitacao_do_assistente.py</code> · <code>duvidas/application/habilitacao.py</code> · <code>duvidas/domain/habilitacao.py</code> (<code>REQUISITOS_DA_ABERTURA</code>) · <code>duvidas/models.py</code> (<code>HabilitacaoDoAssistente</code>)</dd>
       <dt>O serviço de IA (252)</dt><dd><code>processo_seletivo/ia/</code> · <code>interface/servico_de_ia.py</code> · <code>diagnostico/sondas/ia.py</code></dd>
       <dt>Experimentar (253)</dt><dd><code>duvidas/application/experimentar.py</code> · <code>interface/experimentar.py</code> · <code>_corpo_do_painel.html</code>, comum à página da seleção</dd>
-      <dt>Especificações</dt><dd><code>specs/252-servico-de-ia-institucional/</code> · <code>specs/253-experimentar-o-assistente/</code> · <code>specs/070-fonte-de-consulta-do-edital/</code> · <code>specs/071-piloto-assistente-do-edital/</code> (o quickstart tem o roteiro inteiro) · <code>specs/074-assistente-na-pagina-do-edital-local/</code> · <code>specs/170-habilitacao-do-assistente/</code></dd>
+      <dt>A avaliação (257) e as dúvidas (258)</dt><dd><code>duvidas/application/esclarecimento.py</code> · <code>duvidas/application/uso.py</code> (<code>UsoDoAssistente</code>, <code>ParteConsultada</code>) · <code>duvidas/domain/retencao.py</code> · <code>interface/duvidas_dos_visitantes.py</code></dd>
+      <dt>Especificações</dt><dd><code>specs/257-avaliacao-das-respostas/</code> · <code>specs/258-duvidas-dos-visitantes/</code> · <code>specs/252-servico-de-ia-institucional/</code> · <code>specs/253-experimentar-o-assistente/</code> · <code>specs/070-fonte-de-consulta-do-edital/</code> · <code>specs/071-piloto-assistente-do-edital/</code> (o quickstart tem o roteiro inteiro) · <code>specs/074-assistente-na-pagina-do-edital-local/</code> · <code>specs/170-habilitacao-do-assistente/</code></dd>
     </dl></div></details>
   </section>
 
@@ -12659,7 +12732,8 @@ Em paralelo, se o Edital pede:
     <p class="lead">
       A primeira chamada de um certame não é decisão: a faixa e a apuração já disseram quem são os
       titulares. Por isso ela é um gesto por recorte, com conferência (<a href="#conferencia-antes-de-convocar">140</a>). O que é decisão sobre uma pessoa —
-      chamar o suplente, aceitar, indeferir, desistir, reclassificar — continua um ato por pessoa.
+      chamar o suplente, indeferir, desistir, reclassificar — continua um ato por pessoa. O aceite de quem já teve tudo
+      conferido se registra <a href="#confirmar-vagas-em-lote">em lote</a> desde a 251.
     </p>
 
     <div class="rolagem">
@@ -15748,7 +15822,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <li>A lista exigida completa de cada inscrição enviada, inclusive o que <em>não se aplicava</em>.</li>
           <li>O registro de cada geração de arquivo de matrícula — quem, quando, quantas linhas, quais requerimentos —, sem tela que o liste. O arquivo em si não é guardado.</li>
           <li>A matrícula efetivada: <strong>não existe em lugar nenhum</strong>.</li>
-          <li>As trocas do <a href="#assistente-do-edital">piloto do assistente</a>, e as do painel na página da seleção no desenvolvimento local (074) — a pergunta mascarada, a resposta, as fontes e a conferência —, sem tela que as liste e sem coluna de quem perguntou, até serem excluídas 90 dias depois do relatório final.</li>
+          <li>As trocas do <a href="#assistente-do-edital">piloto do assistente</a>, e as do painel na página da seleção no desenvolvimento local (074) — a pergunta mascarada, a resposta, as fontes e a conferência —, sem coluna de quem perguntou. As do piloto não têm tela que as liste e se excluem 90 dias depois do relatório final; as da página pública aparecem em <a href="#duvidas-dos-visitantes">Dúvidas dos visitantes</a> e saem dentro de 90 dias, ficando só as contagens.</li>
         </ul>
       </div>
     </div>
@@ -16831,7 +16905,7 @@ EM_ELABORACAO | ATIVO ──"Cancelar Processo" (processo:cancelar, motivo)─�
         <tbody>
           <tr><td>Ativar</td><td>Gestor (<code>processo:ativar</code>)</td><td>em elaboração; motivo</td><td>não</td><td>—</td></tr>
           <tr><td>Ativação pela publicação</td><td>efeito de <code>edital:publicar</code>, sem exigir <code>processo:ativar</code></td><td>primeiro Edital publicado com o Processo em elaboração</td><td>não</td><td>registra “Ativação derivada da publicação do primeiro Edital do Processo.”</td></tr>
-          <tr><td>Encerrar</td><td>Gestor (<code>processo:encerrar</code>)</td><td>ativo; <strong>todos os Editais encerrados ou cancelados</strong></td><td>não (final)</td><td>“Encerre ou cancele cada Edital antes de encerrar o Processo…, e um Edital publicado continuaria recebendo inscrição. Faltam: …”</td></tr>
+          <tr><td>Encerrar</td><td>Gestor (<code>processo:encerrar</code>)</td><td>ativo; <strong>todos os Editais encerrados ou cancelados</strong>; e nada devido a quem recorreu nos encerrados (<a href="#encerrar-processo-impede">256</a>)</td><td>não (final)</td><td>“Encerre ou cancele cada Edital antes de encerrar o Processo…, e um Edital publicado continuaria recebendo inscrição. Faltam: …”</td></tr>
           <tr><td>Cancelar</td><td>Gestor (<code>processo:cancelar</code>)</td><td>em elaboração ou ativo; todos os Editais em estado final</td><td>não (final)</td><td>“Cancele ou encerre cada Edital antes de cancelar o Processo: …”</td></tr>
         </tbody>
       </table>
@@ -17391,6 +17465,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr><td>Apoio ao atendimento</td><td>CPF mascarado, sem abrir a ficha nem os documentos, só de quem tem inscrição na unidade, e cada consulta na trilha (236). O nome da lista reservada não aparece a quem atende até a instituição decidir (247). O registro das tentativas e das mensagens não leva o que a pessoa digitou nem nome de arquivo, e dura um ano, ou 60 dias sem conta (235). Da prova da recuperação de acesso, só o requerimento assinado entra no GPS: traz nome, CPF, e-mail e assinatura, e só quem pede ou aprova na unidade o abre (237, 240). A cópia de documento não entra. Os prazos esperam a validação institucional. Ver <a href="#apoio-ao-atendimento">o Apoio</a></td></tr>
           <tr><td>Respostas de erro</td><td><code>application/problem+json</code>, sem <em>stack trace</em>, credencial ou detalhe interno. O erro interno tem página própria, que não depende do banco nem da sessão e pede para conferir se o envio foi registrado antes de repetir</td></tr>
           <tr><td>Perguntas do piloto do assistente</td><td>CPF, e-mail e telefone mascarados na pergunta gravada, e o CPF também na resposta — o que o próprio código diz não ser anonimização; nenhuma coluna diz quem perguntou. Com serviço de inferência externo, a pergunta que traz um desses dados é recusada, e não mascarada. As trocas se excluem 90 dias depois do relatório final do piloto. Ver <a href="#assistente-do-edital">o assistente</a></td></tr>
+          <tr><td>Perguntas da página pública ao assistente</td><td>O mesmo mascaramento, e o painel pede para não informar dado pessoal. Lidas só pelo Gestor da unidade e pela presidência daquele Processo, e apagadas dentro de 90 dias, prazo que espera o encarregado de dados (258). As cópias de segurança as guardam por mais tempo. Ver <a href="#duvidas-dos-visitantes">as dúvidas dos visitantes</a></td></tr>
           <tr><td>Tamanho do envio</td><td>Um formulário aceita até 13.000 campos, limite medido para o maior Edital previsto (66 Perfis). O limite é global — vale também no portal —, e o corpo continua preso a 2,5 MB. Acima dele, a composição volta à etapa com recusa legível, em vez de uma página de erro</td></tr>
         </tbody>
       </table>
@@ -17761,6 +17836,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="na"><td><a href="#recursos">Anexo de prova pelo recorrente</a></td><td><span class="selo selo-na">Não se aplica</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Não aceito, por decisão; a comissão instrui.</td></tr>
 <tr data-marca="impl"><td><a href="#recursos">Instrução do recurso pela comissão</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Exige também o papel de Julgador.</td></tr>
 <tr data-marca="impl"><td><a href="#encerramento-seguro">Encerrar o Edital só como conclusão regular</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Recusa inscrições abertas ou por abrir, prazo de recurso, recurso pendente e Retificação homologada; lista o que continua (113).</td></tr>
+<tr data-marca="impl"><td><a href="#encerrar-processo-impede">Encerrar o Processo só sem nada devido a quem recorreu</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>256: recusa prazo em curso, recurso sem decisão, correção por publicar e resultado por divulgar que abra prazo.</td></tr>
 <tr data-marca="impl"><td><a href="#kit-de-divulgacao">Kit de divulgação: ficha e textos</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Da versão vigente, com origem de cada valor; avisa o material exportado que ficou antigo (111, A).</td></tr>
 <tr data-marca="parc"><td><a href="#kit-de-divulgacao">Kit de divulgação: a peça para o feed</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>PNG e SVG com a marca oficial; desligada em produção até a comunicação aprovar (111, B).</td></tr>
 <tr data-marca="impl"><td><a href="#kit-pacote">Kit de divulgação: o pacote (.zip)</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Textos, peça, ficha e manifesto num arquivo; sai só com os textos quando não há peça (111, C).</td></tr>
@@ -17827,6 +17903,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#jornada">Vitrine e página da seleção com a oferta por Perfil, o resultado e o prazo de recurso</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>072; o percurso com pessoas (SC-605) e o texto de finalidade de nome e CPF (FR-1627) aguardam validação humana.</td></tr>
 <tr data-marca="impl"><td><a href="#assistente-do-edital">Respostas prontas sobre o Edital publicado, para validação interna</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>070, só na gestão; a revisão com o setor (T046) está aberta.</td></tr>
 <tr data-marca="parc"><td><a href="#assistente-do-edital">Assistente do Edital com modelo de linguagem (piloto)</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>071: papel próprio, chave desligada por padrão, resposta conferida antes de aparecer, registros excluídos 90 dias depois do relatório final. Nada aberto ao candidato; no desenvolvimento local, a 074 abre o painel na página da seleção.</td></tr>
+<tr data-marca="parc"><td><a href="#duvidas-dos-visitantes">Dúvidas dos visitantes, com a avaliação do candidato</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>257 e 258: Sim ou Não em cada resposta, a lista do que merece atenção e a exclusão dentro de 90 dias, com os números preservados. A página pública não abre em produção, e o prazo espera o encarregado.</td></tr>
 <tr data-marca="parc"><td><a href="#servico-de-ia">Serviço de IA do Ifes configurado e conferido pela tela</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>252: chave cifrada, seis itens de conferência e suspensão se o modelo mudar no servidor. Provado só contra um serviço simulado.</td></tr>
 <tr data-marca="parc"><td><a href="#experimentar-assistente">Experimentar o assistente sem habilitar ninguém</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>253: o mesmo painel do candidato, com a análise de cada resposta ao lado; conversas privadas, por 30 dias. Falta o primeiro teste com o serviço do Ifes.</td></tr>
 <tr data-marca="impl"><td><a href="#assistente-do-edital">Painel do assistente na página da seleção, só no desenvolvimento local</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>074: chave <code>ASSISTENTE_NA_PAGINA_DO_EDITAL</code>, desligada por padrão e recusada pela produção; nenhum candidato real o vê. A pergunta livre com o modelo real (T013) é do responsável pelo produto.</td></tr>
@@ -19250,6 +19327,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Respostas do assistente de dúvidas (validação interna) <span class="selo selo-impl">nova</span></td><td><code>/gestao/editais/&lt;id&gt;/duvidas/</code></td><td>quem alcança a página do Edital; só GET</td></tr>
         <tr><td>Assistente do Edital (piloto) · começar outra conversa <span class="selo selo-impl">nova</span></td><td><code>/gestao/editais/&lt;id&gt;/assistente/</code> · <code>…/assistente/nova/</code></td><td>Participante do piloto do assistente, com o piloto habilitado (ato da 170, ou o atalho <code>ASSISTENTE_PILOTO</code> fora de produção); senão, 404</td></tr>
         <tr><td>Protótipo do painel de dúvidas · perguntar · sugestão · nova conversa <span class="selo selo-impl">nova</span></td><td><code>/gestao/editais/&lt;id&gt;/assistente/prototipo/</code> e sub-rotas</td><td>o mesmo acesso do piloto; nenhum link leva a ela</td></tr>
+        <tr><td>Dúvidas dos visitantes <span class="selo selo-impl">nova</span></td><td><code>/gestao/editais/&lt;id&gt;/duvidas-dos-visitantes</code></td><td>Gestor da unidade e presidência ativa do Processo; só GET (258)</td></tr>
         <tr><td>Fragmentos do assistente e da Retificação (Perfil, Modalidade, quadro, fato, marco, critério, Evento, Anexo, linha do quadro; duplicar Perfil <span class="selo selo-impl">nova</span>; Modalidade e critério acrescentados <span class="selo selo-impl">nova</span>; prévia da classificação do marco <span class="selo selo-impl">nova</span>)</td><td><code>/gestao/fragmentos/…</code> · <code>/gestao/editais/&lt;id&gt;/fragmentos/…</code></td><td>pedaços de tela carregados pela própria composição</td></tr>
       </tbody>
     </table></div>
@@ -19490,7 +19568,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>O seletor de demonstração só oferece o escopo <code>cefor</code></strong></td><td>Só a demonstração tem seletor; produção não</td><td><code>interface/identidade.py</code> (<code>ESCOPO_PADRAO</code>)</td></tr>
         <tr><td><strong>O teto por origem do portal</strong>: trava concorrente e sal do resumo da origem</td><td>Registrados, não tomados; o teto de 30 por hora já vale</td><td><code>identidade/application/desafio.py</code> (<code>sha256(origem)</code> sem sal; sem <code>select_for_update</code> no contador)</td></tr>
         <tr><td><strong>Inscrição depois de uma Retificação que dá Modalidade única ao Perfil</strong></td><td>O rascunho assume a única Modalidade e a lista exigida é gravada contra ela, o que sugere que os documentos da cota passam a ser pedidos. <strong>Não verificado por percurso nem por teste</strong></td><td><code>inscricoes/application/rascunho.py</code>; <code>submissao.py</code></td></tr>
-        <tr><td><strong>O que o encerramento do Processo impede</strong> (C-7)</td><td>A 130 faz o <span class="rotulo-ui">Encerrar Processo</span> advertir as providências em aberto; <em>impedir</em> segue registro fora de spec</td><td><code>specs/113-*/spec.md</code></td></tr>
+        <tr><td><strong>O que o encerramento do Processo impede</strong> (C-7)</td><td>Decidido em 30/12 para o que se deve a quem recorreu, que impede (<a href="#encerrar-processo-impede">256</a>); convocação, apuração e definitivo por publicar seguem advertência (130)</td><td><code>specs/113-*/spec.md</code> · <code>specs/256-*/spec.md</code></td></tr>
         <tr><td><strong>A heurística de canal do assistente</strong> erra em quatro de quinze Editais reais, e responde <em>“Fontes divergentes”</em> em 9 dos 14 que têm canal</td><td>O assistente é só piloto e local; a emenda de R-011 também espera o setor</td><td><code>duvidas/domain/canal.py</code></td></tr>
       </tbody>
     </table></div>
@@ -19790,6 +19868,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>31/12/2026</td><td>O encerramento com recurso (256, #814), a avaliação das respostas (257, #816 e #817) e as dúvidas dos visitantes (258, #819 e #820)</td><td><a href="#encerrar-processo-impede">O Processo não encerra devendo a quem recorreu</a>, <a href="#resposta-esclareceu">o candidato diz se a resposta esclareceu</a> e <a href="#duvidas-dos-visitantes">dúvidas dos visitantes</a>, seções novas. Também o encerramento do Edital, os dados pessoais, o catálogo de capacidades e as rotas. Registro em <code>CHANGELOG-2026-12-31-encerramento-e-duvidas.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>O serviço de IA (252, #807 a #809), Experimentar (253, #811), vários papéis numa operação (254, #813) e o Edital exportado (255, #812)</td><td><a href="#exportar-edital">Levar um Edital de uma instalação a outra</a>, <a href="#papeis-da-pessoa">todos os papéis de uma pessoa</a>, <a href="#servico-de-ia">o serviço de IA do Ifes</a> e <a href="#experimentar-assistente">experimentar o assistente</a>, seções novas. Também a página do assistente, os acessos, o diagnóstico, o catálogo de capacidades e as rotas. Registro em <code>CHANGELOG-2026-12-30-ia-papeis-e-edital-exportado.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>A equipe (248 a 250, #796, #799 e #802), a confirmação de vagas em lote (251, #803), o nome social (243, #804) e o Requerimento pedido duas vezes (#801)</td><td><a href="#equipe-do-processo">A Equipe do Processo</a>, <a href="#acesso-pela-comissao">integrar a comissão basta para entrar</a>, <a href="#confirmar-vagas-em-lote">confirmar vagas em lote</a> e <a href="#nome-social">o nome social</a>, seções novas. Comissão e Alocação por Etapa deixaram de ser telas, e o texto acompanha. Também o quadro do atendimento, a planilha de matrícula, as rotas e o catálogo. Registro em <code>CHANGELOG-2026-12-30-equipe-e-nome-social.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>A situação da pessoa no Apoio ao atendimento (247, #792 e #795)</td><td><a href="#apoio-situacao-da-pessoa">O cartão da inscrição</a>, <a href="#apoio-o-que-dizer">o que se pode dizer, e a quem</a>, e <a href="#apoio-historia">a história da pessoa</a>, seções novas. Também a procura, os dados pessoais, o catálogo de capacidades, o glossário e as perguntas frequentes. Registro em <code>CHANGELOG-2026-12-30-situacao-no-apoio.md</code>.</td></tr>
