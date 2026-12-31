@@ -137,6 +137,17 @@ urlpatterns = [
         views.requerimento,
         name="requerimento",
     ),
+    # O PDF que o responsável legal de quem é menor assina (242, FR-14454).
+    path(
+        "inscricoes/<uuid:inscricao_id>/requerimento/conferir-mudanca",
+        views.requerimento_conferir_mudanca,
+        name="requerimento-conferir-mudanca",
+    ),
+    path(
+        "inscricoes/<uuid:inscricao_id>/requerimento/para-assinar",
+        views.requerimento_para_assinar,
+        name="requerimento-para-assinar",
+    ),
     # **O anterior, pelo segundo identificador — e ele é buscado dentro da cadeia da Inscrição do
     # titular, nunca por `get(pk=…)`.** A titularidade confere a Inscrição; ninguém confere o
     # requerimento. Sem o filtro pela cadeia, um identificador de outra pessoa passaria — é o IDOR
@@ -322,6 +333,11 @@ urlpatterns = [
     ),
     path("<uuid:edital_id>/assistente/sugestao", assistente.sugestao, name="assistente-sugestao"),
     path("<uuid:edital_id>/assistente/nova", assistente.nova, name="assistente-nova"),
+    path(
+        "<uuid:edital_id>/assistente/esclareceu",
+        assistente.esclareceu,
+        name="assistente-esclareceu",
+    ),
     path(
         "<uuid:edital_id>/vagas/<uuid:profile_id>/inscrever",
         views.inscrever,

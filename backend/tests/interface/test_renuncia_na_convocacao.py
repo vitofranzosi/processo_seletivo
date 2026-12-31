@@ -74,7 +74,7 @@ class TestOCartao:
         assert "A vaga só fica livre depois do registro." in trecho
         assert "Conferir e registrar a renúncia" in trecho
         pagina = abrir(carlos, cenario)
-        assert "<strong>0</strong>Aguardando resposta" in pagina
+        assert "<strong>0</strong>Com o prazo em curso" in pagina
         assert "<strong>1</strong>Com renúncia a registrar" in pagina
         assert "Tornar a renúncia sem efeito" in trecho
         # O registro vem com o passo que o pede; a exceção, no fim do cartão.
@@ -96,7 +96,7 @@ class TestOCartao:
         assert not DesfechoDaConvocacao.objects.filter(renuncia=renuncia).exists()
 
     def test_o_indice_e_o_centro_do_edital_a_cobram(self, carlos, cenario, renuncia):
-        assert "com renúncia à vaga à espera de registro" in abrir(carlos, cenario)
+        assert "Registrar a renúncia à vaga" in abrir(carlos, cenario)
 
         centro = carlos.get(reverse("interface:detalhe", args=[cenario.edital.id])).content.decode()
         assert "Registrar a renúncia à vaga" in centro

@@ -320,6 +320,23 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content, *, vigencia=None):
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
     _recusar_valor_em_campo_sem_leitor(base, content)
+    _recusar_contato_apagado(base, content)
+
+
+def _recusar_contato_apagado(base, content):
+    """O e-mail de contato declarado se troca, e não se apaga (238, FR-14025).
+
+    Sem ele, o item sairia do documento e as respostas iriam a quem ninguém escolheu. O Edital que
+    nunca o declarou não é alcançado: retifica o que quiser e continua sem declarar.
+    """
+    from processo_seletivo.editais.domain import contato
+
+    if contato.do_conteudo(base).declarado and not contato.do_conteudo(content).declarado:
+        raise DomainError(
+            "contact_email_removed",
+            "O e-mail de contato do Edital não pode ser apagado. Informe o novo endereço.",
+            422,
+        )
 
 
 def _lista_de_grupos(conteudo):
@@ -1018,7 +1035,7 @@ def _replace_changes(retificacao, changes, base_content):
 
 
 def create_retification(*, actor, edital_id, data, idempotency_key, correlation_id):
-    require_permission(actor, "retificacao:elaborar")
+    require_permission(actor, "retificacao:elaborar", edital_id=edital_id)
     with command_context() as now:
         idem = reserve(
             actor=actor,
@@ -1069,7 +1086,7 @@ def alteracoes_declaradas(retificacao):
 
 
 def edit_retification(*, actor, retificacao_id, expected_revision, data, correlation_id=""):
-    require_permission(actor, "retificacao:elaborar")
+    require_permission(actor, "retificacao:elaborar", retificacao_id=retificacao_id)
     with command_context() as now:
         item = _retificacao(actor, retificacao_id)
         if item.status != Retificacao.Status.EM_ELABORACAO:
@@ -1157,7 +1174,7 @@ def transition_retification(
     *, actor, retificacao_id, expected_revision, action, reason="", idempotency_key, correlation_id
 ):
     permission = TRANSITION_PERMISSIONS.get(action, f"retificacao:{action}")
-    require_permission(actor, permission)
+    require_permission(actor, permission, retificacao_id=retificacao_id)
     with command_context() as now:
         idem = reserve(
             actor=actor,
@@ -1647,7 +1664,7 @@ def _consultar_antes_da_retificacao(actor, retificacao_id, *, idempotency_key):
 def publish_retification(
     *, actor, retificacao_id, expected_revision, autoridade_id, idempotency_key, correlation_id
 ):
-    require_permission(actor, "retificacao:publicar")
+    require_permission(actor, "retificacao:publicar", retificacao_id=retificacao_id)
     # **Só a referência que esta Retificação introduz é conferida** (116, FR-3635, D-006): a que
     # corrige uma data de um Edital cujo concurso consolidado já foi realizado não é bloqueada por
     # ele, e não consulta a Caixa. O congelamento é que pega o concurso antigo (FR-3636).

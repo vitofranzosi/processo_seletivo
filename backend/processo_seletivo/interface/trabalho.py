@@ -104,6 +104,8 @@ def _do_edital(editais, ator):
     em_fluxo = [edital for edital in editais if edital.status in ("EM_REVISAO", "HOMOLOGADO")]
     participantes = participantes_em_lote(em_fluxo) if em_fluxo else {}
     for edital in editais:
+        # Cada Edital com o que a pessoa pode no Processo dele (259).
+        ator = ator.no(edital.processo_id)
         detalhe = reverse("interface:detalhe", args=[edital.id])
         if edital.status == Edital.Status.EM_ELABORACAO and ator.can("edital:elaborar"):
             yield ObjetoDeTrabalho(
@@ -195,8 +197,10 @@ def _da_retificacao(em_curso, editais):
 
 
 def _dos_recursos(editais, ator):
-    if not ator.can(recursos_admitir.PERMISSAO):
+    if not ator.em_algum(recursos_admitir.PERMISSAO):
         return
+    # Só os dos Processos em que ela julga (259).
+    editais = [e for e in editais if ator.no(e.processo_id).can(recursos_admitir.PERMISSAO)]
     ids = [edital.id for edital in editais if edital.status in acoes.ESTADOS_COM_INSCRICOES]
     por_edital = acoes.recursos_por_edital(ids) if ids else {}
     for edital in editais:

@@ -24,7 +24,7 @@ decide é a tela do ato, com as pendências do encerramento.
 Os nomes e as frases moram em `conceitos.py`.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from processo_seletivo.interface import andamento as a
 from processo_seletivo.interface import conceitos as c
@@ -200,6 +200,9 @@ class PassoDoRoteiro:
         return self.termo != "Etapa" and self.termo.lower() != self.simples.lower()
 
 
+#: Até este número, tudo à vista: linhas do mesmo ato, e vagas em "Onde cada lista está".
+MUITOS = 3
+
 #: A célula que espera ou está impedida e diz o ato leva o nome do Centro, como a que está a
 #: praticar (U2). A feita e a que não se aplica dizem outra coisa, e ficam como a derivação as
 #: escreveu; a que espera sem dizer o ato continua sem nome, e a tela mostra a razão.
@@ -245,6 +248,25 @@ class FaseNoPerfil:
         """Os nomes das colunas da tabela por lista, na ordem do roteiro."""
         return [passo.simples for passo in self.roteiro]
 
+    @property
+    def agora(self):
+        """O que há nesta fase desta vaga, em qualquer lista, para o resumo dela recolhida."""
+        celulas = [cn.celula for lista in self.listas for cn in lista.celulas]
+        return FaseNaLista("", None, a_que_manda_olhar(celulas))
+
+    @property
+    def linhas(self):
+        """As linhas da tabela: uma por lista, ou uma só quando todas dizem o mesmo (262).
+
+        "O mesmo" inclui o destino: listas com a mesma situação e links diferentes são linhas
+        diferentes, porque cada uma leva a um lugar.
+        """
+        listas = self.listas
+        if len(listas) > 1 and all(lst.celulas == listas[0].celulas for lst in listas[1:]):
+            todas = f"Todas as listas ({len(listas)})"
+            return [ListaNaFase(todas, listas[0].andamento, listas[0].celulas)]
+        return listas
+
 
 @dataclass
 class ItemDeProvidencia:
@@ -265,6 +287,11 @@ class ItemDeProvidencia:
         """Depois de "Quem conduz a seleção:", só com a inicial minúscula — o nome da Etapa e o
         código da lista ficam como o Edital os publica."""
         return self.titulo[:1].lower() + self.titulo[1:]
+
+
+def _impedida(item):
+    """O sistema recusa o ato. O que ele aceita, e daria errado, pede atenção: não conta aqui."""
+    return item.p.situacao == a.IMPEDIDO and not item.p.advertencia
 
 
 @dataclass
@@ -304,6 +331,11 @@ class Macrofase:
     def por_lista(self):
         return self.chave in c.POR_LISTA
 
+    @property
+    def muitas_vagas(self):
+        """As vagas que têm a fase, e não as do Edital: uma só não precisa vir recolhida."""
+        return len(self.perfis) > MUITOS
+
     # A segunda leitura: o que a fase oferece agora, e a quem (FR-4715).
     @property
     def suas(self):
@@ -319,7 +351,11 @@ class Macrofase:
 
     @property
     def impedidas(self):
-        return [i for i in self.providencias if i.p.situacao == a.IMPEDIDO]
+        return [i for i in self.providencias if _impedida(i)]
+
+    @property
+    def com_atencao(self):
+        return [i for i in self.providencias if i.p.advertencia]
 
     @property
     def espera_ate(self):
@@ -352,12 +388,36 @@ class Macrofase:
         return self.em_curso and not self.em_aberto
 
 
+def a_que_manda_olhar(celulas):
+    """De várias células, a que a marca mostra: a que se pratica, a impedida, a que espera (262).
+
+    A impedida vence a espera: "aguarda" por cima dela esconderia o que não anda sozinho. Entre as
+    que esperam, a data mais cedo.
+    """
+
+    def ordem(celula):
+        if celula.situacao in a.A_PRATICAR:
+            return (0, 0)
+        if celula.situacao == a.IMPEDIDO:
+            return (1, 0)
+        return (2, celula.ate.timestamp() if celula.ate else float("inf"))
+
+    vivas = [x for x in celulas if x and x.situacao in (*a.A_PRATICAR, *_ESPERA_O_ATO)]
+    return min(vivas, key=ordem, default=None)
+
+
 @dataclass(frozen=True)
 class FaseNaLista:
     """O andamento de uma fase numa lista, para a tabela de "Onde cada lista está"."""
 
     chave: str
     andamento: str | None
+    #: O que há agora nesta fase desta lista: a célula a praticar, ou a que espera (262, FR-16603).
+    agora: a.Celula | None = None
+
+    @property
+    def a_praticar(self):
+        return self.agora is not None and self.agora.situacao in a.A_PRATICAR
 
     @property
     def valor(self):
@@ -379,15 +439,6 @@ class ListaNoCentro:
     #: `[FaseNaLista]`, uma por fase por lista, na ordem do mapa.
     fases: list
     concluida: bool
-    #: `[(nome da fase, Celula, título)]`: os atos a praticar, um por fase, na ordem da jornada.
-    atos: list = field(default_factory=list)
-    #: A primeira célula em espera ou impedida, quando não há ato a praticar.
-    espera: a.Celula | None = None
-
-    @property
-    def ato_da_espera(self):
-        """O ato que espera, com o nome do Centro (U2), e não o termo do GPS."""
-        return _nome_da_celula(self.espera) if self.espera is not None else ""
 
 
 @dataclass
@@ -404,6 +455,154 @@ class PerfilNoCentro:
     def fases(self):
         """As fases por lista, para o cabeçalho da tabela."""
         return [(chave, c.NOMES[chave]) for chave in c.POR_LISTA]
+
+    @property
+    def agora(self):
+        """`[(nome da fase, FaseNaLista)]`: o que há em cada fase, em qualquer lista do Perfil.
+
+        É o resumo da vaga recolhida (262, FR-16607).
+        """
+        saida = []
+        for coluna in zip(*(lista.fases for lista in self.listas), strict=True):
+            celula = a_que_manda_olhar([fase.agora for fase in coluna])
+            if celula is not None:
+                chave = coluna[0].chave
+                saida.append((c.NOMES[chave], FaseNaLista(chave, None, celula)))
+        return saida
+
+
+@dataclass(frozen=True)
+class AcaoDaPessoa:
+    """Uma linha de "Suas ações": um ato, um destino e um prazo, em um ou mais lugares (262).
+
+    Dois "Designar avaliadores" que levam à mesma tela são uma linha, e a linha diz que são duas
+    ações: a contagem do topo e do mapa não muda. Prazo ou destino diferente é outra linha.
+    """
+
+    itens: tuple
+    #: `[(lugar, nota)]`, na ordem; a nota vazia é a que a fase já disse do mesmo lugar.
+    lugares: tuple
+
+    @property
+    def primeira(self):
+        return self.itens[0]
+
+    @property
+    def quantas(self):
+        return len(self.itens)
+
+    @property
+    def titulo(self):
+        return self.primeira.titulo
+
+    @property
+    def verbo(self):
+        """O do botão de Minhas atividades: a frase do ato começa por ele."""
+        from processo_seletivo.interface.atividades import verbo_do_ato
+
+        return verbo_do_ato(self.titulo)
+
+    @property
+    def onde(self):
+        """O lugar, ou os lugares; a nota comum vai uma vez, e a que difere, junto do lugar dela."""
+        notas = {nota for _, nota in self.lugares}
+        if len(notas) == 1:
+            partes = [_lista_de([lugar for lugar, _ in self.lugares]), *(n for n in notas if n)]
+            return " · ".join(partes)
+        return _lista_de([f"{lugar} ({nota})" if nota else lugar for lugar, nota in self.lugares])
+
+
+@dataclass(frozen=True)
+class MesmoAto:
+    """O mesmo ato em muitas telas: uma linha, e os lugares sob demanda, cada um com o seu link.
+
+    Num Edital de 24 vagas, "Classificar a lista" ocupava dezoito linhas iguais (262, SC-9602). É o
+    "Ver os 12" de Minhas atividades. Só junta o mesmo prazo: prazo diferente é outra linha.
+    """
+
+    linhas: tuple
+
+    @property
+    def primeira(self):
+        return self.linhas[0].primeira
+
+    @property
+    def titulo(self):
+        return self.primeira.titulo
+
+    @property
+    def quantas(self):
+        return sum(linha.quantas for linha in self.linhas)
+
+
+def _juntar_o_mesmo_ato(linhas):
+    """As linhas de uma fase, com o ato que se repete em mais de `MUITOS` telas numa linha só.
+
+    O termo do GPS entra na chave: "Definir até onde se chama" é o nome do corte e da geração
+    sucessora dele, e juntar os dois esconderia que um é refazer.
+    """
+    por_ato = {}
+    for linha in linhas:
+        item = linha.primeira
+        por_ato.setdefault((item.titulo, item.no_gps, item.p.ate, item.paralela), []).append(linha)
+    saida = []
+    for iguais in por_ato.values():
+        saida += [MesmoAto(tuple(iguais))] if len(iguais) > MUITOS else iguais
+    return saida
+
+
+def _sem_repetir_a_nota(linhas):
+    """A situação de um lugar uma vez por fase: "0 de 4 consolidadas" vinha em três linhas seguidas.
+
+    Sai só a nota de uma linha inteira já dita, e à vista. Numa linha de dois lugares, tirar a de um
+    faria a do outro parecer dos dois.
+    """
+    ditas, saida = set(), []
+    for linha in linhas:
+        if isinstance(linha, AcaoDaPessoa):
+            if ditas.issuperset(linha.lugares):
+                linha = replace(linha, lugares=tuple((lugar, "") for lugar, _ in linha.lugares))
+            ditas.update(linha.lugares)
+        saida.append(linha)
+    return saida
+
+
+def acoes_por_fase(itens):
+    """`[(nome da fase, linhas)]`, na ordem em que o nível 1 as traz (262, FR-16600)."""
+    fases = {}
+    for item in itens:
+        prov = item.p
+        # Sem tela para onde ir, não há destino comum que prove que é a mesma ação.
+        destino = prov.url or id(item)
+        chave = (item.titulo, destino, prov.ate, item.paralela, item.no_gps)
+        nota = prov.nota[:1].upper() + prov.nota[1:] if prov.nota else ""
+        linhas = fases.setdefault(item.fase, {})
+        linhas.setdefault(chave, []).append((item, (prov.onde_por_extenso, nota)))
+    return [
+        (
+            fase,
+            _sem_repetir_a_nota(
+                _juntar_o_mesmo_ato(
+                    [AcaoDaPessoa(*map(tuple, zip(*x, strict=True))) for x in linhas.values()]
+                )
+            ),
+        )
+        for fase, linhas in fases.items()
+    ]
+
+
+def explicacoes(itens):
+    """`[(títulos, conceito)]`: cada explicação uma vez, com os atos que ela explica (262)."""
+    saida = []
+    for item in itens:
+        if not item.conceito:
+            continue
+        igual = next((par for par in saida if par[1] == item.conceito), None)
+        if igual is None:
+            saida.append(([item.titulo], item.conceito))
+        elif item.titulo not in igual[0]:
+            igual[0].append(item.titulo)
+    return saida
 
 
 @dataclass
@@ -439,6 +638,11 @@ class Centro:
         return [fase for fase in self.fases if fase.em_curso]
 
     @property
+    def muitas_vagas(self):
+        """Com muitas, cada vaga é uma linha recolhida, com o que há nela no resumo (FR-16607)."""
+        return len(self.perfis) > MUITOS
+
+    @property
     def suas(self):
         return [i for i in self.itens if i.p.grupo == p.SUA]
 
@@ -449,8 +653,42 @@ class Centro:
         return [i for i in self.suas if i is not destacada]
 
     @property
+    def quantas_suas(self):
+        """O número do topo e do mapa: as providências da pessoa e as Retificações com ela."""
+        return len(self.suas) + len(self.retificacoes_suas)
+
+    @property
+    def acoes(self):
+        """As ações da pessoa, sem a destacada, agrupadas por fase (262, FR-16600)."""
+        return acoes_por_fase(self.demais_suas)
+
+    @property
+    def explicacoes(self):
+        return explicacoes(self.demais_suas)
+
+    @property
     def de_outros(self):
         return [i for i in self.itens if i.p.grupo == p.DE_OUTRO]
+
+    @property
+    def quem_sao_os_outros(self):
+        """ "quem conduz a seleção e quem publica resultado", para o resumo do que recolhe."""
+        nomes = dict.fromkeys(i.p.texto_do_papel for i in self.de_outros if i.p.texto_do_papel)
+        return _lista_de([nome[:1].lower() + nome[1:] for nome in nomes])
+
+    @property
+    def proxima_data(self):
+        """`(data, acontecimento)` da primeira espera ou impedimento com data (262, FR-16604).
+
+        **O acontecimento, e não o ato**: o nome do ato ao lado da data dizia que o resultado
+        definitivo sairia no dia em que o prazo de recurso termina.
+        """
+        esperas = (i.p for i in [*self.aguardando, *self.impedidas])
+        datadas = [prov for prov in esperas if prov.ate and prov.origem in a.ACONTECIMENTOS]
+        if not datadas:
+            return None
+        primeira = min(datadas, key=lambda prov: prov.ate)
+        return a._data_e_hora(primeira.ate), a.ACONTECIMENTOS[primeira.origem]
 
     @property
     def aguardando(self):
@@ -459,6 +697,40 @@ class Centro:
     @property
     def impedidas(self):
         return [i for i in self.itens if i.p.situacao == a.IMPEDIDO]
+
+    @property
+    def a_resolver(self):
+        """Os impedimentos que esta pessoa resolve: não é ato dela, e **depende** dela (262).
+
+        Quem elabora Retificações tem no Centro o único caminho até a extração a corrigir (196,
+        decisão de 18/12). Dizer-lhe "nada depende de você" esconderia um Edital à espera dela.
+        """
+        return [i for i in self.impedidas if i.p.pode_resolver]
+
+    @property
+    def o_que_resolver(self):
+        """ "Um impedimento deste Edital depende de você": e *Atenção* não é impedimento (#830)."""
+        itens = self.a_resolver
+        impedidas = sum(1 for i in itens if _impedida(i))
+        partes = [
+            f"{'um' if n == 1 else n} {um if n == 1 else varios}"
+            for n, um, varios in (
+                (impedidas, "impedimento", "impedimentos"),
+                (len(itens) - impedidas, "ponto de atenção", "pontos de atenção"),
+            )
+            if n
+        ]
+        frase = f"{_lista_de(partes)} deste Edital {'depende' if len(itens) == 1 else 'dependem'}"
+        return f"{frase[:1].upper()}{frase[1:]} de você."
+
+    @property
+    def ha_caminho_para_resolver(self):
+        """Só a saída que é uma tela tem link; a que é outro ato da condução se lê no motivo."""
+        return all(i.p.url_da_saida for i in self.a_resolver)
+
+    @property
+    def quantas_esperam(self):
+        return len(self.impedidas) + len(self.aguardando)
 
     @property
     def total(self):
@@ -524,21 +796,19 @@ def _roteiro(pontos, listas, perfil=None):
 
 
 def _lista_no_centro(perfil, lista_id, rotulo, curto, andamentos):
-    """A linha de "Onde cada lista está": o andamento por fase e o que há agora nela."""
-    vistas, atos, espera = set(), [], None
+    """A linha de "Onde cada lista está": o andamento por fase, e o que há agora em cada uma.
+
+    Só acompanha: diz que há algo na fase, e a célula leva ao detalhe dela, onde o ato está com o
+    nome e o link (262, FR-16603).
+    """
+    agora = {}
     for ponto in perfil.pontos:
-        celula = ponto.celula(lista_id)
-        if celula is None:
-            continue
-        fase = fase_do_ponto(ponto)
-        if celula.situacao in a.A_PRATICAR and fase not in vistas:
-            vistas.add(fase)
-            atos.append((c.NOMES[fase], celula, c.ato_simples(celula.natureza, celula.ato)))
-        elif espera is None and celula.situacao in (a.AGUARDA, a.IMPEDIDO):
-            espera = celula
+        agora.setdefault(fase_do_ponto(ponto), []).append(ponto.celula(lista_id))
     concluida = all(x in (c.CONCLUIDA, c.NAO_SE_APLICA, None) for _, x in andamentos)
-    fases = [FaseNaLista(chave, x) for chave, x in andamentos]
-    return ListaNoCentro(rotulo, curto, fases, concluida, atos, espera)
+    fases = [
+        FaseNaLista(chave, x, a_que_manda_olhar(agora.get(chave, ()))) for chave, x in andamentos
+    ]
+    return ListaNoCentro(rotulo, curto, fases, concluida)
 
 
 def paralela(perfis):
@@ -875,7 +1145,7 @@ def destaque(suas, por_chave, *, retificacoes=0):
         if passos:
             porque = c.PORQUE_DESTRAVA_UMA if len(suas) == 2 else c.PORQUE_DESTRAVA_VARIAS
             return Destaque(item, porque, passos), ""
-    return None, c.SEM_DESTAQUE.format(n=quantas)
+    return None, c.SEM_DESTAQUE
 
 
 def destrava(item, por_chave):
@@ -936,7 +1206,8 @@ def onde_estamos(fases, itens):
     suas = sum(fase.quantas_suas for fase in fases)
     de_outros = sum(fase.quantas_de_outros for fase in fases)
     aguardando = [i for i in itens if i.p.situacao == a.AGUARDA]
-    impedidas = sum(1 for i in itens if i.p.situacao == a.IMPEDIDO)
+    impedidas = sum(1 for i in itens if _impedida(i))
+    com_atencao = sum(1 for i in itens if i.p.advertencia)
     partes = []
     if suas:
         partes.append(_n(suas, "ação é sua", "ações são suas"))
@@ -948,18 +1219,26 @@ def onde_estamos(fases, itens):
         partes.append(_n(len(aguardando), "aguarda", "aguardam") + f" prazo ou resposta{ate}")
     if impedidas:
         partes.append(_n(impedidas, "está impedida", "estão impedidas"))
+    if com_atencao:
+        partes.append(_n(com_atencao, "pede atenção", "pedem atenção"))
     detalhe = _lista_de(partes) + "." if partes else ""
     return frase, detalhe[:1].upper() + detalhe[1:]
 
 
 def papel(alcance):
-    """O papel da pessoa no Edital, em palavras, a partir do alcance da `127` (FR-4721)."""
+    """O papel da pessoa no Edital, em palavras, a partir do alcance da `127` (FR-4721).
+
+    **Conduzir é responder pela condução, e não poder intervir nela** (196, Q-MA-1): com presidência
+    ativa, a condução é dela, e o Gestor entra em qualquer comissão da unidade. A frase lia a porta,
+    e dizia "Você conduz a seleção" ao Gestor na mesma página que lhe mostrava os atos de "quem
+    conduz a seleção" como de outro papel.
+    """
     if alcance is None:
         return ""
     partes = []
-    if alcance.conduz:
+    if alcance.responde:
         partes.append("conduz a seleção")
-    elif alcance.consulta:
+    elif alcance.conduz or alcance.consulta:
         partes.append("acompanha a seleção")
     if alcance.publica:
         partes.append("publica resultados")
@@ -967,6 +1246,8 @@ def papel(alcance):
         partes.append("julga recursos")
     if alcance.retifica:
         partes.append("propõe Retificações")
+    if alcance.conduz and not alcance.responde and alcance.ativo:
+        partes.append("pode intervir na condução, que é da presidência")
     if not partes:
         return "Você acompanha este Edital sem ato a praticar nele."
     texto = "Você " + _lista_de(partes)
@@ -981,27 +1262,10 @@ def papel(alcance):
 
 
 def fase_consultada(centro, pedida=None):
-    """A fase aberta no detalhe. Regra de apresentação, fixa.
+    """A fase que a pessoa escolheu no mapa ou na tabela das listas, ou `None` (262, FR-16602).
 
-    A pedida, se existe; senão, a da primeira ação que "O que fazer agora" lista, na ordem em que o
-    cartão a desenha (FR-4726), para que as duas colunas falem da mesma coisa (225, FR-12760);
-    senão, a primeira com algo em aberto; senão, a primeira em curso; senão, a última concluída;
-    senão, a primeira.
+    **Sem escolha, nenhuma.** Até 31/12/2026 abria a da primeira ação (225, FR-12760), para que a
+    coluna da direita não ficasse em branco: a coluna repetia as ações da esquerda. Hoje ela é de
+    "Precisa fazer outra coisa?", e o detalhe é de quem o pede.
     """
-    por_chave = {fase.chave: fase for fase in centro.fases}
-    if pedida in por_chave:
-        return por_chave[pedida]
-    if centro.destaque is not None:
-        return por_chave[centro.destaque.item.fase_chave]
-    if centro.retificacoes_suas:
-        return por_chave[c.PUBLICACAO]
-    listadas = [*centro.demais_suas, *centro.impedidas, *centro.aguardando, *centro.de_outros]
-    if listadas:
-        return por_chave[listadas[0].fase_chave]
-    for fase in centro.fases:
-        if fase.em_aberto:
-            return fase
-    if centro.em_curso:
-        return centro.em_curso[0]
-    concluidas = [fase for fase in centro.fases if fase.andamento == c.CONCLUIDA]
-    return concluidas[-1] if concluidas else centro.fases[0]
+    return next((fase for fase in centro.fases if fase.chave == pedida), None)

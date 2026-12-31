@@ -1,0 +1,6 @@
+{% comment %} A unidade e o alcance, ditos em toda página que concede (259): o mesmo código de Processo
+   existe em unidades diferentes. {% endcomment %}
+<dl class="dados-do-ato onde-vale">
+  <dt>Unidade</dt><dd>{{ nome_da_unidade }}</dd>
+  <dt>Onde vale</dt><dd>{% if processo %}Só no Processo <strong>{{ processo.institutional_code }}</strong>, {{ processo.title }}{% else %}<strong>Toda a unidade</strong>, em todos os Processos{% endif %}</dd>
+</dl>

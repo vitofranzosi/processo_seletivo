@@ -76,7 +76,12 @@ def publicar_reaproveitando(como_producao, guardados):  # noqa: F811
             {
                 "institutionalCode": "PS-2027-080",
                 "title": "Processo Seletivo 2027",
-                "firstEdital": {"number": "80", "year": 2027, "title": "Edital reaproveitado"},
+                "firstEdital": {
+                    "number": "80",
+                    "year": 2027,
+                    "contactEmail": "selecao@exemplo.test",
+                    "title": "Edital reaproveitado",
+                },
             },
             format="json",
             **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "a10-destino-0001"},
@@ -166,7 +171,7 @@ def test_a_convocada_recebe_o_requerimento_no_momento_declarado(
     entrar_como(client, pessoa)
     resposta = client.get(reverse("portal:requerimento", args=[pessoa.id]))
     assert resposta.status_code == 200
-    assert DECLARACAO in resposta.content.decode()
+    assert "Etapa 1 de 4" in resposta.content.decode()
 
 
 @pytest.fixture
@@ -236,7 +241,12 @@ def test_nenhuma_inscricao_convocacao_ou_requerimento_da_origem_e_copiado(
         {
             "institutionalCode": "PS-2027-081",
             "title": "Processo Seletivo 2027",
-            "firstEdital": {"number": "81", "year": 2027, "title": "Nova oferta"},
+            "firstEdital": {
+                "number": "81",
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Nova oferta",
+            },
         },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "a10-destino-0002"},

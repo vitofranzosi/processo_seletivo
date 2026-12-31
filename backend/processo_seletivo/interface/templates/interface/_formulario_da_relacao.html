@@ -1,0 +1,21 @@
+{% load interface_extras %}{% comment %}
+O formulário que congela a relação de uma lista, ou publica a que sucede a atual (021; 126). Um só
+modelo, porque ele aparece no lugar principal ou no cartão da lista, conforme a vez (264, FR-16803).
+**Não existe**, aqui nem em superfície alguma: incluir participante, excluir, renumerar (FR-002).
+{% endcomment %}
+<form method="post" action="{% url 'interface:publicar-relacao-do-sorteio' edital.id marco.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-relacao-{{ recorte.lista_id }}">
+  <input type="hidden" name="lista_id" value="{{ recorte.lista_id }}">
+  {% if recorte.congelada %}
+  <p class="campo">
+    <label for="motivo-{{ recorte.lista_id|default:'ampla' }}">Motivo da sucessão <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <textarea id="motivo-{{ recorte.lista_id|default:'ampla' }}" name="motivo" rows="3" required aria-required="true"
+              aria-describedby="ajuda-motivo-{{ recorte.lista_id|default:'ampla' }}"></textarea>
+    <span class="oculto" id="ajuda-motivo-{{ recorte.lista_id|default:'ampla' }}">A relação publicada é o compromisso do universo. Substituí-la sem razão escrita apagaria o compromisso sem que ninguém respondesse por isso.</span>
+  </p>
+  <button type="submit" class="{% if principal %}botao{% else %}acao{% endif %}">Publicar relação nova, sucedendo a atual</button>
+  {% else %}
+  <button type="submit" class="{% if principal %}botao{% else %}acao{% endif %}">{% nome_do_ato "relacao" %} desta lista, com {{ recorte.projetados }} participante{{ recorte.projetados|pluralize }}</button>
+  {% endif %}
+</form>

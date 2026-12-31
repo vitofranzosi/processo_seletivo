@@ -1,0 +1,44 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Escolher o Processo — {{ nivel.titulo }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/acessos.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url nivel.rota %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Processo seletivo específico</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %} Os Processos em andamento: busca e uma página por vez (259), do mais novo para o mais antigo (260). {% endcomment %}
+<h1>{{ nivel.titulo }}</h1>
+<p class="sub">{{ nome_da_unidade }}</p>
+{% include "interface/_acessos_alcance.html" with alcance="processo" %}
+
+<form method="get" class="busca-de-pessoa" role="search">
+  <input type="hidden" name="em" value="processo">
+  <p class="campo">
+    <label for="q">Código ou título do Processo</label>
+    <input id="q" name="q" type="search" value="{{ busca }}" autocomplete="off">
+  </p>
+  <button type="submit" class="botao">Buscar</button>
+  {% if busca %}<a class="acao" href="{% url nivel.rota %}?em=processo">Limpar</a>{% endif %}
+</form>
+
+<section aria-labelledby="processos-titulo" class="quem-atua">
+  <h2 id="processos-titulo">{% if busca %}Resultado{% else %}Processos em andamento{% endif %}</h2>
+  {% if processos %}
+  <p class="ajuda" role="status">{% if pagina.has_other_pages %}Mostrando {{ pagina.start_index }} a {{ pagina.end_index }} de {{ pagina.paginator.count }}.{% else %}{{ pagina.paginator.count }} {{ pagina.paginator.count|plural:"Processo,Processos" }}.{% endif %} Do mais novo para o mais antigo.</p>
+  <div class="tabela-rolavel">
+    <table>
+      <thead><tr><th scope="col">Processo</th><th scope="col">Com papel só nele</th></tr></thead>
+      <tbody>
+        {% for linha in processos %}
+        <tr><td><a href="{{ linha.endereco }}"><strong>{{ linha.processo.institutional_code }}</strong></a><span class="detalhe-da-pessoa">{{ linha.processo.title }}</span></td>
+          <td>{% if linha.processo.pessoas %}{{ linha.processo.pessoas }} {{ linha.processo.pessoas|plural:"pessoa,pessoas" }}{% else %}<span class="ajuda">Ninguém</span>{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagina.has_other_pages %}
+  <nav class="paginacao" aria-label="Páginas de Processos">
+    {% if anterior %}<a href="{{ anterior }}" rel="prev">Anterior</a>{% endif %}
+    <span aria-current="page">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if seguinte %}<a href="{{ seguinte }}" rel="next">Próxima</a>{% endif %}
+  </nav>{% endif %}
+  {% else %}<p class="aviso" role="status">{% if busca %}Nenhum Processo em andamento com esse código ou título. Os encerrados e os cancelados não aparecem: os papéis deles já terminaram.{% else %}Nenhum Processo em andamento nesta unidade.{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

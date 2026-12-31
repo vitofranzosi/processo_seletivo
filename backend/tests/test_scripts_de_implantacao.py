@@ -144,20 +144,14 @@ def test_o_temporizador_tem_a_unidade_de_servico(temporizador):
     assert "Unit" not in dict(_diretivas(temporizador))
 
 
-def test_nenhuma_unidade_ignora_a_situacao_da_base_de_cep():
-    """FR-12470: com `ExecStartPost=-`, o systemd ignorava o código de saída, e a base ausente ou
-    vencida nunca acionava o alerta."""
-    chamadas = [
-        (unidade.name, valor)
-        for unidade in SERVICOS
-        for chave, valor in _diretivas(unidade)
-        if chave.startswith("Exec") and "situacao_dos_ceps" in valor
-    ]
-
-    assert chamadas, "nenhuma unidade confere a situação da base de CEP"
-    for nome, valor in chamadas:
-        assert not valor.startswith("-"), f"{nome} ignora o código de saída de situacao_dos_ceps"
-    assert "OnFailure" in dict(_diretivas(SYSTEMD / "ps-ceps.service"))
+def test_a_unidade_aposentada_sai_na_ativacao():
+    """245: ninguém precisa abrir o terminal para desligar o temporizador que o sistema tirou."""
+    texto = (SBIN / "ps-ativar").read_text(encoding="utf-8")
+    trecho = texto.split("for aposentada in ")[1].split("\n  done")[0]
+    for nome in trecho.split(";")[0].split():
+        assert not (SYSTEMD / nome).exists(), f"{nome} ainda está em uso"
+    assert 'systemctl disable --now "$aposentada"' in trecho
+    assert texto.index("for aposentada in") < texto.index("systemctl daemon-reload")
 
 
 def test_a_limpeza_e_um_comando_so():
@@ -445,6 +439,6 @@ def test_a_release_leva_o_manual_do_sistema_e_o_servidor_travado_no_lock():
     assert set(caminhos) == {"backend", "implantacao", "docs/visao-sistema"}
     assert all((RAIZ / caminho).is_dir() for caminho in caminhos)
     # O gunicorn vem do lock, com hash, e não de um `pip install` ao lado.
-    assert "uv sync --locked --extra producao" in texto
+    assert "uv sync --locked --extra producao --extra assistente" in texto
     assert "pip install" not in texto
     assert 'name = "gunicorn"' in (RAIZ / "backend" / "uv.lock").read_text(encoding="utf-8")

@@ -1,4 +1,4 @@
-"""O adaptador do Ollama, com `urlopen` substituído (071, T054, servico-de-inferencia.md §2).
+"""O adaptador do Ollama, com o transporte substituído (071, T054, servico-de-inferencia.md §2).
 
 O contexto, a saída e a amostragem vão explícitos; `truncate` e `shift` só depois da verificação; e
 o Ollama fora do ar é `INDISPONIVEL`, com um pedido só, ao endereço dele (US4, cenário 1).
@@ -7,7 +7,6 @@ o Ollama fora do ar é `INDISPONIVEL`, com um pedido só, ao endereço dele (US4
 import io
 import json
 import urllib.error
-import urllib.request
 
 import pytest
 
@@ -17,6 +16,7 @@ from processo_seletivo.duvidas.domain.estruturas_do_piloto import (
 )
 from processo_seletivo.duvidas.domain.mensagens import ESQUEMA_DA_SAIDA
 from processo_seletivo.duvidas.infrastructure import inferencia
+from processo_seletivo.ia.infrastructure import transporte
 
 ENDERECO = "http://l4.invalid:11434"
 MENSAGENS = [{"role": "system", "content": "i"}, {"role": "user", "content": "p"}]
@@ -58,7 +58,7 @@ def _resposta(**sobre):
 
 def _chamar(monkeypatch, resposta):
     servico = Servico(resposta)
-    monkeypatch.setattr(urllib.request, "urlopen", servico)
+    monkeypatch.setattr(transporte, "abrir", servico)
     try:
         devolucao = inferencia.conversar(
             MENSAGENS, ESQUEMA_DA_SAIDA, inferencia.parametros_configurados()
@@ -121,7 +121,7 @@ def test_o_limite_de_saida_volta_como_termino(monkeypatch, ollama):
 def test_fora_do_ar_e_indisponivel_e_nada_sai_para_outro_endereco(monkeypatch, ollama):
     with pytest.raises(inferencia.FalhaDoServico) as recusa:
         _chamar(monkeypatch, urllib.error.URLError(ConnectionRefusedError()))
-    pedidos = urllib.request.urlopen.pedidos
+    pedidos = transporte.abrir.pedidos
 
     assert recusa.value.codigo == INDISPONIVEL
     assert [pedido.full_url for pedido, _ in pedidos] == [f"{ENDERECO}/api/chat"]

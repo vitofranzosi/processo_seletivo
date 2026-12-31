@@ -242,8 +242,27 @@ def _descartar_anexos(edital):
             artefato.delete()
 
 
-def _copiar_anexos(edital, conteudo, mapa, *, actor, now):
+def _do_artefato_da_origem(anexo):
+    """Os bytes e os dados do anexo, lidos do artefato congelado da origem, no mesmo banco.
+
+    É de onde eles vêm nas três origens que moram nesta instalação. A quarta, o arquivo de Edital
+    exportado, entrega os que trouxe (255, D-008).
+    """
+    try:
+        original = ArtefatoAnexo.objects.get(pk=anexo["artifactId"])
+    except (ArtefatoAnexo.DoesNotExist, ValueError, TypeError, KeyError) as exc:
+        raise DomainError(
+            "origin_artifact_missing",
+            "O Edital de origem referencia um arquivo que não existe mais.",
+            409,
+        ) from exc
+    return bytes(original.bytes), original.content_type, original.nome_original
+
+
+def _copiar_anexos(edital, conteudo, mapa, *, actor, now, de_onde=_do_artefato_da_origem):
     """Artefato próprio, em rascunho, com os bytes do artefato congelado da origem.
+
+    `de_onde` recebe o anexo do conteúdo e devolve `(bytes, tipo, nome original)`.
 
     **Não pelos comandos de Anexo** (T-003): cada um abre transação própria, faz `compare_and_swap`
     e grava evento — `N` comandos seriam `N` saltos de revisão e `N` registros para **uma**
@@ -257,21 +276,13 @@ def _copiar_anexos(edital, conteudo, mapa, *, actor, now):
     Antes dos Documentos Exigidos, sempre: `attachmentId` é referência a objeto que precisa existir.
     """
     for anexo in conteudo.get("attachments") or []:
-        try:
-            original = ArtefatoAnexo.objects.get(pk=anexo["artifactId"])
-        except (ArtefatoAnexo.DoesNotExist, ValueError, TypeError) as exc:
-            raise DomainError(
-                "origin_artifact_missing",
-                "O Edital de origem referencia um arquivo que não existe mais.",
-                409,
-            ) from exc
-        bytes_do_anexo = bytes(original.bytes)
+        bytes_do_anexo, tipo, nome_original = de_onde(anexo)
         artefato = ArtefatoAnexo.objects.create(
             bytes=bytes_do_anexo,
-            content_type=original.content_type,
+            content_type=tipo,
             tamanho=len(bytes_do_anexo),
             document_hash=hashlib.sha256(bytes_do_anexo).hexdigest(),
-            nome_original=original.nome_original,
+            nome_original=nome_original,
             enviado_por=actor.subject,
             enviado_em=now,
         )
@@ -309,7 +320,9 @@ def copiar_versao(*, actor, edital, versao, expected_revision, correlation_id, a
     )
 
 
-def copiar_conteudo(*, actor, edital, conteudo, expected_revision, correlation_id, area, now):
+def copiar_conteudo(
+    *, actor, edital, conteudo, expected_revision, correlation_id, area, now, anexos_de=None
+):
     """O núcleo da cópia, sobre um conteúdo já elevado: tudo o que vem depois da leitura.
 
     **Partido de `copiar_versao` pela `201`** (research T-004), sem mudar o que ele faz. O modelo de
@@ -317,6 +330,9 @@ def copiar_conteudo(*, actor, edital, conteudo, expected_revision, correlation_i
     precisa ser deslocado pela data-âncora **entre** a elevação e a cópia, porque o deslocamento lê
     o Cronograma na forma vigente. Passar a `copiar_versao` um objeto com `.content` falso
     funcionaria, e esconderia a segunda fonte atrás de um disfarce de `VersaoConsolidada`.
+
+    `anexos_de` diz de onde vêm os bytes de cada anexo (255, D-008). Sem ele, do artefato da
+    origem neste banco, como sempre; o arquivo de Edital exportado passa os que trouxe.
 
     Devolve o mesmo `conteudo`, que os comandos usam para os itens a revisar.
     """
@@ -352,7 +368,9 @@ def copiar_conteudo(*, actor, edital, conteudo, expected_revision, correlation_i
         validade=validade,
     )
     mapa = mapa_de_identidades(conteudo)
-    _copiar_anexos(edital, conteudo, mapa, actor=actor, now=now)
+    _copiar_anexos(
+        edital, conteudo, mapa, actor=actor, now=now, de_onde=anexos_de or _do_artefato_da_origem
+    )
     conteudo_remapeado = converter_valores(remapear(conteudo, mapa))
     # Os grupos de prioridade (204, FR-10827), pela regra do comando deles e sem o comando, como o
     # teto e a validade acima: uma revisão e um registro para a operação inteira. Já remapeados.
@@ -396,7 +414,7 @@ def reaproveitar_edital(
     anexo criado sem o requisito que o usa é conteúdo órfão, e requisito sem o anexo é referência
     pendurada que só a publicação denuncia (FR-017).
     """
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         try:
             edital = (

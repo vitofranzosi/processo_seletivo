@@ -92,7 +92,7 @@ conferido** (`UX-060`). É o mesmo mecanismo de `assinatura_da_previa` da `017`.
 | 13 | `NOME_MAE` | `nome_da_mae` | `nome_da_mae` | vazia — ausência **declarada** |
 | 14 | `NOME_PAI` | `nome_do_pai` | `nome_do_pai` | idem |
 | 15 | `CIDADE_NATAL` | `cidade_natal` | `municipio_natal` | vazia |
-| 16 | `COD_NACIONALIDADE` | `nacionalidade` | Brasil → `BR` | **vazia e nominal** para outros países (`FR-453`) |
+| 16 | `COD_NACIONALIDADE` | `nacionalidade` | as duas brasileiras → `BR` | **vazia e nominal** para a estrangeira, com o país (`FR-453`, `242`) |
 | 17 | `RG` | `rg` | `rg` | vazia |
 | 18 | `EMISSOR` | `emissor` | `rg_orgao_emissor` | vazia |
 | 19 | `IDENTIDADE_DATA` | `identidade_data` | `rg_expedido_em` | vazia |
@@ -107,7 +107,7 @@ conferido** (`UX-060`). É o mesmo mecanismo de `assinatura_da_previa` da `017`.
 | 28 | `CIDADE` | `cidade` | `municipio` | vazia |
 | 29 | `ESTADO` | `estado` | `uf` | vazia |
 | 30 | `CELULAR` | `telefone` | sem pontuação | vazia |
-| 31 | `RENDA_PER_CAPITA_PNP` | `renda_da_familia` | `renda_familiar_faixa`, **sem conversão** | vazia; **aviso obrigatório** em toda geração (`FR-452`) |
+| 31 | `RENDA_PER_CAPITA_PNP` | `renda` | `renda_por_pessoa_faixa`; a soma da família, **sem conversão**, em quem enviou antes da `242` | vazia; **aviso obrigatório** quando há alguém com a medida antiga (`FR-452`, `242`) |
 | 32 | `NECESSIDADES_ESPECIAIS` | `necessidades_especiais` | `necessidade_especifica` | vazia |
 | 33 | `NOME_POLO` | `nome_polo` | `PerfilVaga.locality` | vazia |
 | 34 | `COD_POLO` | `vazio_externo` | — | **sempre vazia** (`D-001`) |

@@ -14,22 +14,32 @@ comando, sob trava (`inscricoes/application/cancelamento.py`). Esconder o botão
 cortesia; a recusa é do servidor.
 """
 
-from django.conf import settings
+from contextlib import nullcontext
+
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from processo_seletivo.apoio.application import tentativas
+from processo_seletivo.apoio.domain.nomes import CANCELAR_INSCRICAO
 from processo_seletivo.inscricoes.application import cancelamento as nucleo
 from processo_seletivo.inscricoes.application.mensagem import enviar_aviso_de_cancelamento
+from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.domain.autenticidade import (
     codigo_de_verificacao_do_cancelamento,
+)
+from processo_seletivo.inscricoes.domain.periodo import (
+    SUSPENSO,
+    periodo_de_inscricoes,
+    recebe_inscricoes,
 )
 from processo_seletivo.inscricoes.infrastructure import comprovante_pdf
 from processo_seletivo.inscricoes.models import CancelamentoDaInscricao, Inscricao
 from processo_seletivo.portal import identidade as identidade_do_candidato
 from processo_seletivo.portal import views
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada, resposta_privada
 from processo_seletivo.unidades.application import identificacao
@@ -91,7 +101,13 @@ def cancelar(request, inscricao_id):
     admitida = nucleo.admissao(registro, agora=agora, conteudo=versao.content)
     if not admitida.admitido:
         try:
-            nucleo.recusar(admitida)
+            # Só o `POST`: abrir a página fora do prazo não é tentar cancelar.
+            with (
+                tentativas.observar(CANCELAR_INSCRICAO, inscricao=registro)
+                if request.method == "POST"
+                else nullcontext()
+            ):
+                nucleo.recusar(admitida)
         except DomainError as exc:
             return _ao_recusado(request, registro, exc)
     if request.method == "POST":
@@ -107,6 +123,8 @@ def cancelar(request, inscricao_id):
             "inscricao": registro,
             **_resumo(request, registro, versao),
             "fim": admitida.fim,
+            # Suspensas as inscrições, cancelar é possível e inscrever-se de novo, não (194).
+            "suspensao": suspensao_aberta(registro.edital_id),
             "motivos": nucleo.Motivo.choices,
             **views._mensagens(request),
         },
@@ -164,23 +182,26 @@ def confirmar(request, inscricao_id):
     falha = ""
     if request.method == "POST":
         try:
-            desfecho = nucleo.cancelar(
-                identidade=identidade,
-                registro=conta,
-                inscricao=registro,
-                codigo=request.POST.get("codigo", ""),
-                ciente=request.POST.get("ciente") == "sim",
-                motivo=motivo,
-                # A mesma chave em toda tentativa desta inscrição: o duplo clique e a repetição
-                # depois de um código errado caem na mesma reserva (FR-9214).
-                idempotency_key=f"cancelamento-{registro.id}-{registro.revision}",
-                correlation_id=getattr(request, "correlation_id", ""),
-                ao_concluir=lambda cancelada: _avisar_por_email(request, cancelada),
-            )
+            with tentativas.observar(CANCELAR_INSCRICAO, inscricao=registro):
+                desfecho = nucleo.cancelar(
+                    identidade=identidade,
+                    registro=conta,
+                    inscricao=registro,
+                    codigo=request.POST.get("codigo", ""),
+                    ciente=request.POST.get("ciente") == "sim",
+                    motivo=motivo,
+                    # A mesma chave em toda tentativa desta inscrição: o duplo clique e a repetição
+                    # depois de um código errado caem na mesma reserva (FR-9214).
+                    idempotency_key=f"cancelamento-{registro.id}-{registro.revision}",
+                    correlation_id=getattr(request, "correlation_id", ""),
+                    ao_concluir=lambda cancelada: _avisar_por_email(request, cancelada),
+                )
         except DomainError as exc:
             if exc.status == 404:
                 raise
             return _ao_recusado(request, registro, exc)
+        if desfecho.recusa:
+            tentativas.recusada(CANCELAR_INSCRICAO, desfecho.recusa, inscricao=registro)
         if desfecho.cancelada:
             request.session.pop(chave_do_motivo, None)
             return redirect(reverse("portal:inscricao-cancelada", args=[registro.id]))
@@ -229,9 +250,12 @@ def _avisar_por_email(request, registro):
             "quando": comprovante_pdf.instante(cancelamento.cancelada_em),
             "prazo": comprovante_pdf.instante(periodo_fim) if periodo_fim else "",
             "endereco": request.build_absolute_uri(reverse("portal:inscricoes")),
-            "atendimento": getattr(settings, "PORTAL_ATENDIMENTO", ""),
+            # O canal do Edital cancelado (238, FR-14041): quem não cancelou reclama a quem conduz.
+            "atendimento": atendimento_do_edital.do_edital(registro.edital).canal(),
         },
         inscricao_id=registro.id,
+        pessoa=registro.identity_subject,
+        contato=atendimento_do_edital.contato_vigente(registro.edital_id).email,
     )
 
 
@@ -245,9 +269,8 @@ def cancelada(request, inscricao_id):
     if registro.status != Inscricao.Status.CANCELADA:
         return redirect(reverse("portal:inscricao", args=[registro.id]))
     agora = timezone.now()
-    from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
-    from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
-
+    suspensao = suspensao_aberta(registro.edital_id)
+    periodo = periodo_de_inscricoes(versao.content, agora, suspensao=suspensao)
     return render(
         request,
         "portal/inscricao_cancelada.html",
@@ -256,11 +279,12 @@ def cancelada(request, inscricao_id):
             **_resumo(request, registro, versao),
             "cancelamento": registro.cancelamento,
             "fim": nucleo.admissao(registro, agora=agora, conteudo=versao.content).fim,
+            "suspensas": periodo.estado == SUSPENSO,
             "recebe_inscricoes": recebe_inscricoes(
                 status=registro.edital.status,
                 conteudo=versao.content,
                 agora=agora,
-                suspensao=suspensao_aberta(registro.edital_id),
+                suspensao=suspensao,
             ),
             **views._mensagens(request),
         },
@@ -287,7 +311,7 @@ def dados_do_comprovante(request, registro):
                 )["nome"],
             ),
             ("Concorrência", views._modalidade_da_inscricao(aceita.content, registro)),
-            ("Candidato", registro.nome),
+            *views._nome_no_ato(registro, cancelamento.cancelada_em),
             ("Enviada em", comprovante_pdf.instante(registro.submitted_at)),
             ("Cancelada em", comprovante_pdf.instante(cancelamento.cancelada_em)),
             ("Motivo informado", dict(CancelamentoDaInscricao.Motivo.choices)[cancelamento.motivo]),

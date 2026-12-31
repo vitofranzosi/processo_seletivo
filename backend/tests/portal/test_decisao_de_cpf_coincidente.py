@@ -98,6 +98,13 @@ def test_acompanhamento_mostra_so_o_efeito_da_propria_inscricao(client, caso_de_
 
     assert resposta_da_primeira.status_code == 200
     assert "Esta inscrição foi substituída por um envio posterior" in corpo_da_primeira
+    # O topo não promete resultado a quem perdeu o efeito, e a lista não a marca como em curso.
+    assert "Inscrição sem efeito" in corpo_da_primeira
+    assert "O resultado será publicado conforme o Edital" not in corpo_da_primeira
+    assert "O resultado será publicado conforme o Edital" in corpo_da_segunda
+    lista = cliente_da_primeira.get(reverse("portal:inscricoes") + "?todas=1").content.decode()
+    assert "Inscrição sem efeito" in lista
+    assert "✓ Inscrição enviada" not in lista
     assert segunda.email not in corpo_da_primeira
     assert segunda.protocolo not in corpo_da_primeira
     assert "Documentos das duas identidades" not in corpo_da_primeira

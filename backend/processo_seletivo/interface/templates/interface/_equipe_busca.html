@@ -1,0 +1,25 @@
+{% load interface_extras %}{% comment %}
+A busca de pessoas dos painéis (250, FR-15303): três letras, dez resultados, nome e e-mail. O
+primeiro botão do formulário é o do Enter; com o htmx, a lista chega enquanto se digita.
+{% endcomment %}
+<div class="equipe-procura">
+  <label for="termo">{{ rotulo }}</label>
+  <span class="equipe-campo"><input id="termo" name="termo" type="search" autocomplete="off" value="{{ p.termo }}" placeholder="Nome ou e-mail"{% if focar %} autofocus{% endif %}
+    hx-post="{% url 'interface:comissao' processo.id %}" hx-trigger="input changed delay:300ms" hx-vals='{"passo": "procurar"}' hx-target="#achadas" hx-select="#achadas" hx-swap="outerHTML">
+  <button type="submit" class="acao" name="passo" value="procurar">Procurar</button></span>
+  <div id="achadas" aria-live="polite">
+    {% if p.curto %}<p class="ajuda">Escreva ao menos três letras.</p>
+    {% elif p.buscou %}
+    <ul class="equipe-achadas">
+      {% for pessoa in p.pessoas %}
+      <li>{% if pessoa.escolhida or pessoa.ja_integra and not aceita_da_equipe %}<span>{{ pessoa.nome }} <small>{{ pessoa.email }} · {% if pessoa.ja_integra %}já está na equipe{% else %}já escolhida{% endif %}</small></span>
+        {% else %}<button type="submit" class="equipe-achada" name="mais" value="{{ pessoa.valor }}">{{ pessoa.nome }} <small>{{ pessoa.email }}{% if pessoa.ja_integra %} · já está na equipe{% endif %}</small></button>{% endif %}</li>
+      {% empty %}
+      {% if p.livre %}<li><button type="submit" class="equipe-achada" name="mais" value="{{ p.termo }}">{{ p.termo }} <small>sem conta institucional, só para demonstração</small></button></li>
+      {% else %}<li><span>Ninguém com esse nome ou e-mail entrou no GPS ainda. A pessoa precisa entrar uma vez com a conta institucional, e depois aparece aqui.</span></li>{% endif %}
+      {% endfor %}
+    </ul>
+    {% if p.ha_mais %}<p class="ajuda">Há mais pessoas. Escreva mais letras para ver a que procura.</p>{% endif %}
+    {% endif %}
+  </div>
+</div>

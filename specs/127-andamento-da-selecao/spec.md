@@ -322,7 +322,10 @@ Cada caso é requisito, e tem teste (rastreabilidade).
   governada antes do corte é *Depois*; a ordem por pontuação antes das Etapas enumeradas é *Depois*.
 - **Operação bloqueada**: congelar hoje condenaria o sorteio, a cadeia de substituição foi consumida,
   a regra da Etapa é insuficiente, a forma de convocação não foi declarada — *Impedido*, com a frase
-  da tela do ato e quem resolve (quase sempre quem elabora Retificações).
+  da tela do ato e quem resolve (quase sempre quem elabora Retificações). *Revisão de 31/12/2026, por
+  decisão do usuário*: o congelamento que condenaria o sorteio é aceito pelo sistema (a FR-2659 da
+  `102`), e por isso a tela diz *Atenção*. *Impedido* fica para o que o sistema recusa. A situação não
+  muda: o ato continua fora das ações de quem conduz, com a razão e quem resolve.
 - **Concurso indisponível**: a falha de acesso à fonte não muda a situação (nada foi gravado); a
   semente continua *Pendente*.
 - **Ato obsoleto**: ordem, corte, apuração ou publicação que o sistema sabe estar para trás é
@@ -424,7 +427,9 @@ Cada caso é requisito, e tem teste (rastreabilidade).
 - **FR-4066**: A semente do marco MUST ser: *Depois* sem relação congelada; *Feito* com a ocorrência
   da vez observada; *Impedido* com a cadeia de substituição consumida; *Aguarda* se o instante
   declarado ainda não chegou, com a data; *Pendente* "observar a extração" nos demais casos — e a
-  falha de acesso à fonte MUST NOT mudar a situação.
+  falha de acesso à fonte MUST NOT mudar a situação. *Revista em 31/12/2026:* *Depois* também
+  enquanto houver, no mesmo marco ou em outro deste Edital com a mesma extração, relação que quem
+  conduz já pode congelar ou refazer. É a prioridade da FR-4910 da `142`, e só orientação: o comando e o botão continuam aceitando.
 - **FR-4067**: O sorteio de cada lista MUST ser: *Não se aplica* se a relação não se aplica;
   *Depois* sem relação congelada ou sem semente; *Impedido* se a extração é anterior ao congelamento;
   *Pendente* "realizar o sorteio" sem sorteio vigente; *Feito* ou *Obsoleto* com sorteio vigente.
@@ -512,6 +517,8 @@ Cada caso é requisito, e tem teste (rastreabilidade).
   apuração, da convocação, da comunicação e da conferência MUST dizer, pela mesma derivação, o
   próximo passo daquela lista (a primeira providência em aberto dela) e o que falta nas outras listas
   do mesmo marco.
+  *Revista em 31/12/2026:* a Etapa fora do marco, ainda que seja de quem praticou o ato, vem
+  depois do que alguém pratica no marco; o passo que só espera as outras listas é dito como espera.
 - **FR-4091**: Sem nada em aberto na lista, a mensagem MUST dizer isso, e MUST NOT inventar passo; o
   próximo passo de outro papel MUST nomear o papel, sem link.
 - **FR-4092**: As transições MUST NOT mudar o que a `126` decidiu sobre a sucessão nessas telas.
@@ -524,6 +531,9 @@ Cada caso é requisito, e tem teste (rastreabilidade).
   enviadas) e uma linha por Perfil, recolhida por padrão, com o nome, a forma ("por pontuação", "por
   sorteio") e um resumo em palavras.
 - **FR-4102**: O Perfil sem inscrição MUST ser uma linha só, *Não se aplica*, com a razão.
+  *Revisão de 31/12/2026*: vale também para as células por lista, que o Centro mostra. Encerradas as
+  inscrições, o que não foi feito não se aplica, e o que já se praticou continua dito como feito; enquanto
+  o período pode receber, o ato só não é a vez.
 - **FR-4103**: Aberta, a linha do Perfil MUST mostrar uma matriz com uma linha por lista e uma coluna
   por ponto da jornada, na sequência da `jornada()` da `094` (com o reposicionamento da D-011), sem
   colunas fixas: cada Etapa ocupa todas as listas do Perfil; o marco por sorteio abre a ordem em

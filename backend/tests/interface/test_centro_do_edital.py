@@ -10,7 +10,7 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.interface import conceitos as c
-from tests.fixtures.andamento import certame_s1
+from tests.fixtures.andamento import certame_p1, certame_s1
 from tests.fixtures.autoridades import registrar_unidade
 from tests.fixtures.edital import mudanca_de_vagas
 from tests.fixtures.publicacao import create_retification
@@ -50,11 +50,12 @@ def test_a_pagina_do_edital_publicado_e_o_centro_e_leva_a_pagina_anterior(client
     # FR-4720: três estados separados, cada um com rótulo.
     for rotulo in ("Situação administrativa", "Inscrições", "Seu papel aqui"):
         assert f"<dt>{rotulo}</dt>" in texto
-    assert "Você conduz a seleção." in texto
+    # Aqui `maria` preside: a condução é dela, e o Gestor pode intervir (196, Q-MA-1).
+    assert "Você acompanha a seleção e pode intervir na condução, que é da presidência." in texto
     # FR-4740: a administração depois da operação.
     administracao = texto.split('id="administracao"', 1)[1]
     for titulo in ("Documentos publicados", "Ações e consultas do Edital", "Quem atuou"):
-        assert f"<h3>{titulo}</h3>" in administracao
+        assert f">{titulo}</h3>" in administracao
     assert texto.index('id="agora-titulo"') < texto.index('id="administracao-titulo"')
 
     detalhe = client.get(anterior).content.decode()
@@ -62,10 +63,36 @@ def test_a_pagina_do_edital_publicado_e_o_centro_e_leva_a_pagina_anterior(client
     assert f'href="{reverse("interface:detalhe", args=[edital.id])}"' in detalhe
 
 
-def test_o_mapa_tem_oito_fases_e_uma_so_consultada(client, s1):
-    """FR-4708, FR-4731: a fase pedida que não existe cai na regra fixa."""
+def test_a_frase_do_papel_e_a_lista_de_outros_papeis_nao_se_contradizem(client, s1):
+    """196, Q-MA-1: quem lê "Você conduz" não lê o ato de quem conduz como de outro papel.
+
+    O Gestor lia as duas coisas na mesma página, porque a frase perguntava pela porta e a lista,
+    pela responsabilidade.
+    """
+    paginas = {}
+    for subject, papeis in (("carlos", ["gestor"]), ("maria", [])):
+        identificar(client, subject, papeis)
+        paginas[subject] = centro(client, s1["edital"]).content.decode()
+
+    assert "Você conduz a seleção." not in paginas["carlos"]
+    assert "<strong>Quem conduz a seleção:</strong>" in paginas["carlos"]
+    assert "Você conduz a seleção." in paginas["maria"]
+    assert "<strong>Quem conduz a seleção:</strong>" not in paginas["maria"]
+
+
+def test_sem_fase_escolhida_o_detalhe_nao_vem(client, s1):
+    """262, FR-16602: nem sem pedido, nem com o de uma fase que não existe."""
     identificar(client, "carlos", ["gestor"])
-    texto = centro(client, s1["edital"], fase="inexistente").content.decode()
+    for fase in (None, "inexistente"):
+        texto = centro(client, s1["edital"], fase=fase).content.decode()
+        assert 'id="detalhe-da-fase"' not in texto
+        assert "aria-current" not in mapa(texto) and "consultada" not in mapa(texto)
+
+
+def test_o_mapa_tem_oito_fases_e_uma_so_consultada(client, s1):
+    """FR-4708, FR-4731."""
+    identificar(client, "carlos", ["gestor"])
+    texto = centro(client, s1["edital"], fase="classificacao").content.decode()
 
     assert texto.count('<li class="cc-fase') == 8
     # FR-4748: o sinal do andamento sempre com a palavra.
@@ -172,7 +199,7 @@ def test_a_retificacao_em_homologacao_e_a_acao_de_quem_homologa(client, s1, api_
     [edital] = [f for f in composto.fases if f.chave == c.PUBLICACAO]
 
     assert composto.suas == [] and composto.tem_sua
-    assert "Nada em aberto" not in texto and "Nenhuma ação é sua agora" not in texto
+    assert "Nada em aberto" not in texto and "Nada depende de você" not in texto
     assert "Uma Retificação deste Edital aguarda você:</strong>" in texto
     assert f'href="{reverse("interface:retificacao-detalhe", args=[retificacao.id])}"' in texto
     cartao = mapa(texto).split('data-fase="publicacao"', 1)[1].split("</li>", 1)[0]
@@ -181,8 +208,9 @@ def test_a_retificacao_em_homologacao_e_a_acao_de_quem_homologa(client, s1, api_
     # As inscrições, desde 18/12: a relação de recebidas e a homologação devidas (196, FR-9815).
     assert composto.onde == "Há algo em aberto em Edital, inscrições e classificação."
     assert composto.onde_detalhe.startswith("1 ação é sua e ")
-    # A fase consultada por padrão é a do ato da pessoa.
-    assert resposta.context["fase"].chave == c.PUBLICACAO
+    # O atalho e o subtítulo contam a Retificação com as ações dela (262, UX-5101).
+    assert composto.quantas_suas == 1
+    assert ">Ir para a sua ação <" in texto and ">Sua ação</h3>" in texto
 
 
 def test_o_sorteio_s1_mostra_a_relacao_como_acao_de_quem_conduz(client, s1):
@@ -196,6 +224,31 @@ def test_o_sorteio_s1_mostra_a_relacao_como_acao_de_quem_conduz(client, s1):
     resposta = centro(client, s1["edital"])
     assert resposta.status_code == 200
     assert not resposta.context["centro"].suas
+
+
+def test_as_acoes_ficam_ao_lado_da_outra_coisa_e_os_documentos_a_vista(client, s1):
+    """262, FR-16600, FR-16606 e a FR-10016 da `198`: a grade é das ações e das outras operações."""
+    identificar(client, "maria", [])
+    texto = centro(client, s1["edital"]).content.decode()
+    grade = texto.split('class="cc-grade cc-grade-das-acoes', 1)[1].split('id="quem-faz-o-que"')[0]
+    assert grade.index('id="agora-titulo"') < grade.index('id="outra-coisa"')
+
+    # Um toque do topo, e fora de qualquer recolhido.
+    assert '<a href="#documentos-publicados">1 documento publicado</a>' in texto
+    antes = texto.split('id="documentos-publicados"', 1)[0]
+    assert antes.count("<details") == antes.count("</details>")
+    historico = texto.split('class="cartao cc-recolhido cc-historico"', 1)[1]
+    assert "<h3>Quem atuou</h3>" in historico and "<h3>Contato do Edital</h3>" in historico
+
+
+def test_quem_nao_tem_ato_le_que_nada_depende_dele_e_o_resto_sob_demanda(client, s1):
+    """262, FR-16605."""
+    identificar(client, "auditora", ["auditor"])
+    texto = centro(client, s1["edital"]).content.decode()
+    agora = texto.split('id="agora-titulo"', 1)[1].split("</section>", 1)[0]
+    assert "<strong>Nada depende de você neste Edital agora.</strong>" in agora
+    assert "<summary>Com outras pessoas · " in agora and "quem conduz a seleção" in agora
+    assert "cc-atalho" not in texto
 
 
 def test_as_fases_do_edital_tem_detalhe_proprio(client, s1):
@@ -222,3 +275,24 @@ def test_a_fase_por_lista_traz_o_roteiro_e_o_porque_recolhido(client, s1):
     assert '<ol class="cc-roteiro"' in detalhe
     assert "Congelar a relação" in detalhe and "no GPS: congelar a relação" not in detalhe
     assert detalhe.count("<summary>Entenda os passos desta fase</summary>") == 1
+
+
+def test_o_perfil_sem_inscricao_diz_o_mesmo_no_mapa_e_na_tabela(
+    client, gestor, api_client, manager_headers, process_payload, seletor_ligado
+):
+    """FR-4102 da `127`: nada a fazer, e nenhuma célula pede ato.
+
+    O mapa lia as providências, que já saíam do Perfil vazio, e a tabela lia as células, que
+    ficavam: "nada a fazer agora" ao lado de "ação: Classificar a lista" (auditoria de 31/12/2026).
+    """
+    vazio = certame_p1(
+        gestor, api_client, manager_headers, process_payload, quantos=0, distribuidas=0
+    )
+    identificar(client, "maria", [])
+    texto = centro(client, vazio["edital"], fase="classificacao").content.decode()
+
+    assert "Classificar a lista</" not in texto.split('id="listas-titulo"', 1)[1]
+    assert "acao-da-lista" not in texto
+    detalhe = texto.split('id="detalhe-da-fase"', 1)[1].split("</section>", 1)[0]
+    assert "há ação agora" not in detalhe
+    assert "Não se aplica" in detalhe

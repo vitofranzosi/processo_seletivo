@@ -25,7 +25,7 @@ CPF_DE_JOAO = "98765432100"
 def identidade_legada(cpf, subject=None):
     return CandidateIdentity.objects.create(
         subject=subject or novo_subject(),
-        nome="Alguém",
+        nome_civil="Alguém",
         cpf_normalizado=cpf,
         created_at=timezone.now(),
     )
@@ -37,7 +37,7 @@ def inscricao_de(selecao, identidade, email, perfil=PERFIL_DOCENTE):
         identity_subject=identidade.subject,
         edital_id=selecao.id,
         profile_id=perfil,
-        nome=identidade.nome,
+        nome_civil=identidade.nome,
         cpf=identidade.cpf_normalizado,
         cpf_normalizado=identidade.cpf_normalizado,
         email=email,

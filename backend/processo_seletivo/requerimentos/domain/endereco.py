@@ -1,7 +1,7 @@
 """A porta do endereço: dado um CEP, o que uma referência sabe dizer sobre ele.
 
-**O domínio não nomeia fornecedor** (`FR-389`). Quem implementa esta porta pode ser uma tabela
-carregada por comando, um arquivo, um serviço — e a decisão de hoje é a base local, com a razão
+**O domínio não nomeia fornecedor** (`FR-389`). Quem implementa esta porta pode ser uma tabela, um
+arquivo, um serviço — e a decisão de hoje é o arquivo que vem com o sistema (`245`), com a razão
 escrita na `D-009`: consultar serviço de terceiro em tempo real transmitiria continuamente o CEP de
 candidatos identificados para fora da instituição, e poria um certame em curso na dependência de
 disponibilidade alheia.

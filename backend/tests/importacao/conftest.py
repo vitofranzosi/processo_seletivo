@@ -36,6 +36,7 @@ def novo_edital(criador, *, numero=None, ano=2027):
             "firstEdital": {
                 "number": numero or marca,
                 "year": ano,
+                "contactEmail": "selecao@exemplo.test",
                 "title": "Edital para importar",
             },
         },

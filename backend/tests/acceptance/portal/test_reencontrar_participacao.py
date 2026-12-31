@@ -12,6 +12,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
+from processo_seletivo.identidade.application.associacao import associar_credencial
 from processo_seletivo.identidade.models import (
     CandidateEmail,
     CandidateIdentity,
@@ -39,7 +40,7 @@ def maria_da_009(selecao):
     """O que a implantação encontrou: identidade reconciliada, com a inscrição que ela já tinha."""
     identidade = CandidateIdentity.objects.create(
         subject=novo_subject(),
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf_normalizado=CPF_DE_MARIA,
         created_at=timezone.now(),
     )
@@ -48,7 +49,7 @@ def maria_da_009(selecao):
         identity_subject=identidade.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf="123.456.789-09",
         cpf_normalizado=CPF_DE_MARIA,
         email=ENDERECO,
@@ -124,13 +125,41 @@ def test_o_convite_some_depois_da_primeira_inscricao(client, canal, maria_da_009
         identity_subject=propria.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="",
+        nome_civil="",
         cpf="",
         cpf_normalizado="",
         email=ENDERECO,
         created_at=timezone.now(),
     )
 
+    area = client.get(reverse("portal:inscricoes")).content.decode()
+    assert "Vincular participação anterior" not in area
+    assert client.post(reverse("portal:acesso-retomar")).status_code == 404
+
+
+@pytest.fixture
+def maria_com_outra_principal(maria_da_009):
+    """A conta já tem dona e caixa: o endereço da inscrição antiga é um que saiu dela."""
+    associar_credencial(maria_da_009, "maria.atual@exemplo.test", "Maria.Atual@exemplo.test")
+    return maria_da_009
+
+
+def test_a_conta_com_email_provado_nao_se_alcanca_pelo_historico(
+    client, canal, maria_com_outra_principal
+):
+    """237, FR-13910: o convite é das contas sem login. Nas outras, abria a quem ficou com a caixa.
+
+    Até a `237` o endereço entrava na conta por aqui, com o CPF, e a principal era só avisada.
+    """
+    entrar(client, canal)
+    assert client.session["portal_identidade"] != str(maria_com_outra_principal.pk)
+    client.post(reverse("portal:acesso-reconciliar"), {"cpf": CPF_DE_MARIA})
+    assert client.session["portal_identidade"] != str(maria_com_outra_principal.pk)
+    assert maria_com_outra_principal.credenciais.get().principal
+
+
+def test_nem_pela_retomada(client, canal, maria_com_outra_principal):
+    entrar(client, canal)
     area = client.get(reverse("portal:inscricoes")).content.decode()
     assert "Vincular participação anterior" not in area
     assert client.post(reverse("portal:acesso-retomar")).status_code == 404

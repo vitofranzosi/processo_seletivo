@@ -275,6 +275,19 @@ TABELAS_APPEND_ONLY = (
     # A revisão do não atendimento (212): por que um registro que tirou a vaga de alguém deixou de
     # valer, ou por que ficou. Reescrevê-la mudaria quem decidiu isso.
     "convocacao_revisaodonaoatendimento",
+    # O que a comissão disse a quem teve a vaga confirmada (241): a pessoa agiu pelo que leu, e o
+    # texto daquele dia precisa continuar legível.
+    "convocacao_textodepoisdavaga",
+    # A suspensão na unidade e a reversão dela (249, FR-15209): quem a unidade barrou, quando e por
+    # quê, pela razão da suspensão institucional, acima.
+    "seguranca_suspensaonaunidade",
+    "seguranca_reversaodesuspensaonaunidade",
+    # O nome social, e desde quando vale (243): é por ele que se sabe com que nome cada documento
+    # saiu. Reescrevê-lo faria o comprovante que a pessoa guardou deixar de conferir.
+    "identidade_nomesocialregistrado",
+    # A configuração do serviço de IA (252, FR-15617): quem escolheu o modelo que respondeu aos
+    # candidatos, quando e por quê. A chave de API não está nela.
+    "ia_configuracaodoservico",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

@@ -47,7 +47,7 @@ def test_depois_do_corte_o_proximo_e_a_etapa_governada_e_nao_outro_corte(
     # Ninguém da comissão está alocado à Etapa governada neste cenário: desde a `196` (FR-9821,
     # linha 9), o ato dela é alocar, e não distribuir, que não teria a quem atribuir. O que o caso
     # prende continua: o próximo é a Etapa, e não outro corte.
-    assert "Alocar membros à Etapa" in proximo and "/alocacoes" in proximo, proximo
+    assert "Designar avaliadores" in proximo and "/equipe" in proximo, proximo
 
 
 def test_abrir_a_tela_nao_mostra_o_proximo(
@@ -110,7 +110,7 @@ def test_depois_da_apuracao_o_proximo_aparece_na_ocupacao(
     assert "Convocar" in proximo, proximo
 
 
-def test_depois_de_congelar_o_proximo_aparece_no_sorteio(
+def test_depois_de_congelar_o_proximo_do_sorteio_e_a_propria_tela(
     client, gestor, api_client, manager_headers, process_payload, seletor_ligado
 ):
     from tests.fixtures.sorteio import certame_de_sorteio
@@ -125,7 +125,10 @@ def test_depois_de_congelar_o_proximo_aparece_no_sorteio(
     corpo = client.get(
         reverse("interface:sorteio", args=[certame["edital"].id, certame["marco"]])
     ).content.decode()
-    assert PROXIMO in corpo
+    # A situação e a ação da vez, logo abaixo da mensagem, são o próximo passo (264).
+    assert PROXIMO not in corpo
+    assert corpo.index("Relação publicada e congelada") < corpo.index('class="situacao-do-sorteio"')
+    assert '<p class="retorno-ao-centro">' in corpo
 
 
 def test_sem_nada_em_aberto_a_lista_diz_isso():

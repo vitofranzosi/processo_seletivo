@@ -61,7 +61,7 @@ def atualizar_requerimento_de_matricula(
     irreversível. Repetir a mesma alteração escreve o mesmo valor, e quem a protege de gravação
     concorrente é o `compare_and_swap` de sempre.
     """
-    require_permission(actor, "edital:elaborar")
+    require_permission(actor, "edital:elaborar", edital_id=edital_id)
     momento, declaracao = requerimento_declarado(momento, declaracao)
     with command_context() as now:
         try:

@@ -1,0 +1,23 @@
+{% load interface_extras %}{% comment %}
+O aviso de pendência documental (134, FR-4603, FR-4605, UX-311), em "O que fazer agora" desde a `263`.
+**O botão grava no clique**, sem conferência no meio: por isso diz "agora", e as duas ressalvas — não é
+a convocação, não muda o prazo — ficam à vista ao lado dele, e não no recolhido.
+{% endcomment %}
+<li class="cc-providencia sua" id="avisar-pendencias">
+  <div class="cc-linha-de-acao">
+    <div class="cc-texto-da-acao">
+      <p class="cc-ato">{{ acao.titulo }}</p>
+      <p class="cc-onde-da-acao">O e-mail diz o que corrigir e o que falta enviar. Ele não é a convocação e não altera o prazo de ninguém.</p>
+    </div>
+    <form method="post" action="{% url 'interface:avisar-pendencias' edital.id marco_id %}">
+      {% csrf_token %}
+      <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+      <input type="hidden" name="chave" value="{{ chave_idempotencia }}-avisar-pendencias">
+      <button type="submit" class="{% if unica %}botao{% else %}acao{% endif %}">{{ acao.verbo }}</button>
+    </form>
+  </div>
+  <details class="cc-recolhido"><summary>Quem recebe e o que o e-mail diz</summary>
+    <p>O aviso vale para todas as pessoas com pendência nesta lista, no máximo um por pessoa, por chamada, por dia.{% for item in pendencias_a_avisar.exclusoes %}{% if forloop.first %} Ficam de fora:{% endif %} {{ item.motivo }}, {{ item.quantas }}{% if not forloop.last %};{% else %}.{% endif %}{% endfor %}</p>
+    <p>A mensagem diz quais documentos da convocação precisam de atenção e, à parte, o que a pessoa ainda não enviou. O motivo da pendência fica no portal.</p>
+  </details>
+</li>

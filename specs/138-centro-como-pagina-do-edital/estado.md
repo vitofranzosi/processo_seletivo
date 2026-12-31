@@ -1,0 +1,3 @@
+# Estado da 138
+
+**Especificada e implementada, mergeada em 10/11 (#451).** O incremento 3 do plano de produção do Centro de Controle (`doc/estudo-centro-de-controle-2026-11-09/08-plano-de-producao.md`), por decisão do usuário em 10/11 (validação com operadores dispensada; o Centro mora na rota do Edital; os textos deixam de ser provisórios): a página do Edital desenha o Centro sempre que há andamento, e o detalhe antes da publicação, no cancelado ou com a derivação indisponível; `/centro/` redireciona para ela; o "Ato registrado" e a conferência da `116` aparecem no Centro; sai a marca de validação; a página anterior fica por um ciclo em `editais/<id>/pagina-anterior/`, por um link só no bloco "Administração e histórico". Sem regra, permissão ou migration nova.

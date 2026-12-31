@@ -26,6 +26,7 @@ from processo_seletivo.avisos.domain import nomes as avisos
 from processo_seletivo.convocacao.domain import nomes, o_que_fazer, prazo
 from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.shared import correio
 
 logger = logging.getLogger("processo_seletivo.convocacao")
@@ -200,9 +201,9 @@ class _Contexto:
         self.edital, self.agora = edital, agora
         self.portal = endereco_do_portal
         self.fuso = ZoneInfo(settings.TIME_ZONE)
-        self.unidade = identificacao.da_unidade(edital.institution_scope)
         self.instituicao = identificacao.SIGLA_DA_INSTITUICAO
         self.conteudo = effective_version(edital_id=edital.id, at=agora).content or {}
+        self.unidade = atendimento_do_edital.do_edital(edital, conteudo=self.conteudo)
         self.oficial = self._oficial(referencia, publicacao)
         # Assina a carta quem assina a publicação que convoca; sem ela, a unidade (231, D-003).
         self.assina = (
@@ -489,7 +490,7 @@ def previa_dos_avisos(
     from processo_seletivo.unidades.application import identificacao
 
     conteudo, fuso = versao.content or {}, ZoneInfo(settings.TIME_ZONE)
-    unidade = identificacao.da_unidade(edital.institution_scope)
+    unidade = atendimento_do_edital.do_edital(edital)
     momento = momento_declarado(conteudo)
     requerimento = dominio.Requerimento(
         exigido=bool(momento), pedido_na_chamada=momento == do_requerimento.NA_CONVOCACAO

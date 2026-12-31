@@ -59,7 +59,7 @@ def test_a_inscricao_e_enviada_sem_o_documento_da_convocacao(
         identidade=MARIA,
         inscricao=inscricao,
         dados={
-            "nome": MARIA.nome,
+            "nome_civil": MARIA.nome,
             "cpf": MARIA.cpf,
             "email": MARIA.email,
             "modality_id": MODALIDADE_AC,

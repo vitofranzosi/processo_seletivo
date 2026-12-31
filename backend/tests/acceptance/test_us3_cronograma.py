@@ -36,7 +36,7 @@ def test_us3_keeps_schedules_independent(api_client, manager_headers, process_pa
     )
     api_client.post(
         f"/api/v1/admin/processos/{created.json()['id']}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo"},
+        {"number": "02", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "us3-second-edital"},
     )

@@ -12,7 +12,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_safe
 
-from processo_seletivo.captacao import acesso, leitura
+from processo_seletivo.captacao import acesso, leitura, televisoes
 from processo_seletivo.shared.estaticos import estatico
 
 SCRIPT = "captacao/central.js"
@@ -39,11 +39,16 @@ def central(request):
     exigir_ligada()
     if acesso.PARAMETRO in request.GET:
         # A chave sai do endereço antes de a página existir: numa televisão, ele fica à vista.
-        resumo = acesso.conferir_a_chave(request.GET[acesso.PARAMETRO])
+        televisao = acesso.conferir_a_chave(request.GET[acesso.PARAMETRO])
         resto = request.GET.copy()
         del resto[acesso.PARAMETRO]
         destino = request.path + (f"?{resto.urlencode()}" if resto else "")
-        return acesso.guardar(sem_guardar(redirect(destino)), resumo)
+        resposta = sem_guardar(redirect(destino))
+        if acesso.entra_pela_permissao(request):
+            # Quem criou o link e o experimenta no próprio navegador (234, EC-4). Guardado, o cookie
+            # deixaria a central aberta naquele computador depois que a sessão dele vencesse.
+            return resposta
+        return acesso.guardar(resposta, televisao)
     visitante = acesso.da_requisicao(request, timezone.now())
     if visitante is None:
         confirmacao = acesso.confirmacao_guardada(request)
@@ -51,9 +56,13 @@ def central(request):
             # Passaram os sete dias, ou o acesso terminou: a página do convite diz qual dos dois.
             return redirect("interface:central-de-captacao-convite", confirmacao.convite.pk)
         return acesso.recusar(request)
-    return sem_guardar(
+    resposta = sem_guardar(
         render(request, "captacao/central.html", {"versao": _versao(), "visitante": visitante})
     )
+    if visitante.televisao:
+        # O link vale até ser retirado, e o cookie, um ano: renovado, ele não vence na parede.
+        acesso.guardar(resposta, visitante.televisao)
+    return resposta
 
 
 @require_safe
@@ -64,12 +73,13 @@ def dados(request):
     if visitante is None:
         # JSON, e não a página de login: a tela se recarrega, e a página diz o que falta.
         return sem_guardar(JsonResponse({"erro": "sem_acesso"}, status=403))
+    if visitante.televisao:
+        televisoes.registrar_consulta(visitante.televisao, agora)
     pedidos, ilegiveis = leitura.editais_pedidos(request.GET.get("editais", ""))
-    da_televisao = request.GET.get("unidade", "").strip()[:100] if visitante.televisao else ""
     retrato = leitura.ler(
         agora=agora,
         pedidos=pedidos,
-        unidade=visitante.unidade or da_televisao,
+        unidade=visitante.unidade,
         editais=visitante.editais,
         encerradas=not visitante.televisao,
     )

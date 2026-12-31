@@ -92,7 +92,7 @@ def _conferencia(nome, situacao, descricao):
 
 def _conferir_relacao(relacao):
     participantes = [
-        (p.numero_publico, p.inscricao)
+        (p.numero_publico, p)
         for p in relacao.participantes.select_related("inscricao").order_by("numero_publico")
     ]
     recalculado = canonical_sha256(

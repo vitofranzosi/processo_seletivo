@@ -146,6 +146,44 @@ class OrientacaoDeAtendimento(models.Model):
         raise TypeError("OrientacaoDeAtendimento é append-only")
 
 
+class TextoDepoisDaVaga(models.Model):
+    """O que acontece depois da vaga confirmada, nas palavras da comissão (241, FR-14309).
+
+    **É do Perfil, e não da pessoa nem do ato**: alcança também quem teve a vaga confirmada antes de
+    ele ser escrito. Mudar é gravar outro, e o vigente é o último: o que a página dizia num dia
+    precisa ter resposta. **Texto vazio é a retirada.**
+    """
+
+    LIMITE = 2000
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    edital = models.ForeignKey(
+        Edital, on_delete=models.PROTECT, related_name="textos_depois_da_vaga"
+    )
+    perfil_id = models.UUIDField()
+    texto = models.TextField(blank=True, default="")
+    criado_por = models.CharField(max_length=255)
+    criado_em = models.DateTimeField()
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["edital", "perfil_id", "-criado_em"], name="ix_depois_da_vaga_vigente"
+            )
+        ]
+
+    def __str__(self):
+        return f"Depois da vaga — Perfil {self.perfil_id}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("TextoDepoisDaVaga é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("TextoDepoisDaVaga é append-only")
+
+
 class Convocacao(models.Model):
     """O ato que chama uma pessoa para a vaga que a `016` apurou como faltante (019, `FR-264`).
 

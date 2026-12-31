@@ -1,0 +1,18 @@
+{% load interface_extras %}<section id="painel-da-equipe" class="equipe-painel" aria-labelledby="painel-titulo">
+<h2 id="painel-titulo">Alterar a presidência</h2>
+<form method="post" action="{% url 'interface:comissao' processo.id %}">
+  {% csrf_token %}<input type="hidden" name="edital" value="{{ p.edital }}">
+  <input type="hidden" name="acao" value="presidencia"><input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+  {% if p.candidatas %}
+  <p class="equipe-colega"><label for="nova-presidencia">Quem passa a presidir</label>
+    <select id="nova-presidencia" name="membro_id" required><option value="">Escolha</option>{% for m in p.candidatas %}<option value="{{ m.id }}">{{ m.nome_inequivoco }}</option>{% endfor %}</select></p>
+  {% if p.atuais %}
+  <fieldset class="equipe-etapas"><legend>E {% for m in p.atuais %}{{ m.nome_inequivoco }}{% if not forloop.last %}, {% endif %}{% endfor %}</legend>
+    <label><input type="radio" name="atual" value="membro" checked> Continua como membro, com as Etapas que tem</label>
+    <label><input type="radio" name="atual" value="junto"> Continua presidindo também</label></fieldset>
+  {% endif %}
+  <p class="ajuda">Quem preside conduz a seleção deste Processo a partir da próxima ação. Ninguém sai da equipe.</p>
+  <p class="equipe-botoes"><button type="submit" class="botao">Alterar a presidência</button> <a class="acao" href="{{ p.volta }}">Cancelar</a></p>
+  {% else %}<p>Ninguém mais da equipe pode presidir agora. <a href="?painel=adicionar&amp;edital={{ p.edital }}#painel-da-equipe">Adicionar pessoas</a></p>{% endif %}
+</form>
+</section>

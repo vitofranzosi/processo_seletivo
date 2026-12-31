@@ -44,9 +44,23 @@ TELAS = (
 )
 #: Onde moram, desde a 216, os botões que a tela da convocação tinha.
 DO_ATENDIMENTO = (
+    # As partes de `convocacao.html` desde a 263, uma por formulário.
+    "_convocar_titulares.html",
+    "_convocacoes_pendentes.html",
+    "_aviso_de_pendencia_na_convocacao.html",
+    "_fila_da_convocacao.html",
+    "_regularizar_na_convocacao.html",
     "_quadro_do_atendimento.html",
     "_atos_da_convocacao.html",
     "nao_atendimento_conferir.html",
+    "confirmar_vagas.html",
+)
+#: Onde moram, desde a 264, os da tela do sorteio.
+DO_SORTEIO = (
+    "_formulario_da_relacao.html",
+    "_formulario_da_semente.html",
+    "_formulario_do_sorteio.html",
+    "_formulario_da_anulacao.html",
 )
 
 
@@ -120,37 +134,39 @@ def test_os_niveis_do_edital_tem_uma_fonte_so():
 # **A U2 trocou rótulos, e não desenhos** (22/12/2026, decisão do usuário em
 # `doc/decisao-um-nome-para-cada-ato-2026-12-22.md`): o ato tem o nome do Centro, lido de
 # `conceitos.CONCEITOS` por `{% nome_do_ato %}`, e a mensagem de convocação, o nome do canal.
+#: O desenho dos formulários do sorteio (264): o da ação só no lugar da vez.
+_CONFORME_A_VEZ = "{% if principal %}botao{% else %}acao{% endif %}"
+
 BOTOES = {
     "ordenacao.html": [("botao", "Conferir antes de classificar")],
     "ordenacao_confirmar.html": [("botao", '{% nome_do_ato "ordem" %}')],
     "ato_ordenacao.html": [],
-    # A `142` mudou a tela do sorteio de propósito: os rótulos dizem a tarefa ("Fixar os N
-    # participantes desta lista", e o nome no GPS ao lado), e observar perde peso enquanto há
-    # lista a fixar (D-004 dela). O desenho de nenhum ato que não se desfaz subiu.
-    "sorteio.html": [
-        ("acao", "Publicar relação nova, sucedendo a atual"),
+    # Desde a `264` os botões do sorteio moram nos formulários que a tela inclui, no lugar da ação
+    # da vez ou no cartão da lista: um modelo só, com o peso conforme o lugar.
+    "sorteio.html": [],
+    "_formulario_da_relacao.html": [
+        (_CONFORME_A_VEZ, "Publicar relação nova, sucedendo a atual"),
         (
-            "botao",
+            _CONFORME_A_VEZ,
             '{% nome_do_ato "relacao" %} desta lista, com {{ recorte.projetados }} '
             "participante{{ recorte.projetados|pluralize }}",
         ),
+    ],
+    "_formulario_da_semente.html": [
         (
-            "botao{% if fixar_por_fazer %} secundario{% endif %}",
+            _CONFORME_A_VEZ,
             '{% nome_do_ato "semente" %}: extração {{ proxima_referencia }} na fonte',
         ),
-        ("botao perigoso", "Anular e constituir o sucessor"),
-        (
-            "botao{% if fixar_e_a_vez %} secundario{% endif %}",
-            "Realizar o sorteio desta lista",
-        ),
     ],
+    "_formulario_do_sorteio.html": [(_CONFORME_A_VEZ, "Realizar o sorteio desta lista")],
+    "_formulario_da_anulacao.html": [("botao perigoso", "Anular e constituir o sucessor")],
     # Os dois abrem a conferência (152, FR-5825, FR-5829, UX-531): até a 152 gravavam no clique.
     "corte.html": [("botao", "Conferir antes de definir"), ("botao", "Conferir a faixa seguinte")],
     "corte_historico.html": [],
     "ocupacao.html": [
         ("botao", '{% nome_do_ato "apuracao" %} desta lista'),
         ("botao", '{% nome_do_ato "apuracao" %} de novo'),
-        ("botao", "Pedir a faixa seguinte com este déficit"),
+        ("botao", "Solicitar a próxima faixa de classificação com este déficit"),
         # A vaga acrescida e o desfazimento dela (097). `botao`, e não `botao perigoso`: os dois
         # abrem uma conferência, e o acréscimo se desfaz por outro ato.
         ("botao", "Conferir o desfazimento"),
@@ -161,7 +177,9 @@ BOTOES = {
     # convocar; acompanhar e conferir; fila, suplentes e regularização —, e nenhum botão mudou de
     # rótulo nem de desenho. As comunicações a emitir vieram para "Convocar", logo depois dos
     # titulares; a chamada individual e a regularização foram para depois das chamadas.
-    "convocacao.html": [
+    # Desde a `263` a página só ordena as partes, e cada formulário mora no parcial dele.
+    "convocacao.html": [],
+    "_convocar_titulares.html": [
         # O gesto dos titulares abre a conferência, e o rótulo o diz (140, FR-4816): no C10 da
         # `134`, "Convocar as 3" praticou e enviou três mensagens num clique.
         (
@@ -169,25 +187,31 @@ BOTOES = {
             "Conferir antes de convocar "
             '{{ titulares.pessoas|length|plural:"a,as" }} {{ titulares.pessoas|length }}',
         ),
+    ],
+    # Os dois agem no clique, sem conferência: desde a `263`, o rótulo diz "agora" (UX-5202).
+    "_convocacoes_pendentes.html": [
         # **Convocar e publicar num gesto só** (159, FR-6801, FR-6803): o registro da publicação
         # externa e o reenvio também publicam, e o rótulo o diz.
         (
             "botao",
-            'Registrar a publicação {{ pendentes.linhas|length|plural:"da,das" }} '
+            'Registrar agora a publicação {{ pendentes.linhas|length|plural:"da,das" }} '
             "{{ pendentes.linhas|length }} e divulgar no GPS",
         ),
         (
             "botao",
-            "Enviar {{ pendentes.linhas|length }} "
+            "Enviar agora {{ pendentes.linhas|length }} "
             '{{ pendentes.linhas|length|plural:"mensagem de convocação,mensagens de convocação" }} '
             "e publicar a relação",
         ),
-        # O aviso de pendência documental (134, FR-4603): grava avisos, e não muda a convocação.
-        ("botao", "Avisar as pessoas com pendência nesta chamada"),
-        # A chamada individual e a para regularizar abrem a conferência (152, FR-5822, UX-530).
-        ("botao", "Conferir antes de convocar"),
-        ("botao", "Conferir antes de convocar"),
     ],
+    # O aviso de pendência documental (134, FR-4603): grava avisos, e não muda a convocação. Cheio
+    # só quando é a única ação (263, FR-16704); o verbo vem de `agora_na_convocacao`.
+    "_aviso_de_pendencia_na_convocacao.html": [
+        ("{% if unica %}botao{% else %}acao{% endif %}", "{{ acao.verbo }}"),
+    ],
+    # A chamada individual e a para regularizar abrem a conferência (152, FR-5822, UX-530).
+    "_fila_da_convocacao.html": [("botao", "Conferir antes de convocar")],
+    "_regularizar_na_convocacao.html": [("botao", "Conferir antes de convocar")],
     # O quadro do atendimento (216): a tela só filtra. O registro do não atendimento em lote saiu
     # dela, e mora na conferência.
     "_quadro_do_atendimento.html": [("acao", "Filtrar")],
@@ -211,12 +235,17 @@ BOTOES = {
             'Registrar o não atendimento {{ pessoas|length|plural:"da,das" }} {{ pessoas|length }}',
         ),
     ],
+    # Confirma a vaga, e por isso não é o botão de perigo (251).
+    "confirmar_vagas.html": [
+        ("acao", "Atualizar o texto"),
+        ("botao", "Confirmar as vagas marcadas"),
+    ],
     "convocacao_historico.html": [],
     "matriculas.html": [("botao", "Ver o que sairá vazio"), ("botao", "Baixar o arquivo")],
 }
 
 
-@pytest.mark.parametrize("tela", TELAS + DO_ATENDIMENTO)
+@pytest.mark.parametrize("tela", TELAS + DO_ATENDIMENTO + DO_SORTEIO)
 def test_nenhum_botao_muda_de_rotulo_desenho_ou_lugar(tela):
     """`FR-1886`, D-004: os botões de envio, na ordem em que aparecem, com o desenho de antes."""
     fonte = (GESTAO / tela).read_text()
@@ -241,7 +270,7 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     commit ainda reprova aqui."""
     desenhos = Counter(
         classe
-        for tela in TELAS + DO_ATENDIMENTO
+        for tela in TELAS + DO_ATENDIMENTO + DO_SORTEIO
         for classe in re.findall(
             r'<button type="submit" class="([^"]+)"', (GESTAO / tela).read_text()
         )
@@ -251,16 +280,18 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     # é o indeferimento pelas pendências de documento (115): o mesmo desenho do desfecho, que ele é.
     # O 24º é o aviso de pendência documental (134): não desfaz nada porque não muda ato nenhum — o
     # prazo, a lista e o desfecho ficam como estão —, e o despacho manda no máximo um por dia.
-    # Os desenhos de observar a semente e de sortear, na `142`: o mesmo `botao`, que passa a
-    # secundário enquanto fixar é a tarefa de agora — perdem peso, e não ganham.
+    # Os quatro do sorteio (264) são `botao` só no lugar da ação da vez, e `acao` no cartão da
+    # lista: perdem peso, e não ganham.
     # A `216` tirou da tela o botão que abria a conferência do lote (é link) e deu ao registro do
     # lote o desenho de perigo, que ele não tinha; "Filtrar" e "Atualizar o texto" não são ato.
     # A `225` (FR-12766) deixou o vermelho só para o que retira, cancela ou encerra: classificar,
     # que faz o certame avançar, passou ao desenho comum.
+    # O da `251` confirma vagas em lote: o mesmo desenho do aceite de um só, que ele é.
     assert desenhos == {
-        "botao": 22,
-        "botao{% if fixar_por_fazer %} secundario{% endif %}": 1,
-        "botao{% if fixar_e_a_vez %} secundario{% endif %}": 1,
+        # O aviso de pendência deixou o desenho fixo na `263`: secundário ao lado de outra ação.
+        "botao": 21,
+        "{% if unica %}botao{% else %}acao{% endif %}": 1,
+        _CONFORME_A_VEZ: 4,
         "botao perigoso": 2,
         "acao": 4,
     }

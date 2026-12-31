@@ -7,6 +7,7 @@ provar as regras nesses casos — como a `127` prova as sete situações.
 """
 
 import re
+from dataclasses import replace
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
@@ -276,8 +277,8 @@ def test_duas_acoes_independentes_nao_tem_destaque():
     centro = compor(dados)
 
     assert centro.destaque is None
-    assert centro.sem_destaque == c.SEM_DESTAQUE.format(n=2)
-    assert "o GPS não escolhe a ordem entre elas" in centro.sem_destaque
+    assert centro.sem_destaque == c.SEM_DESTAQUE
+    assert "em qualquer ordem" in centro.sem_destaque
 
 
 def test_sem_acao_sua_nao_ha_destaque_nem_frase():
@@ -388,7 +389,7 @@ def test_a_retificacao_que_aguarda_a_pessoa_e_algo_em_aberto_e_dela():
     assert centro.onde_detalhe == "1 ação é sua."
     # Não se destaca a si mesma: tem a linha da `104`, e nenhuma frase de "o GPS não escolhe".
     assert centro.destaque is None and centro.sem_destaque == ""
-    assert cc.fase_consultada(centro).chave == c.PUBLICACAO
+    assert centro.quantas_suas == 1, "conta no subtítulo e no atalho (262)"
 
 
 def test_a_retificacao_de_outro_papel_nao_e_sua_nem_parada():
@@ -413,11 +414,12 @@ def test_com_retificacao_sua_a_unica_providencia_nao_e_a_unica_acao():
     dados = sorteio_antes_do_congelamento()
     centro = compor(dados, em_curso=[RETIFICACAO_SUA])
     assert centro.destaque is None
-    assert centro.sem_destaque == c.SEM_DESTAQUE.format(n=3)
+    assert centro.sem_destaque == c.SEM_DESTAQUE and centro.quantas_suas == 3
 
     dados.providencias = dados.providencias[:1]
     centro = compor(dados, em_curso=[RETIFICACAO_SUA])
-    assert centro.destaque is None and centro.sem_destaque == c.SEM_DESTAQUE.format(n=2)
+    assert centro.destaque is None and centro.sem_destaque == c.SEM_DESTAQUE
+    assert centro.quantas_suas == 2
 
 
 def test_o_rotulo_curto_e_o_do_nivel_1_e_nunca_none():
@@ -478,7 +480,7 @@ def test_o_ato_da_vaga_sem_ocupante_mantem_o_proprio_nome_e_a_propria_frase(ato)
     [
         ("Registrar a renúncia à vaga", "Registrar a renúncia à vaga"),
         ("Registrar 3 renúncias à vaga", "Registrar a renúncia à vaga"),
-        ("Registrar o desfecho de 2 convocações prontas", "Registrar o desfecho"),
+        ("Confirmar 2 vagas", "Confirmar vagas"),
         ("Decidir 1 convocação vencida", "Registrar o desfecho"),
         ("Decidir, uma a uma, 4 convocações vencidas", "Registrar o desfecho"),
         (
@@ -502,7 +504,7 @@ def test_decidir_recursos_nao_se_explica_como_desfecho_de_convocacao(ato):
     assert c.conceito_da_providencia(a.RECURSO, ato) is c.CONCEITOS[a.RECURSO]
 
 
-@pytest.mark.parametrize("ato", ["Convocar 3 titulares", "Chamar a próxima da fila"])
+@pytest.mark.parametrize("ato", ["Convocar 3 titulares", "Convocar a próxima pessoa da fila"])
 def test_o_ato_que_chama_continua_com_o_conceito_da_convocacao(ato):
     assert c.conceito_da_providencia(a.CONVOCACAO, ato) is c.CONCEITOS[a.CONVOCACAO]
 
@@ -523,7 +525,6 @@ def test_o_ato_em_jargao_se_traduz_num_lugar_so():
     simples = c.CONCEITOS[a.ORDEM]["simples"]
     [item] = centro.itens
     assert (item.titulo, item.no_gps) == (simples, "Emitir a ordem")
-    assert {titulo for _, _, titulo in centro.perfis[0].listas[0].atos} == {simples}
     [classificacao] = [f for f in centro.fases if f.chave == c.CLASSIFICACAO]
     assert classificacao.perfis[0].listas[0].celulas[0].ato == simples
 
@@ -608,6 +609,31 @@ def test_nada_em_aberto_diz_o_que_esta_em_curso():
     ("campos", "esperado"),
     [
         ({"conduz": True, "consulta": True}, "Você conduz a seleção."),
+        # O Gestor onde há presidência ativa (196, Q-MA-1): a condução é dela, e ele pode intervir.
+        (
+            {"conduz": True, "consulta": True, "responde_pela_conducao": False},
+            "Você acompanha a seleção e pode intervir na condução, que é da presidência.",
+        ),
+        (
+            {
+                "conduz": True,
+                "consulta": True,
+                "responde_pela_conducao": False,
+                "publica": True,
+                "julga": True,
+            },
+            "Você acompanha a seleção, publica resultados, julga recursos e pode intervir na "
+            "condução, que é da presidência.",
+        ),
+        (
+            {
+                "conduz": True,
+                "consulta": True,
+                "responde_pela_conducao": False,
+                "ativo": False,
+            },
+            "Você acompanha a seleção — mas o Processo está encerrado, e nenhum ato é seu.",
+        ),
         ({"consulta": True, "publica": True}, "Você acompanha a seleção e publica resultados."),
         ({}, "Você acompanha este Edital sem ato a praticar nele."),
         (
@@ -626,42 +652,252 @@ def test_o_papel_em_palavras(campos, esperado):
 # ---------------------------------------------------------------------------------------------
 
 
-def test_a_fase_consultada_e_a_pedida_ou_a_do_destaque():
+def test_so_ha_fase_consultada_quando_a_pessoa_escolhe_uma():
+    """262, FR-16602: sem escolha, o detalhe repetia as ações do cartão ao lado."""
     centro = compor(sorteio_antes_do_congelamento())
     assert cc.fase_consultada(centro, "vagas").chave == c.VAGAS
-    assert cc.fase_consultada(centro, "inexistente").chave == c.CLASSIFICACAO
-    assert cc.fase_consultada(centro).chave == c.CLASSIFICACAO
+    assert cc.fase_consultada(centro, "inexistente") is None
+    assert cc.fase_consultada(centro) is None
 
 
-def test_sem_destaque_a_fase_e_a_da_primeira_acao_listada():
-    """225, FR-12760: a coluna da direita fala da ação que a da esquerda lista primeiro.
-
-    A regra anterior punha a paralela por último, e abria uma fase que não era a da primeira ação.
-    """
-    dados = sorteio_antes_do_congelamento()
-    dados.providencias = [dados.providencias[1], prov(a.CONFERIR, chave=("cf",))]
-    centro = compor(dados)
-    assert centro.destaque is None
-    assert cc.fase_consultada(centro).chave == centro.demais_suas[0].fase_chave == c.AVALIACAO
+# ---------------------------------------------------------------------------------------------
+# As ações da pessoa (262, FR-16600, FR-16601)
+# ---------------------------------------------------------------------------------------------
 
 
-def test_a_primeira_acao_listada_vence_a_ordem_das_fases():
-    """O C11: a lista começa pela Convocação, e a Classificação, antes no mapa, também age."""
-    dados = sorteio_antes_do_congelamento()
-    centro = compor(dados)
-    centro.destaque = None
-    por_chave = {fase.chave: fase for fase in centro.fases}
-    centro.itens = [
-        cc._item(prov(natureza, chave=(natureza,)), set(), por_chave)
-        for natureza in (a.CONVOCACAO, a.ORDEM)
+def _itens(*providencias):
+    """Os itens do Centro para estas providências, na ordem dada."""
+    dados = andamento([perfil([ponto(a.ORDEM, "Ordem", "g", a.FEITO, marco=MARCO_NOTAS)])], [])
+    por_chave = {fase.chave: fase for fase in compor(dados).fases}
+    return [cc._item(prov_, set(), por_chave) for prov_ in providencias]
+
+
+def _designar(onde, *, url="/equipe/", ate=None, nota="0 de 1 consolidadas"):
+    base = prov(a.ALOCAR, chave=(a.ALOCAR, onde), ato="Designar avaliadores", ate=ate)
+    return replace(base, onde=onde, lugar=onde, url=url, nota=nota)
+
+
+def test_o_mesmo_ato_para_a_mesma_tela_e_uma_linha_que_diz_quantas_sao():
+    itens = _itens(_designar("Prova objetiva"), _designar("Análise de títulos"))
+    [(fase, [linha])] = cc.acoes_por_fase(itens)
+    assert (fase, linha.quantas, linha.verbo) == (c.NOMES[c.AVALIACAO], 2, "Designar")
+    assert linha.onde == "Prova objetiva e Análise de títulos · 0 de 1 consolidadas"
+
+
+def test_prazo_ou_destino_diferente_nao_se_junta():
+    """FR-16601: juntar esconderia um prazo, ou levaria à tela errada."""
+    ate = datetime(2027, 1, 7, 23, 59, tzinfo=UTC)
+    for outra in (_designar("Títulos", ate=ate), _designar("Títulos", url="/outra/")):
+        [(_, linhas)] = cc.acoes_por_fase(_itens(_designar("Prova"), outra))
+        assert [linha.quantas for linha in linhas] == [1, 1]
+
+
+def test_a_nota_que_difere_fica_com_o_lugar_dela():
+    itens = _itens(_designar("Prova", nota="3 de 4"), _designar("Títulos", nota="0 de 4"))
+    [(_, [linha])] = cc.acoes_por_fase(itens)
+    assert linha.onde == "Prova (3 de 4) e Títulos (0 de 4)"
+
+
+def test_o_ato_que_se_repete_em_muitas_telas_e_uma_linha_com_os_lugares():
+    """SC-9602: num Edital de 24 vagas, "Classificar a lista" ocupava dezoito linhas iguais."""
+    poucas = _itens(*(_designar(f"V{i}", url=f"/{i}/") for i in range(cc.MUITOS)))
+    [(_, linhas)] = cc.acoes_por_fase(poucas)
+    assert [type(linha) for linha in linhas] == [cc.AcaoDaPessoa] * cc.MUITOS
+
+    muitas = _itens(*(_designar(f"V{i}", url=f"/{i}/") for i in range(cc.MUITOS + 1)))
+    [(_, [junta])] = cc.acoes_por_fase(muitas)
+    assert isinstance(junta, cc.MesmoAto) and junta.quantas == cc.MUITOS + 1
+    assert [linha.primeira.p.url for linha in junta.linhas] == [f"/{i}/" for i in range(4)]
+
+
+def test_fazer_e_refazer_nao_se_juntam_ainda_que_tenham_o_mesmo_nome():
+    """O corte e a geração sucessora dele são "Definir até onde se chama": o termo os separa."""
+    atos = ["Emitir o corte"] * 4 + ["Emitir a geração sucessora do corte"] * 4
+    itens = _itens(
+        *(replace(prov(a.CORTE, chave=(i,), ato=ato), url=f"/{i}/") for i, ato in enumerate(atos))
+    )
+    assert len({item.titulo for item in itens}) == 1, "o nome é o mesmo"
+    [(_, linhas)] = cc.acoes_por_fase(itens)
+    assert [(linha.quantas, linha.primeira.no_gps) for linha in linhas] == [
+        (4, "Emitir o corte"),
+        (4, "Emitir a geração sucessora do corte"),
     ]
-    assert cc.fase_consultada(centro).chave == c.CONVOCACAO
 
 
-def test_sem_providencia_a_consultada_e_a_primeira_em_curso():
-    pontos = [ponto(a.ORDEM, "Ordem", "g", [a.FEITO, a.DEPOIS], marco=MARCO_NOTAS)]
-    centro = compor(andamento([perfil(pontos)], []))
-    assert cc.fase_consultada(centro).chave == c.CLASSIFICACAO
+def test_a_nota_de_um_lugar_sai_uma_vez_por_fase_e_nunca_pela_metade():
+    outra = replace(_designar("Prova"), ato="Consolidar 1 inscrição pronta", url="/mesa/")
+    [(_, [primeira, segunda])] = cc.acoes_por_fase(_itens(_designar("Prova"), outra))
+    assert primeira.onde == "Prova · 0 de 1 consolidadas" and segunda.onde == "Prova"
+
+    juntas = _itens(outra, _designar("Prova"), _designar("Títulos", nota="3 de 4"))
+    [(_, [_, duas])] = cc.acoes_por_fase(juntas)
+    assert duas.onde == "Prova (0 de 1 consolidadas) e Títulos (3 de 4)"
+
+
+def test_as_linhas_somam_o_numero_do_topo_e_do_mapa():
+    """FR-16600: juntar linhas não muda a conta, que é a mesma nos três lugares."""
+    itens = _itens(
+        *(_designar(f"V{i}", url=f"/{i}/") for i in range(6)),
+        _designar("Prova"),
+        _designar("Títulos"),
+        prov(a.CONFERIR, chave=("cf",)),
+    )
+    assert sum(ln.quantas for _, linhas in cc.acoes_por_fase(itens) for ln in linhas) == len(itens)
+
+
+def test_cada_explicacao_aparece_uma_vez_com_os_atos_dela():
+    """O mesmo texto vinha uma vez por ação: cinco vezes no C18 (auditoria de 31/12/2026)."""
+    itens = _itens(_designar("Prova"), _designar("Títulos"), prov(a.CONFERIR, chave=("cf",)))
+    explicadas = cc.explicacoes(itens)
+    assert [titulos for titulos, _ in explicadas] == [["Designar avaliadores"], [itens[2].titulo]]
+
+
+# ---------------------------------------------------------------------------------------------
+# A próxima data (262, FR-16604)
+# ---------------------------------------------------------------------------------------------
+
+
+def _espera(origem, dia, ato="Publicar o resultado definitivo"):
+    base = prov(
+        a.RESULTADO,
+        situacao=a.AGUARDA,
+        sua=False,
+        chave=(origem, dia),
+        ato=ato,
+        ate=datetime(2027, 1, dia, 2, 59, tzinfo=UTC),
+    )
+    return replace(base, origem=origem)
+
+
+def _com_esperas(*esperas):
+    pontos = [ponto(a.RESULTADO, "Resultado", "g", a.AGUARDA, marco=MARCO_NOTAS)]
+    return compor(andamento([perfil(pontos)], list(esperas)))
+
+
+def test_a_proxima_data_diz_o_acontecimento_e_nunca_o_ato_que_espera():
+    """O fim do prazo de recurso não é a publicação do definitivo: ela ainda depende dos recursos e
+    de alguém publicar. O protótipo dizia "05/01/2027, para publicar o resultado definitivo"."""
+    centro = _com_esperas(_espera(a.ORIGEM_PRAZO_RECURSAL, 6))
+    quando, acontecimento = centro.proxima_data
+    assert (quando, acontecimento) == ("05/01/2027 às 23:59", "fim do prazo de recurso")
+    assert "ublicar" not in acontecimento
+
+
+def test_a_proxima_data_e_a_mais_cedo_das_esperas():
+    centro = _com_esperas(
+        _espera(a.ORIGEM_PRAZO_DO_CANDIDATO, 30),
+        _espera(a.ORIGEM_EXTRACAO, 9, ato="Observar a extração"),
+        _espera(a.ORIGEM_PRAZO_RECURSAL, 20),
+    )
+    assert centro.proxima_data == ("08/01/2027 às 23:59", "extração declarada para o sorteio")
+
+
+def test_o_impedimento_com_prazo_tambem_e_a_proxima_data():
+    impedida = replace(_espera(a.ORIGEM_IMPEDIMENTO_DA_VAGA, 6), situacao=a.IMPEDIDO)
+    centro = _com_esperas(_espera(a.ORIGEM_PRAZO_RECURSAL, 11), impedida)
+    assert centro.proxima_data == ("05/01/2027 às 23:59", "fim do prazo que segura a vaga")
+
+
+def test_quem_resolve_o_impedimento_nao_le_que_nada_depende_dele():
+    """No C21, quem elabora Retificações tem no Centro o único caminho até a extração a corrigir."""
+    impedida = replace(_espera(a.ORIGEM_EXTRACAO, 6), situacao=a.IMPEDIDO, ate=None)
+    assert _com_esperas(impedida).a_resolver == []
+    centro = _com_esperas(replace(impedida, pode_resolver=True))
+    assert len(centro.a_resolver) == 1 and not centro.tem_sua
+    assert centro.o_que_resolver == "Um impedimento deste Edital depende de você."
+
+
+def test_o_que_o_sistema_aceita_pede_atencao_e_nao_e_dito_impedimento():
+    """A linha dizia "Atenção", e a frase acima dela, "impedimento" (revisão do #833)."""
+    impedida = replace(
+        _espera(a.ORIGEM_EXTRACAO, 6), situacao=a.IMPEDIDO, ate=None, pode_resolver=True
+    )
+    atencao = replace(impedida, chave=("atencao",), advertencia=True)
+    assert _com_esperas(atencao).o_que_resolver == (
+        "Um ponto de atenção deste Edital depende de você."
+    )
+    assert _com_esperas(impedida, atencao).o_que_resolver == (
+        "Um impedimento e um ponto de atenção deste Edital dependem de você."
+    )
+    duas = _com_esperas(impedida, replace(impedida, chave=("outra",)))
+    assert duas.o_que_resolver == "2 impedimentos deste Edital dependem de você."
+
+
+def test_a_pagina_so_promete_o_caminho_que_existe():
+    """O impedimento que outro ato da condução desfaz não tem link em "Quem resolve"."""
+    sem_link = replace(
+        _espera(a.ORIGEM_EXTRACAO, 6), situacao=a.IMPEDIDO, ate=None, pode_resolver=True
+    )
+    com_link = replace(sem_link, chave=("retificar",), url_da_saida="/retificar/")
+    assert _com_esperas(com_link).ha_caminho_para_resolver
+    assert not _com_esperas(sem_link).ha_caminho_para_resolver
+    assert not _com_esperas(sem_link, com_link).ha_caminho_para_resolver
+
+
+def test_sem_espera_datada_nao_ha_proxima_data():
+    sem_data = replace(_espera(a.ORIGEM_PRAZO_RECURSAL, 6), ate=None)
+    assert _com_esperas(sem_data).proxima_data is None
+    assert _com_esperas().proxima_data is None
+
+
+def test_toda_origem_de_data_tem_o_acontecimento_dela():
+    """Origem nova sem frase sumiria de "Próxima data" em silêncio."""
+    assert set(a.ACONTECIMENTOS) == set(a.FRASES_DA_ORIGEM)
+    verbos = re.compile(r"\b(publicar|emitir|convocar|classificar|definir)\b", re.I)
+    assert [frase for frase in a.ACONTECIMENTOS.values() if verbos.search(frase)] == []
+
+
+# ---------------------------------------------------------------------------------------------
+# Onde cada lista está (262, FR-16603, FR-16607)
+# ---------------------------------------------------------------------------------------------
+
+
+def test_a_celula_da_fase_diz_se_ha_o_que_fazer_ou_o_que_esperar():
+    pontos = [
+        ponto(a.ORDEM, "Ordem", "g", [a.FEITO, a.PENDENTE], marco=MARCO_NOTAS),
+        ponto(a.CORTE, "Corte", "g", [a.AGUARDA, a.DEPOIS], marco=MARCO_NOTAS),
+        ponto(a.APURACAO, "Apuração", "g", [a.PENDENTE, a.DEPOIS], marco=MARCO_NOTAS),
+    ]
+    [primeira, segunda] = compor(andamento([perfil(pontos)], [])).perfis[0].listas
+    da = {fase.chave: fase for fase in primeira.fases}
+    assert da[c.CLASSIFICACAO].agora is None
+    assert da[c.VAGAS].a_praticar, "a que se pratica vence a que espera, na mesma fase"
+    assert {f.chave for f in segunda.fases if f.a_praticar} == {c.CLASSIFICACAO}
+
+
+def test_a_impedida_vence_a_espera_e_a_data_mais_cedo_vence_a_outra():
+    def datada(dia):
+        return cel(a.AGUARDA, ate=datetime(2027, 1, dia, tzinfo=UTC))
+
+    impedida, a_praticar = cel(a.IMPEDIDO), cel(a.PENDENTE)
+    olhar = cc.a_que_manda_olhar
+    assert olhar([datada(9), impedida, a_praticar]) is a_praticar
+    assert olhar([datada(9), impedida]) is impedida, "esconderia o que não anda sozinho"
+    assert olhar([cel(a.AGUARDA), datada(9), datada(5)]).ate.day == 5
+    assert olhar([cel(a.FEITO), None, cel(a.DEPOIS)]) is None
+
+
+def test_as_listas_que_dizem_o_mesmo_viram_uma_linha_e_as_de_destino_diferente_nao():
+    pontos = [ponto(a.ORDEM, "Ordem", "g", a.PENDENTE, marco=MARCO_NOTAS)]
+
+    def linhas():
+        fases = compor(andamento([perfil(pontos)], [])).fases
+        return next(f for f in fases if f.chave == c.CLASSIFICACAO).perfis[0].linhas
+
+    assert [linha.rotulo for linha in linhas()] == [f"Todas as listas ({len(LISTAS)})"]
+    chave = next(iter(pontos[0].celulas))
+    pontos[0].celulas[chave] = replace(pontos[0].celulas[chave], url="/so-desta/")
+    assert len(linhas()) == len(LISTAS), "cada lista leva a um lugar"
+
+
+def test_com_muitas_vagas_o_resumo_diz_o_que_ha_em_cada_uma():
+    pontos = [ponto(a.ORDEM, "Ordem", "g", [a.FEITO, a.PENDENTE], marco=MARCO_NOTAS)]
+    perfis = [perfil(pontos, pid=f"p{i}", nome=f"Vaga {i}") for i in range(cc.MUITOS + 1)]
+    assert not compor(andamento(perfis[: cc.MUITOS], [])).muitas_vagas
+    centro = compor(andamento(perfis, []))
+    assert centro.muitas_vagas
+    [(nome, fase)] = centro.perfis[0].agora
+    assert nome == c.NOMES[c.CLASSIFICACAO] and fase.a_praticar
 
 
 # ---------------------------------------------------------------------------------------------

@@ -16,11 +16,21 @@ MEMBRO = Funcao.MEMBRO
 def com_o_acesso(membros):
     """Cada membro diz se a pessoa está com o acesso suspenso (`acesso_suspenso`), na consulta dele.
 
-    O `is_active` falso é o que nega o ator na entrada. Quem não tem conta no GPS não está suspenso.
+    Suspenso pela instituição, que é o `is_active` falso, ou pela unidade do Processo (249,
+    FR-15213): nos dois a pessoa fica sem ator ali. Quem não tem conta no GPS não está suspenso.
     """
+    from processo_seletivo.seguranca.models import SuspensaoNaUnidade
+
     return membros.annotate(
         acesso_suspenso=Exists(
             get_user_model().objects.filter(username=OuterRef("identity_subject"), is_active=False)
+        )
+        | Exists(
+            SuspensaoNaUnidade.objects.filter(
+                pessoa__username=OuterRef("identity_subject"),
+                escopo=OuterRef("processo__institution_scope"),
+                reversao__isnull=True,
+            )
         )
     )
 

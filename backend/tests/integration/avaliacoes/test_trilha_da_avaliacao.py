@@ -38,7 +38,12 @@ def edital_com_regra(db, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-051",
             "title": "Processo auditado",
-            "firstEdital": {"number": "51", "year": 2026, "title": "Edital auditado"},
+            "firstEdital": {
+                "number": "51",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital auditado",
+            },
         },
         seed=5,
         maxima="100.0000",

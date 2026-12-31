@@ -29,14 +29,14 @@ TEMPLATES = (
 #: sem link (FR-10731), e a lacuna vai para o guia de curadoria.
 BLOCO = re.compile(
     r"<summary[^>]*>(?:Entenda o ato|Termos desta tela|Como preencher estes campos|"
-    r"O que este passo pede, e o que vem depois|O que esta prévia simula, e o que não)"
+    r"Entenda os passos do sorteio|O que esta prévia simula, e o que não)"
 )
 TAG = re.compile(r"{%\s*passo_a_passo\b")
 INCLUDE = re.compile(r'{%\s*include\s+"interface/([\w-]+\.html)"[^%]*%}')
 
 #: Os blocos recolhidos de ajuda em 21/12/2026. Um bloco novo é decisão da spec da tela, e não do
 #: Guia.
-BLOCOS = 24
+BLOCOS = 21
 #: Os arquivos que receberam a linha, e o bloco escolhido (FR-10732). As prévias da classificação e
 #: do sorteio ficam de fora: são fragmentos que a tela pede por conta própria, e a tela delas já
 #: tem a linha no bloco de "Como preencher".
@@ -56,7 +56,7 @@ COM_A_LINHA = {
     "ocupacao.html": "Termos desta tela",
     "ordenacao.html": "Termos desta tela",
     "resultados_da_etapa.html": "Entenda o ato",
-    "sorteio.html": "O que este passo pede, e o que vem depois",
+    "sorteio.html": "Entenda os passos do sorteio",
 }
 
 

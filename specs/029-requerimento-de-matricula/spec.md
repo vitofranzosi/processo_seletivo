@@ -603,7 +603,7 @@ alheio ao ator de cada passo.**
 
 ### 10.4 O que é coletado, e o que é recusado
 
-- **FR-381**: O requerimento MUST coletar, e apenas: data de nascimento; município e UF de
+- **FR-381** *(revista pela `242` em 2026-12-29: entram o país do estrangeiro e o responsável legal do menor; o RG é facultativo)*: O requerimento MUST coletar, e apenas: data de nascimento; município e UF de
   nascimento; nacionalidade; sexo; cor/raça; estado civil; nome da mãe; nome do pai; número,
   órgão emissor e data de expedição do documento de identidade; telefone celular; necessidade
   educacional específica; a faixa de renda familiar da FR-412; e o endereço da FR-386.
@@ -625,7 +625,7 @@ alheio ao ator de cada passo.**
   informação de acolhimento, e confundi-las faria uma contradizer a outra.
 - **FR-386**: O endereço MUST ser estruturado em CEP, logradouro, número, complemento, bairro,
   município, UF e código IBGE do município — e MUST NOT existir como bloco de texto.
-- **FR-412**: O requerimento MUST coletar a renda familiar como **faixa**, nas sete opções que o
+- **FR-412** *(revista pela `242` em 2026-12-29: a faixa passa a medir a renda **por pessoa**)*: O requerimento MUST coletar a renda familiar como **faixa**, nas sete opções que o
   formulário institucional já usa — *até 0,5*; *acima de 0,5 até 1*; *acima de 1 até 1,5*; *acima de
   1,5 até 2,5*; *acima de 2,5 até 3,5*; *acima de 3,5*; *não declarada* —, expressas em salários
   mínimos e medindo a **soma da família**, e MUST NOT coletar o valor da renda nem o número de
@@ -662,6 +662,11 @@ alheio ao ator de cada passo.**
   o envio do requerimento estruturado ao envio dele. Se o aceite eletrônico substitui a assinatura
   perante o Registro Acadêmico é validação normativa daquele certame, e quem elabora a exerce
   declarando — ou deixando de declarar — o documento.
+- **FR-395a** *(acrescida em 2026-12-30, sobre o R-3; [auditoria](../../doc/auditoria-requerimento-eletronico-e-anexado-2026-12-30.md))*:
+  Antes da publicação, o Edital que pede o Requerimento pelo sistema e também como Documento Exigido
+  MUST ser avisado, com o nome do documento, na Revisão e na etapa Inscrição. O aviso MUST NOT impedir
+  a publicação, e MUST NOT alcançar o Requerimento assinado pelo responsável legal (`242`). O modelo do
+  GPS que o traz como documento MUST dizer isso entre as limitações.
 
 ### 10.7 Imutabilidade, sucessão, auditoria e privacidade
 
@@ -838,7 +843,7 @@ que a titularidade é conferida.
 - **UX-052**: O requerimento MUST aparecer como um cartão na área da Inscrição, com o estado dito em
   palavras e sem ajuda visível no cartão — a microcópia de preenchimento mora no *como preencher* da
   tela de preenchimento.
-- **UX-053**: A tela MUST separar visualmente *o que o sistema já sabe* de *o que falta você
+- **UX-053** *(revista pela `246` em 2026-12-29: o que o sistema já sabe fica na parte a que pertence)*: A tela MUST separar visualmente *o que o sistema já sabe* de *o que falta você
   informar*, e MUST dizer de onde veio cada dado já conhecido.
 - **UX-054** *(acrescida pela `189` em 2026-12-15)*: O bloqueio MUST ser anunciado **antes** da
   tentativa: no momento *na inscrição*, a tela da inscrição diz que o envio dela depende do

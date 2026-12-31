@@ -36,8 +36,8 @@ MARCADORES = {
     a.CORTE: "/corte/emitir",
     a.APURACAO: "/ocupacao/apurar",
     a.DISTRIBUIR: 'name="acao" value="propor"',
-    # Alocar membros à Etapa (196, FR-9821): a tela das alocações do Processo.
-    a.ALOCAR: "Salvar alocação",
+    # Designar avaliadores (196, FR-9821): a Equipe do Processo (250).
+    a.ALOCAR: "Salvar alterações",
     # A publicação das inscrições (196, FR-9815): a autoridade que assina, na tela da `148`.
     a.PUBLICAR_INSCRICOES: 'name="autoridade"',
     a.CONSOLIDAR: "/consolidar",
@@ -49,18 +49,20 @@ MARCADORES = {
     a.AVISAR: 'value="confirmar"',
 }
 MARCADORES_DA_CONVOCACAO = {
+    a.PROXIMO_SUPLENTE: "/convocacao/convocar",
+    a.PROXIMA_DA_FILA: "/convocacao/convocar",
+    "Confirmar": "/confirmar-vagas",
     "Convocar": "/convocacao/titulares",
     "Emitir": "/convocacao/pendentes",
     "Registrar a publicação": "/convocacao/pendentes",
     "Registrar o não atendimento": "/convocacao/vencidos",
-    "Chamar a próxima": "/convocacao/convocar",
     "Registrar o desfecho": "/desfecho",
-    "Pedir a faixa seguinte": "/ocupacao/faixa-seguinte",
+    a.PROXIMA_FAIXA: "/ocupacao/faixa-seguinte",
 }
 
 
 def marcador(item):
-    if item.natureza == a.CONVOCACAO or item.ato == "Pedir a faixa seguinte":
+    if item.natureza == a.CONVOCACAO or item.ato == a.PROXIMA_FAIXA:
         return next(
             m for prefixo, m in MARCADORES_DA_CONVOCACAO.items() if item.ato.startswith(prefixo)
         )

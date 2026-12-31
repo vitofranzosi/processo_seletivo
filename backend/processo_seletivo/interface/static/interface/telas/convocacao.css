@@ -1,28 +1,22 @@
 /* A convocação de um recorte, pelas perguntas de quem conduz (143). Só esta tela e a dos documentos
-   da convocação a leem: o índice, os dois grupos de números, as áreas e o cartão da chamada. */
+   da convocação a leem: as seções sob demanda, os dois grupos de números e o cartão da chamada. */
 
 /* O lugar do recorte, abaixo do título (FR-5000). */
 .contexto-do-recorte{margin:-.25rem 0 .5rem;font-size:.9375rem;color:var(--texto-fraco);
   overflow-wrap:anywhere}
 
-/* O índice "Neste recorte, agora" (FR-5001, UX-370). Uma lista de perguntas em duas colunas, que
-   cabe na primeira tela; a linha com trabalho para quem vê ganha a borda verde (D-002: estilo, e
-   não ordem). */
-.neste-recorte{border:1px solid var(--borda);border-radius:6px;background:var(--branco);
-  padding:.75rem 1rem;margin:0 0 1.25rem}
-.neste-recorte h2{margin:0 0 .5rem;font-size:1.0625rem}
-.perguntas{list-style:none;margin:0;padding:0;display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.35rem .75rem}
-.pergunta{padding:.35rem .6rem;border-left:3px solid var(--borda);font-size:.9375rem;
-  overflow-wrap:anywhere}
-.pergunta strong{font-size:1.0625rem;margin-right:.15rem}
-.pergunta a{color:var(--texto);text-decoration:underline;text-decoration-color:var(--borda)}
-.pergunta a:hover,.pergunta a:focus{color:var(--verde-texto);text-decoration-color:currentColor}
-.pergunta.com-trabalho{border-left-color:var(--verde);background:var(--verde-claro)}
-.pergunta.sem-ninguem{color:var(--texto-fraco)}
-.pergunta .detalhe{display:block;font-size:.8125rem;color:var(--texto-fraco)}
-.pergunta .detalhe a{color:var(--verde-texto)}
-.sem-providencia{margin:.6rem 0 0}
+/* As seções que se abrem a pedido (263): o título e, ao lado, o que há dentro. */
+.secao-da-convocacao{margin:1rem 0 0;padding:.75rem 0 0;border-top:1px solid var(--borda)}
+.secao-da-convocacao>summary h2{display:inline;margin:0;font-size:1.0625rem}
+.secao-da-convocacao[open]>summary{margin-bottom:.75rem}
+.conducao>.cc-grade{margin:0 0 1.5rem}
+.secao-da-convocacao+.como-preencher{margin-top:1rem}
+.complemento-do-fundamento{margin:0 0 1rem}
+/* O fundamento que o candidato lê ocupa a largura do formulário, e não a sobra ao lado do rótulo. */
+.ficha-do-ato.empilhada{grid-template-columns:minmax(0,1fr);gap:.1rem;margin:0 0 1rem}
+.ficha-do-ato.empilhada dd{margin:0 0 .6rem}
+/* O aviso que sai no clique, na linha da ação: sem a caixa do formulário de confirmação. */
+.cc-linha-de-acao form{flex:none;margin:0}
 
 /* As vagas: o calculado e o praticado, distintos à vista (FR-5005, FR-5006, UX-372). Dois grupos de
    mesma largura, na largura da coluna: o teto de 72rem era daqui, e o índice tinha outro, de 56rem.
@@ -52,18 +46,6 @@
 .explicacao-do-termo{margin:.25rem 0 .5rem;font-size:.875rem}
 .explicacao-do-termo>summary{cursor:pointer;color:var(--verde-texto);font-weight:600;font-size:.8125rem}
 .explicacao-do-termo p{margin:.35rem 0;color:var(--texto)}
-
-/* Os momentos da tela (FR-5008, D-001): a situação, convocar, acompanhar e a fila. Um rótulo e uma
-   frase; as seções seguem como eram. A classe era `area-de-trabalho`, a mesma da moldura do shell, e
-   esta regra pintava o filete e o recuo no alto da página inteira — daí o nome próprio. */
-.momento{border-top:3px solid var(--verde);margin:2rem 0 0;padding-top:.6rem}
-.momento.situacao-atual{margin-top:1rem}
-.momento.excecoes{border-top-color:var(--borda)}
-.momento>.rotulo-da-area{margin-bottom:.5rem}
-.rotulo-da-area{margin:0;font-size:.8125rem;font-weight:700;text-transform:uppercase;
-  letter-spacing:.06em;color:var(--verde-texto)}
-.excecoes .rotulo-da-area{color:var(--texto-fraco)}
-.momento>.ajuda{display:block;margin:-.4rem 0 .75rem;}
 
 /* O cartão da chamada: o passo primeiro, com a borda do tom (FR-5011, UX-371). A palavra do passo
    diz o mesmo que a cor. */
@@ -101,7 +83,6 @@
 .registro-da-renuncia .acoes{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:0}
 
 @media (max-width:40rem){
-  .perguntas{grid-template-columns:1fr}
   .vagas-e-chamadas{display:block}
 }
 /* A publicação externa como alternativa nomeada, abaixo de "Publicar no GPS" (149, FR-5731). */
@@ -131,3 +112,8 @@
 .confirmar>.opcao input,.painel-do-lote>.opcao input{flex:none;margin:0}
 .confirmar>.opcao label,.painel-do-lote>.opcao label{margin:0;font-weight:400}
 .opcao+.ajuda{margin:-.35rem 0 .9rem 1.5rem}
+/* O responsável declarado, para comparar com a assinatura (242): uma linha por dado. */
+.responsavel-declarado{margin:.5rem 0}
+.responsavel-declarado div{display:flex;flex-wrap:wrap;gap:0 .5rem}
+.responsavel-declarado dt{font-weight:600}
+.responsavel-declarado dd{margin:0;overflow-wrap:anywhere}

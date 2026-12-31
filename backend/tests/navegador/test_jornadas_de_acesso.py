@@ -59,36 +59,44 @@ def test_us3_concessao_e_revogacao_pela_tela_valem_na_acao_seguinte(jornada):
     jornada.entrar(administrador, "carlos", **CARLOS)
     expect(administrador.locator(".nome-da-pessoa strong")).to_have_text("Carlos Admin")
     administrador.get_by_role("link", name="Acessos da unidade").click()
-    administrador.get_by_role("link", name="Conceder acesso").click()
+    administrador.get_by_role("link", name="Conceder ou alterar acesso").click()
     administrador.get_by_label("Nome ou e-mail da pessoa").fill("beatriz")
     administrador.get_by_role("button", name="Buscar").click()
     jornada.capturar(administrador, "busca")
-    administrador.get_by_label("Papel").select_option(label="Elaborador")
-    administrador.get_by_role("button", name="Conferir a concessão a Beatriz Prado").click()
+    administrador.get_by_role("link", name="Escolher Beatriz Prado").click()
+    expect(administrador.get_by_role("link", name="Trocar a pessoa")).to_be_visible()
+    administrador.get_by_role("link", name="Em toda a unidade").click()
+    administrador.get_by_label("Elaborador").check()
+    administrador.get_by_label("Julgador de recursos").check()
+    jornada.capturar(administrador, "papeis")
+    administrador.get_by_role("button", name="Conferir alterações").click()
     jornada.capturar(administrador, "confirmacao")
-    expect(administrador.get_by_role("heading", name="Confira antes de conceder")).to_be_visible()
+    expect(administrador.get_by_role("heading", name="Confira antes de gravar")).to_be_visible()
     expect(administrador.locator(".dados-do-ato")).to_contain_text("Beatriz Prado")
     expect(administrador.locator(".dados-do-ato")).to_contain_text("Elaborador")
     administrador.get_by_label("Motivo").fill("Memorando 12/2026")
-    administrador.get_by_role("button", name="Confirmar a concessão").click()
-    expect(administrador.get_by_text("Acesso concedido")).to_be_visible()
+    administrador.get_by_role("button", name="Confirmar as 2 alterações").click()
+    expect(administrador.get_by_text("Papéis alterados")).to_be_visible()
 
     # Ações — a Beatriz entra e trabalha.
     jornada.entrar(beatriz, "bea", **BEATRIZ)
     expect(beatriz.locator(".nome-da-pessoa")).to_contain_text("Elaborador")
 
     # Ações — o administrador revoga, com a sessão dela aberta.
-    administrador.get_by_role("button", name="Revogar Elaborador de Beatriz Prado").click()
-    expect(administrador.get_by_role("heading", name="Confira antes de revogar")).to_be_visible()
+    administrador.get_by_role("link", name="Alterar os papéis de Beatriz Prado").click()
+    administrador.get_by_label("Elaborador").uncheck()
+    administrador.get_by_label("Julgador de recursos").uncheck()
+    administrador.get_by_role("button", name="Conferir alterações").click()
     administrador.get_by_label("Motivo").fill("Saiu da unidade")
-    administrador.get_by_role("button", name="Confirmar a revogação").click()
-    expect(administrador.get_by_text("Acesso revogado")).to_be_visible()
+    administrador.get_by_role("button", name="Confirmar as 2 alterações").click()
+    expect(administrador.get_by_text("Papéis alterados")).to_be_visible()
     jornada.capturar(administrador, "historico")
     beatriz.get_by_role("link", name="Processos Seletivos").first.click()
 
     # Verificações.
     expect(beatriz.get_by_role("heading", name="Sem acesso vigente")).to_be_visible()
-    vinculo = Vinculo.objects.get(pessoa=bea)
+    assert Vinculo.objects.filter(pessoa=bea).count() == 2
+    vinculo = Vinculo.objects.get(pessoa=bea, papel="elaborador")
     assert (vinculo.escopo, vinculo.papel, vinculo.concedido_por) == (
         "cefor",
         "elaborador",

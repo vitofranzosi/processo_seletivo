@@ -1,0 +1,24 @@
+  1 | página do Apoio hoje (leitura)     |   107 consultas |      89 ms |  58 formas distintas |   38 repetidas idênticas
+  1 |   só o que ela pode fazer          |    83 consultas |      56 ms |  37 formas distintas |   37 repetidas idênticas
+  1 | situação do portal, uma a uma      |    74 consultas |      42 ms |  37 formas distintas |   29 repetidas idênticas
+  1 | as duas, sem compartilhar          |   181 consultas |     162 ms |  63 formas distintas |  100 repetidas idênticas
+  1 |   as duas, cada leitura uma vez só     |    81 consultas; em lote (uma por forma): 63
+  1 | as duas, lendo uma vez (prova)     |    98 consultas |      93 ms |  63 formas distintas |   28 repetidas idênticas
+  5 | página do Apoio hoje (leitura)     |   220 consultas |     197 ms |  58 formas distintas |   66 repetidas idênticas
+  5 |   só o que ela pode fazer          |   196 consultas |     151 ms |  37 formas distintas |   65 repetidas idênticas
+  5 | situação do portal, uma a uma      |   215 consultas |     188 ms |  40 formas distintas |   77 repetidas idênticas
+  5 | as duas, sem compartilhar          |   435 consultas |     370 ms |  66 formas distintas |  229 repetidas idênticas
+  5 |   as duas, cada leitura uma vez só     |   206 consultas; em lote (uma por forma): 66
+  5 | as duas, lendo uma vez (prova)     |   226 consultas |     213 ms |  66 formas distintas |   47 repetidas idênticas
+ 12 | página do Apoio hoje (leitura)     |   511 consultas |     421 ms |  62 formas distintas |  162 repetidas idênticas
+ 12 |   só o que ela pode fazer          |   487 consultas |     194 ms |  41 formas distintas |  161 repetidas idênticas
+ 12 | situação do portal, uma a uma      |   580 consultas |     301 ms |  54 formas distintas |  215 repetidas idênticas
+ 12 | as duas, sem compartilhar          |  1091 consultas |     536 ms |  81 formas distintas |  596 repetidas idênticas
+ 12 |   as duas, cada leitura uma vez só     |   495 consultas; em lote (uma por forma): 81
+ 12 | as duas, lendo uma vez (prova)     |   512 consultas |     482 ms |  81 formas distintas |   96 repetidas idênticas
+ 30 | página do Apoio hoje (leitura)     |  1034 consultas |     843 ms |  73 formas distintas |  398 repetidas idênticas
+ 30 |   só o que ela pode fazer          |  1009 consultas |     809 ms |  51 formas distintas |  397 repetidas idênticas
+ 30 | situação do portal, uma a uma      |  1250 consultas |    1113 ms |  54 formas distintas |  576 repetidas idênticas
+ 30 | as duas, sem compartilhar          |  2284 consultas |    1398 ms |  91 formas distintas | 1354 repetidas idênticas
+ 30 |   as duas, cada leitura uma vez só     |   930 consultas; em lote (uma por forma): 91
+ 30 | as duas, lendo uma vez (prova)     |  1014 consultas |     662 ms |  91 formas distintas |  261 repetidas idênticas

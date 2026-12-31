@@ -70,6 +70,34 @@ def _proxima_vigencia(edital_id, depois_de):
     )
 
 
+def aquecer_a_versao_vigente(edital_ids):
+    """Põe na memória da requisição a versão vigente de vários Editais, em três consultas (247).
+
+    Devolve o mesmo que `versoes_vigentes`. Sem isto, cada Edital pagava duas consultas na primeira
+    leitura; com trinta, sessenta. Fora do contexto, é só `versoes_vigentes`.
+    """
+    memoria = _VERSOES_DA_REQUISICAO.get()
+    if memoria is None:
+        return versoes_vigentes(edital_ids=edital_ids)
+    abertura, guardadas = memoria["abertura"], memoria["versoes"]
+    faltam = [edital_id for edital_id in edital_ids if str(edital_id) not in guardadas]
+    if faltam:
+        vigentes = versoes_vigentes(edital_ids=faltam, at=abertura)
+        proximas = dict(
+            VersaoConsolidada.objects.filter(edital_id__in=list(vigentes), valid_from__gt=abertura)
+            .order_by()
+            .values_list("edital_id")
+            .annotate(Min("valid_from"))
+        )
+        for edital_id, versao in vigentes.items():
+            guardadas[str(edital_id)] = (versao, proximas.get(edital_id))
+    return {
+        edital_id: effective_version(edital_id=edital_id, at=abertura)
+        for edital_id in edital_ids
+        if str(edital_id) in guardadas and not isinstance(guardadas[str(edital_id)][0], DomainError)
+    }
+
+
 def effective_version(*, edital_id, at=None):
     """Versão vigente no instante informado, sem aplicar vigências ainda não iniciadas."""
     memoria = _VERSOES_DA_REQUISICAO.get()

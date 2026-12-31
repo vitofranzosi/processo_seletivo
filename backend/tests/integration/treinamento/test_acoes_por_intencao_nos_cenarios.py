@@ -88,10 +88,9 @@ def test_c13_quem_elabora_acha_a_retificacao_pela_intencao(client, cenario):
     bloco = cartao(resposta)
     assert f'<a href="{retificar}">{CORRIGIR}</a>' in bloco
     assert "por Retificação: homologada e publicada antes de valer" in bloco
-    # Depois do detalhe da fase, na coluna dele, e antes do resto da página (225, FR-12760).
+    # Ao lado das ações, e antes do resto da página (262, FR-16600).
     texto = resposta.content.decode()
-    assert texto.index('id="agora-titulo"') < texto.index('id="detalhe-titulo"')
-    assert texto.index('id="detalhe-titulo"') < texto.index('id="outra-coisa"')
+    assert texto.index('id="agora-titulo"') < texto.index('id="outra-coisa"')
     assert texto.index('id="outra-coisa"') < texto.index('id="administracao"')
     # Quem elabora não conduz: nenhuma linha em texto (Q-OP-1).
     assert "cc-intencao-texto" not in bloco

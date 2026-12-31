@@ -244,6 +244,8 @@ REQUERIMENTO = "Requerimento de Matrícula"
 # A cláusula de validade gerada da regra estruturada (187, FR-8907): abre a seção, antes do
 # complemento que quem redige escreve — a regra é a fonte primária da disposição (D-006).
 VALIDADE = "validade do processo seletivo"
+# O item do contato (238, FR-14010): fecha "Informações gerais", depois do texto de quem redige.
+CONTATO = "contato do Edital"
 
 
 @dataclass(frozen=True)
@@ -283,7 +285,7 @@ class SecaoApresentada:
 # pergunta a que respondem (FR-1368) e cada regra gerada na seção que trata dela (FR-1369).
 APRESENTACAO: tuple[SecaoApresentada, ...] = (
     SecaoApresentada("Disposições preliminares", "disposicoes-preliminares"),
-    SecaoApresentada("Informações gerais", "informacoes-gerais"),
+    SecaoApresentada("Informações gerais", "informacoes-gerais", partes=(CONTATO,)),
     SecaoApresentada(
         "Quem pode se inscrever?",
         partes=("publico-alvo", "requisitos-gerais", REQUISITOS_DOS_PERFIS),

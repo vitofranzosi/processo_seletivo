@@ -33,6 +33,11 @@ from django.db.models import Count
 
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.classificacao.models import AtoDeOrdenacao
+from processo_seletivo.coincidencias.application.divergencias import CADEIA_SEM_SUCESSOR
+from processo_seletivo.coincidencias.application.participacao import (
+    CASO_PENDENTE,
+    PERIODO_ABERTO,
+)
 from processo_seletivo.convocacao.application import selectors as convocacao
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 from processo_seletivo.convocacao.domain import prazo as prazo_da_convocacao
@@ -70,6 +75,7 @@ from processo_seletivo.ocupacao.models import ApuracaoDeOcupacao
 from processo_seletivo.portal.situacao import DESFECHOS
 from processo_seletivo.processos.application.pendencias_do_edital import (
     APTAS_SEM_DISPONIBILIZACAO,
+    APURACAO_AGUARDA_CPF,
     APURACAO_DESATUALIZADA,
     CONVOCACAO_AGUARDANDO,
     CONVOCACAO_SEM_COMUNICACAO,
@@ -92,6 +98,7 @@ from processo_seletivo.publicacoes.application.selectors import (
 from processo_seletivo.publicacoes.models import DocumentoPublicado, Publicacao
 from processo_seletivo.recursos.models import DecisaoRecurso, Recurso
 from processo_seletivo.resultados.models import ResultadoEtapa
+from processo_seletivo.shared.api.problems import DomainError
 
 ZONA = ZoneInfo("America/Sao_Paulo")
 
@@ -124,11 +131,18 @@ FRASE_COMPLEMENTAR = (
 FRASE_DO_EDITAL = f"detalhe omitido: menos de {MINIMO_PARA_DETALHAR} inscrições neste Edital"
 
 #: O rótulo de cada desfecho é o que o candidato já lê no portal (FR-2545), **com uma troca**: o
-#: candidato lê "Vaga aceita", e quem dirige leria vaga preenchida. Para a gestão, o aceite é da
+#: candidato lê "Vaga confirmada", e quem dirige leria vaga preenchida. Para a gestão, o aceite é da
 #: convocação (decisão do usuário de 24/10/2026, ajuste C).
 ROTULOS_DOS_DESFECHOS = {**DESFECHOS, nomes_da_convocacao.ACEITE: "Convocação aceita"}
 
 OPERACAO_DA_EMISSAO = "EMITIR_RELATORIO"
+
+#: Por que a apuração não pôde ser conferida, dito no lugar do número (FR-2531). A chave é o código
+#: com que a porta da participação recusa o cálculo da ordem.
+ESPERAS_DA_APURACAO = {
+    CASO_PENDENTE: "aguarda decisão sobre CPF coincidente",
+    PERIODO_ABERTO: "aguarda o fim do período de inscrições",
+}
 
 
 # --- A forma do relatório ------------------------------------------------------------------------
@@ -581,6 +595,8 @@ class FatosDoEdital:
     #: A `Leitura` da validade no instante de referência (187, FR-8957): o consolidado soma a
     #: condição; o relatório redige a seção. `None` nos fatos montados à mão.
     validade: object = None
+    #: As vagas imediatas dos Perfis cuja apuração não pôde ser conferida (`ESPERAS_DA_APURACAO`).
+    vagas_sem_conferencia: int = 0
     _perfis_publicados: list = field(repr=False, default_factory=list)
     _etapas: list = field(repr=False, default_factory=list)
     _original: dict | None = field(repr=False, default=None)
@@ -698,6 +714,7 @@ def fatos_do_edital(edital, *, agora):
     vagas_apuradas_algum = False
     vagas_apuradas = 0
     vagas_desatualizadas = 0
+    vagas_sem_conferencia = 0
     perfis_com_marca = []
     # As marcas de procura são as da Visão Geral, pela regra dela — período encerrado, sem
     # inscrição ou razão abaixo de 1 —, e não uma segunda (040, FR-602).
@@ -819,13 +836,18 @@ def fatos_do_edital(edital, *, agora):
             natureza = ""
 
         # Vagas com inscrição classificada e habilitada — a apuração vigente, por recorte.
-        habilitadas, apurada, obsoleta = _ocupacao(edital, perfil)
+        habilitadas, apurada, obsoleta, espera = _ocupacao(edital, perfil)
         if obsoleta:
             nao_publicas.append(Pendencia(APURACAO_DESATUALIZADA, perfil_id))
+        # O período aberto não é providência de ninguém: ele passa, e o relatório já o diz.
+        if espera == CASO_PENDENTE:
+            nao_publicas.append(Pendencia(APURACAO_AGUARDA_CPF, perfil_id))
         if vagas == 0:
             numero_habilitadas = Numero.nao_aplicavel("só cadastro de reserva")
         elif omitido:
             numero_habilitadas = Numero(ausencia=Ausencia(OMITIDO, motivo))
+        elif espera:
+            numero_habilitadas = Numero.nao_disponivel(ESPERAS_DA_APURACAO[espera])
         elif obsoleta:
             numero_habilitadas = Numero.nao_disponivel("apuração desatualizada")
         elif not apurada:
@@ -835,7 +857,9 @@ def fatos_do_edital(edital, *, agora):
         if apurada and not obsoleta:
             vagas_habilitadas += habilitadas
             vagas_apuradas_algum = True
-        if vagas and obsoleta:
+        if vagas and espera:
+            vagas_sem_conferencia += vagas
+        elif vagas and obsoleta:
             vagas_desatualizadas += vagas
         elif vagas and apurada:
             vagas_apuradas += vagas
@@ -925,6 +949,7 @@ def fatos_do_edital(edital, *, agora):
         vagas_habilitadas=vagas_habilitadas if vagas_apuradas_algum else None,
         vagas_apuradas=vagas_apuradas,
         vagas_desatualizadas=vagas_desatualizadas,
+        vagas_sem_conferencia=vagas_sem_conferencia,
         retificacoes=len(retificacoes_lidas),
         perfis_com_marca=tuple(perfis_com_marca),
         convocacoes=_somar_convocacoes(convocacoes_por_perfil.values()),
@@ -985,6 +1010,8 @@ def texto_da_pendencia(pendencia):
         return "providência determinada por recurso ainda não cumprida"
     if pendencia.tipo == APURACAO_DESATUALIZADA:
         return "apuração das vagas desatualizada"
+    if pendencia.tipo == APURACAO_AGUARDA_CPF:
+        return "apuração das vagas aguardando decisão sobre CPF coincidente"
     if pendencia.tipo == CONVOCACAO_AGUARDANDO:
         ate = f", até {data_curta(pendencia.ate)}" if pendencia.ate else ""
         return f"{n} {_plural(n, 'convocação aguardando', 'convocações aguardando')} resposta{ate}"
@@ -1299,10 +1326,16 @@ def _pendencias_de_recurso(edital, marco, perfil_id):
 
 
 def _ocupacao(edital, perfil):
-    """`(habilitadas, apurada, obsoleta)` das apurações vigentes do Perfil.
+    """`(habilitadas, apurada, obsoleta, espera)` das apurações vigentes do Perfil.
 
     **Do último marco com apuração**, porque um Perfil com marco intermediário e final teria duas
     apurações da mesma vaga, e somá-las contaria a vaga duas vezes.
+
+    **A trava da 182 é das operações, e não da leitura**, como no andamento
+    (`_ler_participacao`). Saber se a apuração ainda vale recalcula a ordem, e o cálculo recusa
+    enquanto há caso de CPF coincidente sem decisão. A recusa subia, e um Edital derrubava o
+    relatório consolidado da unidade inteira, sem dizer qual (29/12/2026, 51/2026 e 97/2026 da
+    homologação). `espera` é o código dela; só as da porta da participação são espera.
     """
     perfil_id = str(perfil["id"])
     marcos_apurados = set(
@@ -1316,11 +1349,21 @@ def _ocupacao(edital, perfil):
         if str(candidato["id"]) in marcos_apurados:
             marco = candidato
     if marco is None:
-        return 0, False, False
+        return 0, False, False, ""
+    try:
+        recortes = recortes_do_marco(edital=edital, perfil_id=perfil_id, marco_id=str(marco["id"]))
+    except DomainError as recusa:
+        if recusa.code in ESPERAS_DA_APURACAO:
+            return 0, False, False, recusa.code
+        # A comissão decidiu, e um ato anterior ficou com a participação antiga: a apuração que
+        # veio dele precisa ser refeita, que é o que "desatualizada" diz.
+        if recusa.code == CADEIA_SEM_SUCESSOR:
+            return 0, False, True, ""
+        raise
     habilitadas = 0
     apurada = False
     obsoleta = False
-    for recorte in recortes_do_marco(edital=edital, perfil_id=perfil_id, marco_id=str(marco["id"])):
+    for recorte in recortes:
         if not recorte.get("publicadas"):
             continue
         if recorte["estado"] == nomes_da_ocupacao.OBSOLETO:
@@ -1328,7 +1371,7 @@ def _ocupacao(edital, perfil):
         elif recorte["estado"] == nomes_da_ocupacao.VIGENTE:
             apurada = True
             habilitadas += recorte.get("ocupadas") or 0
-    return habilitadas, apurada, obsoleta
+    return habilitadas, apurada, obsoleta, ""
 
 
 def _convocacoes(edital, agora):
@@ -1840,6 +1883,26 @@ def _cronograma(original, vigente, retificacoes, instantes, por_etapa, etapas, p
 # --- Indicadores, frases e pontos de atenção ------------------------------------------------------
 
 
+def _em_espera(perfis):
+    """`(vagas, motivo)` dos Perfis cuja apuração não pôde ser conferida; `(0, "")` sem nenhum.
+
+    Sai da linha do Perfil, e por isso o omitido por privacidade não entra: o motivo dele é outro.
+    """
+    motivos = ESPERAS_DA_APURACAO.values()
+    a_espera = [
+        (p.vagas.valor, p.habilitadas_nas_vagas.ausencia.motivo)
+        for p in perfis
+        if p.habilitadas_nas_vagas.ausencia and p.habilitadas_nas_vagas.ausencia.motivo in motivos
+    ]
+    return sum(n for n, _ in a_espera), a_espera[0][1] if a_espera else ""
+
+
+def _ressalva_da_espera(perfis):
+    """ "2 vagas ainda sem apuração conferida", para que "3 de 5" não se leia como 2 vazias."""
+    n, _ = _em_espera(perfis)
+    return f"{n} {_plural(n, 'vaga', 'vagas')} ainda sem apuração conferida" if n else ""
+
+
 def _indicadores(
     relatorio, *, vagas_total, inscricoes, rascunhos, marcos, vagas_habilitadas, convocacoes
 ):
@@ -1877,9 +1940,11 @@ def _indicadores(
     elif relatorio.total_omitido:
         habilitadas = omitido
     elif vagas_habilitadas is None:
-        habilitadas = Numero.nao_disponivel("ainda não apurada")
+        # "Ainda não apurada" seria falso onde a apuração existe e só não pôde ser conferida.
+        habilitadas = Numero.nao_disponivel(_em_espera(perfis)[1] or "ainda não apurada")
     else:
         habilitadas = Numero.de(vagas_habilitadas)
+    ressalva = "" if relatorio.total_omitido else _ressalva_da_espera(perfis)
     if relatorio.total_omitido:
         aceitas = omitido
         base_aceitas = FRASE_DO_EDITAL
@@ -1927,7 +1992,9 @@ def _indicadores(
         Indicador(
             "vagas com inscrição classificada e habilitada",
             habilitadas,
-            "dentro do número de vagas e habilitada em todas as etapas. Não é matrícula",
+            "dentro do número de vagas e habilitada em todas as etapas"
+            + (f"; {ressalva}" if ressalva else "")
+            + ". Não é matrícula",
             de=vagas_total if vagas_total and not relatorio.total_omitido else None,
         ),
         Indicador(
@@ -2054,6 +2121,8 @@ def _frases(
                 f"{vagas_habilitadas} das {vagas_total} vagas imediatas têm inscrição classificada "
                 "e habilitada"
             )
+            if ressalva := _ressalva_da_espera(relatorio.perfis):
+                frase += f" ({ressalva})"
         if convocacoes.realizadas:
             partes = []
             if convocacoes.aceitas:

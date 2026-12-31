@@ -45,6 +45,7 @@ from processo_seletivo.inscricoes.application.submissao import (
 from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.domain.periodo import admite_cancelamento, periodo_de_inscricoes
 from processo_seletivo.inscricoes.models import CancelamentoDaInscricao, Inscricao
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import after_commit, command_context
 from processo_seletivo.shared.concurrency import compare_and_swap
@@ -165,7 +166,11 @@ def pedir_codigo(*, registro, inscricao, origem="") -> desafio.Recibo:
     if not admitida.admitido:
         recusar(admitida)
     return confirmacao.pedir_codigo(
-        conta=registro, finalidade=FINALIDADE, alvo=inscricao.pk, origem=origem
+        conta=registro,
+        finalidade=FINALIDADE,
+        alvo=inscricao.pk,
+        origem=origem,
+        contato=contato_vigente(inscricao.edital_id).email,
     )
 
 

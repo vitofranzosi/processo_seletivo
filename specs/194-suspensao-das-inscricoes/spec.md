@@ -463,6 +463,10 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   FR-9200 da `190` passa a ser "enquanto o Edital recebe inscrições ou as tem suspensas", mantidas as
   confirmações da `190` e as recusas da FR-9202 da `190`. Passado o término vigente (FR-9621), a janela se
   fecha como hoje (`Q-SUS-6`, decidida em 17/12).
+  > **Emendado em 30/12/2026:** durante a suspensão, a tela do cancelamento, a conferência e o
+  > resultado DEVEM dizer que não será possível se inscrever de novo enquanto as inscrições não forem
+  > retomadas. Elas prometiam nova inscrição até o fim do período, e o cancelamento não se desfaz. O
+  > acompanhamento DEVE oferecer o cancelamento só enquanto o sistema o aceita.
 
 ### O documento
 

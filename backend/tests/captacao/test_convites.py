@@ -17,6 +17,7 @@ from processo_seletivo.comissoes.models import Funcao
 from processo_seletivo.identidade.models import DesafioDeAcesso
 from processo_seletivo.interface.relatorio_trilha import posteriores
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.application import atendimento
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.observability import JsonFormatter
 from tests.conftest import ator_institucional
@@ -109,6 +110,8 @@ def test_do_convite_ao_painel(gestor, editais, client):
     assert f"Convite enviado para {EMAIL}" in gestor.get(_tela(editais["28"])).content.decode()
     assert mail.outbox[-1].to == [EMAIL]
     assert "28/2026" in mail.outbox[-1].subject
+    contato = atendimento.contato_vigente(editais["28"].pk).email
+    assert contato and mail.outbox[-1].reply_to == [contato], "a dúvida vai ao contato do Edital"
     link = _link()
 
     pagina = client.get(link)
@@ -197,7 +200,7 @@ def test_o_codigo_vale_pelo_link_de_qualquer_convite_do_mesmo_email(gestor, edit
 
 
 def _correio_que_falha(monkeypatch):
-    def entregar(*, para, mensagem):
+    def entregar(*, para, mensagem, **_):
         raise OSError(f"recusado: {para}")
 
     monkeypatch.setattr("processo_seletivo.identidade.application.mensagem.entregar", entregar)
@@ -336,7 +339,7 @@ def test_retirar_vale_na_consulta_seguinte_e_so_naquele_edital(gestor, editais, 
 
 
 def test_a_encerrada_continua_por_trinta_dias_menos_na_televisao(
-    gestor, editais, client, encerrado_ha, settings, tmp_path
+    gestor, editais, client, encerrado_ha
 ):
     """FR-13506."""
     _convidar(gestor, editais["28"])
@@ -351,7 +354,7 @@ def test_a_encerrada_continua_por_trinta_dias_menos_na_televisao(
     totais = retrato["totais"]
     assert (totais["inscricoes"], totais["abertas"], totais["encerradas"]) == (7, 0, 1)
     televisao = Client()
-    entrar_como_televisao(televisao, settings, tmp_path)
+    entrar_como_televisao(televisao)
     assert _numeros(gestor) == ["58", "91", "28"], "ao gestor também, depois das abertas"
     assert _numeros(televisao) == ["58", "91"]
     da_unidade = gestor.get(DADOS).json()["totais"]

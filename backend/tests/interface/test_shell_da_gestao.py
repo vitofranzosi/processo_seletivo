@@ -306,7 +306,7 @@ def test_na_alocacao_a_barra_fica_no_topo(
     edital = publish_original(api_client, manager_headers, process_payload)
     identificar(client, "gustavo.gestor", ["gestor"])
 
-    alocacao = client.get(reverse("interface:alocacoes", args=[edital.processo_id])).content
+    alocacao = client.get(reverse("interface:comissao", args=[edital.processo_id])).content
     lista = client.get(reverse("interface:lista")).content
 
     assert '<div class="shell shell-barra-no-topo">' in alocacao.decode()

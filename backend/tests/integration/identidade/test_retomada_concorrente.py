@@ -38,7 +38,7 @@ ANTIGO = "maria.antiga@exemplo.test"
 def legada(selecao):
     identidade = CandidateIdentity.objects.create(
         subject=novo_subject(),
-        nome="Maria",
+        nome_civil="Maria",
         cpf_normalizado=CPF_DE_MARIA,
         created_at=timezone.now(),
     )
@@ -47,7 +47,7 @@ def legada(selecao):
         identity_subject=identidade.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="Maria",
+        nome_civil="Maria",
         cpf=CPF_DE_MARIA,
         cpf_normalizado=CPF_DE_MARIA,
         email=ANTIGO,

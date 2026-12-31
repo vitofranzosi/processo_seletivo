@@ -20,11 +20,30 @@ if [ -d "$NOVA/implantacao" ]; then
   install -o root -g root -m 0750 "$NOVA"/implantacao/sbin/ps-* /usr/local/sbin/
   install -o root -g root -m 0644 "$NOVA"/implantacao/systemd/*.service \
     "$NOVA"/implantacao/systemd/*.timer /etc/systemd/system/
+  # A unidade que o sistema aposentou sai sozinha: ligada, ela chamaria um comando que não existe
+  # mais e alertaria todo mês (245). A base de CEP passou a vir dentro da release.
+  for aposentada in ps-ceps.timer ps-ceps.service; do
+    if [ -e "/etc/systemd/system/$aposentada" ] && [ ! -e "$NOVA/implantacao/systemd/$aposentada" ]; then
+      systemctl disable --now "$aposentada" || true
+      rm -f "/etc/systemd/system/$aposentada"
+    fi
+  done
   systemctl daemon-reload
 else
   # Release construída antes da 222, num rollback: o código volta, e os scripts e as unidades não.
   # Uma unidade pode chamar comando que a release antiga não tem.
   echo "AVISO: $(basename "$NOVA") não traz implantacao/; scripts e unidades continuam os instalados." >&2
+fi
+
+# A chave que cifra, no banco, a chave de API do serviço de IA (252): criada uma vez, e nunca
+# sobrescrita. Perdida, só se recadastra a chave de API na página do assistente. Vai ao cofre com os
+# outros segredos, e fica fora do backup, como eles.
+CIFRA=/etc/processoseletivo/ia.chave
+if [ ! -e "$CIFRA" ]; then
+  ( umask 077; head -c 32 /dev/urandom | base64 | tr '+/' '-_' > "$CIFRA.tmp" )
+  chown processoseletivo:processoseletivo "$CIFRA.tmp" && chmod 0400 "$CIFRA.tmp"
+  mv "$CIFRA.tmp" "$CIFRA"
+  echo "criada a chave de cifra do serviço de IA: guarde uma cópia no cofre ($CIFRA)"
 fi
 
 ln -sfn "$NOVA" "$BASE/current.tmp" && mv -T "$BASE/current.tmp" "$BASE/current"

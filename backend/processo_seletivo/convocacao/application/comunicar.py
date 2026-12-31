@@ -25,6 +25,8 @@ from django.template.loader import get_template
 from django.urls import reverse
 from django.utils import timezone
 
+from processo_seletivo.apoio.application import envios
+from processo_seletivo.apoio.domain import nomes as dos_envios
 from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.avisos.domain.convocacao import primeiro_nome
 from processo_seletivo.comissoes.application import comando_de_comissao
@@ -52,6 +54,8 @@ from processo_seletivo.convocacao.models import (
     Convocacao,
     ItemDaListaDaConvocacao,
 )
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     FORMA_POR_MENSAGEM_INDIVIDUAL,
     FORMA_POR_PUBLICACAO,
@@ -419,7 +423,7 @@ def escolha_de(convocacao, *, instante):
         if convocacao.convocacao_anterior_id is not None
         else {}
     )
-    anteriores, raiz_id = [], convocacao.id
+    anteriores, raiz = [], convocacao
     atual = da_inscricao.get(convocacao.convocacao_anterior_id)
     while atual is not None:
         anteriores.append(
@@ -427,12 +431,22 @@ def escolha_de(convocacao, *, instante):
                 vencimento=atual.vencimento, comunicacoes=list(atual.comunicacoes.all())
             )
         )
-        raiz_id = atual.id
+        raiz = atual
         atual = da_inscricao.get(atual.convocacao_anterior_id)
-    itens = ItemDaListaDaConvocacao.objects.filter(chamada_id=raiz_id).only(
+    itens = ItemDaListaDaConvocacao.objects.filter(chamada_id=raiz.id).only(
         "situacao", "gravada_em"
     )
-    from processo_seletivo.convocacao.application.documentos import recebe_arquivo
+    from processo_seletivo.convocacao.application.documentos import (
+        leitura_da_chamada,
+        recebe_arquivo,
+    )
+    from processo_seletivo.editais.domain.documentos import exige_a_assinatura
+
+    # Pela versão da original, que é a da lista: a correção pode citar outra, já sem o documento.
+    if exige_a_assinatura(raiz.versao.content):
+        # A lista gravada traz o requerimento assinado de todos; a mensagem fala só do que esta
+        # pessoa deve (242, FR-14460).
+        itens = [lido.item for lido in leitura_da_chamada(convocacao).itens]
 
     return escolha_da_mensagem(
         # O que não se envia pelo portal não é pedido de envio (217, FR-12057).
@@ -466,7 +480,9 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
         escolha = escolha or escolha_de(convocacao, instante=agora)
         # A unidade do Edital assina e diz por onde falar (109, FR-3209, FR-3212). Uma leitura por
         # envio, e o envio é de uma pessoa: a convocação por mensagem individual não sai em lote.
-        unidade = identificacao.da_unidade(convocacao.edital.institution_scope)
+        unidade = atendimento_do_edital.do_edital(convocacao.edital)
+        # O contato em vigor, e não o da versão que a convocação cita (238, FR-14033).
+        contato = contato_vigente(convocacao.edital_id).email
         from processo_seletivo.convocacao.application.documentos import leitura_da_chamada
         from processo_seletivo.convocacao.application.forma_de_atender import da_convocacao
 
@@ -481,6 +497,7 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
         return Envio(f"{type(erro).__name__}: {FALHA_NA_MONTAGEM}", "")
     return enviar_mensagem_de_convocacao(
         para=destinatario,
+        inscricao=convocacao.inscricao,
         dados=_dados_da_mensagem(
             edital=convocacao.edital,
             conteudo=conteudo,
@@ -494,6 +511,7 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
             vaga=curso_do_perfil(conteudo, convocacao.perfil_id),
             nome=primeiro_nome(convocacao.inscricao.nome),
         ),
+        contato=contato,
     )
 
 
@@ -639,7 +657,7 @@ def previa_das_mensagens(
 
     conteudo = versao.content or {}
     requerimento = momento_declarado(conteudo) == requerimento_nomes.NA_CONVOCACAO
-    unidade = identificacao.da_unidade(edital.institution_scope)
+    unidade = atendimento_do_edital.do_edital(edital)
     por_id = {
         str(linha["id"]): linha
         for linha in Inscricao.objects.filter(id__in=list(inscricoes)).values(
@@ -688,7 +706,7 @@ def previa_das_mensagens(
     return list(grupos.values())
 
 
-def enviar_mensagem_de_convocacao(*, para, dados):
+def enviar_mensagem_de_convocacao(*, para, dados, inscricao=None, contato=""):
     """A terceira situação em que o sistema envia mensagem (`FR-084` da `010`, revisada).
 
     **HTML e texto puro, dos modelos da mensagem** (121, FR-3882 a FR-3887): o texto contém tudo o
@@ -731,6 +749,7 @@ def enviar_mensagem_de_convocacao(*, para, dados):
         body=corpo,
         from_email=settings.DEFAULT_FROM_EMAIL or None,
         to=[para],
+        reply_to=correio.responder_a(settings.DEFAULT_FROM_EMAIL, contato),
         # A mensagem é automática, como a dos avisos: a resposta de férias não volta (RFC 3834).
         headers=dict(correio.CABECALHOS),
     )
@@ -740,7 +759,12 @@ def enviar_mensagem_de_convocacao(*, para, dados):
         # fila, e um backend que engole a mensagem devolve `0` sem levantar exceção nenhuma.
         # Ignorá-lo gravava `ENVIADA` e iniciava o prazo de uma convocação que não saiu — a falha
         # mais silenciosa possível, porque tudo indica sucesso.
-        entregues = mensagem.send(fail_silently=False)
+        entregues = envios.enviar(
+            mensagem,
+            tipo=dos_envios.CONVOCACAO,
+            inscricao_id=getattr(inscricao, "pk", None),
+            pessoa=getattr(inscricao, "identity_subject", ""),
+        )
     except Exception as erro:
         # Sem o endereço: o registro técnico diz que falhou e qual foi o erro, e nada além disso.
         logger.exception("Falha ao emitir a comunicação de convocação.")

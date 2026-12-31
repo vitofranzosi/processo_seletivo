@@ -834,6 +834,7 @@ Cada caso aponta o requisito que o rege. Os casos com letra são cenários da va
   > toda menção ao prazo: a data do vencimento MUST NOT aparecer como prazo em nenhum bloco, cartão,
   > opcional ou frase de conclusão; ela fica só no bloco *Sobre esta convocação*.
 - **FR-3750** *(revista pela `156` em 2026-11-11, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  *(Revista pela `241` em 2026-12-29: com aceite ou regularização, valem as frases da FR-14301 à FR-14306.)*
   O desfecho MUST ter, na tela da convocação e no acompanhamento, o mesmo rótulo: o da
   tabela da FR-1172 da `063` (por exemplo, *"Vaga aceita"*). Com aceite ou regularização, as duas
   telas MUST dizer a frase simples da FR-6406 da `156` — que termina em *"Este registro não é
@@ -890,7 +891,7 @@ Cada caso aponta o requisito que o rege. Os casos com letra são cenários da va
   foi ‹encerrado / cancelado›, e não é mais possível enviar o Requerimento de Matrícula pelo portal."*
   e *"Voltar à convocação"*, sem formulário, e o GET MUST NOT criar rascunho. O rascunho que houver
   continua legível (FR-373 da `029`, revista; D-020).
-- **FR-3755**: Enviado o Requerimento numa chamada que pede documento, o aviso do envio MUST ser
+- **FR-3755** *(revista pela `246` em 2026-12-29: o aviso aparece na própria página da convocação, e diz "Veja abaixo")*: Enviado o Requerimento numa chamada que pede documento, o aviso do envio MUST ser
   *"Requerimento de Matrícula enviado. Veja na convocação se ainda falta algum documento."*, com
   *"Voltar à convocação"* na mesma página. Sem documento, o aviso continua o de hoje.
 

@@ -248,11 +248,11 @@ enviada, sem endereço, nome nem protocolo.
   registrada, NÃO PODE dizer nada sobre a confirmação.
 - **FR-8363**: Quando a última tentativa não foi enviada, a tela DEVE oferecer à titular enviar a
   confirmação de novo. A nova tentativa obedece à FR-8351, à FR-8358 e à FR-8360, e vai ao e-mail
-  gravado na inscrição. Entre duas tentativas da mesma inscrição DEVE haver ao menos um minuto: o
+  principal da conta *(`237`, FR-13912; até 28/12/2026, ao gravado na inscrição, que podia já ter saído dela)*. Entre duas tentativas da mesma inscrição DEVE haver ao menos um minuto: o
   pedido antes disso não chega ao servidor de correio, e a tela diz que é preciso esperar. Cada
   tentativa pode levar até o limite de tempo do correio, e sem o intervalo os cliques de quem espera um
   servidor fora do ar viram carga sobre o portal inteiro.
-- **FR-8364**: Só a titular de uma inscrição enviada PODE pedir nova tentativa. Pedido de outra pessoa,
+- **FR-8364** *(revista pela `236`, FR-13851: o Gestor também pode, no Apoio ao atendimento, depois de uma tentativa que falhou, e a mensagem vai ao e-mail principal da conta, desde a `237`)*: Pelo portal, só a titular de uma inscrição enviada PODE pedir nova tentativa. Pedido de outra pessoa,
   sem sessão ou sobre rascunho DEVE ter a mesma resposta de inscrição inexistente, e nada sai (FR-085 e
   FR-086 da `010`).
 - **FR-8365**: A situação no topo do comprovante DEVE usar o mesmo rótulo da área do candidato e da

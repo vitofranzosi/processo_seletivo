@@ -1,0 +1,29 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Conexão — Serviço de IA{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/servico-de-ia.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:administracao-do-assistente' %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Configurar o serviço</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %} O primeiro passo (252, US1). A chave digitada nunca volta: o campo vem sempre vazio (FR-15615). {% endcomment %}
+<h1>Configurar o serviço de IA</h1>
+{% include "interface/_passos_do_servico_de_ia.html" %}
+{% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus>{{ recusa.detail }}</p>{% endif %}
+{% if em_uso %}<p class="aviso">O serviço em uso continua atendendo até você confirmar o novo, no fim do terceiro passo.</p>{% endif %}
+<form method="post" class="passo" autocomplete="off">
+  {% csrf_token %}
+  <h2>Conexão</h2>
+  <p class="campo">
+    <label for="endereco">Endereço do serviço</label>
+    <input id="endereco" name="endereco" type="url" value="{{ endereco }}" required maxlength="500" placeholder="https://…ifes.edu.br"{% if recusa.campo == "endereco" %} aria-invalid="true"{% endif %} aria-describedby="ajuda-endereco">
+    <span class="ajuda" id="ajuda-endereco">Como a equipe do serviço de IA informou. Se vier com /v1 no fim, tanto faz.</span>
+  </p>
+  <p class="campo">
+    <label for="chave">Chave de acesso</label>
+    <input id="chave" name="chave" type="password" required maxlength="500" autocomplete="new-password" spellcheck="false"{% if recusa.campo == "chave" or recusa.identidade == "CHAVE_RECUSADA" %} aria-invalid="true"{% endif %} aria-describedby="ajuda-chave">
+    <span class="ajuda" id="ajuda-chave">Fica guardada cifrada e nunca mais é exibida, nem para você. Para trocar, cadastra-se outra.{% if recusa %} Por segurança, digite-a de novo.{% endif %}</span>
+  </p>
+  <p class="salvar">
+    <button type="submit" class="botao">Testar e continuar</button>
+    <a class="acao" href="{% url 'interface:administracao-do-assistente' %}">Cancelar</a>
+  </p>
+</form>
+{% endblock %}

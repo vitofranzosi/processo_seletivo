@@ -18,6 +18,14 @@ register = template.Library()
 
 
 @register.simple_tag
+def ajuda_do_contato():
+    """A ajuda do e-mail de contato (238, FR-14005), a mesma nas três telas que o pedem."""
+    from processo_seletivo.editais.domain.contato import AJUDA_DO_EMAIL
+
+    return AJUDA_DO_EMAIL
+
+
+@register.simple_tag
 def nome_da_pagina(chave):
     """O nome da página que avisa, comunica ou publica, da tabela única (U2, B8).
 
@@ -80,6 +88,22 @@ def forma_de_atender(forma):
     )
 
     return forma_de_atender_por_extenso(forma)
+
+
+@register.filter
+def especie_da_convocacao(especie):
+    """O rótulo da espécie nas telas da gestão (263, UX-5201): "Para vaga disponível".
+
+    É a palavra do fundamento que o candidato lê ("Convocação para vaga disponível"). O rótulo do
+    modelo, "Para vaga que vagou", continua onde outros o leem: o portal e o Apoio, que mostra o que
+    o portal mostra.
+    """
+    from processo_seletivo.convocacao.domain import nomes
+    from processo_seletivo.convocacao.models import Convocacao
+
+    if especie == nomes.SUPLENCIA:
+        return "Para vaga disponível"
+    return dict(Convocacao._meta.get_field("especie").choices).get(especie, especie)
 
 
 @register.filter

@@ -17,6 +17,7 @@ import copy
 
 import pytest
 
+from processo_seletivo.editais.domain.contato import TELEFONE_INVALIDO
 from processo_seletivo.editais.domain.validation import (
     CARACTERE_SEM_GRAFIA,
     FORMATO_INVALIDO,
@@ -185,7 +186,8 @@ def test_todo_texto_impresso_passa_pela_validacao():
     """Injeta `≥` em cada texto do snapshot máximo, um por vez.
 
     Onde o documento publicado o recusa, a validação precisa tê-lo recusado antes — pela regra do
-    caractere, ou, nos campos estruturais, pela da forma (data, decimal, enumeração inválidos). Um
+    caractere, ou, nos campos estruturais, pela da forma (data, decimal, enumeração inválidos, e o
+    telefone de contato, que só se aceita na forma em que se guarda — 238, FR-14003). Um
     campo que o renderizador passe a imprimir sem que a regra o percorra reprova aqui, e não no
     primeiro Edital que alguém colar do Word.
     """
@@ -215,7 +217,12 @@ def test_todo_texto_impresso_passa_pela_validacao():
             }
             - ja_recusados
         }
-        if not novos & {CARACTERE_SEM_GRAFIA, FORMATO_INVALIDO, RESTRICAO_VIOLADA}:
+        if not novos & {
+            CARACTERE_SEM_GRAFIA,
+            FORMATO_INVALIDO,
+            RESTRICAO_VIOLADA,
+            TELEFONE_INVALIDO,
+        }:
             buracos.append(caminho)
     assert buracos == []
     # Se o snapshot encolher, o guarda passa sem guardar nada.

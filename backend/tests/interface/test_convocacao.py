@@ -99,7 +99,7 @@ class TestOsEstadosDistintos:
 
         pagina = abrir(client, edital).content.decode()
 
-        assert "Nenhuma convocação praticada neste recorte" in pagina
+        assert "Nenhuma pessoa foi convocada até o momento." in pagina
 
     def test_convocado_sem_envio_e_um_estado_proprio(
         self, client, seletor_ligado, cenario_da_tela, gestor
@@ -168,12 +168,12 @@ class TestOsEstadosDistintos:
 
         pagina = abrir(client, edital).content.decode()
 
-        assert "Não há mais quem chamar dentro da faixa" in pagina
+        assert "Não há mais quem convocar dentro da faixa" in pagina
         # **O cenário publica o 14/2026, que não admite continuação** (014, D-011): mandar pedir a
         # faixa seguinte na ocupação era mandar a uma recusa (achado 02 do estudo de 11/11/2026).
         # A tela diz por que a fila acabou, e não oferece o caminho.
         assert "este Edital não publicou continuação além dela" in pagina
-        assert "Ir para a ocupação e pedir a faixa seguinte" not in pagina
+        assert "solicitar a próxima faixa" not in pagina.lower()
 
 
 class TestAConfirmacaoAntesDoAtoIrreversivel:
@@ -186,7 +186,7 @@ class TestAConfirmacaoAntesDoAtoIrreversivel:
         pagina = abrir(client, edital).content.decode()
 
         assert 'class="confirmar"' in pagina
-        assert "Convocar é irreversível" in pagina
+        assert "Estas convocações são irreversíveis." in pagina
 
     def test_desfechar_pede_confirmacao(self, client, seletor_ligado, cenario_da_tela, gestor):
         edital, _, _ = cenario_da_tela
@@ -301,7 +301,7 @@ def test_a_tela_nao_afirma_numero_de_ocupacao_diferente_do_apurado(
 
     pagina = abrir(client, edital).content.decode()
 
-    assert "A apuração deste recorte está obsoleta" in pagina
+    assert "A apuração das vagas está desatualizada." in pagina
     assert "um desfecho de convocação mudou quem ocupa vaga" in pagina
     assert (
         f"<li><strong>{vigente.ocupadas}</strong>Consideradas ocupadas na apuração</li>" in pagina
@@ -505,11 +505,15 @@ def test_com_reclassificado_e_classificados_a_espera_a_tela_manda_pedir_a_faixa(
     tela = abrir(client, edital).content.decode()
     centro = client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
 
-    assert "Ir para a ocupação e pedir a faixa seguinte" in tela
+    assert "Solicitar a próxima faixa de classificação" in tela
+    # A mesma ação que o Centro cobra: a tela dizia "Nenhum ato a praticar" (263, FR-16707).
+    assert "Nenhuma ação pendente" not in tela
     assert "Quem foi reclassificado volta a esta fila depois" in tela
     assert "próxima da fila</strong>" not in tela
-    assert "Pedir a faixa seguinte" in centro
-    assert "Chamar a próxima da fila" not in centro
+    # O ato é da presidência, e quem lê é o Gestor: vem entre os de outras pessoas, com o termo.
+    assert "solicitar a próxima faixa de classificação" in centro.lower()
+    assert "convocar o próximo suplente" not in centro.lower()
+    assert "convocar a próxima pessoa da fila" not in centro.lower()
 
 
 def test_a_vaga_nova_ja_chamada_nao_pede_outra_faixa(
@@ -533,5 +537,6 @@ def test_a_vaga_nova_ja_chamada_nao_pede_outra_faixa(
     centro = client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
 
     assert "sem chamada em aberto" not in tela
-    assert "Pedir a faixa seguinte" not in centro
-    assert "Chamar a próxima da fila" not in centro
+    assert "solicitar a próxima faixa" not in centro.lower()
+    assert "convocar o próximo suplente" not in centro.lower()
+    assert "convocar a próxima pessoa da fila" not in centro.lower()

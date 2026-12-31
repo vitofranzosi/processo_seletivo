@@ -52,7 +52,8 @@ de conferência em que a lista e o botão ficam juntos.
 - **Lembrete, comprovante e aviso do desfecho**: são da `213`. **Rever um não atendimento já registrado**: é da `212`.
 - **Dizer por onde cada documento se entrega.** A `214` já prevê que, em convocação com orientação de atendimento, quem
   nada enviou pelo GPS fica fora do lote (FR-11879 da `214`). Ver D-006.
-- **Conferir ou decidir várias pessoas num gesto.** Continua um ato por pessoa (FR-881 da `050`).
+- **Conferir ou decidir várias pessoas num gesto.** Continua um ato por pessoa (FR-881 da `050`). **Revisto pela `251`
+  para o aceite de quem já teve tudo conferido.**
 - **As outras partes da tela**: o índice, as vagas, "Convocar" e "Fila, suplentes e regularização" ficam como estão,
   salvo o destino dos links (FR-12151) e a razão da vaga que ainda não se declara (FR-12154).
 - **Extrair a matriz como componente geral do GPS.** Só no segundo uso.
@@ -246,8 +247,16 @@ No celular, cada pessoa é um bloco curto: nome, quanto enviou, só o que falta 
   mesma leitura.
 - **FR-12103**: Sem filtro no endereço, o grupo aberto MUST ser o primeiro com pessoas, nesta ordem: *decidir uma a uma*,
   *sem nenhum envio*, *prazo em curso*, *prazo não iniciado*, *decididas*.
+
+  > **Emendado pela `251` (FR-15530, 30/12/2026):** o quadro ganha o grupo *prontas para confirmação*, o primeiro da ordem.
+  > Nele está quem o registro do aceite em lote alcança, com o prazo correndo ou não; a pronta que ele não alcança fica em
+  > *decidir uma a uma*. Vale para a FR-12100 e a FR-12101 também.
+- *Revista pela `263` (FR-16710) em 31/12/2026:* FR-12104. Os grupos vazios deixam de aparecer.
 - **FR-12104**: Os cinco grupos MUST estar sempre à vista, com a contagem e uma frase do que significam, inclusive os
   vazios. *Prazo em curso* MUST dizer também quantas pessoas dali têm trabalho da comissão.
+
+  > **Emendado pela `251` (FR-15530, FR-15531, 30/12/2026):** são seis grupos, e *prazo em curso* diz quantas têm documento
+  > a conferir.
 
 ### B. A relação de cada grupo
 

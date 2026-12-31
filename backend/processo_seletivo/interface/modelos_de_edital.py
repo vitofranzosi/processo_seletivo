@@ -78,7 +78,7 @@ def _destino(ator, identificador):
         raise Http404 from exc
     if (
         edital is None
-        or not ator.can(servico.ELABORAR)
+        or not ator.no(edital.processo_id).can(servico.ELABORAR)
         or edital.status != Edital.Status.EM_ELABORACAO
     ):
         raise Http404

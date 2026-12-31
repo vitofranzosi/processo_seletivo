@@ -1,0 +1,29 @@
+{% comment %} As mensagens (FR-13825): um resultado por linha, e o resto ao abrir; o texto, só o dos avisos (239). {% endcomment %}
+{% if mensagens %}
+<ul class="mensagens-enviadas">
+  {% for mensagem in mensagens %}
+  <li>
+    <details>
+      <summary>
+        <span class="quando-da-mensagem">{{ mensagem.quando|date:"d/m/Y H\hi" }}</span>
+        <span class="nome-da-mensagem">{{ mensagem.nome }}{% if mensagem.edital %} <span class="nota-na-linha">Edital {{ mensagem.edital }}</span>{% endif %}</span>
+        <span class="desfecho d-{{ mensagem.tom }}">{{ mensagem.resultado }}</span>
+      </summary>
+      <dl class="dados-da-inscricao">
+        <dt>Para</dt><dd>{{ mensagem.endereco|default:"Sem endereço" }}</dd>
+        <dt>Tentativas</dt><dd>{{ mensagem.tentativas }}{% if mensagem.ultima_em %}; a última em {{ mensagem.ultima_em|date:"d/m/Y H\hi" }}{% endif %}</dd>
+        {% if mensagem.motivo %}<dt>Motivo</dt><dd>{{ mensagem.motivo }}</dd>{% endif %}
+        {% if mensagem.o_que_leva %}<dt>O que leva</dt><dd>{{ mensagem.o_que_leva }}</dd>{% endif %}
+        {% if mensagem.identificador %}<dt>Código da mensagem, para o setor de correio</dt><dd><code>{{ mensagem.identificador }}</code></dd>{% endif %}
+      </dl>
+      {% if mensagem.texto %}<details class="resposta-sugerida">
+        <summary>Ver o texto</summary>
+        <p><strong>Assunto:</strong> {{ mensagem.assunto }}</p>
+        <blockquote>{{ mensagem.texto|linebreaksbr }}</blockquote>
+      </details>{% endif %}
+    </details>
+  </li>
+  {% endfor %}
+</ul>
+<p class="nota">“Saiu do GPS” não garante que chegou: isso o GPS não sabe.</p>
+{% else %}<p class="vazio">{{ vazio|default:"Nenhuma mensagem registrada." }}</p>{% endif %}

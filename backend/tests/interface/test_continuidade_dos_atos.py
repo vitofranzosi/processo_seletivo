@@ -42,6 +42,7 @@ FORA_ASSISTENTE = "conversa com o assistente, que não é ato do certame"
 FORA_RASCUNHO = "grava rascunho, e não ato publicado"
 FORA_ACOMPANHAMENTO = "quem acompanha as inscrições (233): não é ato do certame, e volta à lista"
 FORA_CONVIDADO = "a porta de quem foi convidado (233), que não tem conta nem Centro"
+FORA_APOIO = "consulta de quem responde ao candidato (236): não é ato do certame, e volta à pessoa"
 
 #: A tela da convocação e a página da pessoa (216): cada ato volta para onde foi praticado.
 DA_CONVOCACAO = ("interface/convocacao.html", "interface/convocacao_pessoa.html")
@@ -80,6 +81,7 @@ INVENTARIO = {
     "convocar": (MARCO, DA_CONVOCACAO),
     "convocar-titulares": (MARCO, ("interface/convocacao.html",)),
     "nao-atendimento-dos-vencidos": (MARCO, ("interface/convocacao.html",)),
+    "confirmar-vagas-em-lote": (MARCO, ("interface/convocacao.html",)),
     "emitir-pendentes": (MARCO, ("interface/convocacao.html",)),
     "avisar-pendencias": (MARCO, ("interface/convocacao.html",)),
     "desfechar": (MARCO, DA_CONVOCACAO),
@@ -115,6 +117,8 @@ INVENTARIO = {
         ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
     ),
     "atestar": (MARCO, DA_CONVOCACAO),
+    # O texto para depois da vaga confirmada (241): escrito em tela própria, volta à convocação.
+    "depois-da-vaga": (MARCO, ("interface/convocacao.html",)),
     # O ato deixa trabalho na mesma tela: a frase, o "Em seguida" e a volta (FR-10002, FR-10013).
     "distribuicao": (BLOCO, ("interface/distribuicao.html",)),
     "distribuicao-remover": (BLOCO, ("interface/distribuicao.html",)),
@@ -163,7 +167,6 @@ INVENTARIO = {
     # Fora: não é ato sobre um Edital publicado, ou não grava ato.
     "processo-ato": (FORA, FORA_PROCESSO),
     "comissao": (FORA, FORA_PROCESSO),
-    "alocacoes": (FORA, FORA_PROCESSO),
     "processo-criar": (FORA, FORA_ELABORACAO),
     "edital-criar": (FORA, FORA_ELABORACAO),
     "compor-etapa": (FORA, FORA_ELABORACAO),
@@ -171,7 +174,11 @@ INVENTARIO = {
     "reaproveitar": (FORA, FORA_ELABORACAO),
     "importar": (FORA, FORA_ELABORACAO),
     "importar-confirmar": (FORA, FORA_ELABORACAO),
+    # O Edital exportado (255): a importação é da elaboração, e a exportação entrega um arquivo.
+    "importar-exportado": (FORA, FORA_ELABORACAO),
+    "exportar-edital": (FORA, FORA_ARQUIVO),
     "importacao-conferir-item": (FORA, FORA_ELABORACAO),
+    "reprogramar-cronograma": (FORA, FORA_ELABORACAO),
     "modelo-de-edital-aplicar": (FORA, FORA_ELABORACAO),
     # O modelo do GPS (201): a mesma aplicação, com outra fonte; o retorno é o compositor.
     "modelo-de-referencia-aplicar": (FORA, FORA_ELABORACAO),
@@ -209,8 +216,16 @@ INVENTARIO = {
     "central-de-captacao-convite": (FORA, FORA_CONVIDADO),
     "central-de-captacao-convite-codigo": (FORA, FORA_CONVIDADO),
     "central-de-captacao-sair": (FORA, FORA_CONVIDADO),
+    "central-de-captacao-tvs": (FORA, FORA_ADMINISTRACAO),
+    "central-de-captacao-tv-gerar-outro": (FORA, FORA_ADMINISTRACAO),
+    "central-de-captacao-tv-retirar": (FORA, FORA_ADMINISTRACAO),
+    "apoio": (FORA, FORA_APOIO),
+    "apoio-reenviar-confirmacao": (FORA, FORA_APOIO),
+    "apoio-recuperar": (FORA, FORA_APOIO),
     "acessos-conceder": (FORA, FORA_ADMINISTRACAO),
-    "acessos-revogar": (FORA, FORA_ADMINISTRACAO),
+    "acessos-pessoa-papeis": (FORA, FORA_ADMINISTRACAO),
+    "acessos-pessoa-suspender": (FORA, FORA_ADMINISTRACAO),
+    "acessos-pessoa-reverter": (FORA, FORA_ADMINISTRACAO),
     "acessos-formalizacao": (FORA, FORA_ADMINISTRACAO),
     "acessos-formalizacao-revogar": (FORA, FORA_ADMINISTRACAO),
     "administracao-de-acessos-conceder": (FORA, FORA_ADMINISTRACAO),
@@ -350,7 +365,9 @@ def test_a_resposta_tem_a_forma_do_inventario(rota):
     for nome in modelos:
         texto = _texto_do_modelo(nome)
         if forma == MARCO:
-            assert PARCIAL_DO_MARCO in texto, f"{rota}: {nome} sem o bloco do marco"
+            # A tela do sorteio é o próprio próximo passo (264): a situação e a ação da vez.
+            proximo = "_sorteio_agora_acoes" if nome.endswith("sorteio.html") else PARCIAL_DO_MARCO
+            assert proximo in texto, f"{rota}: {nome} sem o bloco do marco"
         elif forma == BLOCO:
             assert PARCIAL_DO_EDITAL in texto, f"{rota}: {nome} sem o Em seguida"
         elif forma == BASTAO:

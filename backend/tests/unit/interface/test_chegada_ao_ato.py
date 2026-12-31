@@ -153,7 +153,7 @@ def test_cada_providencia_da_convocacao_leva_a_secao_do_seu_ato():
         "Registrar o não atendimento de 1 convocação vencida sem nenhum envio": (
             "/convocacao?lista=1&vencidos"
         ),
-        "Registrar o desfecho de 2 convocações prontas": "/convocacao?lista=1&decidir",
+        "Confirmar 2 vagas": "/convocacao?lista=1&decidir",
         "Conferir os documentos de 1 convocação": "/convocacao?lista=1&conferir",
         "Decidir, uma a uma, 2 convocações vencidas": "/convocacao?lista=1&individuais",
         "Convocar 2 titulares": "/convocacao?lista=1#titulares",
@@ -198,7 +198,7 @@ def test_o_fragmento_nao_muda_situacao_ato_responsavel_nem_ordem():
         ),
         (
             a.PENDENTE,
-            "Registrar o desfecho de 1 convocação pronta",
+            "Confirmar 1 vaga",
             a.CONDUZ,
             "o que foi pedido pelo sistema está recebido e conferido",
             1,

@@ -1,0 +1,136 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Recuperar o acesso — {{ conta.nome|default:"Candidato" }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/acessos.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/apoio.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:apoio' %}">Apoio ao atendimento</a> › <a href="{% url 'interface:apoio-pessoa' conta.pk %}">{{ conta.nome|default:"Sem nome" }}</a> › <span aria-current="page">Recuperar o acesso</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+A recuperação de quem enviou inscrição e perdeu todos os e-mails (237). Uma pessoa confere a prova e pede;
+outra aprova, na mesma página; e nada muda até a titular entrar. A página diz as consequências antes do botão,
+e **não calcula nem sugere prazo** (FR-13928): essa decisão é de outra autoridade.
+{% endcomment %}
+<h1>Recuperar o acesso de {{ conta.nome|default:"candidato sem nome" }}</h1>
+{% if conta.nome_social %}<p class="aviso">Esta pessoa usa nome social, e o documento pode trazer o nome civil: nome diferente não é motivo para recusar. Confira pelo CPF.</p>{% endif %}
+<p class="sub">{% if cpf %}CPF {{ cpf }}. {% endif %}Para quem enviou inscrição e perdeu todos os e-mails da conta.</p>
+
+{% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus id="recusa"><strong>Não foi possível concluir:</strong> {{ recusa.detail }}</p>{% endif %}
+
+{% if not aberta %}{% include "interface/apoio/_recuperacoes_anteriores.html" %}{% endif %}
+{% if aberta %}{% with registro=aberta.registro %}
+<section aria-labelledby="titulo-do-pedido" class="consequencias">
+  <h2 id="titulo-do-pedido">{% if aberta.situacao == "APROVADA" %}Aprovado: falta a pessoa entrar{% else %}Pedido à espera de aprovação{% endif %}</h2>
+  <dl class="dados-do-ato">
+    <dt>E-mail novo</dt><dd class="endereco-no-titulo"><strong>{{ registro.email_como_informado }}</strong></dd>
+    <dt>Prova conferida</dt><dd>{{ registro.get_prova_display }}</dd>
+    {% include "interface/apoio/_requerimento.html" %}
+    <dt>Motivo</dt><dd>{{ registro.motivo|linebreaksbr }}</dd>
+    <dt>A pessoa pediu</dt><dd>{{ registro.recebido_em|date:"d/m/Y \à\s H\hi" }}</dd>
+    <dt>Registrado</dt><dd>{{ registro.pedido_em|date:"d/m/Y \à\s H\hi" }}, por {% nome_de_pessoa registro.pedido_por %}</dd>
+    {% if registro.aprovado_em %}<dt>Aprovado</dt><dd>{{ registro.aprovado_em|date:"d/m/Y \à\s H\hi" }}, por {% nome_de_pessoa registro.aprovado_por %}</dd>
+    <dt>Vale até</dt><dd>{{ registro.vence_em|date:"d/m/Y \à\s H\hi" }}</dd>{% endif %}
+  </dl>
+  {% if aberta.situacao == "APROVADA" %}
+  <p>Responda ao e-mail novo: a pessoa entra no portal com ele, informa o código que vai chegar e confirma o CPF da inscrição.</p>
+  {% elif e_quem_pediu %}
+  <p>Outra pessoa, com o papel de Gestor, precisa aprovar. Avise-a e peça que abra esta página.</p>
+  {% elif not pode_aprovar %}
+  <p>Quem aprova é uma pessoa com o papel de Gestor. Avise-a e peça que abra esta página.</p>
+  {% endif %}
+</section>
+
+{% if aberta.situacao == "A_ESPERA" and pode_aprovar and not e_quem_pediu %}
+<section aria-labelledby="titulo-dos-fatos" class="consequencias">
+  <h2 id="titulo-dos-fatos">O que o GPS registrou</h2>
+  {% include "interface/apoio/_caixas_da_conta.html" with caixas=pessoa.acesso.caixas %}
+  {% if prazos %}<ul>{% for prazo in prazos %}<li>{{ prazo }}</li>{% endfor %}</ul>{% endif %}
+  <p><a href="{% url 'interface:apoio-pessoa' conta.pk %}#linha-do-tempo">Ver a linha do tempo, com as mudanças de e-mail</a></p>
+  <p class="ajuda">São fatos, e não conclusão: um uso recente pode ser de quem ficou com a caixa.</p>
+</section>
+{% if registro.falta_o_requerimento %}
+<p class="aviso" role="status">Este pedido é de antes de o GPS receber o requerimento, e não pode ser aprovado. Encerre-o e peça que registrem outro, com o arquivo.</p>
+{% else %}
+<section aria-labelledby="titulo-da-consequencia" class="consequencias">
+  <h2 id="titulo-da-consequencia">Ao aprovar</h2>
+  {% if registro.arquivo %}<p>Antes, <a href="{% url 'interface:apoio-requerimento' conta.pk registro.pk %}" target="_blank" rel="noopener">abra o requerimento</a> e compare: o e-mail novo, <strong class="endereco-no-titulo">{{ registro.email_como_informado }}</strong>, o nome{% if cpf %} e o CPF {{ cpf }}{% endif %}.</p>{% endif %}
+  <ul>
+    <li>A pessoa pode entrar com o e-mail novo, com o código e o CPF, por cinco dias.</li>
+    <li><strong>Quando ela entrar, todos os e-mails de hoje saem da conta</strong>, e quem estiver com a conta aberta terá de entrar de novo. Não há como reverter.</li>
+    <li>Nenhum prazo, inscrição ou vaga muda.</li>
+  </ul>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="recuperacao" value="{{ registro.pk }}">
+    <p class="salvar"><button type="submit" name="acao" value="aprovar" class="botao">Aprovar o e-mail novo</button></p>
+  </form>
+</section>
+{% endif %}
+{% endif %}
+
+<section aria-labelledby="titulo-do-encerramento" class="consequencias">
+  <h2 id="titulo-do-encerramento">Encerrar sem concluir</h2>
+  <p>Se a prova não vale, o e-mail está errado ou a pessoa diz que não pediu. O e-mail novo não abrirá a conta.</p>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="recuperacao" value="{{ registro.pk }}">
+    <p class="campo">
+      <label for="encerramento">Motivo para encerrar <span class="obrigatorio" aria-hidden="true">*</span></label>
+      <textarea id="encerramento" name="encerramento" rows="2" required aria-required="true"{% if recusa.campo == "encerramento" %} aria-invalid="true" aria-describedby="recusa"{% endif %}>{{ digitado.encerramento }}</textarea>
+    </p>
+    <p class="salvar"><button type="submit" name="acao" value="encerrar" class="acao">Encerrar o pedido</button></p>
+  </form>
+</section>
+{% endwith %}
+
+{% elif impedimento %}
+<div class="aviso" role="status">
+  {% if not sem_inscricao %}<p>Esta conta não pode ser recuperada por esta página. Leve o caso à direção da unidade.</p>
+  {% elif pessoa.outras_contas %}<p>Não há inscrição enviada nesta conta. Há outra com o mesmo CPF: veja se é nela que a pessoa se inscreveu.</p>
+  {% for outra in pessoa.outras_contas %}<p><a href="{% url 'interface:apoio-recuperar' outra.conta.pk %}">{{ outra.conta.nome|default:"Sem nome informado" }}{% if outra.email %}, {{ outra.email }}{% endif %}</a></p>{% endfor %}
+  {% else %}<p>Não há inscrição enviada a recuperar. A pessoa pode entrar com outro e-mail e começar de novo.</p>{% endif %}
+</div>
+
+{% elif pode_pedir %}
+<section aria-labelledby="titulo-antes" class="consequencias">
+  <h2 id="titulo-antes">Antes de registrar</h2>
+  <ul>
+    <li>Confirme que a pessoa não abre nenhum dos e-mails da conta. Se abre um, ela resolve sozinha, em “Acesso à conta”.</li>
+    <li>Outra pessoa, com o papel de Gestor, precisa aprovar.</li>
+    <li>O pedido não suspende prazo nem reserva vaga.</li>
+    <li>Só o requerimento assinado se anexa. Cópia de documento, nunca: se a pessoa mandou, apague.</li>
+  </ul>
+</section>
+<form method="post" enctype="multipart/form-data" class="confirmar" novalidate>
+  {% csrf_token %}
+  <p class="campo">
+    <label for="email">E-mail novo <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <input type="email" id="email" name="email" value="{{ digitado.email }}" autocomplete="off" required aria-required="true"{% if recusa.campo == "email" %} aria-invalid="true" aria-describedby="recusa"{% endif %}>
+  </p>
+  <fieldset class="opcoes"{% if recusa.campo == "prova" %} aria-invalid="true" aria-describedby="recusa"{% endif %}>
+    <legend>Que prova foi conferida? <span class="obrigatorio" aria-hidden="true">*</span></legend>
+    {% for valor, rotulo in provas %}<p class="opcao"><input type="radio" id="prova-{{ forloop.counter }}" name="prova" value="{{ valor }}" required{% if digitado.prova == valor %} checked{% endif %}><label for="prova-{{ forloop.counter }}">{{ rotulo }}</label></p>{% endfor %}
+  </fieldset>
+  <p class="campo">
+    <label for="requerimento">Requerimento assinado, em PDF</label>
+    <input type="file" class="arquivo" id="requerimento" name="requerimento" accept="application/pdf,.pdf" aria-describedby="ajuda-requerimento{% if recusa.campo == 'requerimento' %} recusa{% endif %}"{% if recusa.campo == "requerimento" %} aria-invalid="true"{% endif %}>
+    <span class="ajuda" id="ajuda-requerimento">{% if recusa and digitado.prova == "REQUERIMENTO_ASSINADO" %}<strong>Escolha o arquivo de novo</strong>: ele não fica na página depois de uma recusa. {% endif %}Só quando a prova é o requerimento. Anexe o arquivo original, e não a impressão, depois de conferir a assinatura em validar.iti.gov.br: o GPS não a confere.</span>
+  </p>
+  <p class="campo">
+    <label for="recebido_em">Quando a pessoa pediu <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <input type="datetime-local" id="recebido_em" name="recebido_em" value="{{ digitado.recebido_em }}" max="{{ agora_no_campo }}" required aria-required="true"{% if recusa.campo == "recebido_em" %} aria-invalid="true" aria-describedby="recusa"{% endif %}>
+  </p>
+  <p class="campo">
+    <label for="motivo">Motivo <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <textarea id="motivo" name="motivo" rows="3" required aria-required="true" aria-describedby="ajuda-motivo{% if recusa.campo == 'motivo' %} recusa{% endif %}"{% if recusa.campo == "motivo" %} aria-invalid="true"{% endif %}>{{ digitado.motivo }}</textarea>
+    <span class="ajuda" id="ajuda-motivo">Diga onde e por quem a prova foi conferida; se alguém pediu por outra pessoa, o nome e o fundamento. Não escreva e-mail, CPF nem telefone: o motivo vai à trilha.</span>
+  </p>
+  <p class="salvar">
+    <button type="submit" name="acao" value="pedir" class="botao">Registrar o pedido</button>
+    <a href="{% url 'interface:apoio-pessoa' conta.pk %}" class="acao">Voltar sem registrar</a>
+  </p>
+</form>
+{% else %}
+<p class="vazio">Nenhum pedido em aberto. Quem registra é uma pessoa com o papel de Apoio ao atendimento ou de Gestor.</p>
+{% endif %}
+
+{% if aberta %}{% include "interface/apoio/_recuperacoes_anteriores.html" %}{% endif %}
+<p class="nota">Cada passo vai à trilha, com o nome de quem o deu. Os e-mails da conta são avisados quando o pedido é registrado e quando a pessoa entra.</p>
+{% endblock %}

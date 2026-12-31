@@ -1,0 +1,75 @@
+/* O serviço de IA e a página do assistente (252): o que as cinco telas pedem além da folha comum. As
+   pílulas de situação e a lista de rótulo e valor têm o desenho das do diagnóstico do ambiente, que
+   mora na folha da tela dele. */
+.d-operacional{background:var(--sucesso-fundo);color:var(--sucesso)}
+.d-atencao{background:var(--amarelo-fundo);color:var(--amarelo)}
+.d-falha{background:var(--vermelho-fundo);color:var(--vermelho)}
+.d-nao-verificado{background:var(--branco);color:var(--tinta-2);border:1px dashed var(--linha-forte)}
+.d-nao-se-aplica{background:var(--cinza-fundo);color:var(--texto-fraco);font-weight:400}
+.identificacao-do-ambiente{margin:0 0 1.25rem}
+.identificacao-do-ambiente>div{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.15rem 1rem;
+  padding:.3rem 0;border-bottom:1px solid var(--linha)}
+.identificacao-do-ambiente dt{font-weight:600}
+.identificacao-do-ambiente dd{margin:0;overflow-wrap:anywhere}
+
+.cartao-do-servico{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);
+  box-shadow:var(--sombra-1);padding:var(--e-4) var(--e-5);min-width:0}
+.cabeca-do-cartao{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin:0 0 .75rem}
+.cabeca-do-cartao h2,.cabeca-do-cartao h3{margin:0;flex:1 1 auto}
+.cartao-do-servico p{max-width:none}
+.cartao-do-servico .identificacao-do-ambiente{margin:0 0 1rem}
+.cartao-do-servico .identificacao-do-ambiente>div:last-child{border-bottom:0}
+.gestos{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0 0 var(--e-6)}
+.cartao-do-servico .gestos{margin:0}
+.gestos form{margin:0}
+.publicos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e-4)}
+.publicos .cartao-do-servico{display:flex;flex-direction:column}
+.publicos .gestos{margin-top:auto}
+.avancado{margin-top:1rem;border-top:1px solid var(--linha);padding-top:.75rem}
+.avancado summary{cursor:pointer;font-weight:600;color:var(--verde-texto)}
+.avancado[open] summary{margin-bottom:.75rem}
+
+.passo{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);
+  box-shadow:var(--sombra-1);padding:var(--e-5) var(--e-6);margin:0 0 var(--e-6)}
+.passo h2{margin-top:0}
+.passo .salvar{padding-bottom:0}
+.duas-colunas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--e-5)}
+
+.modelos{list-style:none;margin:0 0 .5rem;padding:0;display:grid;gap:.6rem}
+.modelos label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.15rem .75rem;
+  align-items:start;border:1px solid var(--linha-forte);border-radius:var(--raio);padding:.8rem 1rem;
+  cursor:pointer;font-weight:400;margin:0;background:var(--branco)}
+.modelos label:has(input:checked){border-color:var(--verde);background:var(--verde-50)}
+.modelos input{width:auto;margin:.25rem 0 0}
+.modelos strong{display:block;overflow-wrap:anywhere}
+.porque{display:block;color:var(--texto-fraco);font-size:.875rem}
+
+.conferencias{list-style:none;margin:0 0 1rem;padding:0}
+.conferencias li{display:grid;grid-template-columns:minmax(12rem,30%) 9rem minmax(0,1fr);gap:.25rem 1rem;
+  align-items:start;padding:.7rem .75rem;border:1px solid var(--linha);border-radius:var(--raio);
+  margin:0 0 .5rem;background:var(--branco)}
+.conferencias li.pede-acao{background:var(--fundo-p);border-color:var(--vermelho)}
+.conferencias .situacao{justify-self:start}
+.nome-do-item{font-weight:600}
+.evidencia{overflow-wrap:anywhere}
+.evidencia .detalhe{display:block;margin-top:.3rem}
+.d-em-curso{background:var(--azul-fundo);color:var(--azul)}
+.recado{background:var(--fundo-p);border:1px solid var(--linha);border-radius:var(--raio);
+  padding:.8rem 1rem;margin:.75rem 0 0;font:inherit;font-size:.875rem;white-space:pre-wrap;
+  overflow-wrap:anywhere}
+
+.providencias{table-layout:fixed;min-width:46rem}
+.providencias th:nth-child(1){width:42%;}
+.providencias th:nth-child(2){width:9.5rem}
+.providencias td{vertical-align:top}
+
+@media (max-width:52rem){
+  .identificacao-do-ambiente>div{grid-template-columns:minmax(0,1fr)}
+  .publicos,.duas-colunas{grid-template-columns:minmax(0,1fr)}
+  .conferencias li{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:30rem){
+  .passo{padding:var(--e-4)}
+  .modelos label{grid-template-columns:auto minmax(0,1fr)}
+  .modelos .situacao{grid-column:2;justify-self:start}
+}

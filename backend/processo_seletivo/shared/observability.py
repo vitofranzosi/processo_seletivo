@@ -16,6 +16,8 @@ import logging
 import threading
 import time
 
+from processo_seletivo.shared import requisicao
+
 logger = logging.getLogger("processo_seletivo")
 
 METRICS_PERMISSION = "observabilidade:consultar"
@@ -85,6 +87,14 @@ class JsonFormatter(logging.Formatter):
             valor = getattr(record, campo, None)
             if valor is not None:
                 payload[campo] = valor
+        # Toda linha de uma requisição leva a correlação dela (235, FR-13722). A do Django que fecha
+        # a resposta é escrita fora dos middlewares, e por isso a lê da própria requisição.
+        correlacao = payload.get("correlationId") or requisicao.correlacao()
+        correlacao = correlacao or getattr(getattr(record, "request", None), "correlation_id", "")
+        if correlacao:
+            payload["correlationId"] = correlacao
+            if record.levelno >= logging.ERROR:
+                payload["reference"] = requisicao.referencia(correlacao)
         if record.exc_info:
             payload["exception"] = self.formatException(record.exc_info)
         return json.dumps(payload, ensure_ascii=False, sort_keys=True)

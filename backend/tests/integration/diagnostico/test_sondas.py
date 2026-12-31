@@ -69,13 +69,13 @@ def test_o_modo_do_ambiente_diz_o_que_esta_ligado_sem_dizer_valor(settings):
     settings.DEBUG = False
     for nome, _ in ambiente.DE_DEMONSTRACAO:
         setattr(settings, nome, False)
-    settings.ASSISTENTE_SERVICO = "ollama-endereco-interno-sentinela"
+    settings.INTEGRACAO_IFES_ADS_URL = "https://endereco-interno-sentinela"
     settings.INTEGRACAO_IFES_ADS = False
 
     lida = ambiente.modo_do_ambiente(contexto())
     assert lida.situacao == nomes.OPERACIONAL
     assert lida.evidencia.startswith("Produção")
-    assert "assistente" in lida.evidencia and "sentinela" not in lida.evidencia
+    assert "eventos de conversão" in lida.evidencia and "sentinela" not in lida.evidencia
     assert "Desligados: " in lida.evidencia and "eventos de conversão" in lida.evidencia
 
 
@@ -427,27 +427,22 @@ def test_a_rotina_que_so_falha_vira_falha_pela_idade_do_primeiro_registro():
     assert "Nenhuma execução bem-sucedida" in lida.evidencia
 
 
-def test_sem_base_de_cep_a_base_e_a_rotina_dela_nao_se_aplicam():
-    """FR-12432."""
-    assert rotinas.base_de_cep(contexto()).situacao == nomes.NAO_SE_APLICA
-    assert rotinas.atualizacao_da_base_de_cep(contexto()).situacao == nomes.NAO_SE_APLICA
+def test_a_base_de_cep_responde_sem_ninguem_ter_carregado_nada():
+    """245, FR-14702: num banco vazio, como o de uma instalação nova."""
+    lida = documentos.base_de_cep(contexto())
+    assert lida.situacao == nomes.OPERACIONAL
+    assert "endereços, com dados de" in lida.evidencia
 
 
-def test_a_base_de_cep_velha_e_atencao():
-    from processo_seletivo.requerimentos.models import CargaDeCep
+@pytest.mark.parametrize("conteudo", [None, b"", b"isto nao e um zip"])
+def test_a_base_de_cep_ausente_ou_ilegivel_e_falha(monkeypatch, tmp_path, conteudo):
+    from processo_seletivo.requerimentos.infrastructure import referencia_embutida
 
-    agora = timezone.now()
-    CargaDeCep.objects.create(
-        geracao=1,
-        origem="banco-ceps.zip",
-        checksum="a" * 64,
-        iniciada_em=agora - timedelta(days=70),
-        concluida_em=agora - timedelta(days=70),
-        linhas=10,
-        vigente=True,
-    )
-    assert rotinas.base_de_cep(contexto()).situacao == nomes.ATENCAO
-    assert rotinas.atualizacao_da_base_de_cep(contexto()).situacao == nomes.NAO_VERIFICADO
+    arquivo = tmp_path / "ceps.zip"
+    if conteudo is not None:
+        arquivo.write_bytes(conteudo)
+    monkeypatch.setattr(referencia_embutida, "ARQUIVO", arquivo)
+    assert documentos.base_de_cep(contexto()).situacao == nomes.FALHA
 
 
 def test_a_verificacao_continua_e_lida_da_ultima_execucao():

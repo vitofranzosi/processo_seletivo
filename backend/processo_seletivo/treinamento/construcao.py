@@ -491,7 +491,7 @@ def declaracao_ficticia(sexo):
         "rg_orgao_emissor": "Treinamento",
         "rg_expedido_em": "2015-06-01",
         "telefone_celular": "(27) 99999-0000",
-        "renda_familiar_faixa": nomes.RENDA_NAO_DECLARADA,
+        "renda_por_pessoa_faixa": nomes.RENDA_NAO_DECLARADA,
         "cep": "00000000",
         "logradouro": "Rua do Treinamento",
         "numero": "0",
@@ -644,6 +644,7 @@ class Montagem:
                 "firstEdital": {
                     "number": self.numero,
                     "year": self.ano,
+                    "contactEmail": "selecao@exemplo.test",
                     "title": f"Edital {self.numero}/{self.ano} — {self.titulo} (treinamento)",
                     "description": (
                         f"{MARCA}. Edital fictício do cenário {self.codigo}, criado pelo gerador "
@@ -854,7 +855,7 @@ class Montagem:
         identidade, _ = CandidateIdentity.objects.get_or_create(
             subject=pessoa["subject"],
             defaults={
-                "nome": pessoa["nome"],
+                "nome_civil": pessoa["nome"],
                 "cpf_normalizado": pessoa["cpf"].replace(".", "").replace("-", ""),
                 "data_nascimento": NASCIMENTO_DE_TREINO,
                 "created_at": self.agora,

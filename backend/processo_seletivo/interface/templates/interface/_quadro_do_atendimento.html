@@ -1,5 +1,5 @@
 {% load interface_extras %}{% comment %}
-O quadro do atendimento à convocação (216): cinco grupos, e cada pessoa em um só. **O que se faz com ela
+O quadro do atendimento à convocação (216, 251): seis grupos, e cada pessoa em um só — à vista, os que têm gente (263). **O que se faz com ela
 vem primeiro** (D-001): o grupo diz de quem é a vez, e a relação, o que cada pessoa enviou.
 
 Os cartões, um por pessoa, faziam desta a tela mais alta do sistema, com 65 mil pixels para 100 convocadas.
@@ -10,15 +10,13 @@ As três âncoras são as que a `139` e a `143` garantem (FR-12152).
 {% endcomment %}
 <section aria-labelledby="chamadas">
   <h2 id="chamadas">Atendimento à convocação</h2><span id="vencidos"></span><span id="vencidas-uma-a-uma"></span>
-  {% if quadro.vazio %}
-  <p class="aviso" role="status">Nenhuma convocação praticada neste recorte.</p>
-  {% else %}
-  <p class="nota">{{ leitura.convocadas }} {{ leitura.convocadas|plural:"pessoa convocada,pessoas convocadas" }}, cada uma em um só grupo.</p>
-  <ul class="grupos-do-quadro">
-    {% for grupo in quadro.grupos %}
-    <li><a href="{{ grupo.url }}"{% if grupo.aberto %} aria-current="true"{% endif %}{% if not grupo.quantas %} class="grupo-vazio"{% endif %}><strong>{{ grupo.quantas }}</strong> <span class="titulo-do-grupo">{{ grupo.titulo }}</span> <span class="frase-do-grupo">{{ grupo.frase }}{% if grupo.trabalho %} · {{ grupo.trabalho }} com trabalho da comissão{% endif %}</span></a></li>
+  {% if quadro.grupos_a_mostrar %}
+  <ul class="grupos-do-quadro seis-grupos">
+    {% for grupo in quadro.grupos_a_mostrar %}
+    <li><a href="{{ grupo.url }}"{% if grupo.aberto %} aria-current="true"{% endif %}{% if not grupo.quantas %} class="grupo-vazio"{% endif %}><strong>{{ grupo.quantas }}</strong> <span class="titulo-do-grupo">{{ grupo.titulo }}</span> <span class="frase-do-grupo">{{ grupo.frase }}{% if grupo.por_conferir %} · {{ grupo.por_conferir }} com documento a conferir{% endif %}</span></a></li>
     {% endfor %}
   </ul>
+  {% endif %}
   {% if total_dos_avisos %}<p class="nota" id="avisos-da-convocacao">Avisos por e-mail desta convocação: {{ total_dos_avisos }}.{% if url_dos_avisos_que_nao_sairam %} <a href="{{ url_dos_avisos_que_nao_sairam }}">Ver quem não foi avisado</a>{% endif %}</p>{% endif %}
   {% comment %}O que o sistema vai fazer sozinho, dito antes (213, UX-3303).{% endcomment %}
   {% for lembrete in lembretes_previstos %}<p class="nota">Lembrete automático por e-mail em {{ lembrete.quando }}: hoje, {{ lembrete.pessoas }} {{ lembrete.pessoas|plural:"pessoa receberia,pessoas receberiam" }}. Quem entregar até lá não recebe.</p>{% endfor %}
@@ -32,8 +30,10 @@ As três âncoras são as que a `139` e a `143` garantem (FR-12152).
   </ul>
   {% endif %}
   {% if quadro.modo == "compacta" %}{% include "interface/_sem_nenhum_envio.html" %}
+  {% elif quadro.modo == "confirmar" %}{% include "interface/_prontas_para_confirmacao.html" %}
   {% else %}
   {% if quadro.filtravel %}
+  <details class="cc-recolhido"{% if quadro.filtros_abertos %} open{% endif %}><summary>Filtrar a relação</summary>
   <form method="get" action="{{ quadro.urls.base }}#chamadas" class="filtros-do-quadro">
     {% if lista_id %}<input type="hidden" name="lista" value="{{ lista_id }}">{% endif %}
     {% if quadro.consulta.grupo %}<input type="hidden" name="grupo" value="{{ quadro.consulta.grupo }}">{% endif %}
@@ -44,9 +44,10 @@ As três âncoras são as que a `139` e a `143` garantem (FR-12152).
     <p class="campo"><label for="entrega-do-quadro">Entrega</label><select id="entrega-do-quadro" name="entrega"><option value="">Todas</option><option value="tudo"{% if quadro.consulta.entrega == "tudo" %} selected{% endif %}>Nada a enviar</option><option value="parte"{% if quadro.consulta.entrega == "parte" %} selected{% endif %}>Falta enviar</option></select></p>
     <p class="campo"><label for="falta-do-quadro">Quem não enviou</label><select id="falta-do-quadro" name="falta"><option value="">Qualquer documento</option>{% for coluna in quadro.colunas %}{% if not coluna.requerimento %}<option value="{{ coluna.chave }}"{% if quadro.consulta.falta == coluna.chave %} selected{% endif %}>{{ coluna.nome }}</option>{% endif %}{% endfor %}</select></p>
     <p class="campo"><label for="pendente-do-quadro">Com pendência em</label><select id="pendente-do-quadro" name="pendente"><option value="">Sem filtro</option><option value="qualquer"{% if quadro.consulta.pendente == "qualquer" %} selected{% endif %}>Qualquer documento</option>{% for coluna in quadro.colunas %}{% if not coluna.requerimento %}<option value="{{ coluna.chave }}"{% if quadro.consulta.pendente == coluna.chave %} selected{% endif %}>{{ coluna.nome }}</option>{% endif %}{% endfor %}</select></p>
-    {% for coluna in quadro.colunas %}{% if coluna.requerimento %}<p class="campo"><label for="requerimento-do-quadro">Requerimento</label><select id="requerimento-do-quadro" name="requerimento"><option value="">Todos</option><option value="enviado"{% if quadro.consulta.requerimento == "enviado" %} selected{% endif %}>Enviado</option><option value="nao_enviado"{% if quadro.consulta.requerimento == "nao_enviado" %} selected{% endif %}>Não enviado</option><option value="comecado"{% if quadro.consulta.requerimento == "comecado" %} selected{% endif %}>Só começado</option></select></p>{% endif %}{% endfor %}
+    {% for coluna in quadro.colunas %}{% if coluna.requerimento %}<p class="campo"><label for="requerimento-do-quadro">Formulário do Requerimento</label><select id="requerimento-do-quadro" name="requerimento"><option value="">Todos</option><option value="enviado"{% if quadro.consulta.requerimento == "enviado" %} selected{% endif %}>Enviado</option><option value="nao_enviado"{% if quadro.consulta.requerimento == "nao_enviado" %} selected{% endif %}>Não enviado</option><option value="comecado"{% if quadro.consulta.requerimento == "comecado" %} selected{% endif %}>Só começado</option></select></p>{% endif %}{% endfor %}
     <p class="acoes"><button type="submit" class="acao">Filtrar</button></p>
   </form>
+  </details>
   {% endif %}
   <p class="contagem-da-relacao" role="status"><strong>{{ quadro.filtradas|length }}{% if quadro.consulta.filtra %} de {{ quadro.total }}{% endif %} {{ quadro.filtradas|length|plural:"pessoa,pessoas" }}</strong>{% if quadro.consulta.filtra %}, pelo filtro. <a href="{{ quadro.urls.limpar }}">Limpar</a>{% elif quadro.consulta.ordem %}, por vencimento e situação dos documentos. <a href="{{ quadro.urls.na_ordem }}">Voltar à ordem em que foram convocadas</a>{% else %}, na ordem em que foram convocadas.{% if quadro.filtravel %} <a href="{{ quadro.urls.por_documentos }}">Ordenar por vencimento e situação dos documentos</a>{% endif %}{% endif %}</p>
   {% if not quadro.linhas %}<p class="nota">{% if quadro.consulta.filtra %}Ninguém neste filtro.{% else %}Ninguém nesta situação agora.{% endif %}</p>
@@ -55,5 +56,4 @@ As três âncoras são as que a `139` e a `143` garantem (FR-12152).
   {% else %}{% include "interface/_situacao_de_cada_um.html" %}{% endif %}
   {% endif %}
   {% if quadro.paginas > 1 %}<nav class="paginacao" aria-label="Páginas da relação">{% if quadro.urls.anterior %}<a href="{{ quadro.urls.anterior }}">Anterior</a>{% endif %}<span>Página {{ quadro.pagina }} de {{ quadro.paginas }}</span>{% if quadro.urls.proxima %}<a href="{{ quadro.urls.proxima }}">Próxima</a>{% endif %}</nav>{% endif %}
-  {% endif %}
 </section>

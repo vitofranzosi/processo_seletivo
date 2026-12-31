@@ -626,8 +626,8 @@ def test_a_conducao_oferece_o_gesto_e_o_post_responde_o_ato(cenario, alocado, na
     )
     depois = na_gestao.get(conducao).content.decode()
 
-    assert "Avisar as pessoas com pendência nesta chamada" in antes
-    assert "1 pessoa pode ser avisada agora." in antes
+    assert "Avisar 1 pessoa com documento pendente" in antes and "Enviar aviso agora" in antes
+    assert "Ele não é a convocação e não altera o prazo de ninguém." in antes
     assert resposta.status_code == 302
     assert "1 aviso de pendência registrado para envio" in depois
     assert _avisos_de_pendencia().count() == 1
@@ -645,7 +645,7 @@ def test_a_conducao_com_a_chave_desligada_nao_oferece_o_botao(
     corpo = corpo.decode()
 
     assert "envio de avisos desabilitado nesta instalação" in corpo
-    assert "Avisar as pessoas com pendência nesta chamada" not in corpo
+    assert "Enviar aviso agora" not in corpo
 
 
 def test_o_historico_do_edital_nomeia_a_pendencia(cenario, alocado, na_gestao):
@@ -833,7 +833,7 @@ def test_no_edital_cancelado_a_tela_nao_oferece_e_o_gesto_recusa(cenario, alocad
     ).content.decode()
     erro = _recusa(lambda: _avisar(alocado, cenario["edital"]))
 
-    assert "Avisar as pessoas com pendência nesta chamada" not in corpo
+    assert "Enviar aviso agora" not in corpo
     assert "Ficam de fora: Edital cancelado, 1." in corpo
     assert erro.code == nomes.AVISO_SEM_PENDENCIA_A_AVISAR and "Edital cancelado" in erro.detail
 

@@ -20,6 +20,7 @@ RAIZ = Path(__file__).resolve().parents[3] / "processo_seletivo"
 CAMPO = "telefone"
 
 #: Quem cita o campo, e para quê. Migrations ficam fora: são história, e não leitura.
+DO_EDITAL = "o telefone do contato do Edital"
 LEITORES = {
     # O dado e a regra: guardar no rascunho, exigir no envio, oferecer o da última inscrição.
     "inscricoes/application/rascunho.py": "grava o rascunho e busca o ponto de partida",
@@ -28,14 +29,31 @@ LEITORES = {
     "portal/views.py": "Sua inscrição, a revisão e o comprovante da titular",
     "portal/templates/portal/revisao.html": "a linha da revisão, para a titular, antes do envio",
     "portal/templates/portal/comprovante.html": "o comprovante da titular",
-    # A única leitura da gestão: o detalhe da inscrição, sob a consulta que já existia.
+    # O detalhe da inscrição, sob a consulta que já existia.
     "interface/templates/interface/inscricao_detalhe.html": "o detalhe da inscrição",
+    # O Apoio ao atendimento (236, FR-13822), só se o correio recusa todos os e-mails da pessoa e
+    # há prazo correndo: sem ele, ninguém consegue avisá-la.
+    "apoio/application/pessoa.py": "o aviso de quem não recebe e-mail e tem prazo",
+    "interface/templates/interface/apoio/pessoa.html": "o mesmo aviso, na página da pessoa",
     # O Requerimento nasce com ele (FR-379 da 029).
     "requerimentos/application/preencher.py": "o ponto de partida do celular do Requerimento",
     "portal/requerimento.py": "o tipo de campo do formulário do Requerimento, e não o dado",
     # Dados de demonstração e de treinamento: gravam, e não leem para decidir nada.
     "processos/management/commands/seed_demo.py": "as inscrições da demonstração",
     "treinamento/construcao.py": "as inscrições dos cenários de treinamento",
+    # O telefone **do contato do Edital** (238), que é público: o mesmo nome, e não o dado da
+    # pessoa. Nenhum destes lê a inscrição.
+    **dict.fromkeys(
+        (
+            "duvidas/domain/canal.py",
+            "editais/domain/contato.py",
+            "interface/retificacao.py",
+            "interface/templates/interface/_contato_em_vigor.html",
+            "interface/views.py",
+            "portal/templates/portal/selecao.html",
+        ),
+        DO_EDITAL,
+    ),
 }
 
 NO_TEMPLATE = re.compile(r"\{[{%][^}]*\.telefone\b(?!_)")
@@ -104,8 +122,9 @@ def test_nenhum_modulo_que_fala_para_fora_esta_entre_os_leitores():
         "inscricoes/application/mensagem.py",
         "inscricoes/templates/",
     )
-    for leitor in LEITORES:
-        assert not leitor.startswith(proibidos), leitor
+    for leitor, para_que in LEITORES.items():
+        if para_que != DO_EDITAL:
+            assert not leitor.startswith(proibidos), leitor
 
 
 def test_a_varredura_enxerga_um_leitor(tmp_path):

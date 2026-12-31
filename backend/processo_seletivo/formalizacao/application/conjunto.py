@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from processo_seletivo.convocacao.application import documentos as documentos_da_convocacao
 from processo_seletivo.convocacao.application.selectors import a_que_vale, desfecho_de
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+from processo_seletivo.convocacao.domain.assinatura import DISPENSADO
 from processo_seletivo.convocacao.models import (
     ConferenciaDeDocumento,
     Convocacao,
@@ -120,6 +121,9 @@ class Pessoa:
     #: Quando a chamada mais recente foi praticada (218, FR-12250). O número da chamada conta as
     #: **desta pessoa**, e na tela lia-se como a rodada do certame.
     convocada_em: object = None
+    #: Os dois nomes de quem tem nome social, para a matrícula (243, FR-14503); vazios nos demais.
+    nome_social: str = ""
+    nome_civil: str = ""
     #: A localidade do Perfil, que é o campus ou o polo do curso (218, FR-12251).
     perfil_localidade: str = ""
 
@@ -167,6 +171,15 @@ def _instante_do_envio(fonte):
     return getattr(fonte, "apresentado_em", None) or getattr(fonte, "uploaded_at", None)
 
 
+def _os_da_lista(leitura):
+    """Os itens da chamada, com o requerimento assinado de quem é maior (242, FR-14466).
+
+    A leitura o deixa de fora porque ninguém o deve; aqui o setor lê *não se aplica*, como em todo
+    documento que a definição inclui e a pessoa não precisava apresentar.
+    """
+    return [] if leitura is None else [*leitura.itens, *leitura.dispensados]
+
+
 def _da_convocacao(lido, requisito, *, recebe_arquivo=True):
     """O documento de um item da lista, pela conferência vigente sobre a apresentação vigente."""
     base = {
@@ -176,7 +189,12 @@ def _da_convocacao(lido, requisito, *, recebe_arquivo=True):
         "momento": nomes.DA_CONVOCACAO,
         "ordem": requisito.ordem if requisito else int(lido.requisito.get("order") or 0),
     }
-    if lido.item.situacao == ItemDaListaDaConvocacao.Situacao.NAO_SE_APLICA:
+    if lido.e_a_prova:
+        base["nome"] = lido.nome
+    if (
+        lido.item.situacao == ItemDaListaDaConvocacao.Situacao.NAO_SE_APLICA
+        or lido.papel == DISPENSADO
+    ):
         return Documento(situacao=nomes.NAO_SE_APLICA, **base)
     apresentacao = lido.vigente
     conferencia = lido.conferencia
@@ -388,7 +406,15 @@ def aptos(
     registros = {
         inscricao.id: inscricao
         for inscricao in Inscricao.objects.filter(id__in=list(candidatos)).only(
-            "id", "protocolo", "nome", "cpf", "profile_id", "modality_id", "versao_aceita_id"
+            "id",
+            "protocolo",
+            "nome",
+            "nome_social",
+            "nome_civil",
+            "cpf",
+            "profile_id",
+            "modality_id",
+            "versao_aceita_id",
         )
     }
     conteudos = _conteudos(edital)
@@ -435,7 +461,7 @@ def aptos(
                     requisitos.get(str(lido.item.requisito_id)),
                     recebe_arquivo=leituras[raiz.id].recebe_arquivo,
                 )
-                for lido in getattr(leituras.get(raiz.id), "itens", [])
+                for lido in _os_da_lista(leituras.get(raiz.id))
                 if str(lido.item.requisito_id) in requisitos
             ]
             # O arquivo da inscrição que um item incluído aproveita sai uma vez, pelo item.
@@ -472,6 +498,8 @@ def aptos(
                 inscricao_id=str(inscricao_id),
                 protocolo=registro.protocolo or str(inscricao_id),
                 nome=registro.nome,
+                nome_social=registro.nome_social,
+                nome_civil=registro.nome_civil if registro.nome_social else "",
                 perfil_id=str(vigente.perfil_id),
                 perfil_nome=perfil.nome if perfil else "Perfil",
                 perfil_ordem=perfil.ordem if perfil else 0,

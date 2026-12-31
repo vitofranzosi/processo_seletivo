@@ -24,6 +24,7 @@ from processo_seletivo.publicacoes.application.selectors import effective_versio
 from processo_seletivo.publicacoes.domain.elevacao import elevar
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.canonical import canonical_sha256
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 
 @dataclass(frozen=True)
@@ -448,11 +449,34 @@ def exigir_inscricoes_efetivas(
     return afericao
 
 
+def perdeu_o_efeito(inscricao) -> bool:
+    """A decisão vigente sobre o CPF tirou o efeito desta inscrição (182).
+
+    **Leitura para a oferta, e não guarda**: a tela não oferece o ato que `exigir_inscricao_efetiva`
+    recusaria. O caso pendente de decisão não entra: ali o prazo da pessoa corre, e esconder o ato
+    a faria perdê-lo sem saber.
+    """
+    lido = efeito_da_inscricao(inscricao)
+    return lido is not None and lido["sem_efeito"]
+
+
+@uma_vez
+def efeito_da_inscricao(inscricao):
+    """O efeito da decisão sobre o CPF nesta inscrição, como a própria pessoa o lê, ou `None`."""
+    return efeitos_para_identidade(
+        inscricoes=[inscricao], identity_subject=inscricao.identity_subject
+    ).get(inscricao.pk)
+
+
 def efeitos_para_identidade(*, inscricoes, identity_subject):
     """Efeito próprio, sem revelar dados de outra identidade (FR-8461).
 
     Sem prazo nem canal de revisão desde a `193` (FR-9551): não há prazo, e o atendimento é o que
     o Edital informa.
+
+    **A decisão de um caso dissolvido não vale mais** (190, FR-9226), aqui como em `aferir`: a outra
+    identidade cancelou a inscrição, esta voltou a ser efetiva, e dizer "sem efeito" esconderia de
+    quem a tem o recurso que o comando aceita.
     """
     ids = {item.pk for item in inscricoes if item.identity_subject == identity_subject}
     efeitos = (
@@ -461,15 +485,28 @@ def efeitos_para_identidade(*, inscricoes, identity_subject):
             decisao__sucessora__isnull=True,
             decisao__caso__edital_id__in={item.edital_id for item in inscricoes},
         )
-        .select_related("decisao")
+        .select_related("decisao__caso")
         .order_by("-decisao__decidida_em")
     )
     resultado = {}
+    dissolvidos = {}
     for efeito in efeitos:
+        caso = efeito.decisao.caso
+        if caso.pk not in dissolvidos:
+            dissolvidos[caso.pk] = caso_dissolvido(
+                Inscricao.objects.filter(
+                    edital_id=caso.edital_id,
+                    status=Inscricao.Status.SUBMETIDA,
+                    cpf_normalizado=caso.cpf_normalizado,
+                ).only("identity_subject")
+            )
+        if dissolvidos[caso.pk]:
+            continue
         resultado.setdefault(
             efeito.inscricao_id,
             {
                 "efeito": efeito.efeito,
+                "sem_efeito": efeito.efeito != EfeitoDaInscricao.Efeito.EFETIVA,
                 "rotulo": {
                     EfeitoDaInscricao.Efeito.EFETIVA: "Esta inscrição permanece efetiva",
                     EfeitoDaInscricao.Efeito.SUBSTITUIDA_POR_ENVIO_POSTERIOR: (

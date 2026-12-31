@@ -51,7 +51,12 @@ def novo_edital(processo, numero):
     edital, _ = add_edital(
         actor=GESTAO,
         processo_id=processo.id,
-        data={"number": numero, "year": 2026, "title": f"Edital acrescido {numero}"},
+        data={
+            "number": numero,
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": f"Edital acrescido {numero}",
+        },
         idempotency_key=f"pagina-147-edital-{numero}-0000",
         correlation_id="pagina-147",
     )
@@ -70,21 +75,22 @@ def cancelar(edital):
     )
 
 
-# ---- o topo (FR-5300 a FR-5302, FR-5321) -------------------------------------------------------
+# ---- o topo (FR-5300; 261, FR-16500 a FR-16502) ------------------------------------------------
 
 
-def test_o_topo_diz_quem_e_como_esta_e_onde_esta_o_conjunto(client, seletor_ligado, edital):
+def test_antes_da_publicacao_a_pagina_so_diz_o_que_ja_se_aplica(client, seletor_ligado, edital):
     corpo = abrir(client, edital.processo)
     cabecalho = topo(corpo)
 
     assert cabecalho.count("<h1>") == 1 and corpo.count("<h1>") == 1
     assert edital.processo.institutional_code in cabecalho
-    assert "Onde estamos" in texto(cabecalho)
-    assert "1 Edital: 1 em elaboração." in texto(cabecalho)
-    # O ciclo em uma linha, a atual anunciada (FR-5302); a faixa de etapas em cartão saiu.
-    assert '<li class="e-atual" aria-current="step">' in cabecalho
-    assert "(situação atual)" in cabecalho
-    assert 'class="etapas"' not in corpo
+    # A situação, no selo do Processo e na linha do Edital, e em mais lugar nenhum (FR-16501).
+    assert texto(corpo.split("<main")[1]).count("Em elaboração") == 2
+    # Nem inscrição, nem marco, nem condição: ainda não há o que acompanhar (FR-16500).
+    assert "recebidas" not in texto(cabecalho)
+    for ancora in ("marcos-titulo", "atencao-titulo", "serie-titulo"):
+        assert f'id="{ancora}"' not in corpo, ancora
+    assert "Nenhuma condição" not in corpo and "cobertura-no-processo" not in corpo
 
 
 def test_o_pulso_agregado_e_estado_do_topo(
@@ -93,10 +99,8 @@ def test_o_pulso_agregado_e_estado_do_topo(
     submeter(edital_c, 3, seed=SEGUNDO_SEED)
     cabecalho = texto(topo(abrir(client, processo_a, "maria", [])))
 
-    assert "Inscrições no Processo" in cabecalho
-    assert "3 recebidas" in cabecalho
+    assert "Inscrições abertas em 1 Edital · 3 recebidas, 3 nas últimas 24 horas" in cabecalho
     assert "Leitura de" in cabecalho
-    assert "Inscrições abertas em 1 Edital." in cabecalho
 
 
 def test_quem_gere_ve_o_grupo_da_comissao_e_quem_audita_ve_a_auditoria(
@@ -104,9 +108,9 @@ def test_quem_gere_ve_o_grupo_da_comissao_e_quem_audita_ve_a_auditoria(
 ):
     processo = edital.processo
     cabecalho = topo(abrir(client, processo))
-    for rota in ("interface:supervisao", "interface:comissao", "interface:alocacoes"):
+    for rota in ("interface:supervisao", "interface:comissao"):
         assert reverse(rota, args=[processo.id]) in cabecalho, rota
-    assert 'aria-label="Comissão e supervisão"' in cabecalho
+    assert 'aria-label="Equipe e supervisão"' in cabecalho
 
     cabecalho = topo(abrir(client, processo, "leitora", ["auditor"]))
     assert reverse("interface:auditoria-comissao", args=[processo.id]) in cabecalho
@@ -129,8 +133,6 @@ def test_quem_elabora_tem_o_botao_e_o_edital_dele_nao_se_repete(client, seletor_
     assert cartao.count(compor) == 1, "o Edital do botão repetido na faixa"
     assert reverse("interface:compor", args=[segundo.id]) in cartao
     assert "Continuar a elaboração" in cartao
-    # A cobertura da faixa, a mesma da Lista (129).
-    assert "no detalhe de cada Edital" in texto(cartao)
 
 
 def test_aguardando_quem_elabora_so_para_quem_gere(client, seletor_ligado, edital):
@@ -144,7 +146,7 @@ def test_aguardando_quem_elabora_so_para_quem_gere(client, seletor_ligado, edita
     ):
         cartao = texto(regiao(abrir(client, edital.processo, subject, papeis), "acoes-processo"))
         assert "Aguardando quem elabora" not in cartao, subject
-        assert "Nenhuma ação sua no nível do Processo." in cartao, subject
+        assert "Nenhum ato seu no Processo" in cartao, subject
 
 
 def test_os_atos_nao_estao_em_o_que_fazer_agora(client, seletor_ligado, edital):
@@ -175,8 +177,19 @@ def test_quem_nao_alcanca_especie_alguma_nao_recebe_a_regiao(
 ):
     corpo = abrir(client, processo_a, "estranho", [])
     assert 'aria-labelledby="atencao-titulo"' not in corpo
-    # Sem a atenção, os marcos sobem para o lado do trabalho.
-    assert 'class="cc-grade sem-atencao"' in corpo
+    # Nem a ausência: dizê-la afirmaria que não há nada, a quem não pode ver (FR-5318).
+    assert "Nenhuma condição" not in corpo
+
+
+def test_os_marcos_ficam_ao_lado_do_trabalho(
+    client, seletor_ligado, processo_a, edital_a, edital_c, comissao_de_a
+):
+    corpo = abrir(client, processo_a, "maria", [])
+    assert 'class="processo-grade"' in corpo and 'id="marcos-titulo"' in corpo
+
+
+def test_sem_marcos_a_pagina_tem_uma_coluna(client, seletor_ligado, edital):
+    assert 'class="processo-grade uma-coluna"' in abrir(client, edital.processo)
 
 
 # ---- os Editais (FR-5310 a FR-5316) ------------------------------------------------------------
@@ -226,8 +239,10 @@ def test_encerrados_e_cancelados_recolhidos_no_processo_em_curso_e_abertos_no_fi
     assert '<details class="grupo-de-editais">' not in regiao(corpo, "editais-titulo")
     # Um grupo só: o título do grupo não vem.
     assert "titulo-do-grupo" not in regiao(corpo, "editais-titulo")
-    assert "Processo cancelado." in texto(topo(corpo))
-    assert '<li class="e-fora">' in topo(corpo)
+    assert "Interrupção administrativa. Os Editais mantêm" in texto(topo(corpo))
+    # Terminado e sem nada a mostrar, uma frase, e não um cartão para dizê-la (FR-16500).
+    assert "O Processo terminou. A consulta continua disponível." in corpo
+    assert 'id="acoes-processo"' not in corpo
     # Final, sem ato: nem administração, nem "Novo Edital".
     assert 'id="administracao-titulo"' not in corpo
     assert reverse("interface:edital-criar", args=[processo.id]) not in corpo
@@ -266,7 +281,6 @@ def test_impedidos_sao_desabilitados_e_nomeiam_o_edital(
     administracao = regiao(abrir(client, processo_a), "administracao-titulo")
 
     assert '<details class="cc-terminais">' in administracao
-    assert "impedidos enquanto houver Edital em andamento" in administracao
     assert "2 Editais precisam ser encerrados ou cancelados antes" in texto(administracao)
     for edital in (edital_a, edital_c):
         assert reverse("interface:detalhe", args=[edital.id]) in administracao
@@ -301,22 +315,20 @@ def test_com_todos_os_editais_finais_o_gestor_le_que_o_processo_pode_ser_encerra
     cartao = regiao(abrir(client, processo), "acoes-processo")
     assert "Todos os Editais deste Processo estão encerrados ou cancelados" in texto(cartao)
     assert reverse("interface:processo-ato", args=[processo.id, "encerrar"]) in cartao
-    assert "Nenhuma ação sua no nível do Processo" not in cartao
+    assert "Nenhum ato seu" not in cartao
 
     # A quem não pode encerrar, nada muda: a frase é do ato, e não do estado.
     cartao = regiao(abrir(client, processo, "bruno.homologador", ["homologador"]), "acoes-processo")
     assert "o Processo pode ser encerrado" not in cartao
 
 
-def test_a_cobertura_termina_no_link_de_minhas_atividades(client, seletor_ligado, edital):
-    """A frase da faixa termina em "reunido em", e o link é do modelo — como na Lista (129).
-
-    Até a auditoria de 17/12/2026 a página do Processo imprimia a frase sem o link, e o parágrafo
-    parava em "…o que é da sua comissão está reunido em".
-    """
-    cobertura = regiao(abrir(client, edital.processo), "acoes-processo")
+def test_publicado_o_edital_a_pagina_diz_que_a_lista_nao_e_tudo(
+    client, seletor_ligado, processo_a, edital_a, edital_c, comissao_de_a
+):
+    """FR-16503: em uma linha, com o caminho. As famílias por extenso ficam na Lista (129)."""
+    cobertura = regiao(abrir(client, processo_a), "acoes-processo")
     cobertura = cobertura[cobertura.index('class="cobertura-no-processo"') :]
     cobertura = cobertura[: cobertura.index("</p>")]
 
     assert f'<a href="{reverse("interface:minhas-etapas")}">Minhas atividades</a>.' in cobertura
-    assert not texto(cobertura).rstrip().endswith("reunido em")
+    assert "Requerimento de Matrícula" not in cobertura

@@ -147,7 +147,7 @@ def test_a_reconciliacao_tambem_nomeia_a_vaga(client, selecao, canal):
     endereco = "maria.antiga@exemplo.test"
     identidade = CandidateIdentity.objects.create(
         subject=novo_subject(),
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf_normalizado="12345678909",
         created_at=timezone.now(),
     )
@@ -156,7 +156,7 @@ def test_a_reconciliacao_tambem_nomeia_a_vaga(client, selecao, canal):
         identity_subject=identidade.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf="123.456.789-09",
         cpf_normalizado="12345678909",
         email=endereco,
@@ -240,7 +240,7 @@ def test_o_texto_e_o_mesmo_para_identificador_real_inventado_e_alheio(client, se
         identity_subject=novo_subject(),
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf="123.456.789-09",
         cpf_normalizado="12345678909",
         email="maria.real@exemplo.test",

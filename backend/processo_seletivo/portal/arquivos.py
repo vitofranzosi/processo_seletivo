@@ -16,11 +16,11 @@ from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.inscricoes.application.rascunho import ator_do_candidato
 from processo_seletivo.inscricoes.domain.titularidade import exigir_titularidade
 from processo_seletivo.inscricoes.models import DocumentoSubmetido
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.arquivos import BLOCO
 from processo_seletivo.shared.http import marcar_como_privada
-from processo_seletivo.unidades.application.identificacao import da_unidade
 
 # Acima disto a cópia verificada vai para o disco em vez da memória. Dez megabytes é o limite de
 # um documento, e segurar isso em memória por requisição concorrente seria pagar caro por um caso
@@ -80,7 +80,7 @@ def entregar_conferido(request, documento, *, inscricao, identidade, requisito):
             correlation_id=getattr(request, "correlation_id", ""),
             reason=f"requisito {requisito}",
         )
-    canal = da_unidade(inscricao.edital.institution_scope).canal()
+    canal = atendimento_do_edital.do_edital(inscricao.edital).canal()
     raise DomainError(
         codigo,
         "O arquivo deste documento não pôde ser aberto. A falha foi registrada. Tente de novo mais "

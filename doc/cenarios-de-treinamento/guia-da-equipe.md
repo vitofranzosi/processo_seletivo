@@ -47,7 +47,7 @@ Se um cenário já foi restaurado, a versão nova termina em `-R2`, `-R3`… e a
 **Para chegar ao lugar do exercício**, todo papel começa em **Minhas atividades**. Em **Requerem sua
 ação** estão os atos que dependem de você em todos os Editais da unidade, cada um com o Edital, o
 Perfil, o papel pelo qual é seu e o botão que leva direto à tela do ato: não é preciso abrir Edital
-por Edital. **Impedidas** diz o que está travado e quem resolve; **Aguardando prazo**, recolhida, diz
+por Edital. **Impedidas** diz o que está travado e quem resolve (e **Pedem atenção**, o que o GPS aceitaria e daria errado agora); **Aguardando prazo**, recolhida, diz
 o que espera uma data, e de onde a data vem. Para quem conduz o Edital, **Aguardando outros
 responsáveis**, recolhida e por último, diz o que está parado na mão de outro papel — com quem, pelo
 nome quando há vínculo registrado — e leva ao bloco "Quem faz o quê" do Edital. Quem avalia encontra ali a avaliação pendente; quem foi
@@ -112,7 +112,7 @@ Editais da unidade.
 | Requerem sua ação | presidência | C04 a C07, C10, C12, C15 a C20 | o ato de condução da vez — emitir a ordem, congelar, convocar… |
 | Requerem sua ação | Publicador | C22 | *Publicar o resultado preliminar de Verificação da autodeclaração*, com a data prevista no Cronograma |
 | Requerem sua ação | Julgador de recursos | C08 | *Decidir recursos (1)* |
-| Impedidas, com quem resolve | presidência | C21 | *Congelar a relação* — resolve **quem elabora Retificações** |
+| Pedem atenção, com quem resolve | presidência | C21 | *Congelar a relação* — resolve **quem elabora Retificações** |
 | Aguardando prazo, do próprio ato | Publicador | C23 | *Publicar o resultado definitivo de Verificação da autodeclaração* — **disponível em ‹data›**, fim do prazo de recurso |
 | Aguardando prazo, do ato de outro papel | presidência | C08, C23 | o resultado definitivo que espera o recurso — **até ‹data›**, sem papel na linha |
 | Aguardando outros responsáveis | presidência | C08; C04 depois de emitir a ordem | *Decidir 1 recurso* — **com quem julga recursos**; *Publicar o resultado* — **com quem publica resultado**. Sem vínculo registrado na unidade, a linha diz isso; e **Ver no Centro** abre o bloco "Quem faz o quê" na frente do ato |
@@ -249,12 +249,12 @@ Eles não anexaram comprovante: a autodeclaração é pedida na convocação, de
 **Seu desafio:**
 
 1. Como `treino.presidencia`, abra o Edital `SIM06/2026`; em **O que fazer agora**, siga a
-   providência do sorteio até a tela **Sorteio — Sorteio público**.
-2. Leia o método declarado no Edital. Em **Recortes deste marco** há duas listas: **Todos os
-   inscritos** (a ampla concorrência, que inclui os cotistas) e **Pessoas pretas, pardas e
-   indígenas (PPP)**.
-3. Congele as duas, uma de cada vez, em **Publicar e congelar a relação**. **Congele as duas antes
-   de observar a ocorrência**: uma relação congelada depois de conhecida a semente é recusada.
+   providência do sorteio até a tela **Sorteio público**.
+2. Abra **Regra do sorteio, declarada no Edital**, no fim da tela. No alto, em **Congelar a
+   relação**, há duas listas: **Ampla concorrência**, com todos os inscritos, inclusive os cotistas,
+   e **Pessoas pretas, pardas e indígenas (PPP)**.
+3. Confira os participantes e congele as duas, uma de cada vez. **Congele as duas antes de obter a
+   semente**: o sorteio de uma relação congelada depois dos números é recusado.
 
 **Resultado esperado:** duas relações congeladas — 10 participantes na ampla concorrência e 3 na
 cota —, cada uma com a sua lista pública.
@@ -271,15 +271,15 @@ cota —, cada uma com a sua lista pública.
 **Seu desafio:**
 
 1. Como `treino.presidencia`, abra o Edital `SIM07/2026`. Em **O que fazer agora** aparece
-   **SUA — Observar a extração**; siga até a tela **Sorteio — Sorteio público**.
+   **SUA — Observar a extração**; siga até a tela **Sorteio público**.
 2. Confira o método (a fonte é a **Fonte de demonstração**) e as duas relações congeladas. Repare
    que os três cotistas aparecem nas duas, com um número diferente em cada uma.
-3. Clique em **Observar a ocorrência … na fonte** — no Cefor, a primeira rodada do C07 usa o
+3. Clique em **Obter a semente pública … na fonte** — no Cefor, a primeira rodada do C07 usa o
    concurso 807001106; cada rodada e cada unidade têm o seu. A ocorrência é **uma só** para as duas
    listas.
 4. Clique em **Realizar o sorteio** na ampla concorrência e, depois, no da cota PPP.
-5. Leia o quadro **Sorteio realizado** de cada lista: a semente é a mesma, e os manifestos são
-   diferentes. Abra **Verificar no canal público**.
+5. Em **As listas**, abra o **Registro para conferência** de cada uma: a semente é a mesma, e os
+   manifestos são diferentes. Abra **Verificar no canal público**.
 
 **Resultado esperado:** dois sorteios realizados — a ordem dos 10 participantes da ampla e a dos 3
 da cota —, com manifesto e página de verificação cada um. A comprovação da cota fica para a
@@ -383,7 +383,7 @@ emitidas, ninguém convocado.
 **Seu desafio:**
 
 1. Abra a convocação do marco "Classificação final".
-2. Em "Chamar uma pessoa da fila", escolha a primeira pessoa, informe o prazo e clique em "Conferir
+2. Abra "Fila e convocação individual", escolha a primeira pessoa, informe o prazo e clique em "Conferir
    antes de convocar". Leia a conferência — quem, qual vaga, por quê, até quando, o que a pessoa
    recebe e o que acontece ao confirmar — e só então confirme. Se a conferência pedir quem assina a
    publicação, escolha a autoridade. Nada é gravado nem enviado antes da confirmação.
@@ -694,7 +694,7 @@ comissão abre o vídeo, o candidato não pode mais trocá-lo.
 
 ## C21 — Sorteio impedido pela data da extração
 
-**Objetivo:** reconhecer uma providência **impedida**, saber quem a resolve e desfazer o impedimento
+**Objetivo:** reconhecer uma providência que **pede atenção**, saber quem a resolve e corrigir o Edital
 por Retificação.
 
 **Você começa com:** o Edital `SIM21`, de curso técnico, com 10 inscrições para 4 vagas (3 declararam
@@ -708,10 +708,10 @@ inscrições, e nenhum congelamento possível vem antes da extração. O sorteio
 
 **O que deve aparecer:**
 
-- para a presidência, em **Minhas atividades → Impedidas**: *Congelar a relação*, Edital SIM21/2026,
+- para a presidência, em **Minhas atividades → Pedem atenção**: *Congelar a relação*, Edital SIM21/2026,
   **pela presidência**, com *"congelar hoje condenaria o sorteio: a extração declarada é de ‹hoje›, e
   o caminho é retificá-la"* e **resolve quem elabora Retificações**. A linha não tem o botão de ação;
-- no Centro de Controle do Edital, a mesma providência entre as impedidas, com **Quem resolve: quem
+- no Centro de Controle do Edital, a mesma providência marcada com **Atenção**, com **Quem resolve: quem
   elabora Retificações**. Para o Elaborador, ela termina com o link **Retificar**;
 - para o Elaborador, **nada** em Minhas atividades sobre este Edital: a saída por Retificação fica no
   Centro de Controle, por decisão de 18/12;
@@ -720,31 +720,31 @@ inscrições, e nenhum congelamento possível vem antes da extração. O sorteio
 
 **O que a pessoa precisa compreender:**
 
-- **impedida não é atrasada nem esquecida**: a presidência não pode fazer nada pela tela do sorteio,
-  porque o defeito está no Edital publicado. Quem resolve é quem elabora Retificações;
-- o GPS diz o impedimento **antes** do congelamento: congelar agora gravaria, para sempre, uma
+- **não está atrasada nem esquecida**: a presidência não resolve nada pela tela do sorteio, porque o
+  defeito está no Edital publicado. Quem resolve é quem elabora Retificações;
+- **atenção não é impedimento**: o GPS aceitaria o congelamento, e é por isso que avisa **antes** do congelamento: congelar agora gravaria, para sempre, uma
   relação que o sorteio recusaria;
 - a Retificação que antecipou a extração só recebeu advertência. A publicação teria sido recusada,
   mas a Retificação não pode ser: ela é a saída de um Edital que já está condenado.
 
 **Seu desafio:**
 
-1. Como `treino.presidencia`, abra **Minhas atividades** e encontre a linha em **Impedidas**. Diga, sem
+1. Como `treino.presidencia`, abra **Minhas atividades** e encontre a linha em **Pedem atenção**. Diga, sem
    abrir o Edital, por que ela está ali e quem resolve.
-2. Abra o Edital `SIM21/2026` e leia o mesmo impedimento no quadro **O que fazer agora**.
+2. Abra o Edital `SIM21/2026` e leia o mesmo aviso no quadro **O que fazer agora**.
 3. Como **Elaborador**, abra o Edital, siga **Retificar** e mude **Quando a ocorrência acontece**
    (o método do sorteio) para um dia **posterior a hoje**, às 20h05. Submeta.
 4. Como **Homologador**, homologue; como **Publicador**, publique a Retificação.
 5. Como `treino.presidencia`, abra **Minhas atividades** de novo: *Congelar a relação* saiu de
-   **Impedidas** e está em **Requerem sua ação**. Congele as duas relações (ampla e cota).
+   **Pedem atenção** e está em **Requerem sua ação**. Congele as duas relações (ampla e cota).
 6. Em **Aguardando prazo** aparece *Observar a extração*, **até** o dia que a Retificação declarou.
 
-**Resultado esperado:** Retificação publicada; a linha passa de **Impedidas** a **Requerem sua ação**;
+**Resultado esperado:** Retificação publicada; a linha passa de **Pedem atenção** a **Requerem sua ação**;
 as duas relações congeladas, e a extração esperando a data.
 
 **Atenção:** observar a extração e sortear só a partir do dia declarado na Retificação. Como a fonte
 publica só a data, uma relação congelada no mesmo dia da extração é recusada, exatamente como na
-Caixa. O cenário não perde a validade: o impedimento continua até alguém retificar.
+Caixa. O cenário não perde a validade: o aviso continua até alguém retificar.
 
 ## C22 — Resultado da verificação a publicar
 

@@ -29,7 +29,7 @@ from django.db.models import Q
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
-from processo_seletivo.requerimentos.domain import nomes
+from processo_seletivo.requerimentos.domain import menoridade, nomes
 
 
 def _escolhas(valores):
@@ -92,8 +92,10 @@ class RequerimentoDeMatricula(models.Model):
     # grafias de Brasil e preserva o resto: requerimento enviado é imutável, e converter à força
     # apagaria a declaração de quem já enviou.
     nacionalidade = models.CharField(
-        max_length=60, choices=_escolhas(nomes.NACIONALIDADES), blank=True, default=""
+        max_length=60, choices=_escolhas(nomes.NACIONALIDADES_GRAVADAS), blank=True, default=""
     )
+    # O país do estrangeiro, no código da ISO 3166-1, e `""` para os demais (242, FR-14422).
+    pais_da_nacionalidade = models.CharField(max_length=8, blank=True, default="")
     sexo = models.CharField(max_length=1, choices=_escolhas(nomes.SEXOS))
     cor_raca = models.CharField(
         max_length=20, choices=_escolhas(nomes.CORES), blank=True, default=""
@@ -106,6 +108,22 @@ class RequerimentoDeMatricula(models.Model):
     # faz.
     nome_da_mae = models.CharField(max_length=255, blank=True, default="")
     nome_do_pai = models.CharField(max_length=255, blank=True, default="")
+
+    # --- Responsável legal (242) --------------------------------------------------------------
+    # **Vazios no maior, sempre**: o comando os limpa no envio (FR-14451). É dado de terceiro, e só
+    # existe enquanto o ato precisa dele.
+    responsavel_nome = models.CharField(max_length=255, blank=True, default="")
+    # Só algarismos, como o título: uma forma na coluna, a pontuação na leitura.
+    responsavel_cpf = models.CharField(max_length=11, blank=True, default="")
+    responsavel_vinculo = models.CharField(
+        max_length=10, choices=_escolhas(menoridade.VINCULOS), blank=True, default=""
+    )
+    responsavel_telefone = models.CharField(max_length=30, blank=True, default="")
+    # **Declaração, e não fato** (FR-14471): troca o que se pede, e não dispensa ninguém.
+    emancipado = models.BooleanField(default=False)
+    # A idade do dia do envio, gravada nele (FR-14450). Nulo no rascunho e no que se enviou antes da
+    # `242`, que não perguntava.
+    menor_no_envio = models.BooleanField(null=True, blank=True)
 
     # --- Documento de identidade ------------------------------------------------------------
     rg = models.CharField(max_length=30, blank=True, default="")
@@ -142,7 +160,15 @@ class RequerimentoDeMatricula(models.Model):
     # --- Renda ------------------------------------------------------------------------------
     # **Mede a soma da família**, e o destino significa per capita. A divergência é conhecida,
     # decidida e registrada no contrato de saída (`R-7`); não há conversão a fazer.
-    renda_familiar_faixa = models.CharField(max_length=24, choices=_escolhas(nomes.FAIXAS_DE_RENDA))
+    #
+    # **Não se pergunta mais desde a `242`** (D-001, D-002). Fica para o que já foi enviado dizer o
+    # que a pessoa declarou; a resposta de agora é a de baixo.
+    renda_familiar_faixa = models.CharField(
+        max_length=24, choices=_escolhas(nomes.FAIXAS_DE_RENDA), blank=True, default=""
+    )
+    renda_por_pessoa_faixa = models.CharField(
+        max_length=24, choices=_escolhas(nomes.FAIXAS_DE_RENDA), blank=True, default=""
+    )
 
     # --- Endereço ---------------------------------------------------------------------------
     cep = models.CharField(max_length=8, blank=True, default="")
@@ -204,14 +230,33 @@ class RequerimentoDeMatricula(models.Model):
                     enviado_em__isnull=False,
                     versao_aceita__isnull=False,
                     declaracao_aceita_em__isnull=False,
+                    # A data de expedição do RG saiu daqui com a `242` (FR-14440): o CPF já
+                    # identifica, e os três dados do RG passaram a facultativos.
                     data_de_nascimento__isnull=False,
-                    rg_expedido_em__isnull=False,
                 )
                 & ~Q(declaracao_hash=""),
                 name="ck_requerimento_enviado_completo",
             ),
             models.CheckConstraint(
                 condition=Q(status__in=list(nomes.ESTADOS)), name="ck_requerimento_status"
+            ),
+            # O menor enviado tem responsável, ou se declarou emancipado; o maior não tem nem um nem
+            # outro (242, FR-14451). No banco, porque é o que sustenta a validade do ato.
+            models.CheckConstraint(
+                condition=Q(status=nomes.RASCUNHO)
+                | Q(menor_no_envio__isnull=True)
+                | (
+                    Q(menor_no_envio=False, emancipado=False, responsavel_nome="")
+                    & Q(responsavel_cpf="", responsavel_vinculo="", responsavel_telefone="")
+                )
+                | Q(menor_no_envio=True, emancipado=True, responsavel_nome="")
+                | (
+                    Q(menor_no_envio=True, emancipado=False)
+                    & ~Q(responsavel_nome="")
+                    & ~Q(responsavel_cpf="")
+                    & ~Q(responsavel_vinculo="")
+                ),
+                name="ck_requerimento_responsavel_do_menor",
             ),
         ]
         indexes = [models.Index(fields=["inscricao", "status"])]
@@ -244,97 +289,3 @@ class RequerimentoDeMatricula(models.Model):
         )
         if anterior == nomes.ENVIADO:
             raise TypeError(f"Requerimento de Matrícula enviado não é {verbo}.")
-
-
-class CargaDeCep(models.Model):
-    """Uma **geração** da base de referência de CEP, e qual delas vale agora.
-
-    **Por que geração, e não substituição linha a linha.** A carga anterior fazia `upsert` em lotes
-    sobre a mesma tabela. Duas consequências que só aparecem na operação recorrente: uma carga
-    interrompida no meio deixava a base numa **mistura** — parte da versão nova, parte da velha, e
-    nada dizendo qual linha era qual; e o CEP que a fonte **removeu** ficava para sempre, porque
-    `upsert` nunca apaga o que não veio.
-
-    A geração resolve as duas. A carga escreve num número novo, e só no fim — **numa transação** —
-    a vigência muda de dono. Interrupção não ativa nada: a geração anterior continua inteira e
-    respondendo. E a nova só tem o que a fonte mandou, de modo que o CEP removido some junto.
-
-    **Uma vigente por vez, e isso é do banco.** Índice parcial único sobre `vigente`, e não promessa
-    de código: duas gerações vigentes fariam a consulta devolver duas linhas para o mesmo CEP, e o
-    que a tela mostraria dependeria da ordem do plano de execução.
-    """
-
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    # Cresce a cada carga. Não é o identificador — é a **ordem**, que é o que quem opera lê.
-    geracao = models.PositiveIntegerField(unique=True)
-    # De onde veio, e o resumo do arquivo. É o que permite responder *"esta base é a de qual
-    # instantâneo?"* sem abrir o banco, e o que o provisionamento confere para não recarregar o que
-    # já está lá.
-    origem = models.CharField(max_length=255)
-    checksum = models.CharField(max_length=64)
-    iniciada_em = models.DateTimeField()
-    # Nulo enquanto a carga corre. **É o que distingue interrompida de concluída**, e é o que o
-    # alerta de operação lê.
-    concluida_em = models.DateTimeField(null=True, blank=True)
-    linhas = models.PositiveIntegerField(default=0)
-    vigente = models.BooleanField(default=False)
-    # O que deu errado, quando deu. Vazio é o caso normal.
-    falha = models.TextField(blank=True, default="")
-
-    class Meta:
-        verbose_name = "carga de CEP"
-        verbose_name_plural = "cargas de CEP"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["vigente"],
-                condition=Q(vigente=True),
-                name="uq_carga_de_cep_vigente_unica",
-            )
-        ]
-        indexes = [models.Index(fields=["-geracao"])]
-
-    def __str__(self):
-        return f"Geração {self.geracao} de CEPs ({self.linhas} linhas)"
-
-
-class ReferenciaDeCep(models.Model):
-    """O CEP e o que ele resolve — tabela de referência, e não dado de pessoa.
-
-    **Não é dado pessoal**: nenhuma linha aqui se liga a candidato algum. É base pública carregada
-    por comando, substituível por inteiro, e **ausente sem consequência** — a `FR-390` faz o sistema
-    funcionar com a tabela vazia, e é isso que impede um serviço de referência de virar porta de
-    entrada do processo.
-
-    **Sem latitude e longitude** (`D-008`). A base de origem as oferece e adverte, ela própria, que
-    a confiabilidade delas é variável — são montadas em três camadas, com raspagem como último
-    recurso. Elas são recalculáveis a qualquer momento a partir do CEP guardado, e não têm
-    consumidor nesta feature: guardar estrutura antes de existir a regra que a consome é o que
-    este repositório já recusou ao modelar os campos descritivos do Perfil.
-    """
-
-    # **O CEP deixou de ser a chave primária** quando a carga passou a ser por geração: duas
-    # gerações convivem durante a troca, e o mesmo CEP existe nas duas. A unicidade que interessa é
-    # a do par, e ela está na `Meta`.
-    carga = models.ForeignKey(CargaDeCep, on_delete=models.CASCADE, related_name="referencias")
-    cep = models.CharField(max_length=8)
-    # `""` para CEP de localidade, que não nomeia logradouro.
-    logradouro = models.CharField(max_length=255, blank=True, default="")
-    bairro = models.CharField(max_length=120, blank=True, default="")
-    municipio = models.CharField(max_length=120)
-    uf = models.CharField(max_length=2)
-    # O que a `FR-388` consome. Vem do IBGE por meio da base de origem — e é o campo que justifica
-    # carregar a base em vez de consultar serviço de terceiro a cada preenchimento.
-    codigo_ibge = models.CharField(max_length=7, blank=True, default="")
-
-    class Meta:
-        verbose_name = "referência de CEP"
-        verbose_name_plural = "referências de CEP"
-        constraints = [
-            models.UniqueConstraint(fields=["carga", "cep"], name="uq_referencia_de_cep_por_carga")
-        ]
-        # A consulta é sempre *"este CEP, na geração vigente"* — e nessa ordem, porque a carga
-        # discrimina mais do que o CEP durante a convivência das duas gerações.
-        indexes = [models.Index(fields=["carga", "cep"])]
-
-    def __str__(self):
-        return f"{self.cep} — {self.municipio}/{self.uf}"

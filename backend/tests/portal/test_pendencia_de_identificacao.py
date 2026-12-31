@@ -287,7 +287,7 @@ def test_entrar_de_novo_zera_a_marca(client, caso_de_cpf_da_maria):
     requisicao = SimpleNamespace(session=client.session)
     assert requisicao.session.get(CHAVE_IDENTIFICACAO_MOSTRADA)
 
-    abrir_sessao(requisicao, registrar(MARIA))
+    abrir_sessao(requisicao, registrar(MARIA), provado_em=timezone.now())
 
     assert CHAVE_IDENTIFICACAO_MOSTRADA not in requisicao.session
 

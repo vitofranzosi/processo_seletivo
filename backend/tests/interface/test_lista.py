@@ -186,7 +186,7 @@ def test_plural_de_edital_em_portugues(
 
     api_client.post(
         f"/api/v1/admin/processos/{cenario.processo_id}/editais",
-        {"number": "31", "year": 2026, "title": "Segundo"},
+        {"number": "31", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "plural-key-00000001"},
     )
@@ -249,4 +249,4 @@ def test_o_estado_do_processo_fica_com_o_nome_dele(client, seletor_ligado, edita
     # `s-ATIVO` desde E2E-005: publicar o primeiro Edital abre o certame, e o Processo do cenário
     # já está publicado. O que este teste guarda é a **posição** do estado, não qual ele é.
     assert any(f"s-{estado}" in identidade for estado in ("ATIVO", "EM_ELABORACAO", "PUBLICADO"))
-    assert "/comissao" in cabeca and "/comissao" not in identidade
+    assert "/equipe" in cabeca and "/equipe" not in identidade

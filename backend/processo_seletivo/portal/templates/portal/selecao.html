@@ -88,6 +88,11 @@ que decide se vale continuar lendo, e precisa ser encontrada sem leitura.
   </div>
   {% endif %}
 
+  {% comment %} O contato da versão em vigor (238, FR-14044). O acervo sem contato fica como estava. {% endcomment %}
+  {% if contato.declarado %}
+  <p class="contato-da-selecao"><strong>Dúvidas sobre este Edital:</strong> <a href="mailto:{{ contato.email }}">{{ contato.email }}</a>{% if contato.telefone %} ou {{ contato.rotulo_do_telefone }} {{ contato.telefone }}{% endif %}{% if contato.horario %}<br>Horário de atendimento: {{ contato.horario }}{% endif %}</p>
+  {% endif %}
+
   {% comment %}
   **O aviso de que houve Retificação, onde a decisão acontece** (024, FR-131a).
 
@@ -463,7 +468,7 @@ documentos, que é a ordem das perguntas de quem decide.
           <p class="convite"><span class="situacao aberto">✓ Inscrição enviada</span>
             <a class="documento" href="{% url 'portal:comprovante' perfil.inscricao_id %}">Ver comprovante</a></p>
           {% elif perfil.inscricao_id %}
-          <p class="convite"><a class="documento" href="{% url 'portal:inscricao' perfil.inscricao_id %}">Continuar inscrição</a></p>
+          <p class="convite"><a class="documento" href="{% url 'portal:inscricao' perfil.inscricao_id %}">{% if recebe_inscricoes %}Continuar inscrição{% else %}Consultar inscrição{% endif %}</a></p>
           {% comment %}
           O rascunho continua acessível — ele é da pessoa, e uma Retificação que suba o teto o
           devolve ao envio (FR-064, FR-066) —, mas não promete o que o envio vai recusar.
@@ -483,7 +488,7 @@ documentos, que é a ordem das perguntas de quem decide.
           enviada libera a vaga. O caminho leva à tela que explica o que acontece; nada é
           cancelado sem a confirmação de lá.
           {% endcomment %}
-          <p class="antes-de-entrar">Para se inscrever nesta vaga, cancele antes {% if enviadas == 1 %}a sua inscrição enviada{% else %}uma das suas inscrições enviadas{% endif %}. <a href="{{ cancelar_para_trocar }}">Ver como cancelar</a></p>
+          {% if cancelar_para_trocar %}<p class="antes-de-entrar">Para se inscrever nesta vaga, cancele antes {% if enviadas == 1 %}a sua inscrição enviada{% else %}uma das suas inscrições enviadas{% endif %}. <a href="{{ cancelar_para_trocar }}">Ver como cancelar</a></p>{% endif %}
           {% elif recebe_inscricoes %}
           <form class="convite" method="post" action="{% url 'portal:inscrever' edital_id perfil.id %}">
             {% csrf_token %}

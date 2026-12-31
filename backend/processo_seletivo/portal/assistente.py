@@ -34,20 +34,26 @@ from django.conf import settings
 from django.http import Http404
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from processo_seletivo.duvidas.application import habilitacao
+from processo_seletivo.duvidas.application import esclarecimento, habilitacao
 from processo_seletivo.duvidas.application.consultar import SemVersaoVigente, contexto
+from processo_seletivo.duvidas.domain import retencao
+from processo_seletivo.duvidas.domain.estruturas_do_piloto import PAGINA
 from processo_seletivo.duvidas.domain.habilitacao import PAGINA_PUBLICA
 from processo_seletivo.interface import painel_do_assistente as painel_
 from processo_seletivo.interface.assistente import chave_da_conversa
 from processo_seletivo.publicacoes.application import selectors
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.tempo import ZONA
 
 CHAVE_DA_SESSAO = "assistente_do_edital"
 #: Quantas conversas a sessão já abriu em cada Edital, para o teto de "Nova conversa".
 CHAVE_DAS_CONTAGENS = "assistente_do_edital_conversas"
+#: O dia em que cada conversa começou, para encerrá-la antes de a primeira pergunta sair (258).
+CHAVE_DOS_INICIOS = "assistente_do_edital_inicios"
 ROTA = "portal:assistente"
 #: O parâmetro da página da seleção que mostra o aviso de assistente encerrado (UX-813, R-9).
 ENCERRADO = "encerrado"
@@ -74,13 +80,32 @@ def _conversa(request, edital_id, **opcoes):
     )
 
 
+def _hoje():
+    return timezone.now().astimezone(ZONA).date()
+
+
+def _marcar_o_inicio(request, edital_id):
+    inicios = dict(request.session.get(CHAVE_DOS_INICIOS) or {})
+    inicios[chave_da_conversa(edital_id, _marca(edital_id))] = _hoje().isoformat()
+    request.session[CHAVE_DOS_INICIOS] = inicios
+
+
 def _conversa_do_envio(request, edital_id):
-    """A conversa em curso, ou a primeira — que já conta no teto da sessão."""
+    """A conversa em curso, ou a primeira — que já conta no teto da sessão.
+
+    **A conversa que começou há quase o prazo da retenção termina, e começa outra** (258, FR-16209).
+    Com as trocas dela apagadas, a mesma chave recomeçaria a ordem do 1 e se contaria duas vezes.
+    Conta-se do começo, e não do último envio: há envio que não grava nada, e ele a manteria viva.
+    """
+    inicios = request.session.get(CHAVE_DOS_INICIOS) or {}
+    inicio = inicios.get(chave_da_conversa(edital_id, _marca(edital_id)), "")
+    encerrada = retencao.conversa_encerrada(inicio, _hoje())
     conversa = _conversa(request, edital_id, criar=False)
-    if conversa:
+    if conversa and inicio and not encerrada:
         return conversa
+    _marcar_o_inicio(request, edital_id)
     _contar(request, edital_id, max(_abertas(request, edital_id), 1))
-    return _conversa(request, edital_id)
+    return _conversa(request, edital_id, nova=encerrada)
 
 
 def _destino(edital_id):
@@ -121,7 +146,7 @@ def _edital_com_pagina(request, edital_id):
 
 
 def _envio(funcao):
-    """Os três envios recusam igual: o aviso de encerrado, ou o 404 (FR-7524)."""
+    """Os envios recusam igual: o aviso de encerrado, ou o 404 (FR-7524)."""
 
     def envio(request, edital_id):
         try:
@@ -148,10 +173,14 @@ def painel(request, edital, instante):
         edital,
         lido,
         conversa=_conversa(request, edital.id, criar=False),
-        rotas=painel_.rotas_do_painel(edital.id, ROTA),
+        rotas={
+            **painel_.rotas_do_painel(edital.id, ROTA),
+            "esclareceu": reverse(f"{ROTA}-esclareceu", args=[edital.id]),
+        },
         local=True,
     )
     dados["limite_de_conversas"] = request.GET.get("limite") == "1"
+    dados["guardada_por_dias"] = retencao.PRAZO.days
     return render_to_string(painel_.TEMPLATE, dados, request=request)
 
 
@@ -164,15 +193,35 @@ def encerrado(request, painel_mostrado):
 @_envio
 def perguntar(request, edital):
     return painel_.enviar_pergunta(
-        request, edital, _conversa_do_envio(request, edital.id), _destino(edital.id)
+        request,
+        edital,
+        _conversa_do_envio(request, edital.id),
+        _destino(edital.id),
+        origem=PAGINA,
     )
 
 
 @_envio
 def sugestao(request, edital):
     return painel_.enviar_sugestao(
-        request, edital, _conversa_do_envio(request, edital.id), _destino(edital.id)
+        request,
+        edital,
+        _conversa_do_envio(request, edital.id),
+        _destino(edital.id),
+        origem=PAGINA,
     )
+
+
+@_envio
+def esclareceu(request, edital):
+    """O Sim ou o Não de quem leu a resposta (257). Não chama o modelo nem conta turno."""
+    ordem = esclarecimento.registrar(
+        edital_id=edital.id,
+        conversa=_conversa(request, edital.id, criar=False),
+        troca=request.POST.get("troca", ""),
+        valor=request.POST.get("esclareceu", ""),
+    )
+    return redirect(_destino(edital.id)(painel=1) + (f"#troca-{ordem}" if ordem else ""))
 
 
 @_envio
@@ -181,5 +230,6 @@ def nova(request, edital):
     if abertas >= settings.ASSISTENTE_CONVERSAS_POR_SESSAO:
         return redirect(_destino(edital.id)(painel=1, limite=1))
     _conversa(request, edital.id, nova=True)
+    _marcar_o_inicio(request, edital.id)
     _contar(request, edital.id, abertas + 1)
     return redirect(_destino(edital.id)(painel=1))

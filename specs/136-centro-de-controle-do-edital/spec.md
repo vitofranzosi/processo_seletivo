@@ -378,7 +378,9 @@ Centro, e quem está no Centro volta ao detalhe.
   Edital (com a do Processo), as inscrições, e o papel da pessoa no Edital.
 - **FR-4721**: O papel da pessoa MUST ser dito a partir do alcance da `127` (conduz, acompanha,
   publica resultados, julga recursos, propõe Retificações), e dizer que nenhum ato é seu quando o
-  Processo está encerrado.
+  Processo está encerrado. *Revisão de 31/12/2026*: conduz quem responde pela condução, como a
+  `Q-MA-1` da `196` decidiu para as duas telas. O Gestor, onde há presidência ativa, acompanha e pode
+  intervir, e a frase diz isso; antes, ela contradizia a lista "Com outros papéis" da mesma página.
 
 **O que fazer agora (camada B)**
 
@@ -404,6 +406,8 @@ Centro, e quem está no Centro volta ao detalhe.
 
 **O detalhe da fase consultada (camada B)**
 
+- *Revistas pela `262` em 31/12/2026:* FR-4724, FR-4726, FR-4727, FR-4730, FR-4731, FR-4733, FR-4737,
+  FR-4740 e UX-317. Ver *Requisitos revistos* nela.
 - **FR-4730**: Uma fase de cada vez MUST ser a fase consultada, escolhida pela pessoa no mapa ou, sem
   escolha válida, pela regra fixa da US3, cenário 1.
 - **FR-4731**: O cartão da fase consultada MUST levar `aria-current` e um texto para leitor de tela

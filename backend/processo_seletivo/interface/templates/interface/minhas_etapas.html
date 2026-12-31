@@ -11,6 +11,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
 {% endcomment %}
 <h1>Minhas atividades</h1>
 <p class="sub">O que depende de você nos Editais que conduz ou nas comissões que integra.</p>
+{% if request.GET.equipe %}<p class="sucesso" role="status">A equipe foi alterada. Você não conduz mais aquele Processo.</p>{% endif %}
 
 {% if atividades.nao_lidos %}
 {% comment %} `do_edital` engole a falha para não derrubar o detalhe; numa lista pessoal, calá-la
@@ -25,7 +26,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
    situação. "Se for preciso" não entra no primeiro número, que é lido como obrigação (FR-9825). {% endcomment %}
 <nav class="resumo-de-situacoes" aria-label="Situação">
   <a href="{% if filtro.situacao == 'requerem' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_requerem }}{% endif %}"{% if filtro.situacao == 'requerem' %} aria-current="page"{% endif %}><strong>{{ resumo.requerem }}</strong> requerem sua ação{% if resumo.vencidas %} <span class="vencidas-no-resumo">{{ resumo.vencidas }} vencida{{ resumo.vencidas|pluralize }}</span>{% endif %}</a>
-  <a href="{% if filtro.situacao == 'impedidas' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_impedidas }}{% endif %}"{% if filtro.situacao == 'impedidas' %} aria-current="page"{% endif %}><strong>{{ resumo.impedidas }}</strong> impedida{{ resumo.impedidas|pluralize }}</a>
+  <a href="{% if filtro.situacao == 'impedidas' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_impedidas }}{% endif %}"{% if filtro.situacao == 'impedidas' %} aria-current="page"{% endif %}><strong>{{ resumo.impedidas }}</strong> {{ resumo.palavra_das_impedidas }}</a>
   <a href="{% if filtro.situacao == 'aguardando' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_aguardando }}{% endif %}"{% if filtro.situacao == 'aguardando' %} aria-current="page"{% endif %}><strong>{{ resumo.aguardando }}</strong> aguardando prazo</a>
   {% if resumo.com_outros %}<a href="{% if filtro.situacao == 'com_outros' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_com_outros }}{% endif %}"{% if filtro.situacao == 'com_outros' %} aria-current="page"{% endif %}><strong>{{ resumo.com_outros }}</strong> com outros responsáveis</a>{% endif %}
 </nav>
@@ -104,7 +105,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
 {% comment %} O impedido sai das esperas (FR-9832): ali, "ninguém precisa agir até a data" era falso
    para ele. Cada linha diz quem resolve (FR-9818, UX-1502). {% endcomment %}
 <section aria-labelledby="impedidas" class="grupo-de-atividades">
-  <h2 id="impedidas" class="titulo-do-grupo">Impedidas <span class="contagem-da-secao">· {{ atividades.quantas_impedidas }} · cada uma diz quem resolve</span></h2>
+  <h2 id="impedidas" class="titulo-do-grupo">{{ atividades.titulo_das_impedidas }} <span class="contagem-da-secao">· {{ atividades.quantas_impedidas }} · cada uma diz quem resolve</span></h2>
   <ul class="atividades{% if atividades.base_unica %} uma-base{% endif %}">
     {% for grupo in secoes.impedidas.grupos %}{% include "interface/_atividade.html" with secao="impedidas" %}{% endfor %}
   </ul>
@@ -173,8 +174,8 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
 {% comment %} §26 da 011: estado válido, e não erro. Sem atribuição a seção é o título — "nenhuma" —,
    sem o quadro de estado vazio, que pesava como aviso (FR-6887). A quem preside, uma linha:
    presidir não atribui avaliação, e o caminho para alocar. Aos demais, nada a mais. {% endcomment %}
-<p class="nota-da-secao">Presidir não atribui avaliação; a alocação dos membros é em Alocação por
-  Etapa, nas suas comissões.</p>
+<p class="nota-da-secao">Presidir não atribui avaliação; quem avalia cada Etapa se define na Equipe do
+  Processo.</p>
 {% endif %}
 </section>
 
@@ -193,7 +194,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
       <span class="situacao s-{{ vinculo.funcao }}">
         {% if vinculo.funcao == "PRESIDENTE" %}Presidente{% else %}Membro{% endif %}</span>
       {% if vinculo.funcao == "PRESIDENTE" %}
-      <span class="links-da-comissao"><a href="{% url 'interface:processo-detalhe' vinculo.processo_id %}">Abrir o Processo e os Editais</a> · <a href="{% url 'interface:comissao' vinculo.processo_id %}">Gerir comissão</a> · <a href="{% url 'interface:alocacoes' vinculo.processo_id %}">Alocação por Etapa</a></span>
+      <span class="links-da-comissao"><a href="{% url 'interface:processo-detalhe' vinculo.processo_id %}">Abrir o Processo e os Editais</a> · <a href="{% url 'interface:comissao' vinculo.processo_id %}">Gerir a equipe</a></span>
       {% endif %}
     </li>
     {% endfor %}

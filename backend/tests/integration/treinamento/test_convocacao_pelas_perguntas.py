@@ -73,13 +73,9 @@ def _cartao(client, convocacao):
     return corpo[inicio : corpo.index("</article>", inicio)]
 
 
-def _pergunta(corpo, texto):
-    """O item do índice com o texto, e o link dele (ou `None`)."""
-    indice = corpo.split('<nav class="neste-recorte"', 1)[1].split("</nav>", 1)[0]
-    item = next(
-        li for li in re.findall(r"<li class=\"pergunta[^>]*>.*?</li>", indice) if texto in li
-    )
-    return item, re.search(r'<a href="#?([^"]+)"><strong>(\d+)</strong>', item)
+def _acoes(resposta):
+    """`{chave: Acao}` de "O que fazer agora" (263)."""
+    return {acao.chave: acao for acao in resposta.context["agora"].acoes}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -97,10 +93,11 @@ def test_c10(client, cenario):
     # FR-5000: o lugar do recorte, fora da migalha.
     assert f"Edital {edital.number}/{edital.year}" in corpo
     assert "Lista <strong>Ampla concorrência" in corpo
-    # FR-5001, FR-5002: as perguntas, com o número e o lugar do ato da `140`.
-    item, link = _pergunta(corpo, "titulares a convocar")
-    assert link and link.group(1) == "titulares" and int(link.group(2)) > 0, item
-    assert "com-trabalho" in item
+    # 263, FR-16700, FR-16704: a situação em uma frase, e o formulário da única ação no lugar dela.
+    assert "3 vagas disponíveis." in corpo
+    assert "Nenhuma pessoa foi convocada até o momento." in corpo
+    assert ampla.context["agora"].principal == "titulares"
+    assert "O que fazer agora" not in corpo and "Convocar os titulares num ato só" in corpo
     assert 'id="titulares"' in corpo
     # FR-5005 a FR-5007: os números da apuração, com os mesmos valores, e os das chamadas à parte.
     vigente = apuracao_vigente(
@@ -110,26 +107,30 @@ def test_c10(client, cenario):
     assert f"<li><strong>{vigente.faltando}</strong>A ocupar na apuração</li>" in corpo
     assert "<li><strong>0</strong>Pessoas convocadas</li>" in corpo
     assert "não quer dizer convocada" in corpo
-    # A ordem das áreas: convocar antes de acompanhar, e a fila depois das chamadas (FR-5008).
-    assert corpo.index('id="area-convocar"') < corpo.index('id="area-acompanhar"')
-    assert corpo.index('id="chamadas"') < corpo.index('id="area-fila"') < corpo.index('id="fila"')
+    # A conta vem sob demanda, e a fila também: há titulares a convocar (263, FR-16703, FR-16705).
+    for secao in ("fila", "numeros"):
+        assert re.search(rf'<details class="[^"]*" id="{secao}">', corpo), secao
+    assert corpo.index('id="titulares"') < corpo.index('id="fila"') < corpo.index('id="numeros"')
+    pedida = client.get(
+        reverse("interface:convocacao", args=[edital.id, marco_id]) + "?abrir=fila"
+    ).content.decode()
+    assert re.search(r'<details class="[^"]*" id="fila" open>', pedida), "o servidor já a abre"
 
     # A outra lista, noutro estado: a PPP ainda não tem apuração, e não há quem convocar nela.
     reservada = _abrir(client, edital, marco_id, lista=ppp).content.decode()
     assert "Lista <strong>Pessoas pretas, pardas e indígenas" in reservada
-    assert "<strong>0</strong> titulares a convocar" in reservada
-    assert "a ocupação dele ainda não foi apurada" in reservada
-    assert "Não há gesto a praticar agora" in reservada
+    assert "As vagas ainda não foram apuradas." in reservada
+    assert "A convocação começa depois da apuração das vagas." in reservada
     assert "não quer dizer convocada" not in reservada
-    assert "o gesto está impedido" in reservada
+    assert 'id="fila"' not in reservada, "a fila nasce da apuração"
 
     # Quem não convoca lê que há titulares esperando, por outro papel, e não "nenhum ato" (revisão
     # do #453, achado 3).
     identificar(client, "auditora-143", ["auditor"])
     leitura = _abrir(client, edital, marco_id).content.decode()
-    item, link = _pergunta(leitura, "titulares a convocar")
-    assert "por quem conduz a convocação" in item and link is None, item
-    assert "Nenhum ato a praticar" not in leitura
+    assert "Nada depende de você nesta lista agora." in leitura
+    assert "Com quem conduz a convocação: convocar 3 titulares." in leitura
+    assert "Nenhuma ação pendente" not in leitura and "Conferir antes" not in leitura
 
 
 def _marco_e_ppp(edital):
@@ -166,14 +167,15 @@ def test_c11(client, cenario, settings):
         _linha(resposta, nome)["convocacao"] for nome in ("C11-01", "C11-02", "C11-03")
     )
 
-    # O índice: quem é uma só abre a página dela (143, D-003; 216, FR-12151).
-    _, link = _pergunta(corpo, "com documento a conferir")
-    assert link.group(1).startswith(endereco_da_pessoa(cecilia)) and link.group(2) == "1"
-    item, link = _pergunta(corpo, "com pendência")
-    assert link.group(1).startswith(endereco_da_pessoa(bernardo))
-    assert '<a href="#avisar-pendencias">1 pode ser avisada agora</a>' in item
-    _, link = _pergunta(corpo, "aguardando o envio dos documentos")
-    assert link.group(1).startswith(endereco_da_pessoa(alice))
+    # Quem é uma só abre a página dela (143, D-003; 216, FR-12151), e o aviso, que age no clique, o
+    # diz no botão (263, UX-5202).
+    acoes = _acoes(resposta)
+    assert list(acoes) == ["a_conferir", "pendencia"]
+    assert acoes["a_conferir"].url.startswith(endereco_da_pessoa(cecilia))
+    assert acoes["a_conferir"].titulo == "Conferir os documentos de 1 convocação"
+    assert acoes["pendencia"].imediata and acoes["pendencia"].verbo == "Enviar aviso agora"
+    assert "3 pessoas convocadas para 3 vagas." in corpo
+    assert "Todas estão no prazo de resposta; o primeiro prazo termina em" in corpo
 
     # O passo de cada chamada (FR-5011).
     assert "Aguardando o candidato enviar 2 documentos." in _cartao(client, alice)
@@ -184,7 +186,8 @@ def test_c11(client, cenario, settings):
     settings.AVISOS_AOS_CANDIDATOS = False
     desligado = _abrir(client, edital, marco_id).content.decode()
     assert "O envio de avisos está desabilitado" in _cartao(client, bernardo)
-    assert '<a href="#avisar-pendencias">' not in desligado.split('id="avisar-pendencias"')[0]
+    assert "envio de avisos desabilitado nesta instalação" in desligado
+    assert "Enviar aviso agora" not in desligado
     settings.AVISOS_AOS_CANDIDATOS = True
 
     # Momento 1: a pendência registrada, sem aviso (FR-5017, FR-5018).
@@ -253,8 +256,8 @@ def test_c11(client, cenario, settings):
     # Quem só consulta lê tudo, e nenhuma ação lhe é oferecida (FR-5012).
     identificar(client, "auditora-143", ["auditor"])
     leitura = _abrir(client, edital, marco_id).content.decode()
-    assert "Neste recorte, agora" in leitura
-    assert "com-trabalho" not in leitura
+    assert "Com quem confere os documentos: conferir os documentos de 2 convocações" in leitura
+    assert 'class="cc-providencia sua' not in leitura
     leitura += pagina_da_pessoa(client, cecilia)
     assert "Conferir os documentos</a>" not in leitura
     # O link dos documentos, que a página recusaria à auditoria, só aparece a quem confere
@@ -298,8 +301,7 @@ def test_c12(client, cenario):
     marco_id = _marco_da_convocacao(edital)
     resposta = _abrir(client, edital, marco_id)
     corpo = resposta.content.decode()
-    _, link = _pergunta(corpo, "com documento a conferir")
-    assert link.group(2) == "3"
+    assert _acoes(resposta)["a_conferir"].titulo == "Conferir os documentos de 3 convocações"
     # Os fragmentos da `139` continuam (FR-5009).
     assert 'id="chamadas"' in corpo
 
@@ -319,14 +321,17 @@ def test_c12(client, cenario):
     assert destino and destino.group(1).startswith(endereco_da_pessoa(primeira)), pagina[:3000]
 
     assert client.get(destino.group(1)).status_code == 200
-    corpo = _abrir(client, edital, marco_id).content.decode()
+    acoes = _acoes(_abrir(client, edital, marco_id))
     cartao = _cartao(client, primeira)
     assert "Pronta para o desfecho" in cartao
     assert re.search(
         r'<details class="como-preencher desfecho-da-chamada acao-do-passo" open>', cartao
     )
-    _, link = _pergunta(corpo, "prontas para o desfecho")
-    assert link.group(1).startswith(endereco_da_pessoa(primeira)) and link.group(2) == "1"
+    # A ação leva à conferência do lote, que alcança todas as prontas (251; 263).
+    assert acoes["prontas"].titulo == "Confirmar 1 vaga"
+    assert acoes["prontas"].url == reverse(
+        "interface:confirmar-vagas-em-lote", args=[edital.id, marco_id]
+    )
     # As outras duas, ainda a conferir, têm o desfecho recolhido, como antes.
     outra = _linha(resposta, "C12-02")["convocacao"]
     assert 'desfecho-da-chamada" >' not in _cartao(client, outra)

@@ -253,7 +253,7 @@ def aplicar_modelo_de_referencia(
 
     `edital:elaborar` no escopo do destino, e nada mais (FR-10420). Uma transação (FR-10418).
     """
-    require_permission(actor, ELABORAR)
+    require_permission(actor, ELABORAR, edital_id=edital_id)
     data = _data(data_ancora)
     if data is None:
         # Sem data não há o que pedir: a recusa vem antes de qualquer leitura, e não grava nada.

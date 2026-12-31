@@ -222,7 +222,14 @@ from uuid import UUID
 # uma das cinco respostas) e `callAttendanceEventId` em cada Perfil. O acervo se lê `null`, que é
 # "não declarado": os documentos dele continuam indo pela área do candidato, como o documento
 # oficial dele diz.
-SCHEMA_VERSION = 32
+#
+# **O degrau 33 é o contato do Edital** (238, FR-14020): `contactEmail` (`null` ou o endereço),
+# `contactPhone` (`""` ou o número formatado) e `contactPhoneIsWhatsapp` na raiz. O acervo se lê
+# "não declarado": o contato dele está, quando está, no texto, e nada se infere de lá.
+#
+# **O degrau 34 é o horário de atendimento desse contato** (238, FR-14009): `contactHours` na raiz,
+# texto livre ou `""`, que é "não informado".
+SCHEMA_VERSION = 34
 
 
 def _default(value):

@@ -44,6 +44,18 @@ def test_01_sem_canal_no_edital_vale_o_institucional():
     assert achado.paragrafos == ()
 
 
+def test_o_contato_declarado_e_o_primeiro_canal_e_o_texto_diferente_diverge():
+    """238, FR-14045."""
+    declarado = {"contactEmail": "selecao@exemplo.br", "contactPhone": ""}
+    achado = canal({"sections": [], **declarado}, "unidade@exemplo.br")
+    assert achado.origem == CANAL_DO_EDITAL
+    assert achado.contatos == ("selecao@exemplo.br",)
+    assert not achado.divergente
+    outro = canal({**_com_secao("Dúvidas pelo e-mail antigo@exemplo.br."), **declarado})
+    assert outro.divergente
+    assert outro.contatos[0] == "selecao@exemplo.br"
+
+
 def test_sem_edital_e_sem_implantacao_nao_ha_canal():
     achado = canal(conteudo("01", 3), "")
     assert achado.origem == CANAL_INSTITUCIONAL

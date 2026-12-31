@@ -115,7 +115,7 @@ def publicar_no_processo(
     """Mais um Edital **no mesmo Processo**, publicado."""
     criado = api_client.post(
         f"/api/v1/admin/processos/{processo.id}/editais",
-        {"number": number, "year": year, "title": title},
+        {"number": number, "year": year, "contactEmail": "selecao@exemplo.test", "title": title},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": f"{chave}-criar"},
     )
@@ -144,7 +144,7 @@ def submeter(edital, quantas, *, primeiro=1, quando=None, seed=0):
             identity_subject=f"cpf:candidato-{edital.number}-{numero:04d}",
             edital=edital,
             profile_id=perfil_de(seed),
-            nome=f"Candidata {numero}",
+            nome_civil=f"Candidata {numero}",
             cpf="111.444.777-35",
             cpf_normalizado="11144477735",
             email=f"candidata{numero}@exemplo.br",

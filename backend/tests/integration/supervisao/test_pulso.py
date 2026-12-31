@@ -272,7 +272,12 @@ def test_edital_sem_cronograma_vigente_e_declarado_como_tal(
     """`FR-022`: dito explicitamente, em vez de prazo em branco."""
     criado = api_client.post(
         f"/api/v1/admin/processos/{processo_a.id}/editais",
-        {"number": "06", "year": 2026, "title": "Em elaboração"},
+        {
+            "number": "06",
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Em elaboração",
+        },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "supervisao-sem-cronograma"},
     )

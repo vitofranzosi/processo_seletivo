@@ -34,10 +34,8 @@ def _tela_do_sorteio(client, certame):
 
 
 def _recortes_da_tela_do_sorteio(corpo):
-    secao = corpo.split('id="titulo-recortes"', 1)[1]
-    # Desde a `142` o passo 1 (fixar os participantes) é a seção dos cartões das listas, e a da
-    # semente vem logo depois; a execução e o resultado repetem o nome de cada lista.
-    secao = secao.split('id="titulo-ocorrencia"', 1)[0]
+    # Desde a `264` cada lista aparece uma vez, no lugar da ação ou no cartão dela.
+    secao = corpo.split('class="grade-do-sorteio"', 1)[1]
     return re.findall(r"<h3>(.*?)</h3>", secao)
 
 
@@ -52,7 +50,7 @@ class TestOSorteioTrabalhaNosTresRecortes:
         recortes = _recortes_da_tela_do_sorteio(corpo)
 
         assert len(recortes) == 3, recortes
-        assert recortes[0].startswith("Todos os inscritos")
+        assert recortes[0].startswith("Ampla concorrência") and "todos os inscritos" in recortes[0]
         assert not any("(AC)" in nome for nome in recortes)
         assert FRASE_DA_APONTADA in corpo
 

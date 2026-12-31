@@ -221,7 +221,7 @@ def test_admin_creation_responses_conform_to_the_contract(
     processo = ProcessoSeletivo.objects.get(pk=criado.json()["id"])
     adicionado = api_client.post(
         f"/api/v1/admin/processos/{processo.id}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo"},
+        {"number": "02", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "conformance-key-0001"},
     )

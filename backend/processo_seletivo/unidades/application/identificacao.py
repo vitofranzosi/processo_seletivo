@@ -20,8 +20,7 @@ silêncio até o reinício. A tabela tem uma linha por unidade, e a leitura é p
 
 from dataclasses import dataclass
 
-from django.conf import settings
-
+from processo_seletivo.shared.leitura_unica import uma_vez
 from processo_seletivo.unidades.models import Unidade
 
 SIGLA_DA_INSTITUICAO = "Ifes"
@@ -38,7 +37,8 @@ class Identificacao:
     """
 
     sigla: str = ""
-    # O canal **da unidade**, sem a recaída. Quem precisa do canal a dizer pergunta a `canal()`.
+    # O canal **da unidade** — ou o do Edital, quando quem resolveu foi `atendimento.do_edital`
+    # (238). Quem precisa do canal a dizer pergunta a `canal()`.
     atendimento: str = ""
 
     @property
@@ -60,8 +60,8 @@ class Identificacao:
         return self.sigla or SIGLA_DA_INSTITUICAO
 
     def canal(self, padrao=""):
-        """O canal a dizer ao candidato: o da unidade, o da instituição, o `padrao` (FR-3212)."""
-        return self.atendimento or canal_institucional() or padrao
+        """O canal a dizer ao candidato, ou o `padrao` (FR-3212 da `109`, revista pela `238`)."""
+        return self.atendimento or padrao
 
 
 SO_A_INSTITUICAO = Identificacao()
@@ -73,6 +73,7 @@ def _de(unidade):
     return Identificacao(sigla=unidade.sigla, atendimento=unidade.atendimento)
 
 
+@uma_vez
 def da_unidade(codigo):
     """A identificação do escopo pelo registro, ativa a unidade ou não.
 
@@ -87,7 +88,7 @@ def da_implantacao():
 
     É a regra do título da vitrine (FR-1611 da 072) levada às superfícies que não têm unidade de
     contexto. Sem o canal da unidade: essas superfícies são da conta do candidato e da instituição,
-    e o atendimento delas é o institucional (FR-3214).
+    e o atendimento delas é o de `portal/canal_da_conta.py` (238, FR-14051).
     """
     return da_implantacao_entre(
         list(Unidade.objects.filter(ativa=True).values_list("sigla", flat=True)[:2])
@@ -118,7 +119,7 @@ def canal_da_unidade_por_escopo(campo_do_escopo="institution_scope"):
     """O canal da unidade como subconsulta, para quem já lê o Edital e não pode ler mais uma vez.
 
     O assistente de dúvidas tem orçamento exato de consultas (070): a unidade entra na leitura do
-    Edital, anotada, e a recaída continua sendo a de `Identificacao.canal`.
+    Edital, anotada.
     """
     from django.db.models import OuterRef, Subquery
 
@@ -127,9 +128,18 @@ def canal_da_unidade_por_escopo(campo_do_escopo="institution_scope"):
     )
 
 
-def canal_institucional():
-    """O `PORTAL_ATENDIMENTO`: o canal da instituição, e a recaída do canal de cada unidade."""
-    return (getattr(settings, "PORTAL_ATENDIMENTO", "") or "").strip()
+def canal_das_unidades():
+    """O canal da unidade ativa; com várias, o de cada uma com a sigla; `""` sem nenhum (238).
+
+    É a última fonte da conta do candidato, que não é de unidade nenhuma. Com mais de uma o sistema
+    não tem como escolher por quem lê, e por isso diz todas.
+    """
+    unidades = list(
+        Unidade.objects.filter(ativa=True).order_by("sigla").values_list("sigla", "atendimento")
+    )
+    if len(unidades) == 1:
+        return unidades[0][1]
+    return "; ".join(f"{sigla}: {canal}" for sigla, canal in unidades if canal)
 
 
 __all__ = [
@@ -138,7 +148,7 @@ __all__ = [
     "SO_A_INSTITUICAO",
     "Identificacao",
     "canal_da_unidade_por_escopo",
-    "canal_institucional",
+    "canal_das_unidades",
     "da_implantacao",
     "da_implantacao_entre",
     "da_unidade",

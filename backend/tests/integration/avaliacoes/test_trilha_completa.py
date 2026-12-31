@@ -44,7 +44,12 @@ def cenario(gestor, api_client, manager_headers, raiz_de_arquivos):
         {
             "institutionalCode": "PS-2026-G1",
             "title": "Processo dos sete atos",
-            "firstEdital": {"number": "G1", "year": 2026, "title": "Edital dos sete atos"},
+            "firstEdital": {
+                "number": "G1",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital dos sete atos",
+            },
         },
         seed=SEED,
         com_documentos=True,

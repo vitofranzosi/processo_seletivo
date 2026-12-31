@@ -222,7 +222,7 @@ def test_em_producao_a_pagina_publica_e_recusada_nomeando_os_doze(
     )
 
     assert (recusa.code, recusa.status) == (nomes.ABERTURA_PUBLICA_EM_PRODUCAO, 409)
-    for codigo, _, _ in nomes.REQUISITOS_DA_ABERTURA:
+    for codigo in [item.codigo for item in nomes.PENDENTES_DA_ABERTURA]:
         assert f"{codigo} —" in recusa.detail
     assert len(nomes.REQUISITOS_DA_ABERTURA) == 12
     assert not HabilitacaoDoAssistente.objects.exists()

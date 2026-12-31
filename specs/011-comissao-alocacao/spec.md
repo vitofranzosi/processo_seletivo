@@ -510,6 +510,13 @@ mostra o identificador como foi digitado e diz se ele é de pessoa conhecida, pe
 para ela, é o identificador interno que o acesso confere". O texto que não é de ninguém conhecido
 continua sendo gravado como está, sem impedimento.*
 
+*Emendada em 30/12/2026 pela `248` (FR-15107): com o seletor de demonstração desligado, o texto que não é
+de ninguém conhecido é recusado. FR-018 continua: não há busca, sugestão nem lista.*
+
+*Emendada em 30/12/2026 pela `250` (FR-15303): FR-018 deixa de valer. Quem gere a comissão ou a preside
+procura por nome ou e-mail entre as pessoas que já entraram no GPS, com ao menos três letras e no
+máximo dez resultados, só nome e e-mail.*
+
 **FR-023** — Quando o diretório institucional existir, FR-018 a FR-022 são substituídos por busca e
 desambiguação reais. Até lá, não simular essa capacidade.
 

@@ -53,7 +53,6 @@ CASOS = {
 @pytest.fixture
 def tela(navegador, live_server, settings, request, raiz_de_arquivos):
     settings.INTERFACE_SELETOR_IDENTIDADE = True
-    settings.PORTAL_ATENDIMENTO = "selecao@exemplo.test"
     atual = Tela(navegador, live_server, request.node.name)
     yield atual
     atual.fechar()

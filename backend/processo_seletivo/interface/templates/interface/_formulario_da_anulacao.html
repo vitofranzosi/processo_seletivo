@@ -1,0 +1,33 @@
+{% comment %}
+**Os insumos são oferecidos, e não digitados** (021): os `select` listam o que o domínio admite —
+relações que sucedem a do ato anulado, e ocorrências observadas que nenhum sorteio consumiu.
+{% endcomment %}
+{% with n=recorte.lista_id|default:'ampla' %}
+<form method="post" action="{% url 'interface:anular-sorteio' edital.id marco.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-anulacao-{{ recorte.lista_id }}">
+  <input type="hidden" name="sorteio_anterior_id" value="{{ recorte.sorteio.id }}">
+  <p class="campo">
+    <label for="anulacao-{{ n }}">Motivo da anulação <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <input type="text" id="anulacao-{{ n }}" name="motivo" required aria-required="true" aria-describedby="ajuda-anulacao-{{ n }}">
+    <span class="oculto" id="ajuda-anulacao-{{ n }}">Um sorteio anulado sem razão registrada seria um ato desfeito sem que ninguém respondesse por isso.</span>
+  </p>
+  <p class="campo">
+    <label for="relacao-nova-{{ n }}">Relação nova <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <select id="relacao-nova-{{ n }}" name="relacao_id" required aria-required="true">
+      {% for sucessora in recorte.relacoes_sucessoras %}
+      <option value="{{ sucessora.id }}">Publicada em {{ sucessora.publicada_em|date:"d/m/Y H:i" }} — {{ sucessora.quantidade }} participante{{ sucessora.quantidade|pluralize }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <p class="campo">
+    <label for="ocorrencia-nova-{{ n }}">Extração nova <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <select id="ocorrencia-nova-{{ n }}" name="ocorrencia_id" required aria-required="true">
+      {% for disponivel in recorte.ocorrencias_disponiveis %}
+      <option value="{{ disponivel.id }}">{{ disponivel.fonte }} — {{ disponivel.referencia }}, observada em {{ disponivel.observada_em|date:"d/m/Y H:i" }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <button type="submit" class="botao perigoso">Anular e constituir o sucessor</button>
+</form>
+{% endwith %}

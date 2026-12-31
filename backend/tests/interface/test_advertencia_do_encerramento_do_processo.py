@@ -2,7 +2,8 @@
 
 A tela é lida como o gestor a lê: o bloco antes das consequências, as frases da `113` e da `099`
 Edital a Edital, nenhuma pessoa nomeada; e, se a lista mudou entre abrir e confirmar, a confirmação
-volta com a lista de agora, sem encerrar (FR-4365). Nada disso impede o encerramento.
+volta com a lista de agora, sem encerrar (FR-4365). Desde a `256`,
+só o que se deve a quem recorreu impede.
 
 Os cenários são os do relatório (`tests/fixtures/relatorio`), com o relógio posto em `REFERENCIA`:
 o final `pendente` é o Edital encerrado com a reservada aguardando resposta até 30/10/2026.
@@ -199,7 +200,13 @@ def _edital_cancelado_antes_de_publicar(processo):
     criado, _ = add_edital(
         actor=Actor("gabi.gestora", "cefor", frozenset({"edital:criar"})),
         processo_id=processo.id,
-        data={"number": "64", "year": 2026, "title": "Nunca publicado", "description": "-"},
+        data={
+            "number": "64",
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Nunca publicado",
+            "description": "-",
+        },
         idempotency_key="add-130-64",
         correlation_id="teste-130",
     )
@@ -309,14 +316,19 @@ def _encerrar_o_edital_com_o_recurso_pendente(peca):
     return Edital.objects.get(pk=edital.id)
 
 
-def test_o_recurso_que_impediria_o_edital_e_advertencia_no_processo(peca):
-    """D-003: o recurso aguardando aparece, com a quem pedir, e o Confirmar continua."""
+def test_o_recurso_que_impede_o_edital_impede_o_processo(peca):
+    """256, FR-16000: o recurso aguardando aparece, com a quem pedir, e o Confirmar some.
+
+    Até a `256` era advertência (D-003 da `130`), e o Processo encerrava deixando a decisão sem quem
+    a cumprisse.
+    """
     edital = _encerrar_o_edital_com_o_recurso_pendente(peca)
 
     do_gestor = texto(abrir(sessao("gabi.gestora", ["gestor"]), edital.processo))
     assert "1 recurso aguarda decisão." in do_gestor
     assert "Peça a quem julga recursos." in do_gestor
-    assert CONFIRMAR in do_gestor
+    assert "resolva o que se deve a quem recorreu" in do_gestor
+    assert CONFIRMAR not in do_gestor
 
     de_quem_julga = texto(abrir(sessao("gabi.gestora", ["gestor", "julgador"]), edital.processo))
     assert f'href="{reverse("interface:recursos", args=[edital.id])}"' in de_quem_julga
@@ -338,7 +350,13 @@ def test_com_edital_fora_de_estado_final_nada_e_lido(pendente):
     add_edital(
         actor=Actor("gabi.gestora", "cefor", frozenset({"edital:criar"})),
         processo_id=pendente.processo.id,
-        data={"number": "70", "year": 2026, "title": "Ainda em elaboração", "description": "-"},
+        data={
+            "number": "70",
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Ainda em elaboração",
+            "description": "-",
+        },
         idempotency_key="add-130",
         correlation_id="teste-130",
     )

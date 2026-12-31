@@ -105,27 +105,6 @@ def test_o_envio_com_configuracao_incompleta_registra_a_falha(monkeypatch):
     assert _registro(nomes.ROTINA_EVENTOS).desfecho == nomes.FALHOU
 
 
-# --- A carga de CEP ----------------------------------------------------------------------------
-
-
-def test_a_carga_de_cep_registra_inclusive_o_arquivo_sem_mudanca(monkeypatch, tmp_path):
-    """FR-12436: a execução de todo mês em que ninguém repôs o arquivo passa a deixar rastro."""
-    from processo_seletivo.requerimentos.management.commands import carregar_ceps
-
-    monkeypatch.setattr(
-        carregar_ceps.Command, "_executar", lambda self, opcoes: "arquivo sem mudança"
-    )
-    call_command("carregar_ceps", str(tmp_path / "ceps.zip"), stdout=StringIO())
-    registro = _registro(nomes.ROTINA_CEP)
-    assert (registro.desfecho, registro.resumo) == (nomes.SUCESSO, "arquivo sem mudança")
-
-
-def test_a_carga_de_cep_que_falha_registra_e_continua_falhando(tmp_path):
-    with pytest.raises(CommandError):
-        call_command("carregar_ceps", str(tmp_path / "nao-existe.zip"), stdout=StringIO())
-    assert _registro(nomes.ROTINA_CEP).desfecho == nomes.FALHOU
-
-
 # --- A limpeza ---------------------------------------------------------------------------------
 
 
@@ -134,8 +113,8 @@ def banco(settings):
     return str(settings.DATABASES["default"]["NAME"])
 
 
-def test_a_limpeza_roda_as_cinco_partes_e_registra(banco):
-    """FR-12439; a quinta é a das mensagens de teste da 224 (FR-12660)."""
+def test_a_limpeza_roda_as_sete_partes_e_registra(banco):
+    """FR-12439; a quinta é a das mensagens de teste (224), e as duas últimas, do apoio (235)."""
     saida_padrao = StringIO()
     call_command("limpar_registros_expirados", "--banco", banco, stdout=saida_padrao)
     registro = _registro(nomes.ROTINA_LIMPEZA)
@@ -146,6 +125,8 @@ def test_a_limpeza_roda_as_cinco_partes_e_registra(banco):
         "reservas de entrada",
         "diagnósticos",
         "mensagens de teste",
+        "tentativas não concluídas",
+        "registros de envio",
     ):
         assert parte in registro.resumo
     assert "Limpeza: removidos:" in saida_padrao.getvalue()
@@ -197,8 +178,8 @@ def test_a_limpeza_apaga_os_pedidos_de_codigo_encerrados(banco):
         email_canonico="antiga@exemplo.test",
         finalidade=DesafioDeAcesso.Finalidade.ENTRAR,
         codigo_hash="x",
-        expira_em=agora - timedelta(hours=3),
-        criado_em=agora - timedelta(hours=4),
+        expira_em=agora - timedelta(days=61),
+        criado_em=agora - timedelta(days=61),
     )
     call_command("limpar_registros_expirados", "--banco", banco, stdout=StringIO())
     assert not DesafioDeAcesso.objects.exists()

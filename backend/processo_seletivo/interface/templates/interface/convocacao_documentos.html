@@ -4,7 +4,8 @@
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:convocacao' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Convocação</a> › <span aria-current="page">Documentos</span></nav>{% endblock %}
 {% block conteudo %}
 <h1>Documentos da convocação</h1>
-<p class="sub">{{ inscricao.protocolo }} — {{ inscricao.nome }} · {{ convocacao.get_especie_display }}{% if convocacao.vencimento %} · vencimento em {{ convocacao.vencimento|date:"d/m/Y H:i" }}{% endif %}</p>
+<p class="sub">{{ inscricao.protocolo }} — {{ inscricao.nome }} · {{ convocacao.especie|especie_da_convocacao }}{% if convocacao.vencimento %} · vencimento em {{ convocacao.vencimento|date:"d/m/Y H:i" }}{% endif %}</p>
+{% include "interface/_nome_civil.html" with de=dois_nomes %}
 {% comment %}
 **A pessoa no lugar dela** (143, FR-5019; E3 do estudo): o Edital, o Perfil e a lista ficavam só na
 migalha, e quem conferia não sabia de que recorte era a pessoa. A situação do prazo é a mesma

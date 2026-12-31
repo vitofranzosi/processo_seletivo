@@ -35,9 +35,10 @@ class Unidade(models.Model):
     # O local do ato no fecho do documento publicado — *"Vitória (ES)"* (FR-1113).
     local = models.CharField(max_length=120)
     # O canal de atendimento ao candidato **desta unidade** (109, FR-3211): o que as mensagens e as
-    # telas de um Edital dela mandam procurar. Vazio é "não declarado", e então vale o
-    # `PORTAL_ATENDIMENTO`, que é o canal da instituição — e não o do Cefor. Não é configuração de
-    # correio: servidor, remetente e credencial continuam um só para a implantação (FR-3215).
+    # telas de um Edital dela mandam procurar. Vale para o Edital que não declara contato próprio, e
+    # é obrigatório na tela desde a `238` (FR-14053). Vazio só na unidade registrada antes, ou
+    # semeada sem ele: o Diagnóstico a acusa. Não é configuração de correio: servidor, remetente e
+    # credencial continuam um só para a implantação (FR-3215).
     atendimento = models.CharField(max_length=255, blank=True, default="")
     ativa = models.BooleanField(default=True)
     registrada_em = models.DateTimeField()

@@ -70,7 +70,12 @@ def _criar(api_client, numero, titulo, processo=None):
     cabecalho = actor_headers(
         "gestora", ["processo:criar", "edital:criar"], key=f"criar-edital-{numero}-0001"
     )
-    dados = {"number": numero, "year": 2026, "title": titulo}
+    dados = {
+        "number": numero,
+        "year": 2026,
+        "contactEmail": "selecao@exemplo.test",
+        "title": titulo,
+    }
     if processo is None:
         resposta = api_client.post(
             "/api/v1/admin/processos",
@@ -165,9 +170,14 @@ def _endereco(nome, **ids):
     valores = {
         parametro: ids.get(
             parametro,
-            {"indice": "0", "sub": "0", "acao": "encerrar", "ato": "suspender", "numero": 1}.get(
-                parametro, uuid4()
-            ),
+            {
+                "indice": "0",
+                "sub": "0",
+                "acao": "encerrar",
+                "ato": "suspender",
+                "numero": 1,
+                "ordem": 1,
+            }.get(parametro, uuid4()),
         )
         for parametro in ROTAS[nome]
     }
@@ -297,7 +307,12 @@ LEEM_DA_QUERY = {
     "views.py:_edital_do_fragmento": "exigir_a_leitura",
     "views.py:fragmento_perfil_duplicado": "só pergunta se veio; lê por _edital_do_fragmento",
     "views.py:fragmento_conferir_referencia": "exigir_a_leitura, e _edital_do_fragmento",
-    "views.py:alocacoes": "o comando, depois de _processo_para_gerir",
+    # A Equipe do Processo (250), sempre depois de _processo_para_gerir.
+    "views_da_equipe.py:_desenhar": "escolha entre os Editais publicados do próprio Processo",
+    "views_da_equipe.py:_alocar_conferencia": "o comando, que confere o Edital no Processo",
+    "views_da_equipe.py:_conferir_saida": "só devolve ao endereço da página",
+    "views_da_equipe.py:_feito": "só devolve ao endereço da página",
+    "views_da_equipe.py:_com_o_edital": "só devolve ao endereço da página",
     "views.py:minhas_etapas": "filtro sobre as atividades da própria pessoa",
     "modelos_de_edital.py:biblioteca": "_destino, que exige edital:elaborar",
     "modelos_de_edital.py:detalhe": "_destino",
@@ -306,6 +321,7 @@ LEEM_DA_QUERY = {
     "modelos_de_edital.py:aplicar_referencia": "_destino",
     "modelos_de_edital.py:_valores_do_formulario": "a curadoria, só entre os publicados",
     "modelos_de_edital.py:disponibilizar": "a curadoria, só entre os publicados",
+    "experimentar.py:inicio": "escolha entre os Editais publicados, e o comando, que confere",
     "acessos.py:formalizacao": "escolha entre os Editais designáveis, já publicados",
 }
 
@@ -474,10 +490,9 @@ def test_quem_le_continua_a_saber_que_nao_ha_retificacao_em_curso(client, cenari
 def test_a_presidencia_continua_a_constituir_e_a_alocar_antes_da_publicacao(client, cenario):
     _entrar(client, "presidente")
     detalhe = _texto(client.get(reverse("interface:detalhe", args=[cenario.alfa.id])))
-    for nome in ("comissao", "alocacoes"):
-        endereco = reverse(f"interface:{nome}", args=[cenario.alfa.processo_id])
-        assert endereco in detalhe
-        assert client.get(endereco).status_code == 200
+    endereco = reverse("interface:comissao", args=[cenario.alfa.processo_id])
+    assert endereco in detalhe
+    assert client.get(endereco).status_code == 200
     for nome in ("processo-detalhe", "supervisao"):
         endereco = reverse(f"interface:{nome}", args=[cenario.alfa.processo_id])
         assert client.get(endereco).status_code == 200, nome

@@ -162,7 +162,7 @@ def test_o_painel_abre_a_pagina_e_o_prazo_vem_logo_abaixo(client, fx):
     assert pagina.count('class="motivo-da-chamada"') == 1
 
 
-@pytest.mark.parametrize("letra", ["F", "E", "G", "I1", "K"])
+@pytest.mark.parametrize("letra", ["F", "E", "G", "I2", "K"])
 def test_sem_painel_depois_de_responder_vencida_com_resultado_ou_nao_comunicada(client, fx, letra):
     """FR-13311."""
     assert "painel-da-convocacao" not in _main(client, jornada.montar(letra, fx))
@@ -174,3 +174,14 @@ def test_a_convocacao_corrigida_nao_tem_painel(client, fx, gestor):
     cenario = jornada.montar("A", fx)
     corrigir(cenario.edital, gestor, cenario.convocacao, chave="231-corrigida")
     assert "painel-da-convocacao" not in _main(client, cenario)
+
+
+def test_a_vaga_confirmada_tem_painel_com_a_noticia(client, fx):
+    """FR-14301 da `241`: é o resultado que a pessoa esperava, e o painel sumia nele."""
+    pagina = _main(client, jornada.montar("I1", fx))
+    assert "painel-da-convocacao" in pagina and pagina.count("<h1") == 1
+    assert "Sua vaga está confirmada." in pagina
+    assert pagina.count('class="motivo-da-chamada"') == 1
+    assert "A comissão confirmou a sua vaga em" in pagina
+    # Por que ela foi chamada continua na página, com os dados do ato (FR-6442 da `156`).
+    assert "chamou você" in pagina.split('id="sobre-esta-convocacao"')[1]

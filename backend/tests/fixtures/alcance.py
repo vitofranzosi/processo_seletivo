@@ -98,7 +98,12 @@ def montar_com_alcance(
         {
             "institutionalCode": f"PS-2026-{codigo}",
             "title": f"Processo {codigo}",
-            "firstEdital": {"number": codigo, "year": 2026, "title": f"Edital {codigo}"},
+            "firstEdital": {
+                "number": codigo,
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": f"Edital {codigo}",
+            },
         },
         draft=rascunho,
     )

@@ -1,0 +1,49 @@
+/*
+Os tokens visuais do produto, num lugar só.
+
+Duas bases os incluem — a administrativa e a do portal — e é isso que impede as duas paletas de
+divergirem na primeira mudança de cor. O que está aqui é **só** token: as regras de cada canal
+continuam em cada base, porque o que o candidato lê num celular não é o que quem elabora lê num
+formulário de dez campos.
+*/
+:root{
+  /* --verde preenche (precisa contrastar com texto branco); --verde-texto escreve
+     (precisa contrastar com fundos claros). Um só token para os dois papéis fazia
+     o rótulo da etapa cair a 4,45:1 sobre o verde claro e os links a 4,28:1 sobre o
+     vermelho claro — WCAG 2.1 AA exige 4,5:1. */
+  --verde:#15803d; --verde-texto:#146c37; --verde-escuro:#0b5a2a; --verde-claro:#e7f5ec;
+  --texto:#1c1c1c; --texto-fraco:#555; --borda:#d4d4d4; --fundo:#f8f8f8; --branco:#fff;
+  --sucesso:#146c37; --sucesso-fundo:#e7f5ec; --amarelo:#8a5300; --amarelo-fundo:#fdf5e5;
+  --vermelho:#a91b1b; --vermelho-fundo:#fbe9e9; --cinza-fundo:#eee;
+
+  /* **Duas larguras, porque são dois trabalhos.** Um limite só, em `main`, fazia os três ao mesmo
+     tempo — medida de texto, largura de tabela e largura de painel — e fazia os três mal: media-se
+     84 caracteres por linha no portal e 147 na gestão, contra os 65 a 75 confortáveis, e ao mesmo
+     tempo sobravam 412 px de tela vazia ao lado de um PDF renderizado a 69% do tamanho.
+
+     `--leitura` é a medida do texto corrido e dos campos que se escrevem. `--pagina` é o quanto a
+     estrutura pode ocupar: tabelas, matrizes, painéis e grades de cartão. Quem lê ganha linha
+     curta; quem trabalha ganha a tela. */
+  --leitura:68ch; --pagina:96rem;
+
+  /* **A direção experimental do piloto do design system** (172, D-010): os neutros da tela de
+     entrada, o azul e as escalas de espaço, raio, sombra, controle e composição. **Só se
+     acrescentam**: nenhum token acima muda, e só a folha do piloto (`interface/grupos/piloto-ds.css`)
+     os usa — por isso nenhuma outra tela muda. Os neutros têm os mesmos nomes e valores que
+     `grupos/acesso.css` já declarava para a entrada, e a entrada continua igual. Apontar `--texto`,
+     `--borda` e `--fundo` para eles é decisão do usuário depois do piloto (decisão 8 do roadmap do
+     estudo de 14/11). O tamanho de fonte (`--t-*`) não entra: o piloto mantém os de hoje. */
+  --tinta:#0f1a14; --tinta-2:#36433b; --tinta-3:#5f6b64; --linha:#e3e7e4; --linha-forte:#cfd6d1;
+  --fundo-p:#f6f7f6; --verde-50:#eef7f1; --verde-100:#d9eee0;
+  --azul:#1d4f91; --azul-fundo:#e8f0fb;
+  --e-1:4px; --e-2:8px; --e-3:12px; --e-4:16px; --e-5:20px; --e-6:24px; --e-8:32px; --e-10:40px;
+  --raio-p:6px; --raio:10px; --raio-pilula:999px;
+  --sombra-1:0 1px 2px rgba(15,26,20,.06),0 1px 1px rgba(15,26,20,.04);
+  --controle:40px; --controle-p:32px;
+  --coluna:44rem; --trilho:21rem;
+
+  /* **O controle grande do candidato** (174, D-007): a ação principal no portal, com 48 px — o alvo
+     de quem segura o celular com uma mão e grava com a outra, como o estudo de design system previu.
+     A 174 usa também `--coluna` e `--raio-pilula`, da direção acima. */
+  --controle-g:48px;
+}

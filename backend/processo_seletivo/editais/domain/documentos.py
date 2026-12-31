@@ -14,6 +14,7 @@ candidato PcD", que o Edital escreve numa frase e o recorte por identidade só d
 from dataclasses import dataclass
 
 from processo_seletivo.editais.domain.perfis import RecusaDeCampo
+from processo_seletivo.shared.texto import dobrar
 
 SEM_RESTRICAO = None
 
@@ -28,6 +29,9 @@ MOMENTOS = (NA_INSCRICAO, NA_CONVOCACAO)
 DOCUMENTO_COM_FOTO = "PHOTO_ID"
 DOCUMENTO_COM_FOTO_E_CPF = "PHOTO_ID_WITH_CPF"
 COMPROVANTE_DE_CPF = "CPF_PROOF"
+#: O requerimento assinado pelo responsável de quem tem menos de 18 anos (242, FR-14456). **Exigir a
+#: assinatura é publicar um documento com esta finalidade**; dispensá-la é não o publicar.
+ASSINATURA_DO_RESPONSAVEL = "GUARDIAN_SIGNED_REQUEST"
 FINALIDADES_DE_IDENTIFICACAO = frozenset(
     {DOCUMENTO_COM_FOTO, DOCUMENTO_COM_FOTO_E_CPF, COMPROVANTE_DE_CPF}
 )
@@ -41,6 +45,88 @@ def momento_de(requisito: dict) -> str:
 def do_momento(requisitos, momento: str) -> list[dict]:
     """Os requisitos de um momento, e só eles — o filtro que toda leitura da inscrição atravessa."""
     return [requisito for requisito in requisitos or [] if momento_de(requisito) == momento]
+
+
+def e_a_assinatura_do_responsavel(requisito) -> bool:
+    """O requerimento assinado: pela finalidade, e nunca pelo nome (242, FR-14456)."""
+    return (
+        isinstance(requisito, dict)
+        and requisito.get("identityEvidenceKind") == ASSINATURA_DO_RESPONSAVEL
+    )
+
+
+def requerimentos_em_documento(requisitos) -> list[tuple[int, dict]]:
+    """`(posição, requisito)` dos que pedem o Requerimento de Matrícula em papel (029, FR-395a).
+
+    **Pelo nome, e por isso só alimenta aviso**: nada no conteúdo diz que um documento é o
+    Requerimento, e o que se chamar só "Anexo II" escapa. O assinado pelo responsável fica de fora:
+    ele sai do formulário do GPS, e não o repete.
+    """
+    return [
+        (posicao, requisito)
+        for posicao, requisito in enumerate(requisitos if isinstance(requisitos, list) else [])
+        if isinstance(requisito, dict)
+        and "requerimento de matricula"
+        in " ".join(dobrar(str(requisito.get("name") or "")).split())
+        and not e_a_assinatura_do_responsavel(requisito)
+    ]
+
+
+def exige_a_assinatura(conteudo) -> bool:
+    """Se o Edital, nesta versão, exige a assinatura do responsável do menor."""
+    return any(
+        e_a_assinatura_do_responsavel(requisito)
+        for requisito in (conteudo or {}).get("documentRequirements") or []
+    )
+
+
+def problemas_da_assinatura(requisitos, *, pede_requerimento) -> list[tuple[str, str, str]]:
+    """O documento da assinatura onde ele não funciona, como `(id, campo, mensagem)` (FR-14458).
+
+    O GPS responde à condição dele, gera o que se assina e segura o aceite por ele. Fora destas
+    condições, faria uma dessas coisas pela metade.
+    """
+    problemas = []
+    ja_ha = False
+    for requisito in requisitos:
+        if not e_a_assinatura_do_responsavel(requisito):
+            continue
+        identidade, nome = str(requisito.get("id", "")), requisito.get("name", "")
+        if not pede_requerimento:
+            problemas.append(
+                (
+                    identidade,
+                    "identityEvidenceKind",
+                    f"O documento '{nome}' é o Requerimento de Matrícula assinado pelo responsável "
+                    "legal, e este Edital não pede o Requerimento de Matrícula. Peça-o, na etapa "
+                    "Inscrição, ou retire o documento.",
+                )
+            )
+        if not (
+            requisito.get("required", True)
+            and momento_de(requisito) == NA_CONVOCACAO
+            and condicao_de(requisito)
+        ):
+            problemas.append(
+                (
+                    identidade,
+                    "moment",
+                    f"O documento '{nome}' é o Requerimento de Matrícula assinado pelo responsável "
+                    "legal: ele precisa ser obrigatório, pedido na convocação e com a condição de "
+                    "exigência escrita (quem tem menos de 18 anos).",
+                )
+            )
+        if ja_ha:
+            problemas.append(
+                (
+                    identidade,
+                    "identityEvidenceKind",
+                    f"O documento '{nome}' repete a exigência do Requerimento de Matrícula "
+                    "assinado pelo responsável legal. Deixe um só.",
+                )
+            )
+        ja_ha = True
+    return problemas
 
 
 def finalidades_suficientes_para_identificacao(finalidades) -> bool:

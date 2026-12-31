@@ -48,8 +48,15 @@ def quadro(pagina):
 
 
 def grupos(pagina):
-    lista = quadro(pagina).split('class="grupos-do-quadro"')[1].split("</ul>")[0]
-    return [int(n) for n in re.findall(r"<strong>(\d+)</strong>", lista)]
+    """`{título: quantas}` dos cartões, que são os dos grupos com gente (263)."""
+    corpo = quadro(pagina)
+    lista = corpo.split('class="grupos-do-quadro seis-grupos"')[1].split("</ul>")[0]
+    return {
+        titulo: int(n)
+        for n, titulo in re.findall(
+            r'<strong>(\d+)</strong> <span class="titulo-do-grupo">([^<]+)</span>', lista
+        )
+    }
 
 
 def test_cada_pessoa_esta_em_um_grupo_e_a_soma_e_a_das_convocadas(client, seletor_ligado, tres):
@@ -61,8 +68,9 @@ def test_cada_pessoa_esta_em_um_grupo_e_a_soma_e_a_das_convocadas(client, seleto
     with vencida():
         depois = tela(client, tres.edital)
 
-    assert grupos(com_prazo) == [0, 0, 3, 0, 0]
-    assert grupos(depois) == [1, 2, 0, 0, 0]
+    assert 'class="grupos-do-quadro' not in quadro(com_prazo), "um grupo só: o título já o diz"
+    assert "Prazo em curso</h3>" in com_prazo and "<strong>3 pessoas</strong>" in com_prazo
+    assert grupos(depois) == {"Decidir uma a uma": 1, "Sem nenhum envio": 2}
     assert "Decidir uma a uma</h3>" in depois
     assert tres.pessoas[0].nome in quadro(depois)
     assert tres.pessoas[1].nome not in quadro(depois)
@@ -107,7 +115,7 @@ def test_filtro_que_nao_existe_e_dito_e_nao_vira_tela_vazia(client, seletor_liga
     pagina = tela(client, tres.edital, "?grupo=qualquer&passo=nenhum")
 
     assert "não existe, e foi ignorado" in pagina
-    assert grupos(pagina) == [0, 0, 3, 0, 0]
+    assert "Prazo em curso</h3>" in pagina and "<strong>3 pessoas</strong>" in pagina
 
 
 def test_o_filtro_diz_quantas_de_quantas_e_nao_muda_o_lote(client, seletor_ligado, tres):
@@ -214,7 +222,7 @@ def test_a_emissao_indeterminada_se_diz_na_linha(client, seletor_ligado, tres, m
 
     pagina = quadro(tela(client, tres.edital))
 
-    assert grupos(tela(client, tres.edital)) == [0, 0, 0, 3, 0]
+    assert "Prazo não iniciado</h3>" in pagina and "<strong>3 pessoas</strong>" in pagina
     assert pagina.count("A emissão anterior ficou em estado indeterminado") == 3
 
 

@@ -117,7 +117,7 @@ def _inscricao(edital, versao, *, subject, cpf, segundos):
         edital=edital,
         profile_id=_primeiro_perfil(versao),
         status=Inscricao.Status.SUBMETIDA,
-        nome=f"Pessoa {segundos}",
+        nome_civil=f"Pessoa {segundos}",
         cpf=cpf,
         cpf_normalizado=cpf,
         data_nascimento=date(1990, 5, 20),

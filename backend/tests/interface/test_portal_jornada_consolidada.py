@@ -127,7 +127,7 @@ def cartao(pagina, nome):
 
 
 # O Edital do cenário exige o Requerimento, e a seção da matrícula sai por ele (FR-6411 da `156`).
-PROXIMO_PASSO = "O Edital explica o que vem depois em «Como será a matrícula?»"
+PROXIMO_PASSO = "Você não precisa enviar mais nada por aqui."
 
 
 def passos(pagina):
@@ -210,11 +210,8 @@ def test_o_aviso_do_envio_com_documento_aponta_a_convocacao(fx, client):
         follow=True,
     )
     corpo = texto(main(resposta))
-    assert (
-        "Requerimento de Matrícula enviado. Veja na convocação se ainda falta algum documento."
-        in corpo
-    )
-    assert "Voltar à convocação" in corpo
+    assert "Requerimento de Matrícula enviado. Veja abaixo se ainda falta algum documento." in corpo
+    assert "Seu próximo passo" in corpo, "é a página da convocação (246, FR-14814)"
 
 
 def test_o_aviso_do_envio_sem_documento_e_o_de_hoje(fx, client):
@@ -280,7 +277,7 @@ def test_b_e_b2_sem_documento_dizem_o_que_fazer(fx, client, letra):
         )
 
 
-def test_sem_documento_e_sem_requerimento_o_que_o_gps_sabe(fx, client):
+def test_sem_documento_e_sem_requerimento_o_que_o_gps_sabe(fx, client, sem_contato_declarado):
     cenario = jornada.montar("sem-documento-nem-requerimento", fx)
 
     fazer = o_que_fazer(main(abrir(client, cenario, "acompanhamento")))
@@ -588,10 +585,16 @@ def test_i_depois_do_resultado_a_pagina_e_so_historico(fx, client, letra):
 
     pagina = main(abrir(client, cenario, "convocacao"))
     lido = texto(pagina)
-    assert titulo_da_pagina(pagina) == "Resultado da sua convocação"
-    resultado = "Vaga aceita" if letra == "I1" else "Indeferido na convocação"
-    assert titulos(pagina)[:3] == [
-        f"Resultado registrado: {resultado}",
+    # A vaga confirmada diz o resultado já no título (241, FR-14300).
+    aceita = letra == "I1"
+    assert titulo_da_pagina(pagina) == (
+        "Parabéns, Candidata! Sua vaga está confirmada."
+        if aceita
+        else "Resultado da sua convocação"
+    )
+    do_bloco, *seguintes = titulos(pagina)[:3]
+    assert do_bloco.startswith("Próximos passos" if aceita else "Resultado registrado: Indeferido")
+    assert seguintes == [
         "Onde você está",
         "O que você enviou nesta convocação",
     ]
@@ -606,10 +609,12 @@ def test_i_depois_do_resultado_a_pagina_e_so_historico(fx, client, letra):
 
     acompanhamento = main(abrir(client, cenario, "acompanhamento"))
     fazer = o_que_fazer(acompanhamento)
-    assert links(fazer)[0][1] == "Ver o que você enviou nesta convocação"
+    assert links(fazer)[0][1] == (
+        "Ver os próximos passos" if aceita else "Ver o que você enviou nesta convocação"
+    )
     if letra == "I1":
-        assert "Vaga aceita" in lido and PROXIMO_PASSO in lido
-        assert "Vaga aceita" in texto(topo(acompanhamento))
+        assert "Vaga confirmada" in lido and PROXIMO_PASSO in lido
+        assert "Vaga confirmada" in texto(topo(acompanhamento))
         assert PROXIMO_PASSO in texto(fazer)
         assert "Conferir o Requerimento de Matrícula enviado" in lido
         # FR-3752: com o resultado registrado não há atualização, e a frase não a promete.

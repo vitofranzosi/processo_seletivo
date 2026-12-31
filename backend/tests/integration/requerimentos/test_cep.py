@@ -1,9 +1,9 @@
 """O enriquecimento por CEP: o que ele preenche, o que ele nunca aceita, e o que não bloqueia.
 
 **As três situações são distintas, e a do meio é a mais provável.** Base carregada e CEP conhecido
-é o caso feliz; base vazia é a instituição que não carregou nada; e **registro incompleto** — sem
-bairro, sem logradouro, sem código IBGE — é o que uma base real entrega com mais frequência do que
-qualquer um dos outros dois. Tratar os três igual é o que a `FR-390` exige, e é o que prova que
+é o caso feliz; base que não responde é o arquivo ausente ou ilegível; e **registro incompleto** —
+sem bairro, sem logradouro, sem código IBGE — é o que uma base real entrega com mais frequência do
+que qualquer um dos outros dois. Tratar os três igual é o que a `FR-390` exige, e é o que prova que
 serviço de referência é auxiliar e não porta de entrada (`SC-125`, `SC-126`).
 
 **O código IBGE nunca é digitável** (`FR-388`), nem no caso em que todo o resto do endereço abre.
@@ -14,9 +14,8 @@ campo que a outra proíbe.
 import pytest
 
 from processo_seletivo.requerimentos.application import preencher
-from processo_seletivo.requerimentos.models import ReferenciaDeCep
 from tests.fixtures.candidato import MARIA
-from tests.fixtures.cep import CEP, referencia
+from tests.fixtures.cep import CEP, base_que_responde, sem_base
 from tests.integration.requerimentos.conftest import DECLARACAO
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -42,8 +41,6 @@ def enviar(inscricao):
 class TestCepReconhecido:
     def test_municipio_uf_e_ibge_vem_da_referencia(self, inscricao_na_inscricao, campos_declarados):
         """`SC-125`: a pessoa digita o CEP, e a localidade não é redigitada."""
-        referencia()
-
         gravado = gravar(
             inscricao_na_inscricao,
             campos_declarados,
@@ -58,8 +55,6 @@ class TestCepReconhecido:
 
     def test_o_ibge_do_formulario_e_ignorado(self, inscricao_na_inscricao, campos_declarados):
         """`FR-388`: o código IBGE é **derivado**, e um `POST` montado à mão não o planta."""
-        referencia()
-
         gravado = gravar(inscricao_na_inscricao, campos_declarados, codigo_ibge="9999999")
 
         assert gravado.codigo_ibge == "3205309"
@@ -68,31 +63,30 @@ class TestCepReconhecido:
         self, inscricao_na_inscricao, campos_declarados
     ):
         """Somente leitura na tela é o valor vindo da referência — inclusive contra um `POST`."""
-        referencia()
-
         gravado = gravar(inscricao_na_inscricao, campos_declarados, municipio="Outra Cidade")
 
         assert gravado.municipio == "Vitória"
 
     def test_a_marca_de_conferencia_nao_vem_do_formulario(
-        self, inscricao_na_inscricao, campos_declarados
+        self, inscricao_na_inscricao, campos_declarados, monkeypatch
     ):
         """Quem **afirma** que a referência conferiu é quem conferiu, e não quem monta o `POST`."""
+        sem_base(monkeypatch)
         gravado = gravar(
             inscricao_na_inscricao,
             campos_declarados,
             endereco_conferido_por_referencia=True,
         )
 
-        assert gravado.endereco_conferido_por_referencia is False, "não há referência carregada"
+        assert gravado.endereco_conferido_por_referencia is False, "a referência não respondeu"
 
 
 class TestBaseVazia:
     def test_os_campos_abrem_e_o_envio_conclui_com_ibge_vazio(
-        self, inscricao_na_inscricao, campos_declarados
+        self, inscricao_na_inscricao, campos_declarados, monkeypatch
     ):
         """`SC-126` e `FR-390`: sem base não há enriquecimento, e nada disso impede a matrícula."""
-        assert not ReferenciaDeCep.objects.exists()
+        sem_base(monkeypatch)
 
         gravar(inscricao_na_inscricao, campos_declarados)
         enviado = enviar(inscricao_na_inscricao)
@@ -104,9 +98,9 @@ class TestBaseVazia:
 
 class TestRegistroIncompleto:
     def test_sem_bairro_nao_bloqueia_e_o_bairro_digitado_fica(
-        self, inscricao_na_inscricao, campos_declarados
+        self, inscricao_na_inscricao, campos_declarados, monkeypatch
     ):
-        referencia(bairro="")
+        base_que_responde(monkeypatch, bairro="")
 
         gravado = gravar(inscricao_na_inscricao, campos_declarados, bairro="Jucutuquara")
         enviar(inscricao_na_inscricao)
@@ -115,10 +109,10 @@ class TestRegistroIncompleto:
         assert gravado.endereco_conferido_por_referencia is True, "município e UF vieram"
 
     def test_sem_codigo_ibge_o_campo_fica_vazio_e_nao_digitavel(
-        self, inscricao_na_inscricao, campos_declarados
+        self, inscricao_na_inscricao, campos_declarados, monkeypatch
     ):
         """O caso que separa *"base não tem o CEP"* de *"base tem, e não tem o código"*."""
-        referencia(codigo_ibge="")
+        base_que_responde(monkeypatch, codigo_ibge="")
 
         gravado = gravar(inscricao_na_inscricao, campos_declarados, codigo_ibge="3205309")
         enviado = enviar(inscricao_na_inscricao)
@@ -127,7 +121,7 @@ class TestRegistroIncompleto:
         assert enviado.codigo_ibge == ""
 
     def test_sem_localidade_a_marca_de_conferencia_nao_e_ligada(
-        self, inscricao_na_inscricao, campos_declarados
+        self, inscricao_na_inscricao, campos_declarados, monkeypatch
     ):
         """A marca **afirma conferência**, e sem município e UF ninguém conferiu coisa alguma.
 
@@ -135,7 +129,7 @@ class TestRegistroIncompleto:
         *"conferido"* sobre um endereço que a referência não confirmou, e a tela fecharia campos
         com base nessa afirmação.
         """
-        referencia(municipio="", uf="")
+        base_que_responde(monkeypatch, municipio="", uf="")
 
         gravado = gravar(inscricao_na_inscricao, campos_declarados)
 
@@ -146,8 +140,6 @@ class TestRegistroIncompleto:
 class TestAFormaDoCep:
     def test_o_cep_e_guardado_normalizado(self, inscricao_na_inscricao, campos_declarados):
         """`FR-387`: uma forma só, para que a comparação nunca dependa de como se digitou."""
-        referencia()
-
         gravado = gravar(inscricao_na_inscricao, campos_declarados, cep="29.040-860")
 
         assert gravado.cep == CEP

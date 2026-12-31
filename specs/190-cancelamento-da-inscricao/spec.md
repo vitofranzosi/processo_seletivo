@@ -258,6 +258,9 @@ Uma pessoa que criou duas contas cancela a inscrição de uma delas dentro do pr
 - **FR-9222**: Na página da seleção, quando o teto de inscrições impedir outra inscrição, o convite
   DEVE dizer que é possível cancelar a inscrição existente, com caminho para a tela de consequências,
   em vez de só recusar.
+  > **Emendado em 30/12/2026:** o caminho só aparece quando ao menos uma das enviadas ainda pode ser
+  > cancelada. Num período reaberto por Retificação, a que já consta de ato da seleção não pode
+  > (FR-9202), e o caminho levava à recusa.
 
 ### Efeitos sobre o resto do sistema
 

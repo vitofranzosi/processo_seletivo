@@ -42,7 +42,7 @@ def test_na_gestao_o_selo_o_botao_e_o_item_atual_continuam_se_vendo(
 
     pagina.goto(live_server.url + reverse("interface:detalhe", args=[edital.id]))
     assert com_borda(pagina, ".situacao.s-PUBLICADO")
-    assert com_borda(pagina, ".marca-sua")
+    assert com_borda(pagina, ".cc-marca.sua")
     bordas = pagina.locator(".secoes-da-gestao nav a").evaluate_all(
         "(itens) => itens.map((e) => [e.hasAttribute('aria-current'),"
         " getComputedStyle(e).borderLeftColor])"
@@ -50,6 +50,9 @@ def test_na_gestao_o_selo_o_botao_e_o_item_atual_continuam_se_vendo(
     fundo = pagina.evaluate(FUNDO)
     assert {cor == fundo for atual, cor in bordas if not atual} == {True}
     assert {cor == fundo for atual, cor in bordas if atual} == {False}
+
+    pagina.goto(live_server.url + reverse("interface:pagina-anterior", args=[edital.id]))
+    assert com_borda(pagina, ".marca-sua")
 
     pagina.goto(live_server.url + reverse("interface:comissao", args=[edital.processo_id]))
     assert com_borda(pagina, ".situacao.s-PRESIDENTE")

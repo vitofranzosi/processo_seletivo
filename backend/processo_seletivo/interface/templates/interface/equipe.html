@@ -1,0 +1,79 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Equipe do Processo — {{ processo.institutional_code }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/equipe.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <a href="{% url 'interface:processo-detalhe' processo.id %}">{{ processo.institutional_code }}</a> › <span aria-current="page">Equipe</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+Equipe do Processo (250): quem trabalha, quem faz o quê e o que falta, numa página. Tudo o que se lê
+aqui vem de `interface/equipe.py`, que não decide nada; os atos estão em `views_da_equipe.py`.
+{% endcomment %}
+<header class="equipe-topo">
+  <h1>Equipe do Processo</h1>
+  <p class="sub">{{ processo.title }} — <span class="codigo">{{ processo.institutional_code }}</span></p>
+  {% if membros %}<p class="equipe-numeros">{{ membros|length }} {{ membros|length|plural:"pessoa,pessoas" }} · {{ total_de_etapas }} {{ total_de_etapas|plural:"Etapa,Etapas" }}{% if pendencias %} · {{ pendencias|length }} {{ pendencias|length|plural:"pendência,pendências" }}{% endif %}{% if papeis_que_faltam %} · <a href="#papeis-titulo">sem {{ papeis_que_faltam|join:", " }}</a>{% endif %}{% if sem_atribuicao %} · <a href="?sem=1{% if escolhido %}&amp;edital={{ escolhido.id }}{% endif %}">{{ sem_atribuicao }} sem atribuição definida</a>{% endif %}</p>{% endif %}
+  {% if membros and aberto %}
+  <p class="equipe-acoes"><a class="botao" href="?painel=adicionar&amp;edital={{ escolhido.id }}#painel-da-equipe">Adicionar pessoas</a>
+    <a class="botao secundario" href="?painel=reaproveitar&amp;edital={{ escolhido.id }}#painel-da-equipe">Reaproveitar equipe</a></p>
+  {% endif %}
+</header>
+
+{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro }}</p>{% endif %}
+{% if resultado %}
+<div class="sucesso" role="status">{% for frase in resultado.frases %}<p>{{ frase }}</p>{% endfor %}</div>
+{% if resultado.avisos %}<div class="aviso" role="status"><p><strong>Ficou de fora:</strong></p><ul>{% for aviso in resultado.avisos %}<li>{{ aviso }}</li>{% endfor %}</ul></div>{% endif %}
+{% endif %}
+{% if not aberto %}<p class="aviso" role="status">O Processo terminou. A equipe fica aqui para consulta, e não muda mais.</p>{% endif %}
+
+{% if p.nome == "adicionar" %}{% include "interface/_equipe_adicionar.html" %}
+{% elif p.nome == "pessoa" %}{% include "interface/_equipe_pessoa.html" %}
+{% elif p.nome == "presidencia" %}{% include "interface/_equipe_presidencia.html" %}
+{% elif p.nome == "reaproveitar" %}{% include "interface/_equipe_reaproveitar.html" %}
+{% endif %}
+{% if not membros and aberto and p.nome == "adicionar" %}<p>Ou <a href="?painel=reaproveitar">reaproveite a equipe de outro Processo</a>.</p>{% endif %}
+
+{% if membros %}
+{% if pendencias %}
+<section aria-labelledby="prontidao-titulo">
+  <h2 id="prontidao-titulo" class="oculto">O que falta</h2>
+  <ul class="equipe-prontidao">
+    {% for item in pendencias %}{% if forloop.counter == 6 and pendencias|length > 6 %}
+  </ul>
+  <details class="equipe-mais"><summary>Mais {{ pendencias|length|add:"-5" }}</summary><ul class="equipe-prontidao">{% endif %}
+    <li><span><span class="equipe-sinal{% if item.grave %} grave{% endif %}" aria-hidden="true">!</span>{{ item.texto }}{% if item.detalhe %} <small>{{ item.detalhe }}</small>{% endif %}</span>
+      {% if item.url %}<a class="acao" href="{{ item.url }}" aria-label="{{ item.acao }}: {{ item.texto }}">{{ item.acao }}</a>{% endif %}</li>
+    {% endfor %}
+  </ul>{% if pendencias|length > 6 %}</details>{% endif %}
+</section>
+{% endif %}
+{% for edital in sem_publicacao %}<p class="ajuda">As Etapas do Edital {{ edital.number }}/{{ edital.year }} aparecem aqui quando ele for publicado. As pessoas já podem entrar.</p>{% endfor %}
+
+{% if orfas %}
+<section aria-labelledby="orfas-titulo" class="consequencias">
+  <h2 id="orfas-titulo">Alocações sem Etapa correspondente</h2>
+  <p class="ajuda">Uma Retificação removeu a Etapa. Estas alocações não dão acesso a nada.</p>
+  <ul>{% for alocacao in orfas %}<li>{% rotulo_ou_nome alocacao.membro.display_label alocacao.membro.identity_subject %} · Edital {{ alocacao.edital.number }}/{{ alocacao.edital.year }}
+    <form method="post" class="linha-de-acoes">{% csrf_token %}<input type="hidden" name="acao" value="remover_alocacao"><input type="hidden" name="alocacao_id" value="{{ alocacao.id }}"><input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-o{{ forloop.counter }}"><button type="submit" class="acao perigoso" aria-label="Remover a alocação sem Etapa de {% rotulo_ou_nome alocacao.membro.display_label alocacao.membro.identity_subject %}">Remover</button></form></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<div class="equipe-barra">
+  <nav class="equipe-segmentos" aria-label="Como ver a equipe">
+    <a href="?{% if escolhido %}edital={{ escolhido.id }}{% endif %}"{% if ver == "pessoas" %} aria-current="true"{% endif %}>Pessoas</a>
+    <a href="?ver=responsabilidades{% if escolhido %}&amp;edital={{ escolhido.id }}{% endif %}"{% if ver == "responsabilidades" %} aria-current="true"{% endif %}>Responsabilidades</a>
+  </nav>
+  {% if editais|length > 1 %}
+  <nav class="equipe-segmentos" aria-label="Edital">{% for edital in editais %}
+    <a href="?edital={{ edital.id }}{% if ver == 'responsabilidades' %}&amp;ver=responsabilidades{% endif %}"{% if edital.id == escolhido.id %} aria-current="true"{% endif %}>Edital {{ edital.number }}/{{ edital.year }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+  {% if so_sem_atribuicao %}<p class="ajuda">Só quem está sem atribuição definida. <a href="?{% if escolhido %}edital={{ escolhido.id }}{% endif %}">Ver todas</a></p>{% endif %}
+  {% if ver == "pessoas" and membros|length > 8 or busca %}
+  <form method="get" role="search" class="equipe-busca">{% if escolhido %}<input type="hidden" name="edital" value="{{ escolhido.id }}">{% endif %}
+    <label class="oculto" for="q">Procurar na equipe</label><input id="q" name="q" type="search" value="{{ busca }}" placeholder="Procurar na equipe"><button type="submit" class="acao">Procurar</button>{% if busca %} <a class="acao" href="?{% if escolhido %}edital={{ escolhido.id }}{% endif %}">Limpar</a>{% endif %}</form>
+  {% endif %}
+</div>
+{% if ver == "responsabilidades" %}{% include "interface/_equipe_responsabilidades.html" %}{% else %}{% include "interface/_equipe_matriz.html" %}{% endif %}
+{% endif %}
+{% if papeis %}{% include "interface/_equipe_papeis.html" %}{% endif %}
+{% load static %}<script src="{% static 'interface/htmx.min.js' %}" defer></script><script src="{% static 'interface/equipe.js' %}" defer></script>
+{% endblock %}

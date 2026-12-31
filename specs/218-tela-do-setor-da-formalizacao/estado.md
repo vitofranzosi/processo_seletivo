@@ -1,0 +1,3 @@
+# Estado da 218
+
+**Especificada, planejada, com tarefas, analisada e implementada em 24/12, a partir da auditoria da formalização do mesmo dia, com as recomendações aprovadas pelo usuário, e mergeada no mesmo dia (#732). Pendente: a confirmação de cinco propostas e o uso por um setor real.** A **tela do setor** que recebe os documentos vira um quadro: o que falta exportar, o que já saiu e **quem deixou de ser apto depois de exportado**, com um sinal por documento e o botão acima da lista. Cada pessoa ganha página com o leitor ao lado, a tela volta sozinha depois do download, a atividade conta só os Perfis da designação, e a presidência define e designa num gesto só

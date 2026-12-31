@@ -26,6 +26,7 @@ from django.core import signing
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from processo_seletivo.editais.application.importacao import (
@@ -36,10 +37,11 @@ from processo_seletivo.editais.application.importacao import (
     preparar,
 )
 from processo_seletivo.editais.application.reaproveitamento import rascunho_vazio
+from processo_seletivo.editais.exportacao import megabytes
 from processo_seletivo.editais.importacao import CONTRATO, pacote
 from processo_seletivo.editais.importacao.leitura import Recusa
 from processo_seletivo.editais.importacao.traducao import resumo_das_decisoes
-from processo_seletivo.interface import identidade
+from processo_seletivo.interface import edital_exportado, identidade
 from processo_seletivo.processos.application.selectors import obter_edital
 from processo_seletivo.processos.domain.finalizacao import ensure_processo_accepts_changes
 from processo_seletivo.processos.models import Edital
@@ -260,6 +262,21 @@ def _resumo_do_gps(pendencias):
     }
 
 
+def _datas_do_arquivo(traducao):
+    """Da primeira à última data que entra, e se as inscrições já acabaram (244, FR-14603)."""
+    eventos = traducao.payload["schedule"]
+    if not eventos:
+        return None
+    instantes = [i for evento in eventos for i in (evento["startAt"], evento["endAt"]) if i]
+    inscricoes = next((e for e in eventos if e["isRegistrationPeriod"]), None)
+    termino = inscricoes and inscricoes["endAt"]
+    return {
+        "primeira": min(instantes),
+        "ultima": max(instantes),
+        "encerradas": bool(termino and termino < timezone.now()),
+    }
+
+
 def _tela_da_conferencia(request, ator, edital, conteudo, nome, decisoes, *, aviso=""):
     conferencia = conferir_importacao(
         actor=ator,
@@ -296,6 +313,8 @@ def _tela_da_conferencia(request, ator, edital, conteudo, nome, decisoes, *, avi
         "pendentes": len(traducao.pendentes) if traducao else 0,
         "gps": _resumo_do_gps(conferencia.pendencias_do_gps),
         "vinculo": _vinculo(edital, ator, sha, decisoes) if situacao == PRONTO else "",
+        "datas_do_arquivo": _datas_do_arquivo(traducao) if situacao == PRONTO else None,
+        "reprogramar": request.POST.get("datas") == "reprogramar",
         "editar_decisoes": request.POST.get("editar") == "1",
         "voltar": _composicao(edital),
         "contrato": CONTRATO,
@@ -314,6 +333,10 @@ def importar(request, edital_id):
     if ator is None:
         return identidade.pedir_identificacao(request)
     erros = []
+    if request.method == "POST" and edital_exportado.e_do_gps(request.FILES.get("arquivo")):
+        # O Edital exportado de outra instalação (255, FR-15920): o tipo se reconhece pelo
+        # conteúdo, e a conferência é a dele. O arquivo de configuração segue como sempre.
+        return edital_exportado.conferir(request, ator, edital)
     if request.method == "POST":
         try:
             conteudo, nome = _conteudo(request)
@@ -340,6 +363,7 @@ def importar(request, edital_id):
             "erros": erros,
             "voltar": _composicao(edital),
             "limite": settings.EDITAL_IMPORTACAO_LIMITE_BYTES // (1024 * 1024),
+            "limite_do_exportado": megabytes(settings.EDITAL_EXPORTADO_LIMITE_BYTES),
         },
         status=422 if erros else 200,
     )
@@ -400,6 +424,8 @@ def importar_confirmar(request, edital_id):
         if exc.code == "draft_not_empty":
             return _conflito(request, edital)
         raise Http404 from exc
+    if request.POST.get("datas") == "reprogramar":
+        return redirect("interface:reprogramar-cronograma", edital.id)
     return redirect(f"{_composicao(edital)}?salvo=importacao")
 
 

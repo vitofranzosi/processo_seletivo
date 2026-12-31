@@ -32,11 +32,13 @@ from processo_seletivo.inscricoes.domain.titularidade import exigir_titularidade
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 from processo_seletivo.processos.models import ProcessoSeletivo
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import after_commit, command_context
 from processo_seletivo.shared.canonical import canonical_sha256
 from processo_seletivo.shared.idempotency import reserve
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 RENUNCIAR = "CONVOCACAO_RENUNCIAR"
 FINALIDADE = DesafioDeAcesso.Finalidade.RENUNCIAR_A_VAGA
@@ -47,6 +49,7 @@ FINALIDADE = DesafioDeAcesso.Finalidade.RENUNCIAR_A_VAGA
 # ---------------------------------------------------------------------------
 
 
+@uma_vez
 def validas_por_inscricao(inscricao_ids):
     """A renúncia válida de cada inscrição, registrada ou não: `{inscricao_id: RenunciaAVaga}`.
 
@@ -115,6 +118,7 @@ def situacao_de(renuncia, *, processo_final):
     )
 
 
+@uma_vez
 def ultima(inscricao):
     """A renúncia mais recente da inscrição, em qualquer situação, ou `None` — para o portal."""
     return (
@@ -302,7 +306,11 @@ def pedir_codigo(*, conta, inscricao, origem=""):
     if not admitida.admitida:
         recusar(admitida)
     return confirmacao.pedir_codigo(
-        conta=conta, finalidade=FINALIDADE, alvo=inscricao.pk, origem=origem
+        conta=conta,
+        finalidade=FINALIDADE,
+        alvo=inscricao.pk,
+        origem=origem,
+        contato=contato_vigente(inscricao.edital_id).email,
     )
 
 

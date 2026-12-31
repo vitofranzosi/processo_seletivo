@@ -293,7 +293,7 @@ def test_processo_encerrado_com_edital_aberto_diz_o_fato_e_continua_recebendo(
     monkeypatch.setattr(
         finalizacao_do_processo,
         "ensure_processo_can_be_closed",
-        lambda processo, pendentes=(): None,
+        lambda processo, pendentes=(), impedimentos=(): None,
     )
     encerrar_processo(edital)
     monkeypatch.undo()

@@ -74,6 +74,16 @@ def registrar_unidade(codigo, **campos):
     return unidade
 
 
+def declarar_canal(canal, codigo="cefor"):
+    """O canal de atendimento de uma unidade já registrada, gravado direto (238)."""
+    from processo_seletivo.unidades.models import Unidade
+
+    if codigo == "cefor":
+        # Uma fixture que declara o canal pode rodar antes da que registra a unidade da suíte.
+        garantir_o_cefor()
+    Unidade.objects.filter(codigo=codigo).update(atendimento=canal)
+
+
 def registrar_autoridade(unidade, *, identificador=None, inicio=INICIO, fim=None, **campos):
     """Uma autoridade habilitada, gravada direto: para testes que precisam do estado, e não do ato.
 

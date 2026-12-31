@@ -114,8 +114,8 @@ def test_a_tela_da_comissao_diz_a_suspensao_e_nao_que_falta_presidente(client, b
     _conta("maria", ativa=False)
     identificar(client, "carlos", ["gestor"])
     html = client.get(reverse("interface:comissao", args=[processo.id])).content.decode()
-    assert "A presidência desta comissão está com o acesso suspenso." in html
-    assert "ainda não tem presidente" not in html
+    assert "A presidência está com o acesso suspenso" in html
+    assert "Falta escolher quem preside" not in html
 
 
 @pytest.mark.parametrize("suspenso", ["pedro", "joao"])

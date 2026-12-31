@@ -24,7 +24,6 @@ expect = pytest.importorskip("playwright.sync_api", reason="sem o grupo opcional
 from django.core import mail  # noqa: E402
 
 from tests.fixtures import jornada_do_convocado as jornada  # noqa: E402
-from tests.fixtures.cep import referencia  # noqa: E402
 from tests.fixtures.requerimento import publicar_com_requerimento  # noqa: E402
 from tests.fixtures.tela_do_navegador import CELULAR, DESKTOP, Tela  # noqa: E402
 
@@ -36,9 +35,9 @@ LARGURAS = {"375": CELULAR, "768": INTERMEDIARIO, "1280": DESKTOP}
 PDF = {"name": "documento.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4\nteste"}
 CAMPOS = {
     "data_de_nascimento": "1990-03-14",
-    "municipio_natal": "Vitória",
-    "uf_natal": "ES",
     "nacionalidade": "BRASIL",
+    "uf_natal": "ES",
+    "municipio_natal": "Vitória",
     "sexo": "F",
     "cor_raca": "PARDA",
     "estado_civil": "SOLTEIRO",
@@ -47,7 +46,7 @@ CAMPOS = {
     "rg_orgao_emissor": "SSP-ES",
     "rg_expedido_em": "2015-06-01",
     "telefone_celular": "(27) 99999-0000",
-    "renda_familiar_faixa": "DE_0_5_A_1",
+    "renda_por_pessoa_faixa": "DE_0_5_A_1",
     "cep": "29040860",
     "logradouro": "Rua Barão de Mauá",
     "numero": "30",
@@ -75,13 +74,45 @@ def so_a_tela(tela, pagina, rotulo):
         pagina.screenshot(path=str(destino))
 
 
-def preencher(pagina, campos):
+CONFERENCIA = "Confira antes de enviar"
+
+
+def preencher(pagina, campos, *, sem_script=False):
+    """O que houver nesta página, na ordem dela. Desde a `246`, uma parte por vez."""
     for nome, valor in campos.items():
         alvo = pagina.locator(f"#{nome}")
-        if alvo.evaluate("e => e.tagName") == "SELECT":
+        if not alvo.count():
+            continue
+        if nome in ("municipio", "uf") and "cep" in campos and not sem_script:
+            # Quem os preenche é o CEP, e os dois ficam fechados (245).
+            expect(alvo).to_have_value(valor)
+            continue
+        recolhido = alvo.locator("xpath=ancestor::details[not(@open)]/summary")
+        if recolhido.count():
+            recolhido.click()
+        if nome == "municipio_natal":
+            # O seletor chega com a lista das cidades, que vem depois do estado.
+            expect(alvo).to_be_enabled()
+        if alvo.get_attribute("type") == "radio":
+            pagina.locator(f"[name={nome}][value={valor}]").check()
+        elif alvo.evaluate("e => e.tagName") == "SELECT":
             alvo.select_option(valor)
         else:
             alvo.fill(valor)
+        if nome == "cep":
+            expect(pagina.locator("#logradouro")).to_be_visible()
+
+
+def percorrer(pagina, campos, *, ao_responder=None, sem_script=False):
+    """Responde e continua, parte por parte, até a conferência."""
+    titulo = pagina.locator("#titulo-da-parte")
+    while (atual := titulo.inner_text()) != CONFERENCIA:
+        preencher(pagina, campos, sem_script=sem_script)
+        if ao_responder:
+            ao_responder(atual)
+        # "Continuar", e na última parte "Conferir respostas": o botão diz para onde leva.
+        pagina.locator("[name=continuar]").click()
+        expect(titulo).not_to_have_text(atual)
 
 
 def entrar(pagina, email):
@@ -156,16 +187,17 @@ def test_da_vitrine_ao_comprovante_sem_o_voltar(
     expect(pagina.get_by_text("Etapa 1 de 3")).to_be_visible()
     expect(pagina.get_by_role("link", name="← Voltar à sua inscrição")).to_be_visible()
     tela.capturar(pagina, "requerimento-a-preencher")
-    pagina.locator("#municipio_natal").fill("Vitória")
-    pagina.get_by_role("button", name="Guardar e voltar à inscrição").click()
+    pagina.locator("#nome_da_mae").fill("Maria da Silva")
+    pagina.get_by_role("button", name="Salvar e sair").click()
 
-    # Guardar volta à inscrição, ao cartão, dizendo que não enviou (FR-9103).
+    # Salvar e sair volta à inscrição, ao cartão, dizendo que não enviou (FR-9103).
     expect(pagina).to_have_url(re.compile(r"/inscricoes/[^/]+/#requerimento$"))
     expect(pagina.get_by_text("Ele ainda não foi enviado.")).to_be_in_viewport()
     tela.capturar(pagina, "inscricao-depois-de-guardar")
     pagina.get_by_role("link", name="Continuar o requerimento").click()
 
-    preencher(pagina, CAMPOS)
+    percorrer(pagina, CAMPOS, ao_responder=lambda parte: tela.capturar(pagina, parte))
+    tela.capturar(pagina, "conferencia")
     pagina.locator("#aceite").check()
     pagina.get_by_role("button", name="Enviar requerimento").click()
 
@@ -208,19 +240,23 @@ def test_na_convocacao_guardar_enviar_cancelar_e_atualizar(
 
     pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").first.click()
     expect(pagina.get_by_role("link", name="← Voltar à convocação")).to_be_visible()
-    pagina.locator("#municipio_natal").fill("Vitória")
-    pagina.get_by_role("button", name="Guardar e voltar à convocação").click()
+    pagina.locator("#nome_da_mae").fill("Maria da Silva")
+    pagina.get_by_role("button", name="Salvar e sair").click()
 
     expect(pagina).to_have_url(re.compile(r"/convocacao$"))
     expect(pagina.get_by_text("Ele ainda não foi enviado.")).to_be_visible()
     pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").first.click()
-    preencher(pagina, CAMPOS)
+    percorrer(pagina, CAMPOS)
     pagina.locator("#aceite").check()
     pagina.get_by_role("button", name="Enviar requerimento").click()
+    # De volta à convocação, que diz o próximo passo (246, FR-14814).
+    expect(pagina).to_have_url(re.compile(r"/convocacao$"))
     expect(pagina.get_by_text("Requerimento de Matrícula enviado.").first).to_be_visible()
 
     # Conferir, mudar e cancelar: nada muda (FR-9116).
+    pagina.get_by_role("link", name=CONFERIR).click()
     pagina.get_by_role("link", name="Conferir e atualizar").click()
+    pagina.get_by_role("button", name="Editar contato e endereço").click()
     pagina.locator("#bairro").fill("Mudei e desisti")
     pagina.get_by_role("link", name="Cancelar").click()
     pagina.get_by_role("link", name="Voltar à convocação", exact=True).click()
@@ -234,13 +270,18 @@ def test_na_convocacao_guardar_enviar_cancelar_e_atualizar(
     # Enviar a atualização, com o aceite, num ato só (FR-9117), e a obrigação continua cumprida.
     pagina.get_by_role("link", name=CONFERIR).click()
     pagina.get_by_role("link", name="Conferir e atualizar").click()
+    pagina.get_by_role("button", name="Editar contato e endereço").click()
     pagina.locator("#bairro").fill("Praia do Canto")
+    pagina.get_by_role("button", name="Concluir a mudança").click()
+    expect(pagina.locator(".mudou")).to_contain_text(
+        re.compile("Alterado. Antes: .*, Jucutuquara, Vitória – ES")
+    )
     pagina.locator("#aceite").check()
     tela.capturar(pagina, "conferir-e-atualizar")
     pagina.get_by_role("button", name="Enviar atualização").click()
     expect(pagina.get_by_text("Atualização do Requerimento de Matrícula enviada.")).to_be_visible()
     tela.capturar(pagina, "depois-de-atualizar")
-    pagina.get_by_role("link", name="Voltar à convocação", exact=True).click()
+    expect(pagina).to_have_url(re.compile(r"/convocacao$"))
     expect(
         pagina.get_by_role("link", name="Conferir o Requerimento de Matrícula enviado")
     ).to_be_visible()
@@ -257,18 +298,12 @@ def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
     O caso é de navegador porque o defeito morava entre os dois: o script não sabia o que a página
     já trazia do CEP, e a página não dizia.
     """
-    referencia()
-    referencia(
-        cep="29100010",
-        logradouro="Avenida Champagnat",
-        bairro="Centro de Vila Velha",
-        municipio="Vila Velha",
-        codigo_ibge="3205200",
-    )
     fx = jornada.Montagem(gestor, api_client, manager_headers, process_payload)
     pessoa = jornada.montar("B", fx).pessoa
     pagina = tela.candidato(pessoa, viewport=DESKTOP)
-    pagina.goto(f"{tela.servidor.url}/selecoes/inscricoes/{pessoa.id}/acompanhamento")
+    # O caminho inteiro, e não o endereço da hora: a volta à convocação tem âncora, e a parte colada
+    # depois dela se perdia quando a leitura chegava antes da página seguinte.
+    contato = f"{tela.servidor.url}/selecoes/inscricoes/{pessoa.id}/requerimento?parte=contato"
 
     def informar(cep, rua, bairro, municipio):
         pagina.locator("#cep").fill(cep)
@@ -278,20 +313,66 @@ def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
         expect(pagina.locator("#bairro")).to_have_value(bairro)
         expect(pagina.locator("#uf")).to_be_disabled()
 
-    pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").first.click()
-    pagina.wait_for_load_state("domcontentloaded")
+    pagina.goto(contato)
     vitoria = ("29040-860", "Rua Barão de Mauá", "Jucutuquara", "Vitória")
     vila_velha = ("29100-010", "Avenida Champagnat", "Centro de Vila Velha", "Vila Velha")
     informar(*vila_velha)
     informar(*vitoria)
-    pagina.get_by_role("button", name="Guardar e voltar à convocação").click()
+    pagina.get_by_role("button", name="Salvar e sair").click()
+    expect(pagina.locator("#cep")).to_have_count(0)
 
     # Guardado e reaberto, o endereço continua sendo do CEP — e sai com ele.
-    pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").first.click()
-    pagina.wait_for_load_state("domcontentloaded")
+    pagina.goto(contato)
     expect(pagina.locator("#logradouro")).to_have_value("Rua Barão de Mauá")
     informar(*vila_velha)
     expect(pagina.locator("#aviso-do-cep")).to_have_text(
-        "Rua, bairro, município e UF vieram do CEP."
+        "Endereço encontrado. Confira a rua e o bairro."
     )
+    # O que o CEP decide é texto, e não um campo que não se pode mudar (UX-4175).
+    lido = pagina.locator("#municipio-do-cep")
+    expect(lido).to_contain_text("Vila Velha – ES")
+    expect(pagina.locator("#municipio")).to_be_hidden()
+    expect(pagina.locator("#uf")).to_be_hidden()
+    pagina.locator("#cep").fill("99999-999")
+    expect(pagina.locator("#municipio")).to_be_editable()
+    expect(pagina.locator("#uf")).to_be_enabled()
+    expect(lido).to_be_hidden()
+    informar(*vila_velha)
     tela.capturar(pagina, "endereco-depois-da-troca")
+
+
+def test_a_nacionalidade_diz_o_que_se_pergunta(
+    tela, gestor, api_client, manager_headers, process_payload
+):
+    """242, FR-14421, FR-14422: a UF é de quem nasceu aqui, e o país, do estrangeiro.
+
+    E o caso inteiro: quem nasceu em Lisboa, sem RG, envia sem declarar nada falso (SC-7802).
+    """
+    fx = jornada.Montagem(gestor, api_client, manager_headers, process_payload)
+    cenario = jornada.montar("B", fx)
+    pagina = tela.candidato(cenario.pessoa, viewport=LARGURAS["1280"])
+    pagina.goto(f"{tela.servidor.url}/selecoes/inscricoes/{cenario.pessoa.id}/requerimento")
+    uf, pais = pagina.locator("#uf_natal"), pagina.locator("#pais_da_nacionalidade")
+
+    expect(uf).to_be_visible()
+    expect(pais).to_be_hidden()
+    pagina.locator("#nacionalidade").select_option("BRASILEIRA_DO_EXTERIOR")
+    expect(uf).to_be_hidden()
+    expect(pais).to_be_hidden()
+    pagina.locator("#nacionalidade").select_option("ESTRANGEIRA")
+    expect(uf).to_be_hidden()
+    expect(pais).to_be_visible()
+    tela.capturar(pagina, "242-estrangeiro")
+
+    fora = ("uf_natal", "nacionalidade", "rg", "rg_orgao_emissor", "rg_expedido_em")
+    pais.select_option(label="Portugal")
+    respostas = {c: v for c, v in CAMPOS.items() if c not in fora}
+    percorrer(pagina, {**respostas, "municipio_natal": "Lisboa"})
+    pagina.locator("#aceite").check()
+    pagina.get_by_role("button", name="Enviar requerimento").click()
+
+    expect(pagina.get_by_text("Requerimento de Matrícula enviado.").first).to_be_visible()
+    pagina.get_by_role("link", name=CONFERIR).click()
+    expect(pagina.get_by_text("Estrangeira: Portugal")).to_be_visible()
+    expect(pagina.get_by_text("UF onde nasceu")).to_have_count(0)
+    tela.capturar(pagina, "242-estrangeiro-enviado")

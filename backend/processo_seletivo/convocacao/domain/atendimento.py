@@ -16,15 +16,16 @@ from dataclasses import dataclass
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.domain import resposta as respostas
 
-# --- Os cinco grupos, na ordem em que o quadro os abre (FR-12103) ---------------------------------
+# --- Os seis grupos, na ordem em que o quadro os abre (FR-12103 da 216, FR-15530 da 251) ----------
 
+PRONTAS = "prontas"
 INDIVIDUAL = "individual"
 SEM_ENVIO = "sem_envio"
 EM_CURSO = "em_curso"
 NAO_INICIADO = "nao_iniciado"
 DECIDIDA = "decidida"
 
-GRUPOS = (INDIVIDUAL, SEM_ENVIO, EM_CURSO, NAO_INICIADO, DECIDIDA)
+GRUPOS = (PRONTAS, INDIVIDUAL, SEM_ENVIO, EM_CURSO, NAO_INICIADO, DECIDIDA)
 
 # --- Os passos (R-002) ----------------------------------------------------------------------------
 
@@ -61,8 +62,18 @@ PASSOS = (
     REVER,
     DECIDIDO,
 )
-#: O que a comissão pode fazer já, com o prazo ainda correndo (FR-12104).
-TRABALHO_DA_COMISSAO = frozenset({CONFERIR, PRONTA, REFAZER, NADA_A_FAZER})
+#: O que espera a conferência com o prazo ainda correndo (FR-12104 da 216, FR-15531 da 251).
+POR_CONFERIR = frozenset({CONFERIR, REFAZER})
+
+# --- Por que a pronta não entra no registro em lote do aceite (251, FR-15502) ---------------------
+
+REGULARIZAR = "regularizar"
+LISTA_INCOMPLETA = "lista_incompleta"
+NADA_ENTREGUE = "nada_entregue"
+REABERTA = "reaberta"
+OUTRA_LISTA = "outra_lista"
+VAGA_DESTINADA = "vaga_destinada"
+SEM_VAGA_PARA_TODAS = "sem_vaga_para_todas"
 
 
 @dataclass(frozen=True)
@@ -79,8 +90,8 @@ class Atendimento:
     filtros: frozenset
 
     @property
-    def tem_trabalho(self):
-        return bool(self.filtros & TRABALHO_DA_COMISSAO)
+    def por_conferir(self):
+        return bool(self.filtros & POR_CONFERIR)
 
 
 def nada_mais_se_espera(linha):
@@ -115,6 +126,44 @@ def o_lote_alcanca(linha):
     )
 
 
+def esta_pronta(linha):
+    """Comunicada, sem desfecho nem renúncia, com tudo o que o Edital exige daqui recebido e
+    conferido (251, FR-15501)."""
+    return (
+        linha["desfecho"] is None
+        and linha.get("renuncia") is None
+        and linha["estado"]
+        in (nomes.CONVOCADO_PRAZO_EM_CURSO, nomes.CONVOCADO_VENCIMENTO_DECORRIDO)
+        and linha.get("resposta") is not None
+        and linha["resposta"].pronta
+    )
+
+
+def impedimento_do_lote(linha):
+    """Por que o aceite da pronta se registra um a um, ou `""` (251, FR-15502).
+
+    **"Pronta" fala do que a pessoa entregou, e não de tudo o que o aceite muda.** Regularizar mexe
+    também no Resultado; quem foi reaberta já é tratamento individual; e o que depende das vagas e
+    das outras listas a leitura do recorte anota em `impedimentoDoRecorte`.
+    """
+    if linha["convocacao"].especie == nomes.PARA_REGULARIZAR:
+        return REGULARIZAR
+    if linha.get("reaberta"):
+        return REABERTA
+    if not linha["resposta"].lista_completa:
+        return LISTA_INCOMPLETA
+    if linha["resposta"].situacao not in (respostas.ENVIOU, respostas.ATENDIDA):
+        # Só facultativo, e nada chegou: nada falta, e nada prova que a pessoa atendeu.
+        return NADA_ENTREGUE
+    return linha.get("impedimentoDoRecorte") or ""
+
+
+def o_aceite_em_lote_alcanca(linha):
+    """**A regra única** do registro em lote do aceite (251, FR-15503): o grupo, o índice, "Minhas
+    atividades", a página e o comando perguntam aqui."""
+    return esta_pronta(linha) and not impedimento_do_lote(linha)
+
+
 def classificar(linha):
     """O `Atendimento` da convocação, pela primeira condição que vale (data-model)."""
     if linha.get("renuncia") is not None:
@@ -128,13 +177,16 @@ def classificar(linha):
     if linha["estado"] == nomes.CONVOCADO_PRAZO_NAO_INICIADO:
         filtros = {COMUNICAR} | ({trabalho} & {CONFERIR, PRONTA})
         return Atendimento(NAO_INICIADO, COMUNICAR, frozenset(filtros))
+    if esta_pronta(linha):
+        # Antes do prazo (251, FR-15530): nada mais se espera dela, corra ele ou não.
+        return _de(PRONTAS if o_aceite_em_lote_alcanca(linha) else INDIVIDUAL, PRONTA)
     if nada_mais_se_espera(linha):
         if o_lote_alcanca(linha):
             return _de(SEM_ENVIO, REGISTRAR)
         if trabalho == NADA_A_FAZER:
             return Atendimento(INDIVIDUAL, NADA_A_FAZER, frozenset({NADA_A_FAZER, DECIDIR}))
         # Vencida, nada mais se espera da pessoa: ou há o que conferir, ou se decide.
-        return _de(INDIVIDUAL, trabalho if trabalho in (CONFERIR, PRONTA) else DECIDIR)
+        return _de(INDIVIDUAL, trabalho if trabalho == CONFERIR else DECIDIR)
     return _de(EM_CURSO, trabalho)
 
 
@@ -176,21 +228,32 @@ __all__ = [
     "EM_CURSO",
     "GRUPOS",
     "INDIVIDUAL",
+    "LISTA_INCOMPLETA",
     "NADA_A_FAZER",
+    "NADA_ENTREGUE",
     "NAO_INICIADO",
     "PASSOS",
+    "OUTRA_LISTA",
     "PENDENCIA",
+    "POR_CONFERIR",
     "PRONTA",
+    "PRONTAS",
+    "REABERTA",
     "REFAZER",
     "REGISTRAR",
+    "REGULARIZAR",
     "RENUNCIA",
     "REQUERIMENTO",
     "RESPOSTA",
     "REVER",
     "SEM_ENVIO",
-    "TRABALHO_DA_COMISSAO",
+    "SEM_VAGA_PARA_TODAS",
+    "VAGA_DESTINADA",
     "Atendimento",
     "classificar",
+    "esta_pronta",
+    "impedimento_do_lote",
     "nada_mais_se_espera",
+    "o_aceite_em_lote_alcanca",
     "o_lote_alcanca",
 ]

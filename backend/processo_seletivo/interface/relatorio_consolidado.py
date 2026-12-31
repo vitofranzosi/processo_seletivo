@@ -317,8 +317,22 @@ def _lista(parametros, chave):
 
 def montar(conjunto, *, agora, unidade):
     """Os fatos de cada Edital e a soma. Supõe a transação de `leitura_consistente` aberta."""
-    fatos = [rel.fatos_do_edital(edital, agora=agora) for edital in conjunto.incluidos]
+    fatos = [_fatos_de(edital, agora=agora) for edital in conjunto.incluidos]
     return consolidar(fatos, conjunto, agora=agora, unidade=unidade)
+
+
+def _fatos_de(edital, *, agora):
+    """Os fatos do Edital, com a recusa dizendo de qual ele é.
+
+    As frases de recusa foram escritas para a tela de um Edital só ("deste Edital"). Aqui há
+    dezenas, e sem o número quem emite não sabe qual corrigir nem qual desmarcar.
+    """
+    try:
+        return rel.fatos_do_edital(edital, agora=agora)
+    except DomainError as recusa:
+        raise DomainError(
+            recusa.code, f"Edital {edital.number}/{edital.year}: {recusa.detail}", recusa.status
+        ) from recusa
 
 
 def ler(conjunto, *, agora, unidade):
@@ -423,6 +437,9 @@ class Consolidado:
     frases: list = field(default_factory=list)
     indicadores: list = field(default_factory=list)
     pontos_de_atencao: list = field(default_factory=list)
+    #: As vagas cuja apuração não pôde ser conferida: CPF coincidente sem decisão, ou inscrições
+    #: ainda abertas. Nem atualizada, nem desatualizada, nem por apurar.
+    vagas_sem_conferencia: int = 0
     #: `(condição, Editais)` da validade, sobre o universo — vazio quando nenhum fato a traz (187).
     validade: list = field(default_factory=list)
 
@@ -450,6 +467,7 @@ ROTULOS_DAS_PENDENCIAS = {
     rel.REAVALIACAO_PENDENTE: "reavaliação determinada por recurso ainda não concluída",
     rel.PROVIDENCIA_PENDENTE: "providência determinada por recurso ainda não cumprida",
     rel.APURACAO_DESATUALIZADA: "apuração das vagas desatualizada",
+    rel.APURACAO_AGUARDA_CPF: "apuração das vagas aguardando decisão sobre CPF coincidente",
     rel.CONVOCACAO_SEM_COMUNICACAO: "convocação sem comunicação enviada",
     rel.CONVOCACAO_AGUARDANDO: "convocação aguardando resposta",
     rel.CONVOCACAO_VENCIDA: "convocação com prazo encerrado sem registro de resposta",
@@ -465,6 +483,7 @@ ROTULOS_NO_PLURAL = {
     rel.REAVALIACAO_PENDENTE: "reavaliações determinadas por recurso ainda não concluídas",
     rel.PROVIDENCIA_PENDENTE: "providências determinadas por recurso ainda não cumpridas",
     rel.APURACAO_DESATUALIZADA: "apurações das vagas desatualizadas",
+    rel.APURACAO_AGUARDA_CPF: "apurações das vagas aguardando decisão sobre CPF coincidente",
     rel.CONVOCACAO_SEM_COMUNICACAO: "convocações sem comunicação enviada",
     rel.CONVOCACAO_AGUARDANDO: "convocações aguardando resposta",
     rel.CONVOCACAO_VENCIDA: "convocações com prazo encerrado sem registro de resposta",
@@ -569,6 +588,7 @@ def consolidar(fatos, conjunto, *, agora, unidade=None):
     vagas_np = sum(f.vagas for f in nao_publicos)
     apuradas = sum(f.vagas_apuradas for f in nao_publicos)
     desatualizadas = sum(f.vagas_desatualizadas for f in nao_publicos)
+    sem_conferencia = sum(f.vagas_sem_conferencia for f in nao_publicos)
 
     por_tipo = defaultdict(lambda: [set(), 0])
     providencias = []
@@ -659,7 +679,8 @@ def consolidar(fatos, conjunto, *, agora, unidade=None):
         vagas_habilitadas=sum(f.vagas_habilitadas or 0 for f in nao_publicos),
         vagas_apuradas=apuradas,
         vagas_desatualizadas=desatualizadas,
-        vagas_nao_apuradas=vagas_np - apuradas - desatualizadas,
+        vagas_sem_conferencia=sem_conferencia,
+        vagas_nao_apuradas=vagas_np - apuradas - desatualizadas - sem_conferencia,
         convocacoes=convocacoes,
         pendencias_por_tipo=pendencias_por_tipo,
         providencias_por_edital=providencias,
@@ -802,9 +823,14 @@ def _indicadores(c):
             habilitadas = Numero.de(c.vagas_habilitadas)
             de_habilitadas = c.vagas_apuradas
         else:
-            habilitadas = Numero.nao_disponivel("nenhuma vaga apurada ainda")
+            # "Nenhuma apurada" seria falso onde a apuração existe e só não pôde ser conferida.
+            habilitadas = Numero.nao_disponivel(
+                "apuração à espera de conferência"
+                if c.vagas_sem_conferencia
+                else "nenhuma vaga apurada ainda"
+            )
             de_habilitadas = None
-        sem_apuracao = c.vagas_nao_apuradas + c.vagas_desatualizadas
+        sem_apuracao = c.vagas_nao_apuradas + c.vagas_desatualizadas + c.vagas_sem_conferencia
         base_habilitadas = (
             "nas vagas já apuradas"
             + (

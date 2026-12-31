@@ -15,6 +15,666 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "sorteio-que-orienta"
+data = 2026-12-31
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Conduza o sorteio sem procurar o próximo passo"
+resumo = """
+A tela do sorteio agora diz em uma frase o que falta e já traz o botão da vez. E lembra você da lista que ainda não foi
+congelada, mesmo que seja de outra vaga com a mesma extração.
+"""
+exemplo = """
+É dia de transmissão ao vivo. Você abre a tela e lê “Falta sortear as 3 listas.” Os números da extração estão
+à vista, os três botões vêm logo abaixo, e ninguém espera você rolar a página.
+"""
+onde = "Na página do Edital, na ação do sorteio."
+documentacao = "sorteio-que-orienta"
+prs = [836, 837]
+specs = ["264"]
+
+[[nota]]
+id = "convocacao-que-orienta"
+data = 2026-12-31
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Saiba em uma frase se ainda há vaga para convocar"
+resumo = """
+A tela da convocação começa dizendo quantas vagas estão livres, quem foi chamado e o que cabe a você agora. A fila e os
+números continuam lá, a um clique, sem disputar a sua atenção.
+"""
+exemplo = """
+Um candidato desistiu ontem. Você abre a lista e lê: “Há 1 vaga disponível após desistência. Há suplente na fila.” O
+formulário para chamar o próximo já está ali, com o nome dele.
+"""
+onde = "Na página do Edital, na ação de convocar."
+documentacao = "convocacao-que-orienta"
+prs = [835]
+specs = ["263"]
+
+[[nota]]
+id = "pagina-do-edital-que-orienta"
+data = 2026-12-31
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Abra o Edital e vá direto ao que é seu"
+resumo = """
+A página do Edital publicado ficou bem mais curta. Cada tarefa sua aparece uma vez, com um botão que leva ao lugar certo.
+Se nada depende de você, ela diz isso e mostra a próxima data.
+"""
+exemplo = """
+Você preside a comissão e abre o Edital no celular, entre duas reuniões. O botão “Ir para as suas 6 ações” já está na
+primeira tela. Você toca, escolhe “Distribuir” e segue o trabalho.
+"""
+onde = "Na página do Edital publicado. Quem atuou, o assistente e a exportação ficam no fim dela, a um clique."
+documentacao = "centro-que-orienta"
+prs = [833]
+specs = ["262"]
+
+[[nota]]
+id = "pagina-do-processo-enxuta"
+data = 2026-12-31
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "Abra o Processo e saiba na hora qual é o próximo passo"
+resumo = """
+A página do Processo ficou bem mais curta. Você lê em uma frase o que falta agora, quem pode fazer e a quem pedir. O que
+ainda não se aplica, como inscrições antes da publicação, só aparece quando for a hora.
+"""
+exemplo = """
+Você acabou de criar o Processo e lê: “Falta definir quem vai elaborar o Edital 62/2026”. Logo abaixo está o nome de quem
+libera o acesso. Um pedido, e a seleção anda.
+"""
+onde = "Na página de cada Processo Seletivo."
+documentacao = "pagina-do-processo"
+prs = [826]
+specs = ["261"]
+
+[[nota]]
+id = "conceder-numa-pagina"
+data = 2026-12-31
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Dê um acesso respondendo a três perguntas"
+resumo = """
+Quem recebe, onde pode atuar e o que pode fazer: tudo na mesma página, sem ir e voltar. Os Processos mais novos já
+aparecem para escolher, e você vê o que a pessoa já tem antes de marcar.
+"""
+exemplo = """
+Chegou o pedido para a Ana elaborar, homologar e julgar recursos num Processo criado hoje. Ele é o primeiro da lista.
+Você escolhe a Ana, escolhe o Processo, marca as três caixas e confere.
+"""
+destino = "interface:acessos"
+documentacao = "conceder-numa-pagina"
+para_capacidade = "acesso:gerir"
+prs = [825]
+specs = ["260"]
+
+[[nota]]
+id = "papel-num-processo-so"
+data = 2026-12-31
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Dê acesso a um Processo só, sem abrir a unidade inteira"
+resumo = """
+Agora você escolhe onde a pessoa atua: na unidade toda ou só num Processo Seletivo. Ela elabora, homologa, publica ou
+julga recursos apenas ali, não vê os outros, e o acesso termina sozinho com o Processo.
+"""
+exemplo = """
+Um professor de outro setor vai elaborar só o Edital de tutores. Você dá a ele o papel de Elaborador naquele Processo.
+Quando a seleção se encerra, ninguém precisa lembrar de tirar o acesso.
+"""
+destino = "interface:acessos"
+documentacao = "papel-num-processo"
+para_capacidade = "acesso:gerir"
+prs = [821, 822, 823]
+specs = ["259"]
+
+[[nota]]
+id = "encerramento-espera-o-recurso"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Encerre o Processo sem deixar um recurso deferido para trás"
+resumo = """
+Antes de você encerrar, o GPS confere se ainda se deve algo a quem recorreu: prazo aberto, recurso sem decisão, nota
+corrigida que não foi publicada. Se houver, ele diz em qual Edital está e leva você a quem resolve.
+"""
+exemplo = """
+Um recurso subiu a nota de uma candidata, mas a classificação publicada ainda é a antiga. Você tenta encerrar o Processo,
+e o GPS mostra o que falta. Publicado o resultado corrigido e vencido o prazo dele, o encerramento volta.
+"""
+onde = "Na página do Processo, em “Encerrar Processo”."
+documentacao = "encerrar-processo-impede"
+para_capacidade = "processo:encerrar"
+prs = [814]
+specs = ["256"]
+
+[[nota]]
+id = "exportar-e-importar-editais"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Ensaiou o Edital em outro GPS? Leve tudo pronto num arquivo"
+resumo = """
+Você baixa a configuração de um Edital publicado e começa outro com ela, sem redigitar vagas, datas, etapas, textos nem
+anexos. Antes de gravar, o GPS mostra o que entra, o que você precisa rever e em que os dois ambientes são diferentes.
+"""
+exemplo = """
+Você ensaiou a seleção inteira no ambiente de testes. Clica em “Exportar a configuração”, abre o Edital novo no ambiente
+oficial e escolhe “Partir de um arquivo”. Na revisão, o GPS lista o que você mudou desde então: só as datas.
+"""
+onde = "No fim da página do Edital publicado, em “Quem atuou, contato do Edital…”. No Edital novo, “Partir de um arquivo”."
+documentacao = "exportar-edital"
+para_capacidade = "edital:elaborar"
+prs = [812]
+specs = ["255"]
+
+[[nota]]
+id = "varios-papeis-de-uma-vez"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Dê todos os papéis de uma pessoa de uma vez só"
+resumo = """
+Você abre a pessoa, marca o que ela faz na unidade, desmarca o que deixou de fazer e confirma tudo com um motivo só. A
+lista de acessos agora tem uma linha por pessoa, e também mostra quem tem cada papel.
+"""
+exemplo = """
+O João vai elaborar, homologar e julgar recursos. Antes eram três buscas, três motivos e três conferências. Agora você
+marca as três caixas, informa a portaria e confirma.
+"""
+destino = "interface:acessos"
+documentacao = "papeis-da-pessoa"
+para_capacidade = "acesso:gerir"
+prs = [813]
+specs = ["254"]
+
+[[nota]]
+id = "servico-de-ia-pela-tela"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Conecte o assistente à IA do Ifes pela própria tela"
+resumo = """
+Você informa o endereço e a chave, escolhe o modelo, e o GPS confere se ele atende antes de usá-lo. Se o modelo mudar no
+servidor, o assistente para e avisa, em vez de responder com algo que ninguém conferiu.
+"""
+exemplo = """
+A equipe do serviço de IA manda uma chave nova. Você abre “Assistente do Edital”, clica em “Substituir a chave” e cola a
+nova. Ela vale na pergunta seguinte, sem pedir nada a quem cuida do servidor.
+"""
+destino = "interface:administracao-do-assistente"
+documentacao = "servico-de-ia"
+para_capacidade = "ia:administrar"
+prs = [807, 808, 809]
+specs = ["252"]
+
+[[nota]]
+id = "experimentar-o-assistente"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Converse com o assistente antes de abri-lo a alguém"
+resumo = """
+Você pergunta sobre um Edital publicado como um candidato perguntaria, e ninguém mais vê. Ao lado de cada resposta, o GPS
+diz se ela seria mostrada ou barrada, por quê e em que trechos do Edital ela se apoia.
+"""
+exemplo = """
+Você pergunta “posso me inscrever em dois cursos?”. A resposta seria mostrada, e os trechos do Edital estão ao lado para
+você comparar. Na dúvida, repete a mesma pergunta em outro modelo.
+"""
+destino = "interface:administracao-do-assistente"
+documentacao = "experimentar-assistente"
+para_capacidade = "ia:administrar"
+prs = [811]
+specs = ["253"]
+
+[[nota]]
+id = "equipe-do-processo"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Monte a equipe do Processo numa página só"
+resumo = """
+Você procura as pessoas pelo nome, diz quem preside e marca em que Etapas cada uma atua, tudo no mesmo lugar. A página
+mostra o que ainda falta para a equipe ficar pronta. Se alguém precisar sair, outra pessoa assume o trabalho dela.
+"""
+exemplo = """
+O Bruno vai sair de licença com quatro avaliações pendentes. Você abre a Equipe, clica em Substituir, escolhe a Carla e
+confere. As quatro passam para ela, e o que o Bruno já concluiu continua valendo.
+"""
+onde = "No Processo, em “Equipe”, no lugar de Comissão e de Alocação por Etapa."
+documentacao = "equipe-do-processo"
+prs = [802]
+specs = ["250"]
+
+[[nota]]
+id = "confirmar-vagas-em-lote"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Documentos conferidos? Confirme todas as vagas de uma vez"
+resumo = """
+Quem já teve tudo conferido aparece num grupo próprio, e você confirma as vagas num gesto só, sem abrir pessoa por pessoa
+nem digitar o mesmo texto. Antes de gravar, você vê quem entra, quem fica de fora e o que cada um vai ler.
+"""
+exemplo = """
+Você terminou de conferir os documentos de cinco convocados. Na convocação, abre “Prontas para confirmação”, confere a
+lista, tira uma pessoa que quer rever com calma e confirma as outras quatro. Pronto.
+"""
+documentacao = "confirmar-vagas-em-lote"
+prs = [803]
+specs = ["251"]
+
+[[nota]]
+id = "nome-social"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "O GPS agora chama cada pessoa pelo nome social"
+resumo = """
+O candidato informa o nome social em “Seus dados”, sem provar nada, e é por ele que aparece nas telas, nas listas e nos
+e-mails. Você trata a pessoa pelo nome certo desde o primeiro contato, sem precisar perguntar.
+"""
+exemplo = """
+A Lia informa o nome social antes de se inscrever. A banca e a lista de resultado mostram Lia. Só quem confere os
+documentos dela vê também o nome civil, porque é ele que está na identidade.
+"""
+documentacao = "nome-social"
+prs = [804]
+specs = ["243"]
+
+[[nota]]
+id = "designar-basta-para-entrar"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Entrou na comissão, já pode trabalhar"
+resumo = """
+Quem você inclui na comissão entra no GPS na hora, sem esperar que outra pessoa libere o acesso, e vê só os Processos em
+que atua. O acesso termina sozinho quando ela sai da comissão ou o Processo acaba.
+"""
+exemplo = """
+Você inclui o Davi como avaliador às 9h. Às 9h05 ele entra com a conta institucional e encontra as avaliações dele, sem
+ninguém ter concedido nada em Acessos.
+"""
+documentacao = "acesso-pela-comissao"
+prs = [799]
+specs = ["249"]
+
+[[nota]]
+id = "quem-sai-nao-deixa-avaliacao-esquecida"
+data = 2026-12-30
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: quem sai da comissão não deixa avaliação esquecida"
+resumo = """
+Antes de tirar alguém, você vê quantas avaliações vão ficar sem ninguém. Depois, o GPS lembra você de passá-las a outra
+pessoa, até a última. Antes, elas ficavam paradas sem aviso.
+"""
+exemplo = """
+Um avaliador deixou a comissão com quatro avaliações pendentes. Em Minhas atividades aparece “Redistribuir 4 inscrições
+de quem saiu da Etapa”, e o clique leva à lista delas.
+"""
+documentacao = "avaliacoes-paradas"
+prs = [796]
+specs = ["248"]
+
+[[nota]]
+id = "requerimento-pedido-duas-vezes"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "O GPS avisa se o Edital pede o Requerimento duas vezes"
+resumo = """
+Se o Edital pede o Requerimento de Matrícula pelo formulário e também em arquivo, a revisão avisa antes de publicar. O
+candidato não responde a mesma coisa duas vezes.
+"""
+documentacao = "requerimento-pedido-duas-vezes"
+prs = [801]
+specs = ["029"]
+
+[[nota]]
+id = "apoio-mostra-o-que-a-pessoa-ve"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "Atenda por telefone vendo o que a pessoa vê no portal"
+resumo = """
+Cada inscrição agora diz de quem é a vez e mostra a mesma situação que a pessoa lê no portal. Ao lado estão o que falta, o
+prazo, o local e a quem encaminhar. Você responde na própria ligação.
+"""
+exemplo = """
+A Marina liga: “mandei os documentos, e agora?”. Você abre a página dela e lê “Ação necessária”, com o prazo. O diploma
+voltou porque a foto ficou cortada. Você diz o que enviar de novo, e ela resolve no mesmo dia.
+"""
+destino = "interface:apoio"
+documentacao = "apoio-situacao-da-pessoa"
+para_capacidade = "apoio:consultar"
+prs = [795]
+specs = ["247"]
+
+[[nota]]
+id = "requerimento-em-etapas"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "Requerimento de Matrícula em etapas, sem perder o que já escreveu"
+resumo = """
+O candidato responde uma página curta de cada vez, e tudo fica salvo quando ele continua. Se a internet cai, as
+respostas ficam na tela. Para você, são menos requerimentos pela metade e menos pedidos de ajuda.
+"""
+exemplo = """
+A Lia começa no ônibus, pelo celular, e para no meio. À noite abre no computador, e a página já está na etapa que falta.
+Ela confere tudo de uma vez, corrige o telefone e envia. A convocação aparece com o próximo passo.
+"""
+documentacao = "requerimento-em-etapas"
+prs = [789]
+specs = ["246"]
+
+[[nota]]
+id = "a-cor-diz-a-situacao"
+data = 2026-12-30
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: “Indeferido” não aparece mais em verde para o candidato"
+resumo = """
+A cor agora diz o que a situação significa: verde é boa notícia, âmbar pede algo da pessoa, vermelho é decisão contrária.
+O portal também parou de oferecer o que seria recusado, como recorrer de uma inscrição sem efeito.
+"""
+exemplo = """
+As inscrições estão suspensas, e o Rui pensa em cancelar a dele para trocar de vaga. A página avisa, antes do clique, que
+ele não poderá se inscrever de novo até a retomada. Ele espera e não perde a inscrição.
+"""
+documentacao = "jornada"
+prs = [791]
+specs = ["063", "174", "190", "194"]
+
+[[nota]]
+id = "apoio-diz-toda-convocacao"
+data = 2026-12-30
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: o Apoio mostra toda convocação e toda renúncia"
+resumo = """
+A página da pessoa agora traz cada convocação e tudo o que ela precisa fazer, com o Edital de cada uma. Quem renunciou à
+vaga aparece assim, mesmo depois do aceite. Você responde o e-mail sem dizer o contrário do portal.
+"""
+exemplo = """
+A Joana tem três inscrições e escreve perguntando o que falta. Você abre a página dela e lê primeiro a convocação do Edital
+12/2026, com o prazo. Os recursos, que são opcionais, vêm depois.
+"""
+para_capacidade = "apoio:consultar"
+documentacao = "apoio-ao-atendimento"
+prs = [790]
+specs = ["236"]
+
+[[nota]]
+id = "requerimento-pede-o-que-precisa"
+data = 2026-12-29
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Requerimento de Matrícula que serve a cada pessoa"
+resumo = """
+Quem nasceu fora do Brasil consegue enviar, e o RG deixou de ser obrigatório. A renda agora é por pessoa da família, como
+a planilha de matrícula pede. E quem tem menos de 18 anos informa o responsável legal.
+"""
+exemplo = """
+O Tomás nasceu em Lisboa e não tem RG. Ele escolhe “Estrangeira”, marca Portugal e envia. A Bianca divide a renda da casa
+por quatro pessoas e marca a faixa certa.
+"""
+documentacao = "matricula"
+prs = [783]
+specs = ["242"]
+
+[[nota]]
+id = "cep-preenche-o-endereco"
+data = 2026-12-29
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: o CEP agora preenche o endereço do candidato"
+resumo = """
+No Requerimento de Matrícula, o candidato digita o CEP e já vê rua, bairro, município e UF. Antes, o campo podia não
+preencher nada. É menos digitação para ele e menos endereço errado para você corrigir.
+"""
+exemplo = """
+A Marta digita 29900-010 e a página mostra Avenida João Felipe Calmon, Centro, Linhares, ES. Ela só completa o número.
+Se o CEP vale para a cidade inteira, ela escreve a rua e envia do mesmo jeito.
+"""
+documentacao = "matricula"
+prs = [787]
+specs = ["245"]
+
+[[nota]]
+id = "reprogramar-o-cronograma"
+data = 2026-12-29
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Vai repetir um Edital? Mude todas as datas de uma vez"
+resumo = """
+Você informa quando abrem as inscrições, e o GPS calcula as outras datas com os mesmos intervalos do Edital anterior.
+Antes de gravar, você confere uma por uma e ajusta o que quiser. Acabou trocar data por data.
+"""
+exemplo = """
+Você importa o Edital de 2025 e informa que, em 2027, as inscrições abrem em 1º de março. As 13 linhas do cronograma
+aparecem com a data nova. Você empurra o recurso que caiu no feriado de Tiradentes e grava.
+"""
+onde = "No passo Cronograma, em “Reprogramar o Cronograma”, ou ao importar o arquivo. As datas escritas no texto do Edital não mudam."
+documentacao = "reprogramar-cronograma"
+prs = [785]
+specs = ["244"]
+
+[[nota]]
+id = "vaga-confirmada-com-proximos-passos"
+data = 2026-12-29
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Quem conquista a vaga já vê os próximos passos"
+resumo = """
+A página da vaga confirmada agora dá os parabéns e mostra os próximos passos: as datas que vêm aí e o que o Edital diz,
+com o acesso ao curso em primeiro lugar. São menos dúvidas na sua caixa e menos vagas perdidas por prazo.
+"""
+exemplo = """
+A Ana abre a página e lê "Sua vaga está confirmada". Logo abaixo, vê que a senha chega um dia antes da aula e que tem
+cinco dias para entrar na sala virtual. Ela anota e não perde a vaga.
+"""
+documentacao = "vaga-confirmada"
+prs = [782]
+specs = ["241"]
+
+[[nota]]
+id = "texto-depois-da-vaga"
+data = 2026-12-29
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Escreva uma vez o que acontece depois da vaga confirmada"
+resumo = """
+O Edital não diz o próximo passo? Você escreve, e todos com a vaga confirmada leem na página deles, até quem já a
+tinha antes. Mudou alguma coisa? Atualize o texto quando quiser, sem responder um por um.
+"""
+exemplo = """
+No Edital 12/2026, você publica: "Até 10/01 você recebe por e-mail o termo de compromisso para assinar". Os oito
+bolsistas confirmados leem a mesma orientação, e ninguém precisa perguntar.
+"""
+onde = "Na tela da convocação, em “Depois da vaga confirmada”. Ninguém recebe e-mail quando o texto é publicado."
+documentacao = "texto-depois-da-vaga"
+prs = [781]
+specs = ["241"]
+
+[[nota]]
+id = "relatorio-sai-com-cpf-coincidente"
+data = 2026-12-29
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: um CPF repetido não impede mais o relatório"
+resumo = """
+Bastava um Edital com o mesmo CPF em duas inscrições, ainda sem decisão da comissão, para o Relatório consolidado não
+sair. Agora ele sai com todos os Editais e mostra em qual deles falta decidir. O relatório de cada Edital também.
+"""
+exemplo = """
+Você reúne 40 Editais do ano. Em "Providências em curso", o Edital 12/2026 aparece aguardando decisão sobre CPF
+coincidente. Você emite o PDF assim mesmo e já sabe com qual comissão falar.
+"""
+onde = "Na Visão Geral, em Relatório consolidado."
+destino = "interface:visao-geral"
+documentacao = "relatorio-consolidado"
+prs = [775]
+specs = ["099", "100"]
+
+[[nota]]
+id = "contato-do-edital"
+data = 2026-12-29
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "As dúvidas dos candidatos chegam a quem cuida do Edital"
+resumo = """
+Cada Edital novo tem o seu e-mail de contato e, se você quiser, telefone ou WhatsApp e horário de atendimento. Ele sai no
+documento e na página da seleção. E quem responder a um e-mail do GPS escreve direto para lá.
+"""
+exemplo = """
+A Ana recebe a convocação do Edital 12/2026 e responde ao e-mail com uma dúvida. A mensagem chega à caixa da
+comissão daquele Edital, e não a uma caixa que ninguém lê.
+"""
+onde = "Ao criar o Edital e na etapa Identificação, em “Contato do Edital”. Depois de publicado, por Retificação."
+documentacao = "contato-do-edital"
+prs = [770]
+specs = ["238"]
+
+[[nota]]
+id = "requerimento-assinado"
+data = 2026-12-29
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Aprove com o requerimento assinado na sua frente"
+resumo = """
+Quem registra a recuperação de acesso agora anexa o requerimento assinado, e quem aprova o abre na mesma página, antes
+de decidir. Ele fica guardado no pedido: se alguém contestar depois, a comprovação está ali.
+"""
+documentacao = "recuperacao-de-acesso"
+para_capacidade = ["recuperacao:pedir", "recuperacao:aprovar"]
+prs = [776]
+specs = ["240"]
+
+[[nota]]
+id = "ler-o-aviso-enviado"
+data = 2026-12-29
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Leia o mesmo aviso que a pessoa recebeu por e-mail"
+resumo = """
+Quando alguém escreve "recebi um e-mail e não entendi", você abre a mensagem no Apoio ao atendimento e lê o texto do
+aviso. Se ele ainda não saiu porque o correio não respondeu, a tela diz isso também.
+"""
+destino = "interface:apoio"
+documentacao = "rastro-de-todo-email"
+para_capacidade = "apoio:consultar"
+prs = [772]
+specs = ["239"]
+
+[[nota]]
+id = "apoio-ao-atendimento"
+data = 2026-12-29
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Responda ao candidato sabendo o que aconteceu"
+resumo = """
+Quando alguém escreve dizendo que não conseguiu, você procura a pessoa e vê o que ela tentou, quais mensagens saíram e
+o que ainda pode fazer. A resposta já vem sugerida: você confere, copia e envia pelo e-mail de sempre.
+"""
+exemplo = """
+O Bernardo escreve que o código não chega. Você procura pelo e-mail dele, vê que o endereço foi recusado e que o prazo
+da convocação termina na sexta. O telefone está na mesma página, e você liga a tempo.
+"""
+destino = "interface:apoio"
+documentacao = "apoio-ao-atendimento"
+para_capacidade = "apoio:consultar"
+prs = [768]
+specs = ["235", "236"]
+
+[[nota]]
+id = "recuperar-o-acesso"
+data = 2026-12-29
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Devolva o acesso a quem perdeu o e-mail"
+resumo = """
+Quem enviou a inscrição e não abre mais o e-mail pode voltar à conta. Você confere quem é e registra o pedido, um
+Gestor aprova, e só a própria pessoa conclui, com o e-mail novo. Nenhuma inscrição, vaga ou prazo muda.
+"""
+exemplo = """
+A Ana saiu da empresa e perdeu o e-mail de lá. Ela mostra o documento com foto, você registra o e-mail novo e a gestora
+aprova. No mesmo dia, a Ana entra com o código e o CPF e responde à convocação.
+"""
+onde = "No Apoio ao atendimento, na página da pessoa: “Perdeu todos os e-mails? Recuperar o acesso”."
+documentacao = "recuperacao-de-acesso"
+para_capacidade = ["recuperacao:pedir", "recuperacao:aprovar"]
+prs = [769]
+specs = ["237"]
+
+[[nota]]
+id = "inscricoes-ao-vivo"
+data = 2026-12-28
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Veja as inscrições chegando, ao vivo"
+resumo = """
+A central de captação mostra quantas inscrições cada curso ou polo já recebeu e quanto falta para a meta. A página se
+atualiza sozinha, e você percebe a tempo onde a divulgação precisa de reforço.
+"""
+exemplo = """
+Faltam 10 dias para o fim das inscrições do Edital 28/2026. Você vê que o Polo São Mateus está quase na meta e que o
+Polo Cachoeiro tem 12 inscrições para 40 vagas. Ainda dá tempo de divulgar lá.
+"""
+destino = "interface:central-de-captacao"
+documentacao = "central-de-captacao"
+requer_configuracao = "CENTRAL_DE_CAPTACAO"
+para_capacidade = "captacao:consultar"
+prs = [763]
+specs = ["232"]
+
+[[nota]]
+id = "convidar-para-acompanhar"
+data = 2026-12-28
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Convide por e-mail quem precisa acompanhar as inscrições"
+resumo = """
+Quem coordena um programa parceiro vê as inscrições do Edital sem ter conta no GPS: você informa o nome e o e-mail, e a
+pessoa entra com um código. Você para de montar planilha para mandar os números.
+"""
+exemplo = """
+A Marta coordena o programa do Edital 28/2026. Você a convida, ela digita o código que chegou ao e-mail dela e vê os
+números daquele Edital, e nada mais. Se deixar de precisar, você retira o acesso com um clique.
+"""
+onde = "Na página do Edital publicado, em “Precisa fazer outra coisa?”, para o Gestor e a presidência da comissão."
+documentacao = "convite-para-acompanhar"
+requer_configuracao = "CENTRAL_DE_CAPTACAO"
+prs = [764]
+specs = ["233"]
+
+[[nota]]
+id = "inscricoes-na-tv-da-sala"
+data = 2026-12-28
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Ponha as inscrições na TV da sala, sem deixar sua conta aberta"
+resumo = """
+Você cria um link para a TV da equipe, e ela mostra as inscrições sozinha, passando de uma tela a outra. Ninguém
+precisa entrar com a própria conta num aparelho que todos usam.
+"""
+exemplo = """
+Você dá o nome "TV da sala da direção", escolhe dois Editais e copia o link. Aberto na TV, ele fica no ar até você
+retirá-lo. Use só em sala de acesso restrito à equipe.
+"""
+onde = "Na Central de captação, o botão “Mostrar numa TV”."
+documentacao = "link-da-tv"
+requer_configuracao = "CENTRAL_DE_CAPTACAO"
+para_capacidade = "captacao:gerir_televisoes"
+prs = [765]
+specs = ["234"]
+
+[[nota]]
 id = "convocacao-chega-como-carta"
 data = 2026-12-28
 categoria = "melhoria"
@@ -33,6 +693,43 @@ documentacao = "carta-da-convocacao"
 requer_configuracao = "AVISOS_AOS_CANDIDATOS"
 prs = [757]
 specs = ["231"]
+
+[[nota]]
+id = "reavaliacao-que-saiu-pior-termina"
+data = 2026-12-28
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: reavaliação com nota menor não trava mais o resultado"
+resumo = """
+O recurso não pode piorar a situação de quem recorreu. Se a nova avaliação sai pior, você consolida, o resultado de
+antes é mantido e a reavaliação termina. Ela deixa de segurar o resultado definitivo e o encerramento do Edital.
+"""
+exemplo = """
+O João tinha 70 pontos, recorreu, e a nova avaliação deu 65. Na conferência, você lê "1 reavaliação encerrada com o
+resultado mantido" e confirma. Ele continua com 70, e a página do recurso dele diz que a reavaliação foi concluída.
+"""
+documentacao = "reavaliacao-que-sai-pior"
+prs = [756]
+specs = ["018"]
+
+[[nota]]
+id = "vaga-de-cota-sem-ninguem"
+data = 2026-12-27
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Ninguém para a vaga da cota? Leve-a à ampla concorrência"
+resumo = """
+Quando a lista da cota acaba e o Edital manda passar a vaga à ampla concorrência, você mesmo faz a passagem, com uma
+conferência antes. A vaga não fica mais parada, e dá para desfazer se alguém voltar à cota por recurso.
+"""
+exemplo = """
+No Edital 12/2026, a única pessoa da lista de uma cota desistiu. Você usa "Destinar à ampla concorrência", confere de
+onde a vaga sai e para onde vai, e confirma. A página pública da seleção passa a dizer o que foi feito dela.
+"""
+onde = "Na página “Ocupação de vagas”, na lista da cota que ficou sem ninguém."
+documentacao = "vaga-sem-ocupante"
+prs = [752]
+specs = ["155"]
 
 [[nota]]
 id = "por-que-esta-nesta-posicao"
@@ -2989,7 +3686,7 @@ exemplo = """
 Você pergunta se quem tem curso técnico pode se inscrever no Edital 06/2026. A resposta vem apoiada
 no texto do Edital; se citasse algo que não está lá, nem apareceria.
 """
-onde = "Na página do Edital publicado, em Conversar com o assistente (piloto)."
+onde = "No fim da página do Edital publicado, em “Quem atuou, contato do Edital…”."
 documentacao = "assistente-do-edital"
 para_capacidade = "assistente:piloto"
 prs = [278, 279]

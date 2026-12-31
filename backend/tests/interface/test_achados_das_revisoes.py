@@ -149,15 +149,14 @@ def test_a_marca_nao_estica_em_linha_flexivel():
 @pytest.mark.django_db
 @pytest.mark.integration
 def test_a_alocacao_sem_presidencia_diz_alocar(client, seletor_ligado, gestor, processo_a):
-    """`FR-1822`, `SC-712`: o aviso com o ato da tela, no mesmo papel e com o mesmo link."""
+    """`FR-1822`, `SC-712`: a falta com o ato que a resolve, e o painel dele a um clique."""
     constituir(gestor, processo_a, [("joao", "MEMBRO")])
     identificar(client, "carlos", ["gestor"])
-    corpo = client.get(reverse("interface:alocacoes", args=[processo_a.id])).content.decode()
-
-    aviso = corpo.split('<p class="aviso" role="status">')[1].split("</p>")[0]
-    assert "<strong>Designe a presidência antes de alocar.</strong>" in aviso
     comissao = reverse("interface:comissao", args=[processo_a.id])
-    assert f'<a href="{comissao}">Ir para a Comissão</a>' in aviso
+    corpo = client.get(comissao).content.decode()
+
+    assert "Falta escolher quem preside" in corpo
+    assert f'href="{comissao}?painel=presidencia"' in corpo
     assert "antes de distribuir" not in corpo
 
 

@@ -26,6 +26,7 @@ from processo_seletivo.avisos.application.faltas import atende_fora_do_portal, f
 from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import lembrete as dominio
 from processo_seletivo.avisos.domain import nomes
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 
 logger = logging.getLogger("processo_seletivo.avisos")
 
@@ -200,7 +201,7 @@ class _Contexto:
         from processo_seletivo.unidades.application import identificacao
 
         self.edital = edital
-        self.unidade = identificacao.da_unidade(edital.institution_scope)
+        self.unidade = atendimento_do_edital.do_edital(edital)
         self.instituicao = identificacao.SIGLA_DA_INSTITUICAO
 
     def compor(self, convocacao, faltas, *, agora):

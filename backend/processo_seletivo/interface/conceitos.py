@@ -252,6 +252,15 @@ def repete_o_termo(chave):
 #: mesma frase no lugar da Retificação (problema novo N-01 da reavaliação de 12/11/2026). Os nomes
 #: são os da derivação (`andamento.py`), que não pode importar este módulo.
 CONCEITOS_DE_ATO = {
+    a.PROXIMA_FAIXA: {
+        "simples": a.PROXIMA_FAIXA,
+        "termo": "pedir a continuação do corte",
+        "curta": "Amplia, pelo número de vagas a ocupar, até onde se chama na classificação.",
+        "porque": "Quem já podia ser chamado foi chamado, e ainda há vaga. Sem isto, não há quem "
+        "convocar.",
+        "ao_confirmar": "O déficit apurado fica registrado como causa. O que já foi definido não é "
+        "revogado, e ninguém é convocado por este ato.",
+    },
     "Destinar à ampla concorrência": {
         "simples": "Destinar à ampla concorrência",
         "termo": "destinar à ampla concorrência",
@@ -300,6 +309,18 @@ CONCEITOS_POR_COMECO = (
             "registro.",
             "ao_confirmar": "Passa pela conferência, que diz o que se encerra em cada lista. "
             "Chamar a próxima pessoa é outro ato.",
+        },
+    ),
+    (
+        re.compile(r"Confirmar \d+ vagas?"),
+        {
+            "simples": "Confirmar vagas",
+            "termo": "registro do aceite",
+            "curta": "Registra o aceite de quem já teve tudo conferido, e a vaga fica confirmada.",
+            "porque": "Conferir os documentos não confirma a vaga: é o registro que a confirma, "
+            "e a pessoa espera por ele.",
+            "ao_confirmar": "Passa pela conferência, com o nome de cada pessoa e o que ela vai "
+            "ler. Há um registro por convocação.",
         },
     ),
     (
@@ -371,11 +392,8 @@ PORQUE_DESTRAVA_UMA = "É a que destrava os próximos passos. A outra ação sua
 PORQUE_DESTRAVA_UMA += "não segura nada."
 PORQUE_DESTRAVA_VARIAS = "É a que destrava os próximos passos. As outras correm em paralelo e não "
 PORQUE_DESTRAVA_VARIAS += "seguram nada."
-#: Sem destaque, com mais de uma ação sua (FR-4724). `{n}` é o número de ações.
-SEM_DESTAQUE = (
-    "Você tem {n} ações disponíveis agora. Todas já podem ser feitas — o que depende de outro ato "
-    "ainda não aparece aqui — e o GPS não escolhe a ordem entre elas."
-)
+#: Sem destaque, com mais de uma ação sua (FR-4724, revista pela 262). O número está no subtítulo.
+SEM_DESTAQUE = "Todas já podem ser feitas, em qualquer ordem."
 #: A Avaliação que o sorteio não lê (D-008).
 PARALELA = (
     "Paralela ao sorteio: congelar a relação, obter a semente e sortear não dependem desta Etapa."

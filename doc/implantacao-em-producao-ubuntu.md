@@ -39,6 +39,7 @@ Os placeholders:
 | `<HOST_BACKUP>` | servidor de backup fora da VM |
 | `<EMAIL_ALERTA>` | quem recebe os alertas |
 | `<IP_MONITORAMENTO>` | origem do monitoramento externo |
+| `<ifes-ads>` | domínio do ifes-ads do mesmo ambiente (§21.5) |
 
 ---
 
@@ -135,7 +136,7 @@ Tudo nesta seção é **constatado**.
 | Anexos do Edital e PDFs publicados | Bytes **no banco**, em `BinaryField`. O PDF é gerado em Python puro, com fontes base-14, sem dependência de sistema | `editais/models/anexos.py:43`, `publicacoes/infrastructure/pdf.py`, `divulgacao/models.py` |
 | Exportação de matrículas | `.xlsx` montado em memória e **não guardado**; fica só o registro da geração | `matriculas/infrastructure/planilha.py`, `matriculas/models.py` |
 | Arquivos estáticos | 22 arquivos JS em `interface/static/interface/` e `portal/static/portal/`; desde a `089`, a folha comum da gestão — por área desde a `091`, em `interface/static/interface/gestao/` — e os tokens dos dois canais (`shared/static/shared/tokens.css`, por `STATICFILES_DIRS`); desde a `091`, o estilo de cada tela (`interface/telas/`, `interface/grupos/`) e o da página de erro (`shared/erro.css`). Só o portal ainda tem CSS no documento. **Não há `STATIC_ROOT`** — o `collectstatic` falha (ensaiado) | `config/settings/base.py` (`STATIC_URL`, `STATICFILES_DIRS`) |
-| Integrações externas | SMTP. Loteria Federal (`https://servicebus2.caixa.gov.br/...`), chamada **só por ação do gestor**. Base de CEP carregada de arquivo `.zip` local | `sorteios/infrastructure/fontes/loteria_federal.py:24`, `doc/runbook-base-de-cep.md` |
+| Integrações externas | SMTP. Loteria Federal (`https://servicebus2.caixa.gov.br/...`), chamada **só por ação do gestor**. A base de CEP vem com o sistema, e nenhuma consulta sai do servidor | `sorteios/infrastructure/fontes/loteria_federal.py:24`, `requerimentos/dados/ceps.zip` |
 | Saúde | `/health` (não toca o banco), `/readiness` (banco, migrations pendentes e raiz dos documentos gravável; 503 se falhar), `/metrics` (exige autenticação da API) | `processo_seletivo/shared/api/operacional.py` |
 | Logs | JSON, uma linha por evento, no **stdout**, com `correlationId`. Não há arquivo de log | `config/settings/base.py:527-540`, `shared/observability.py` |
 | Correlação | `X-Correlation-ID` de entrada é aceito (ASCII até 100 caracteres), ecoado na resposta e gravado na auditoria | `shared/api/middleware.py` |
@@ -185,7 +186,7 @@ Recomendação. Nada disto está no repositório.
 │ (postgres)          │   │ documentos dos candidatos (0700)  │
 └─────────────────────┘   └───────────────────────────────────┘
         saída: SMTP :587 · servicebus2.caixa.gov.br :443 (dia do sorteio) · backup (sftp)
-        timers: ps-backup (diário) · ps-verificar (5 min) · ps-limpeza (diário) · ps-ceps (mensal) · certbot
+        timers: ps-backup (diário) · ps-verificar (5 min) · ps-limpeza (diário) · certbot
 ```
 
 | Componente | Porta | Exposição | Processo e unit | Usuário |
@@ -194,7 +195,7 @@ Recomendação. Nada disto está no repositório.
 | nginx | 80/tcp, 443/tcp | pública | `nginx.service` | master root; workers `www-data` |
 | gunicorn | 127.0.0.1:8000 | **interna** | `processoseletivo.service` | `processoseletivo` |
 | PostgreSQL | 127.0.0.1:5432 e socket | **interna** | `postgresql@18-main.service` | `postgres` |
-| Backup, verificação, limpeza e CEP | — | — | `ps-*.timer` | root, e `processoseletivo` via `ps-manage` |
+| Backup, verificação e limpeza | — | — | `ps-*.timer` | root, e `processoseletivo` via `ps-manage` |
 | certbot | — | — | `certbot.timer` | root |
 
 | Caminho | Conteúdo | Dono e modo | Backup |
@@ -205,12 +206,13 @@ Recomendação. Nada disto está no repositório.
 | `/opt/processoseletivo/python/` | CPython 3.13 gerenciado pelo uv | root, 0755 | não |
 | `/etc/processoseletivo/app.env` | ambiente de runtime, **com segredos** | root:root, 0600 | **não**: fica no cofre (§10) |
 | `/etc/processoseletivo/migracao.env` | credencial do papel de migração | root:root, 0600 | **não**: fica no cofre |
+| `/etc/processoseletivo/ia.chave` | a chave que cifra, no banco, a chave de API do serviço de IA (252); o `ps-ativar` a cria | processoseletivo, 0400 | **não**: fica no cofre; perdida, recadastra-se a chave de API |
 | `/etc/processoseletivo/restic.env`, `restic.senha` | acesso ao repositório de backup | root:root, 0600 | **não**: fica no cofre |
+| `/etc/processoseletivo/integracao-ifes-ads.segredo` | o segredo da integração com o ifes-ads, se ela for ligada (§21.5) | processoseletivo, 0400 | **não**: fica no cofre |
 | `/etc/processoseletivo/alerta.env` | destinatário dos alertas | root:root, 0600 | sim |
 | `/etc/processoseletivo/gunicorn.conf.py` | configuração do gunicorn | root, 0644 | sim |
 | `/var/lib/processoseletivo/arquivos/` | **documentos dos candidatos** | processoseletivo, 0700 | **sim** |
 | `/var/lib/processoseletivo/implantacoes.log` | histórico de versões ativadas | root, 0644 | sim |
-| `/var/lib/processoseletivo/ceps/` | `.zip` da base de CEP | root:processoseletivo, 0750 | não: vem do storage institucional |
 | `/var/lib/postgresql/18/main/` | dados do PostgreSQL | postgres | sim, via `pg_dump` |
 | `/var/backups/processoseletivo/` | dumps locais (7 dias) e marca do último backup | root, 0700 | vai para o restic |
 | `/var/log/nginx/processoseletivo.*.log` | acesso e erro do proxy | www-data/adm | não; rotação local |
@@ -248,7 +250,7 @@ sem ganho.
 ```
 documentos ≈ inscrições por ano × documentos por inscrição × tamanho médio × anos retidos
 exemplo: 5.000 × 5 × 1,5 MB × 2 anos ≈ 75 GB   (teto por arquivo: 10 MiB, base.py:435-437)
-banco    ≈ 5–20 GB  (Editais, anexos e PDFs publicados em bytea, ~300 MB da base de CEP, auditoria)
+banco    ≈ 5–20 GB  (Editais, anexos e PDFs publicados em bytea, auditoria)
 backup local ≈ 7 dumps × tamanho do dump
 ```
 
@@ -399,7 +401,6 @@ sudo useradd --system --user-group --home-dir /var/lib/processoseletivo --no-cre
 sudo install -d -o root -g root -m 0755 /opt/processoseletivo /opt/processoseletivo/releases
 sudo install -d -o root -g processoseletivo -m 0750 /etc/processoseletivo /var/lib/processoseletivo
 sudo install -d -o processoseletivo -g processoseletivo -m 0700 /var/lib/processoseletivo/arquivos
-sudo install -d -o root -g processoseletivo -m 0750 /var/lib/processoseletivo/ceps
 sudo install -d -o root -g root -m 0700 /var/backups/processoseletivo /var/backups/processoseletivo/banco
 sudo install -d -o root -g root -m 0755 /var/cache/processoseletivo /var/www/letsencrypt /var/www/processoseletivo/_erro
 sudo touch /var/lib/processoseletivo/implantacoes.log
@@ -671,8 +672,7 @@ ativa, e recarrega o systemd: a versão deles é sempre a do código no ar. Cinc
 - **Num servidor instalado antes da `222`**, os scripts em uso ainda são os copiados à mão deste
   manual. Repita a instalação acima, com o `<SHA>` novo, **antes** de construir a primeira release
   que traz a pasta: o `ps-construir` antigo não a leva para a release, e o `ps-ativar` antigo não
-  instala nada. As duas unidades que mudaram, a de limpeza e a da base de CEP (§21.4), entram no
-  mesmo passo. Crie também o diretório das evidências (§10.2).
+  instala nada. A unidade que mudou, a de limpeza (§21.4), entra no mesmo passo. Crie também o diretório das evidências (§10.2).
 
 **`ps-construir`** — constrói uma release a partir de um commit, **sem ativá-la**. Recusa o commit
 que não descende da `main`; extrai `backend/`, `implantacao/` e `docs/visao-sistema/`, que é o manual
@@ -692,7 +692,7 @@ aplicação**. É o único jeito de chamar o `manage.py` em produção: sem ele,
 
 Lê o `app.env`, troca para o usuário `processoseletivo` e chama o `manage.py` da release ativa, ou
 da que `--release` indicar. Com `--migracao`, lê também o `migracao.env` e conecta como o papel de
-migração — só para o `migrate` e a carga de CEP. Arquivo:
+migração — só para o `migrate`. Arquivo:
 [`implantacao/sbin/ps-manage`](../implantacao/sbin/ps-manage).
 
 ```bash
@@ -864,7 +864,6 @@ nomeia a variável.
 | `EMAIL_HOST_USER` | comum | `<SMTP_USUARIO>` | Trocar de servidor: §16.5; testar: §10.4 |
 | `EMAIL_HOST_PASSWORD` | segredo | do cofre | Rotação: §16.5; testar: §10.4 |
 | `DEFAULT_FROM_EMAIL` | obrigatória, comum | `<REMETENTE>` | Recusa se vazio (`production.py:173-178`) |
-| `PORTAL_ATENDIMENTO` | obrigatória, comum | e-mail, telefone ou página do atendimento | Recusa se vazio; aparece em duas telas do candidato (`production.py:209-220`) |
 | `PORTAL_ATRAS_DE_PROXY` | obrigatória, comum | `true` | Recusa sem declaração (`production.py:189-207`). Com `true`, o portal e a entrada LDAP da gestão leem o **último** item do `X-Forwarded-For`, o que o proxy declarado escreveu (`shared/origem.py`) |
 | `API_AUTHENTICATION_CLASSES` | obrigatória, comum | `rest_framework.authentication.RemoteUserAuthentication` | **Provisório, e nega tudo.** Passa na barreira (`production.py:302-327`) e **não autentica ninguém**, porque não há `RemoteUserBackend`: a API admin e o `/metrics` respondem 403 (ensaiado). Troque pela classe institucional quando existir |
 | `GESTAO_PROVEDOR_INSTITUCIONAL` | obrigatória, comum | `processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes` | Produção não aceita outro (`production.py:306-319`) |
@@ -884,15 +883,16 @@ nomeia a variável.
 | `DJANGO_TRUST_PROXY_SSL_HEADER` | obrigatória **nesta topologia** | `true` | Sem ela, `request.is_secure()` é falso atrás do nginx: o redirecionamento HTTPS entra em laço e o CSRF recusa todo POST (`production.py:358-359`) |
 | `RENUNCIA_A_VAGA` | opcional | **ausente**, até as validações | A renúncia à vaga (`208`) nasce desligada em produção. Ligada (`true`), exige a variável abaixo |
 | `RENUNCIA_A_VAGA_VALIDACAO` | obrigatória com a anterior | o número do processo ou do documento com as respostas às perguntas PN-1 a PN-4 e PN-6 da `208` | Recusa ligar sem ela. Antes de ligar, rode `ps-manage inventariar_desistencias`: ele lista, sem nomes, quem desistiu quando a desistência valia só numa lista |
-| `INTEGRACAO_IFES_ADS` | opcional | **ausente**, até o encarregado de dados e a política de privacidade | O envio dos eventos de conversão ao ifes-ads (`210`) nasce desligado. Desligado, nada se perde: os atos ficam gravados e são enviados quando ele for ligado, desde o marco. Ligado (`true`), exige as três variáveis abaixo, e a §21.4 diz o timer e a troca do segredo |
+| `INTEGRACAO_IFES_ADS` | opcional | **`false`**, até o encarregado de dados e a política de privacidade | O envio dos eventos de conversão ao ifes-ads (`210`) nasce desligado. Ligado (`true`), envia o que acontecer a partir do marco, e exige as três variáveis abaixo **e o mesmo segredo no servidor do ifes-ads**. O passo a passo, na ordem, é a §21.5 |
 | `INTEGRACAO_IFES_ADS_URL` | obrigatória com a anterior | `https://<ifes-ads>/api/v1/processo-seletivo/eventos/` | Recusa sem `https://`, com credencial, consulta ou fragmento |
 | `INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO` | obrigatória com a anterior | `/etc/processoseletivo/integracao-ifes-ads.segredo` | **O caminho**, e não o segredo. O arquivo tem 32 bytes ou mais, é lido a cada execução e nunca aparece em log |
-| `INTEGRACAO_IFES_ADS_DESDE` | obrigatória com a anterior | um instante **anterior à primeira publicação de edital em produção**, ISO 8601 com fuso | O marco. Atos anteriores a ele nunca são enviados; por isso ele nasce antes da primeira publicação, e não no dia em que se liga a integração |
-| `CENTRAL_DE_CAPTACAO` | opcional | **ausente**, até a resposta a P-3 da spec `232` | A página de televisão com as inscrições em andamento, no menu da gestão, para quem tem o papel Captação ou Gestor, e para quem for convidado a acompanhar um Edital (`233`). Televisão, só em lugar de acesso restrito à equipe. Ligada sem o bloco `/static/captacao/` do §14, abre sem desenho |
+| `INTEGRACAO_IFES_ADS_DESDE` | obrigatória com a anterior | **a data do dia em que se liga a integração**, ISO 8601 com fuso: `2027-01-04T00:00:00-03:00` | O marco: atos anteriores a ele nunca são enviados. Fica vazia até lá, e o passo 10 da §21.5 a preenche |
+| `CENTRAL_DE_CAPTACAO` | opcional | **ausente**, até a resposta a P-3 da spec `232` | A página de televisão com as inscrições em andamento, no menu da gestão, para quem tem o papel Captação ou Gestor, e para quem for convidado a acompanhar um Edital (`233`). O link de uma TV, o Gestor cria pela própria tela, em "Mostrar numa TV" (`234`): nada se configura aqui. TV, só em lugar de acesso restrito à equipe. Ligada sem o bloco `/static/captacao/` do §14, abre sem desenho |
 | `CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA` | opcional | `4` | A meta da central: quantas inscrições por vaga imediata se deseja. De 2 em diante |
-| `CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO` | opcional | `/etc/processoseletivo/central-de-captacao.chave` | **O caminho**, e não a chave. É com ela que a televisão entra, sem o login de ninguém. O arquivo tem 32 caracteres ou mais, é lido a cada consulta e nunca aparece em log. Ausente, nenhuma televisão entra |
 | `ARQUIVOS_CANDIDATOS_LIMITE_BYTES` | opcional | padrão, 10 MiB | Se mudar, ajuste o `client_max_body_size` de `/selecoes/` (§14) |
 | `EDITAL_ANEXOS_LIMITE_BYTES` | opcional | padrão, 5 MiB | Se mudar, ajuste o de `/gestao/` |
+| `EDITAL_EXPORTADO_LIMITE_BYTES` | opcional | padrão, 32 MiB | O arquivo de Edital exportado de outra instalação (`255`), com os anexos. Cabe nos 60 MB de `/gestao/` (§14); se subir, ajuste lá |
+| `EDITAL_EXPORTADO_LIMITE_DESCOMPRIMIDO_BYTES`, `EDITAL_EXPORTADO_LIMITE_DO_CONTEUDO_BYTES` | opcional | padrão, 64 MiB e 4 MiB | O que o arquivo pode ocupar depois de aberto, e a parte dele que não é anexo. Protegem a memória do servidor: não suba sem medir |
 | `SORTEIO_FONTE_TIMEOUT_SEGUNDOS`, `SORTEIO_FONTE_TENTATIVAS` | opcional | padrão, 10 e 3 | `base.py:160-161` |
 | `DIAGNOSTICO_EVIDENCIAS_DIR` | comum | `/var/lib/processoseletivo/evidencias` | De onde o diagnóstico do ambiente (`222`) lê o último backup, o ensaio de restauração, a validade do certificado e a verificação externa, que os scripts gravam (§21.3). **Não é exigida na subida**: sem ela, as quatro aparecem como "não verificado". A aplicação só lê o diretório (§10.2) |
 | `DIAGNOSTICO_VOLUMES` | opcional | ausente | Caminhos a mais para a verificação de espaço do diagnóstico, separados por vírgula. A raiz dos documentos e a área temporária entram sempre |
@@ -955,7 +955,6 @@ EMAIL_USE_TLS=true
 EMAIL_HOST_USER=<SMTP_USUARIO>
 EMAIL_HOST_PASSWORD=<SMTP_SENHA>
 DEFAULT_FROM_EMAIL=<REMETENTE>
-PORTAL_ATENDIMENTO="<CANAL_DE_ATENDIMENTO>"
 PORTAL_ATRAS_DE_PROXY=true
 API_AUTHENTICATION_CLASSES=rest_framework.authentication.RemoteUserAuthentication
 GESTAO_PROVEDOR_INSTITUCIONAL=processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes
@@ -976,7 +975,15 @@ DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=false
 DJANGO_SECURE_HSTS_PRELOAD=false
 DJANGO_TRUST_PROXY_SSL_HEADER=true
 DIAGNOSTICO_EVIDENCIAS_DIR=/var/lib/processoseletivo/evidencias
+INTEGRACAO_IFES_ADS=false
+INTEGRACAO_IFES_ADS_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
+INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=/etc/processoseletivo/integracao-ifes-ads.segredo
+INTEGRACAO_IFES_ADS_DESDE=
 ```
+
+**As quatro linhas do ifes-ads entram já, com a chave em `false`.** Desligada, nenhuma das outras três é
+exigida: o arquivo do segredo ainda nem existe, e o marco (`_DESDE`) fica vazio até o dia de ligar. Não
+mude a chave para `true` aqui: o passo a passo, que envolve também o servidor do ifes-ads, é a §21.5.
 
 **Os dois arquivos do LDAP.** A aplicação os lê a cada entrada, e por isso eles são legíveis pelo grupo
 dela, e só por ele. A senha é digitada no editor, e o arquivo não tem mais nada:
@@ -1026,6 +1033,7 @@ sudo -u processoseletivo test -w /var/lib/processoseletivo/evidencias && echo "G
 - `DB_RUNTIME_PASSWORD` e `DB_MIGRATION_PASSWORD` — regeneráveis na restauração, mas é mais simples
   ter;
 - a senha do SMTP e a da conta técnica do LDAP;
+- o segredo da integração com o ifes-ads, quando for gerado (§21.5);
 - mais tarde, a senha do restic (§18) — **insubstituível**: sem ela, o backup é ilegível.
 
 **Como verificar:**
@@ -1055,6 +1063,25 @@ sudo grep -nE '\$|`|\\' /etc/processoseletivo/*.env && echo "CARACTERE PROIBIDO"
 documentos e dados de matrícula, e o projeto não tem ferramenta de anonimização (§26). Uma
 homologação com a **mesma `DJANGO_SECRET_KEY`** de produção validaria comprovantes de produção, então
 não reuse.
+
+#### Levar um Edital de uma instalação a outra — pela tela, e não pelo banco
+
+Desde a `255`, a configuração de um Edital publicado ou encerrado sai de uma instalação e entra em
+outra por um arquivo, pela própria gestão: **Exportar a configuração**, na página do Edital, e
+**Partir de um arquivo**, na composição do Edital de destino. O arquivo leva o que o Edital publicou
+e os anexos, e nada de candidatos nem da equipe. Não há comando de servidor, e nenhuma das duas
+instalações guarda o arquivo.
+
+Três cuidados de quem opera os ambientes:
+
+- **A produção nunca atrás da homologação na hora de importar.** O arquivo exportado por uma versão
+  mais nova do GPS é recusado pela mais antiga, com essa orientação na tela. Atualize a produção
+  antes de importar o que a homologação exportou.
+- **As duas instalações não se comportam igual.** A renúncia à vaga, a central de captação e a fonte
+  de demonstração do sorteio diferem entre os ambientes (as chaves desta seção). A conferência da importação mostra as
+  diferenças que alcançam o Edital; ela não as resolve, e não muda configuração nenhuma.
+- **O arquivo fica com a pessoa.** Entre o ensaio e a publicação, quem o guarda é quem o baixou. Ele
+  não tem dado de candidato, e tem os textos e os anexos como foram publicados.
 
 #### Homologação funcional antes do SSO — outro ambiente, e não esta VM
 
@@ -1116,7 +1143,6 @@ EMAIL_TIMEOUT=20
 EMAIL_HOST_USER=<SMTP_USUARIO>
 EMAIL_HOST_PASSWORD=<SMTP_SENHA>
 DEFAULT_FROM_EMAIL=<REMETENTE>
-PORTAL_ATENDIMENTO="<CANAL_DE_ATENDIMENTO>"
 ```
 
 **Só STARTTLS.** O sistema não fala SSL implícito: `EMAIL_USE_TLS=true` negocia a segurança
@@ -1124,8 +1150,16 @@ PORTAL_ATENDIMENTO="<CANAL_DE_ATENDIMENTO>"
 porta com SSL implícito — a 465 costuma ser essa —, a conexão não se completa. Peça uma porta com
 STARTTLS, a 587 por convenção.
 
-O bloco do assistente, **só se esta máquina for atender o piloto do assistente** com o Ollama da L4.
-Sem ele, nada muda: o assistente fica desligado.
+**O serviço de IA de produção não tem variável** (252). Ele é o LiteLLM do Ifes, e se configura na
+página "Assistente do Edital" da administração institucional: endereço, chave, modelo e conferência.
+Produção recusa subir com `ASSISTENTE_SERVICO`. Só uma variável pode ser precisa, e só se o serviço
+não atender num endereço terminado em `ifes.edu.br`: `IA_DESTINOS_AUTORIZADOS=<servidor>`.
+A chave que cifra a chave de acesso no banco é criada pelo `ps-ativar` (`/etc/processoseletivo/ia.chave`).
+**Antes do deploy da `252`**, liste quem tem o papel de Administrador institucional: ele passa a administrar o
+serviço de IA, como aconteceu com o assistente e o diagnóstico.
+
+O bloco abaixo, e os passos deste roteiro que falam do Ollama, são de **uma máquina de avaliação**,
+fora de produção, que converse direto com um Ollama:
 
 ```
 ASSISTENTE_SERVICO=ollama
@@ -1138,25 +1172,18 @@ ASSISTENTE_TETO_SIMULTANEO=2
 ASSISTENTE_TOKENIZER=/var/lib/processoseletivo/assistente/tokenizer.json
 ```
 
-- **`ASSISTENTE_SERVICO` é `ollama`, em minúsculas.** Produção recusa qualquer outro sempre que houver
-  serviço declarado, e o OpenRouter é só do desenvolvimento.
+- **`ASSISTENTE_SERVICO` é `ollama`, em minúsculas.** O OpenRouter também é só do desenvolvimento.
 - **`ASSISTENTE_ENDERECO` vai na raiz**, sem `/api` no fim: o sistema acrescenta o caminho.
 - **`ASSISTENTE_MODELO`** é o nome exato que `ollama list` mostra na L4, e
   **`ASSISTENTE_QUANTIZACAO`** é a quantização como o Ollama a escreve, por exemplo `Q4_K_M`. Os
   dois vêm de quem opera a L4.
 - **`ASSISTENTE_TEMPO_LIMITE_SEGUNDOS` fica em no máximo 110**: abaixo dos 120 s do gunicorn
-  (§12.1), para que a pessoa receba "tempo esgotado", e não um erro do servidor. Produção recusa
-  acima disso.
+  (§12.1), para que a pessoa receba "tempo esgotado", e não um erro do servidor.
 - **Nenhuma variável numérica fica vazia.** Vazia, a carga das settings quebra antes de qualquer
   comando. Ou se preenche, ou se omite a linha, e vale o padrão.
 - **O `tokenizer.json`** é o publicado com o modelo, copiado para o caminho acima com dono
-  `processoseletivo`. E **a release precisa da biblioteca do tokenizer**: no `ps-construir` (§8.3),
-  a linha do `uv sync` ganha `--extra assistente` — o mesmo grupo de dependências que a máquina da
-  equipe instala. Sem as duas coisas, toda pergunta termina em "falta o tokenizer do modelo".
-  **A edição não sobrevive à ativação seguinte**: desde a `222` o `ps-ativar` reinstala o
-  `ps-construir` a partir da release (§8.3). Refaça-a em `/usr/local/sbin/ps-construir` depois de
-  cada ativação, antes de construir a release seguinte. A saída definitiva é decisão em aberto,
-  registrada em `doc/achado-release-sem-o-grupo-do-assistente.md`.
+  `processoseletivo`. A biblioteca que o lê vem em toda release desde a `252`. Para o serviço
+  configurado pela interface, o tokenizer vem com o sistema, e nada se copia.
 - **Nenhuma variável liga o assistente.** Com o bloco completo, o assistente continua desligado até o
   Administrador institucional habilitá-lo na página "Assistente do Edital" da gestão, com motivo. É
   decisão institucional, e não da implantação: os passos 5, 6 e 9 funcionam sem ela. A página diz
@@ -1206,7 +1233,7 @@ import os
 from django.conf import settings as s
 print(os.environ["DJANGO_SETTINGS_MODULE"])
 for nome in ("EMAIL_BACKEND", "EMAIL_HOST", "EMAIL_PORT", "EMAIL_USE_TLS", "EMAIL_TIMEOUT",
-             "EMAIL_HOST_USER", "DEFAULT_FROM_EMAIL", "PORTAL_ATENDIMENTO",
+             "EMAIL_HOST_USER", "DEFAULT_FROM_EMAIL",
              "AVISOS_AOS_CANDIDATOS", "AVISOS_LIMITE_POR_MINUTO",
              "ASSISTENTE_PILOTO", "ASSISTENTE_SERVICO", "ASSISTENTE_ENDERECO", "ASSISTENTE_MODELO",
              "ASSISTENTE_QUANTIZACAO", "ASSISTENTE_CONTEXTO_TOKENS",
@@ -1396,6 +1423,13 @@ sempre depois da primeira vez — a unidade que editou ou inativou os modelos co
 cadastra na tela "Unidades", com motivo e trilha (`110`). Editar o arquivo depois da instalação não
 tem efeito nenhum.
 
+**A unidade da semente nasce sem canal de atendimento**, e o Administrador institucional o preenche na
+mesma tela, antes de abrir o sistema ao público (`238`). É o canal que as mensagens e as telas dizem
+quando o Edital não declara o próprio, e o da conta do candidato. Enquanto faltar, o Diagnóstico do
+ambiente mostra "Canal de atendimento das unidades" em atenção. Numa atualização a partir de versão
+anterior à `238`, copie para lá o valor que estava em `PORTAL_ATENDIMENTO`: a variável deixou de ser lida
+e pode sair do `app.env`.
+
 **Como verificar:**
 
 ```bash
@@ -1417,18 +1451,11 @@ ninguém. Ele consulta o banco, e por isso vem depois das migrations:
 sudo ps-manage --release "$R" verificar_ldap_institucional    # "configuração válida."; falha sai com código ≠ 0
 ```
 
-### 11.3 Base de CEP (opcional, recomendada)
+### 11.3 Base de CEP: nada a fazer
 
-Sem ela nada bloqueia: o candidato digita o endereço inteiro e o código IBGE fica vazio
-(`doc/runbook-base-de-cep.md`). Com ela, o Requerimento de Matrícula preenche município e UF. O
-`.zip`, de 379 MB, vem do storage institucional.
-
-```bash
-sudo install -m 0640 -o root -g processoseletivo <ARQUIVO_BAIXADO>.zip /var/lib/processoseletivo/ceps/banco-ceps.zip
-sha256sum /var/lib/processoseletivo/ceps/banco-ceps.zip        # confira contra o que o storage publica
-sudo ps-manage --migracao carregar_ceps /var/lib/processoseletivo/ceps/banco-ceps.zip --se-mudou   # ~40 s
-sudo ps-manage situacao_dos_ceps                                  # sai com 0 quando está tudo bem
-```
+Ela vem com o sistema desde a `245`: não há arquivo a baixar, comando a rodar nem rotina a ligar. A
+atualização do GPS leva os dados novos junto. Quem acusa uma base que não pôde ser lida é a
+verificação "Base de CEP" do diagnóstico do ambiente.
 
 ### 11.4 O que **não** existe para fazer
 
@@ -1882,6 +1909,14 @@ server {
         include snippets/processoseletivo-proxy.conf;
     }
     # Gestão: a Retificação envia vários anexos de até 5 MiB num POST só (interface/views.py, _artefatos_enviados).
+    # A central de captação: o link da TV traz a chave no endereço (234), e o log de erros grava o pedido
+    # inteiro, com ela, a cada GPS fora do ar ou limite atingido. `crit` cala esses dois só nesta página; o
+    # status e a hora continuam no log de acesso, que não traz a consulta do endereço.
+    location = /gestao/central-de-captacao/ {
+        error_log /var/log/nginx/processoseletivo.error.log crit;
+        limit_req zone=ps_paginas burst=100 nodelay;
+        include snippets/processoseletivo-proxy.conf;
+    }
     location ^~ /gestao/ {
         client_max_body_size 60m;
         limit_req zone=ps_paginas burst=100 nodelay;
@@ -1942,6 +1977,7 @@ Recomenda-se também um teste externo de TLS, como o SSL Labs, com nota A espera
 |---|---|---|---|---|
 | **Static** | 22 arquivos JS e, desde a `089`, duas folhas de estilo | na release, `.../static/interface/`, `.../static/portal/` e `.../static/shared/` | nginx, por `alias` (§14) | sim, e é código |
 | **Documentos do candidato** | PDFs de inscrição, os mais sensíveis | `/var/lib/processoseletivo/arquivos/inscricoes/<uuid-inscrição>/<uuid>.pdf` | **só pela aplicação**, com autorização | **nunca** |
+| **Requerimento de recuperação de acesso** (240) | PDF assinado, com nome, CPF e e-mail | `/var/lib/processoseletivo/arquivos/recuperacoes/<uuid>/<uuid>.pdf` | **só pela aplicação**, com autorização | **nunca** |
 | **Anexos do Edital** | PDFs publicados pela instituição | banco (`ArtefatoAnexo.bytes`) | `/api/v1/public/anexos/<uuid>`, só depois de congelado na publicação | sim, por decisão normativa |
 | **PDFs do Edital e do resultado** | documento oficial | banco (`DocumentoPublicado`, `DocumentoDoResultado`) | API pública e portal | sim |
 | **Comprovante, prévia do Edital e `.xlsx` de matrícula** | gerados a cada pedido | não são guardados | pela aplicação, com `no-store` | não |
@@ -1972,6 +2008,7 @@ Autorização de download, rota a rota:
 | Comissão | `/gestao/inscricoes/<uuid>/documentos/<uuid>` | permissão `inscricao:consultar` e escopo institucional; o acesso é auditado |
 | Avaliador | `/gestao/minhas-etapas/.../documentos/<uuid>` | exige Atribuição; auditado |
 | Julgador de recurso | `/gestao/recursos/<uuid>/instrucao/<uuid>` | permissão, e o ato de instrução precisa alcançar o documento; auditado |
+| Apoio e Gestor | `/gestao/apoio-ao-atendimento/pessoas/<uuid>/recuperar/<uuid>/requerimento` | pedir ou aprovar a recuperação, na unidade do pedido; auditado (240) |
 
 **Temporários:** uploads acima de 2,5 MB passam pelo `/tmp`, e a cópia verificada acima de 2 MiB
 também (`portal/arquivos.py:24`). A unit usa `PrivateTmp=yes`, e esses arquivos ficam num `/tmp`
@@ -2255,11 +2292,11 @@ gestão, com o LDAP configurado e o primeiro Administrador institucional concedi
 
 | Dado | Onde | Como entra no backup |
 |---|---|---|
-| Banco inteiro: atos, auditoria, inscrições, anexos, PDFs publicados, CEP | PostgreSQL | `pg_dump -Fc`, diário |
+| Banco inteiro: atos, auditoria, inscrições, anexos, PDFs publicados | PostgreSQL | `pg_dump -Fc`, diário |
 | **Documentos dos candidatos** | `/var/lib/processoseletivo/arquivos` | restic, diário, **depois** do dump |
 | Histórico de implantações | `/var/lib/processoseletivo/implantacoes.log` | restic |
 | Configuração sem segredo: nginx, units, scripts, `gunicorn.conf.py` | `/etc/...`, `/usr/local/sbin/ps-*` | restic |
-| **Segredos**: `app.env`, `migracao.env`, senha do restic, chave TLS institucional | `/etc/processoseletivo`, `/etc/ssl` | **fora do backup: no cofre institucional** |
+| **Segredos**: `app.env`, `migracao.env`, senha do restic, segredo do ifes-ads, chave TLS institucional | `/etc/processoseletivo`, `/etc/ssl` | **fora do backup: no cofre institucional** |
 | Código | GitHub e `repo.git` | reconstruível pelo SHA do `implantacoes.log` |
 
 **Por que o banco antes dos arquivos.** Os arquivos copiados depois do dump são um **superconjunto**
@@ -2402,9 +2439,11 @@ Execute as §§ 5 a 9 e a §10, com estas diferenças:
 - As senhas dos papéis do banco podem ser novas: o `provisionar_papeis` as redefine.
 - **O mesmo commit** que estava em produção, tirado do `implantacoes.log` restaurado:
   `ps-construir <SHA>`, **sem ativar** ainda.
+- **Com a integração do ifes-ads ligada** (`INTEGRACAO_IFES_ADS=true`), recrie antes o arquivo do
+  segredo, com o valor do cofre (§21.5, passo 4). Sem ele, a aplicação não sobe.
 - Num **teste** de restauração, use `<DOMINIO_DE_TESTE>` e outra caixa de SMTP. Deixe
   `DJANGO_EMAIL_BACKEND` apontando para uma caixa de teste, para que nenhuma mensagem chegue a
-  candidato real.
+  candidato real, e **`INTEGRACAO_IFES_ADS=false`**, para que nada chegue ao ifes-ads de produção.
 
 ### 19.3 Banco
 
@@ -2509,7 +2548,7 @@ guarda só o último.
 | Log | Onde | Rotação e retenção |
 |---|---|---|
 | Aplicação: JSON com `level`, `logger`, `message`, `correlationId`, `code`, `status`, `actor` — e `operation`, `origin`, `retryAfter` nas recusas de código de acesso | `journalctl -u processoseletivo` | journald (§20.2) |
-| Timers: backup, verificação, limpeza, CEP | `journalctl -u ps-backup -u ps-verificar -u ps-limpeza -u ps-ceps` | journald |
+| Timers: backup, verificação, limpeza | `journalctl -u ps-backup -u ps-verificar -u ps-limpeza` | journald |
 | Proxy (acesso, com `rid=`) | `/var/log/nginx/processoseletivo.access.log` | `/etc/logrotate.d/nginx` (padrão: diário, 14) |
 | Proxy (erro) | `/var/log/nginx/processoseletivo.error.log` | idem |
 | Banco | `/var/log/postgresql/postgresql-18-main.log` | logrotate do pacote |
@@ -2559,7 +2598,24 @@ journalctl -u processoseletivo --since today -o cat | grep limite_por_origem | g
 # Tudo o que aconteceu num pedido, do proxy à auditoria, pelo rid
 grep 'rid=<RID>' /var/log/nginx/processoseletivo.access.log
 journalctl -u processoseletivo -o cat | grep '<RID>'
+# O código de referência que a pessoa leu na página de erro (235): leva à linha do erro, e ela, ao rid
+journalctl -u processoseletivo -o cat | grep '"reference": "<CODIGO>"'
 ```
+
+**O que aconteceu com uma pessoa** (`235`, `236`). A tela é o Apoio ao atendimento, no menu da gestão, para o Gestor
+e para quem tem o papel do mesmo nome, que se concede em Acessos da unidade a quem lê o e-mail do Edital. Quem escreve
+para a infraestrutura com o código de referência já o consultou ali, e manda o identificador da requisição. No banco, os três
+registros têm prazo (`APOIO_RETENCAO_DIAS`, 365; `APOIO_RETENCAO_SEM_CONTA_DIAS`, 60, para o endereço
+que nunca entrou) e saem na limpeza diária:
+
+- `apoio_tentativanaoconcluida` — o que ela mandou fazer e o GPS recusou ou não concluiu, com o motivo;
+- `apoio_enviodemensagem` — as mensagens fora da fila dos avisos, o endereço, a resposta do servidor
+  de correio e o `Message-ID`, por onde o setor de correio acha a mensagem;
+- `identidade_desafiodeacesso` — os pedidos de código: se saíram, quantas vezes erraram e se foram
+  usados. O código usado é também o registro da entrada.
+
+O que não chegou à aplicação não está em nenhum: a conexão que caiu, a página fechada antes do envio e
+o arquivo acima do limite do nginx. **A ausência de registro não prova que a pessoa não tentou.**
 
 **Inscrição presencial em polo, laboratório ou telecentro.** O portal aceita até **30 pedidos de
 código de acesso por hora por rede** (`LIMITE_POR_ORIGEM`), e todos os computadores de um polo
@@ -2612,7 +2668,7 @@ Todas são append-only.
 
 Registradas em §26, I-7. **Não** são auditados:
 
-- a entrada do candidato por código;
+- a entrada do candidato por código (desde a `235`, no pedido de código, com prazo);
 - o download do próprio documento pelo candidato;
 - os eventos de credencial, gravados com escopo vazio e por isso invisíveis na consulta da gestão.
 
@@ -2753,7 +2809,6 @@ têm `OnFailure=ps-alerta@%n.service`.
 | `ps-verificar` | a cada 5 minutos | a verificação local e o diagnóstico do ambiente (§21.3) |
 | `ps-diagnostico` | diária, às 05:47 | `ps-manage diagnosticar_ambiente --completo --origem rotina` |
 | `ps-limpeza` | diária, às 03:30 | `ps-manage limpar_registros_expirados --banco processo_seletivo` |
-| `ps-ceps` | mensal, no dia 1, às 04:00 | `ps-manage --migracao carregar_ceps … --se-mudou`, e depois `ps-manage situacao_dos_ceps` |
 | `ps-avisos` | a cada minuto | `ps-manage despachar_avisos` (§16.4) |
 | `ps-ifes-ads` | a cada minuto | `ps-manage enviar_eventos_ao_ifes_ads` |
 
@@ -2771,23 +2826,21 @@ e a falha do primeiro impedia os outros dois. No comando, a falha de uma parte n
 outras; a saída diz qual falhou, e o comando sai com erro, para o alerta tocar. É o paliativo do gap
 I-5: sessões e desafios não têm outra rotina no projeto.
 
-**A base de CEP alerta** (`222`). É o job mensal do runbook: o `.zip` novo é posto no lugar por quem
-o baixa do storage institucional, e o `--se-mudou` não faz nada quando o arquivo é o mesmo. Quem
-repõe o arquivo ainda está a definir pela instituição (`doc/runbook-base-de-cep.md`, §2). Depois da
-carga, a unidade roda `situacao_dos_ceps`, que sai com 1 quando a base está ausente, tem mais de 60
-dias ou a última carga falhou — e **agora isso faz a unidade falhar e aciona o alerta**. Antes, um
-prefixo `-` na linha fazia o systemd ignorar o código de saída, e a base envelhecia em silêncio. O
-alerta sai uma vez por mês, na execução do job.
+Desde a `258`, ele também apaga as perguntas feitas ao assistente na página pública, 89 dias depois de
+cada uma, e guarda só as contagens. O prazo de 90 dias que se diz ao candidato é proposta ao encarregado
+de dados. **As cópias de segurança não entram nisso**: um dump ou um ponto de restauração guarda o texto
+pelo tempo dele, e uma restauração traz de volta o que já tinha saído, até a limpeza seguinte. Alinhe as
+duas retenções (B-2).
 
 **Os avisos aos candidatos** (`066`, §16.4): o despacho envia desde a primeira execução, porque
 `AVISOS_AOS_CANDIDATOS` vem ligada por padrão.
 
 **Os eventos de conversão ao ifes-ads** (`210`): a unidade pode ser ligada já. Com
-`INTEGRACAO_IFES_ADS` ausente, cada execução sai com 0 sem enviar nada nem gravar nada.
+`INTEGRACAO_IFES_ADS` ausente ou `false`, cada execução sai com 0 sem enviar nada nem gravar nada.
+**Ligar a unidade não liga a integração**: isso é a §21.5.
 
 ```bash
 sudo systemctl enable --now ps-verificar.timer ps-diagnostico.timer ps-limpeza.timer ps-avisos.timer ps-ifes-ads.timer
-sudo systemctl enable --now ps-ceps.timer          # só se a base de CEP for usada (§11.3)
 ```
 
 A limpeza dos desafios apaga, por estado e não por idade, só desafio consumido, expirado ou
@@ -2798,18 +2851,10 @@ rascunhos antigos: o descarte deles depende da política (B-2).
 **O `ps-ifes-ads` só alerta quando alguém precisa agir** (`210`, FR-11423): falha definitiva nova,
 relógio fora da janela de 5 minutos do ifes-ads, ou evento pendente há mais de 24 horas (este, uma
 vez por dia). Integração desligada, outra execução em curso e o ifes-ads fora do ar por pouco tempo
-são estados normais, e o evento segue sozinho até o prazo de 7 dias. Para ligar, a ordem é a do
-`specs/210-eventos-de-conversao-ao-ifes-ads/quickstart.md`, §1 e §2: o encarregado de dados e a
-menção na política de privacidade vêm **antes**. Diante de um alerta, `ps-manage
-situacao_dos_eventos_ao_ifes_ads` mostra, sem dado pessoal, o que falhou e por quê; resolvida a
-causa, `ps-manage liberar_eventos_ao_ifes_ads --tipo <tipo> --motivo "…" --por "<login>"` devolve
-os eventos em falha definitiva à fila. O ifes-ads reconhece repetição pelo `id_evento`, então
-liberar a mais não duplica nada.
-
-**Trocar o segredo** não exige reinício, porque ele é lido a cada execução: a equipe do ifes-ads
-configura o novo como atual e mantém o antigo como anterior; aqui se grava o novo no arquivo
-(`install -m 0400 -o processoseletivo`); lá se remove o antigo. **O NTP é requisito**: o
-`ps-verificar` (§21.3) já alerta relógio sem sincronia, e é ele que evita o `fora_da_janela`.
+são estados normais, e o evento segue sozinho até o prazo de 7 dias. Diante de um alerta, `ps-manage
+situacao_dos_eventos_ao_ifes_ads` mostra, sem dado pessoal, o que falhou e por quê, e a tabela "Quando
+algo falha" da §21.5 diz o que fazer. **O NTP é requisito**: o `ps-verificar` (§21.3) já alerta relógio
+sem sincronia, e é ele que evita o `fora_da_janela`.
 
 **Como verificar:**
 
@@ -2819,11 +2864,346 @@ sudo systemctl start ps-avisos.service;    journalctl -u ps-avisos -n 3 --no-pag
 sudo systemctl start ps-ifes-ads.service;  journalctl -u ps-ifes-ads -n 3 --no-pager    # "…desligada: nada a enviar" até ligar
 sudo systemctl start ps-verificar.service; journalctl -u ps-verificar -n 3 --no-pager   # "ok"
 sudo systemctl start ps-limpeza.service;   journalctl -u ps-limpeza -n 3 --no-pager     # "Limpeza: removidos: …"
-# só com a base de CEP em uso: "success" com ela em dia; "exit-code", e um alerta, com ela ausente ou vencida
-sudo systemctl start ps-ceps.service;      systemctl show -p Result ps-ceps.service
 # teste do alerta: deve chegar um e-mail em <EMAIL_ALERTA>
 sudo systemctl start ps-alerta@teste.service
 ```
+
+### 21.5 Ligar a integração com o ifes-ads
+
+**Para que serve.** O ifes-ads é o sistema de campanhas de divulgação do Ifes. Com a integração
+ligada, o GPS avisa a ele cada Edital publicado, inscrição enviada ou cancelada, convocação e
+desfecho, e a equipe de divulgação passa a ver quantas inscrições e vagas confirmadas cada campanha
+gerou. **Vaga confirmada não é matrícula feita**: o GPS envia o aceite que a comissão registra, e a
+matrícula é lançada no sistema acadêmico.
+
+**É opcional, e não bloqueia o go-live.** Desligada, o GPS funciona inteiro, e o ifes-ads só fica sem
+as inscrições e as vagas confirmadas de cada campanha. **Nenhuma inscrição espera o ifes-ads**: com ele
+fora do ar, o candidato não percebe nada.
+
+**O envio começa no dia em que se liga.** O que aconteceu antes não é enviado. Hoje não há processo
+seletivo em produção, e nada fica de fora. O melhor momento para ligar é antes da primeira publicação de
+Edital: a equipe de divulgação precisa vê-lo no ifes-ads para associar a campanha a ele.
+
+**A chave é uma só, e mora nos dois servidores.** Cada aviso vai assinado com um segredo que os dois
+lados conhecem. O GPS assina com ele, e o ifes-ads confere com ele. **Configurar só um lado não
+funciona**, e os dois valores têm de ser idênticos:
+
+| | No GPS | No ifes-ads |
+|---|---|---|
+| Servidor | esta VM | o da aplicação, com Apache. O do Celery não precisa do segredo |
+| Onde fica o segredo | num arquivo só dele: `/etc/processoseletivo/integracao-ifes-ads.segredo` | numa linha do `.env` da aplicação: `INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=` |
+| O que liga | `INTEGRACAO_IFES_ADS=true` no `app.env` | a presença do segredo no `.env`. Sem ele, a rota responde `503` |
+| Depois de mudar o segredo | nada: é lido a cada execução | reiniciar o Apache |
+
+**A ordem importa: primeiro o ifes-ads fica pronto para receber, e só depois o GPS começa a enviar.**
+Na ordem inversa, o GPS fica tentando e alertando. E, se os segredos forem diferentes, os envios caem em
+falha definitiva e só voltam à fila liberados à mão.
+
+| Passo | O que | Onde |
+|---|---|---|
+| 1 | Autorização institucional | fora dos servidores |
+| 2 | Conferir que a rota existe no ifes-ads | ifes-ads, conferido do GPS |
+| 3 | Liberar a rede e conferir os relógios | os dois |
+| 4 | Gerar o segredo, **uma vez só** | GPS |
+| 5 | Levar o segredo pelo cofre | do GPS para o ifes-ads |
+| 6 | Gravar o segredo e reiniciar o Apache | ifes-ads |
+| 7 | Conferir que os dois segredos são iguais | os dois |
+| 8 | Preencher o `app.env`, **ainda desligado** | GPS |
+| 9 | Testar a chamada assinada, sem enviar dado nenhum | GPS |
+| 10 | Ligar | GPS |
+| 11 | Confirmar a entrega | os dois |
+
+Os passos 1 a 9 não enviam nada, e podem ser feitos com dias de antecedência. O roteiro da equipe do
+ifes-ads está no repositório dela, em `docs/implantacao-h17-integracao-processo-seletivo.md`: os
+passos 2, 3 e 6 daqui são as fases A e B de lá. **Homologação tem o segredo dela**, e aponta para o
+ifes-ads de homologação: nunca reuse o segredo nem o endereço de produção.
+
+**[admin]** nos dois servidores.
+
+#### 1. Autorização institucional
+
+**Sem os dois itens, pare aqui.** A inscrição enviada leva o CPF e os e-mails do candidato, para o
+ifes-ads achar a campanha que o alcançou; ele não os guarda.
+
+- O **encarregado de dados** respondeu sobre a finalidade (medir a eficácia da divulgação
+  institucional dos processos seletivos) e a base legal, e a resposta está registrada.
+- A **política de privacidade institucional do Ifes**, já publicada, menciona esse uso.
+
+#### 2. Conferir que a rota existe no ifes-ads
+
+**No GPS.** Troque `<ifes-ads>` pelo domínio do ambiente:
+
+```bash
+curl -s -w ' HTTP %{http_code}\n' -X POST -H 'Content-Type: application/json' -d '{}' \
+  https://<ifes-ads>/api/v1/processo-seletivo/eventos/
+```
+
+| Resposta | Significado |
+|---|---|
+| `{"erro": "integracao_desligada"} HTTP 503` | **o esperado aqui**: a rota existe, e falta o segredo |
+| `HTTP 404` | a versão do ifes-ads em produção ainda não tem a integração: peça a fase A do roteiro dele |
+| `HTTP 403` | o Apache já restringe a rota, e o IP desta VM não está na lista: passo 3 |
+| `HTTP 401` | já há um segredo lá. Descubra qual é antes de gerar outro |
+| `HTTP 000` | sem conexão: DNS, firewall ou certificado. Repita com `curl -v` |
+
+#### 3. Liberar a rede e conferir os relógios
+
+**No ifes-ads.** A rota só pode aceitar o servidor do GPS, e só por HTTPS. No *virtual host* HTTPS:
+
+```apache
+<Location "/api/v1/processo-seletivo/">
+    Require ip <IP_DE_SAIDA_DO_GPS>
+    LimitRequestBody 65536
+</Location>
+```
+
+E no da porta 80:
+
+```apache
+<Location "/api/v1/processo-seletivo/">
+    Require all denied
+</Location>
+```
+
+```bash
+sudo apachectl configtest && sudo systemctl reload apache2
+```
+
+- **O IP de saída pode não ser o `<IP_DO_SERVIDOR>`**, se a VM sair por NAT. O valor certo é o que o
+  registro de acesso do Apache mostrou para o `curl` do passo 2.
+- **Com proxy ou balanceador na frente do Apache**, o `Require ip` vê o IP do proxy. O roteiro do
+  ifes-ads diz como tratar (`mod_remoteip`).
+
+**Nos dois servidores**, o relógio. Com mais de 5 minutos de diferença, toda chamada é recusada:
+
+```bash
+timedatectl | grep -i synchronized     # System clock synchronized: yes
+```
+
+**Como verificar:** o `curl` do passo 2 continua respondendo `503` a partir do GPS, e responde `403` a
+partir de qualquer outra máquina.
+
+#### 4. Gerar o segredo, uma vez só
+
+**No GPS.** São 32 bytes aleatórios, em 64 caracteres hexadecimais. O valor nasce dentro do arquivo:
+não aparece na tela, nem no histórico do shell, nem no registro do `sudo`.
+
+```bash
+sudo sh -c 'f=/etc/processoseletivo/integracao-ifes-ads.segredo
+  if [ -s "$f" ]; then echo "JÁ EXISTE: não gere outro"; exit 1; fi
+  install -m 0400 -o processoseletivo -g processoseletivo /dev/null "$f"
+  openssl rand -hex 32 > "$f" && echo "segredo gravado"'
+sudo stat -c '%a %U:%G %n' /etc/processoseletivo/integracao-ifes-ads.segredo   # 400 processoseletivo:processoseletivo
+```
+
+- **Um lado só gera.** O roteiro do ifes-ads também ensina a gerar o segredo (B4). Se a equipe de lá
+  já gerou, não rode o bloco acima: crie o arquivo vazio com a linha do `install`, trocando `"$f"`
+  pelo caminho, e cole o valor do cofre com
+  `sudo -e /etc/processoseletivo/integracao-ifes-ads.segredo`.
+- **Não invente o valor nem use gerador de senha de site.** Os dois lados recusam segredo com menos
+  de 32 bytes.
+
+#### 5. Levar o segredo pelo cofre
+
+O caminho entre os dois servidores é o **cofre institucional de senhas** (§10.2). **No GPS**, sem
+compartilhar nem gravar a tela:
+
+```bash
+sudo cat /etc/processoseletivo/integracao-ifes-ads.segredo     # → COFRE, agora
+clear
+```
+
+- Dê ao item um nome que diga o ambiente, por exemplo "GPS ↔ ifes-ads — PRODUÇÃO", e acesso só a quem
+  administra os dois servidores.
+- **Nunca por e-mail, chat, chamado, documento ou captura de tela**, e nunca num repositório. Segredo
+  que passou por um desses é segredo vazado: gere outro.
+- **O arquivo não entra no backup** (§18.1). A cópia do cofre é a que serve na restauração.
+
+#### 6. Gravar o segredo no ifes-ads
+
+**No servidor da aplicação do ifes-ads.** Abra o arquivo no editor e cole o valor do cofre. Não use
+`echo` com o valor: ele ficaria no histórico.
+
+```bash
+sudo -e /var/www/html/ifes-ads/.env
+```
+
+```
+INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=<o valor do cofre>
+```
+
+Uma linha só, sem aspas e sem espaço em volta do `=`. Se a linha já existir vazia, preencha-a em vez
+de criar outra. Depois:
+
+```bash
+sudo grep -c '^INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=' /var/www/html/ifes-ads/.env    # 1
+sudo stat -c '%a %U:%G' /var/www/html/ifes-ads/.env    # o último dígito é 0: ninguém de fora do grupo lê
+curl -s -o /dev/null -w '%{http_code}\n' https://<ifes-ads>/.env    # 403 ou 404, e NUNCA 200
+sudo systemctl restart apache2
+```
+
+**Um `200` na terceira linha é incidente**: o `.env` está público, com este e todos os outros segredos
+do ifes-ads. Pare, bloqueie o acesso e troque todos.
+
+**Como verificar:** o `curl` do passo 2, **no GPS**, passa de `503` para
+`{"erro": "assinatura_invalida"} HTTP 401`. O 401 é o certo: a rota já tem o segredo, e recusou uma
+chamada sem assinatura. Se continuar `503`, o Apache não foi reiniciado, ou o segredo é curto.
+
+#### 7. Conferir que os dois segredos são iguais
+
+Compare a impressão digital, que não revela o valor e pode ser dita por telefone ou chat.
+
+```bash
+# no GPS
+sudo sh -c 'tr -d "\r\n" < /etc/processoseletivo/integracao-ifes-ads.segredo | sha256sum | cut -c1-16'
+# no ifes-ads
+sudo sh -c 'sed -n "s/^INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=//p" /var/www/html/ifes-ads/.env | tr -d "\r\n" | sha256sum | cut -c1-16'
+```
+
+As duas saídas têm de ser idênticas. Se forem diferentes, houve erro na cópia: cole de novo no
+ifes-ads e reinicie o Apache. **`e3b0c44298fc1c14` é a impressão de um texto vazio**: o segredo não
+está lá.
+
+#### 8. Preencher o app.env, ainda desligado
+
+**No GPS**, com `sudo -e /etc/processoseletivo/app.env`. Se as linhas já vieram do modelo da §10.2, só
+confira:
+
+```
+INTEGRACAO_IFES_ADS=false
+INTEGRACAO_IFES_ADS_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
+INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=/etc/processoseletivo/integracao-ifes-ads.segredo
+INTEGRACAO_IFES_ADS_DESDE=
+```
+
+- **O `app.env` leva o caminho do arquivo, e nunca o segredo.**
+- **A URL termina com barra.** Só `https://`, sem usuário, `?` ou `#`.
+- **O `_DESDE` fica vazio por enquanto.** Ele recebe a data do dia em que se liga, no passo 10.
+
+#### 9. Testar a chamada assinada
+
+**No GPS.** Este comando assina uma mensagem **vazia** com o segredo do arquivo e a manda ao endereço
+do `app.env`. Não leva dado de ninguém, não grava nada no banco de nenhum dos lados e funciona com a
+integração desligada.
+
+```bash
+sudo ps-manage shell -v 0 -c '
+from pathlib import Path
+from django.conf import settings
+from processo_seletivo.integracao_ifes_ads.infrastructure.cliente import enviar
+segredo = Path(settings.INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO).read_text().strip().encode()
+print(enviar(url=settings.INTEGRACAO_IFES_ADS_URL, segredo=segredo, corpo_bruto=b"{}", tempo_limite=5))
+'
+```
+
+**O resultado certo é este `400`:**
+
+```
+Resposta(resultado='recusado', codigo_http=400, codigo_erro='payload_invalido')
+```
+
+A assinatura foi aceita, e só a mensagem vazia foi recusada, como deve ser. **Qualquer outra resposta
+impede o passo 10**: procure-a na tabela "Quando algo falha", abaixo.
+
+#### 10. Ligar
+
+**No GPS**, com os passos 1 e 9 cumpridos, e fora do horário de pico, por causa do reinício:
+
+```bash
+# o marco: a data de hoje, por exemplo 2027-01-04T00:00:00-03:00
+sudo sed -i "s/^INTEGRACAO_IFES_ADS_DESDE=.*/INTEGRACAO_IFES_ADS_DESDE=$(date +%FT00:00:00%:z)/" /etc/processoseletivo/app.env
+# a chave
+sudo sed -i 's/^INTEGRACAO_IFES_ADS=.*/INTEGRACAO_IFES_ADS=true/' /etc/processoseletivo/app.env
+sudo grep '^INTEGRACAO_IFES_ADS' /etc/processoseletivo/app.env    # as quatro linhas, com a data de hoje; nenhuma é segredo
+sudo ps-manage check --deploy                                     # sem recusa
+```
+
+**Se o `check` recusar, volte a chave para `false` na mesma hora** e corrija o item que ele nomeou. Com
+a chave ligada e um item faltando, a aplicação inteira não sobe no próximo reinício. Sem recusa:
+
+```bash
+sudo systemctl restart processoseletivo                           # a página "Diagnóstico do ambiente" passa a mostrá-la ligada
+curl -s -H 'Host: <DOMINIO>' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/readiness   # "status":"ready"
+sudo systemctl enable --now ps-ifes-ads.timer                     # sem efeito se já estava ligado (§21.4)
+```
+
+O envio começa em até um minuto, sozinho. **O marco se grava uma vez, na primeira vez que se liga.** Para
+religar depois de uma pausa, mude só a chave: com uma data nova, o que aconteceu durante a pausa ficaria
+de fora.
+
+#### 11. Confirmar a entrega
+
+**No GPS:**
+
+```bash
+journalctl -u ps-ifes-ads -n 5 --no-pager                         # "… evento(s) descoberto(s); … tentativa(s): aceito …"
+sudo ps-manage situacao_dos_eventos_ao_ifes_ads                   # "ligada."; falhas definitivas: nenhuma
+```
+
+**No ifes-ads**, em *Relatórios → Conversões por edital*, os Editais publicados aparecem em poucos
+minutos. Se já houver muitos atos desde o marco, a fila leva mais: são até 200 envios por minuto.
+Sem Edital publicado ainda, "0 evento(s) descoberto(s)" é o certo, e a confirmação fica para a primeira
+publicação.
+
+#### Quando algo falha
+
+O que aparece está na saída do passo 9 ou na `situacao_dos_eventos_ao_ifes_ads`.
+
+| O que aparece | Causa | O que fazer |
+|---|---|---|
+| `401` `assinatura_invalida` | os segredos são diferentes, ou o Apache não foi reiniciado | passos 6 e 7 |
+| `401` `horario_fora_da_janela` | relógio fora de sincronia num dos servidores | passo 3. Os eventos seguem sozinhos depois do acerto |
+| `503` `integracao_desligada` | o ifes-ads está sem o segredo, ou com um de menos de 32 bytes | passo 6 |
+| `403` `resposta_fora_do_contrato` | o Apache barrou o IP desta VM | passo 3 |
+| `301`, `302` ou `404` `resposta_fora_do_contrato` | endereço errado, ou sem a barra do fim | passo 8 |
+| `URLError:gaierror` | o nome do ifes-ads não resolve nesta VM | `getent hosts <ifes-ads>` |
+| `URLError:ConnectionRefusedError`, `URLError:TimeoutError` ou `TimeoutError` | firewall, ou o ifes-ads fora do ar | `nc -vz -w 5 <ifes-ads> 443` |
+| `URLError:SSLCertVerificationError` | certificado vencido, sem a cadeia ou de uma CA que esta VM não conhece | `openssl s_client -connect <ifes-ads>:443 -servername <ifes-ads>`. Corrija o certificado: a verificação não se desliga |
+| `400` `payload_invalido` **num evento de verdade** (no passo 9 é o esperado) | os dois sistemas divergem no formato | abra defeito com o `id_evento`; não libere antes da correção |
+| `expirado` | 7 dias tentando sem conseguir | resolva a causa e libere |
+
+**Liberar.** Os eventos `recusado`, `nao_montado` e `expirado` não voltam sozinhos. Resolvida a causa,
+um comando para cada tipo que a situação listar em `em_falha_definitiva`:
+
+```bash
+sudo ps-manage liberar_eventos_ao_ifes_ads --tipo <tipo> --motivo "<a causa corrigida>" --por "<seu login>"
+```
+
+O ifes-ads reconhece a repetição, e liberar a mais não duplica nada.
+
+#### Desligar
+
+**Sempre pelo GPS**: troque a chave para `false` no `app.env`, rode o `check --deploy` e reinicie a
+aplicação, como no passo 10. **Não mexa no marco**: com ele igual, o que acontecer na pausa segue quando
+a integração for religada. Tirar o segredo do
+ifes-ads também interrompe, mas o GPS fica tentando, alerta e desiste de cada evento em 7 dias.
+
+#### Trocar o segredo
+
+Na saída de quem tinha acesso ao cofre, ou no prazo da política de senhas. Nada para no caminho,
+porque durante a troca o ifes-ads aceita os dois.
+
+1. **No GPS**, gere o novo **num arquivo à parte** e leve-o ao cofre, com os cuidados do passo 5:
+   ```bash
+   sudo sh -c 'f=/etc/processoseletivo/integracao-ifes-ads.segredo.novo
+     install -m 0400 -o processoseletivo -g processoseletivo /dev/null "$f"
+     openssl rand -hex 32 > "$f" && echo "segredo novo gravado"'
+   sudo cat /etc/processoseletivo/integracao-ifes-ads.segredo.novo     # → COFRE
+   clear
+   ```
+2. **No ifes-ads**, no `.env`, o valor atual passa para
+   `INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO_ANTERIOR=`, e o novo entra em
+   `INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=`. Reinicie o Apache.
+3. **No GPS**, ponha o novo no lugar, sem reiniciar nada, e repita os passos 7 e 9:
+   ```bash
+   sudo mv /etc/processoseletivo/integracao-ifes-ads.segredo.novo /etc/processoseletivo/integracao-ifes-ads.segredo
+   ```
+4. **No ifes-ads**, com o passo 9 dando `payload_invalido`, apague a linha do `_ANTERIOR` e reinicie o
+   Apache. Apague o valor antigo do cofre.
+
+**Se o segredo vazou**, não há convivência dos dois: desligue o GPS, gere o novo, grave-o no ifes-ads
+**sem** o `_ANTERIOR`, reinicie o Apache, ponha o novo no lugar no GPS, repita os passos 7 e 9 e
+religue. E siga a §24, "Suspeita de acesso indevido".
 
 ---
 
@@ -3088,7 +3468,7 @@ Para cada caso: o que verificar, onde está o log, os comandos, e o que **não**
 | Dado pessoal em log | `sudo grep -cE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}' /var/log/nginx/processoseletivo.access.log` | 0 (CPF não trafega em URL) |
 | Porta do correio (I-4) | Pergunte ao setor de correio: **o servidor aceita STARTTLS na 587?** Confirme com o passo 4 da §10.4 e com o `openssl s_client` da tabela de lá | sim. Se só aceitar a 465, o correio não funciona — o código não tem `EMAIL_USE_SSL` (I-4) —, e o candidato fica sem como entrar |
 | Avisos aos candidatos (066) | `sudo grep AVISOS_AOS_CANDIDATOS /etc/processoseletivo/*.env` | ausente ou `true` (o padrão, desde 15/11); `false` só enquanto o correio não estiver pronto (§16.4) |
-| Eventos ao ifes-ads (210) | `sudo grep INTEGRACAO_IFES_ADS= /etc/processoseletivo/*.env`; `sudo stat -c '%a %U' /etc/processoseletivo/integracao-ifes-ads.segredo` | ausente ou `false` até o encarregado de dados e a política de privacidade; ligada, segredo `400 processoseletivo` |
+| Eventos ao ifes-ads (210) | `sudo grep INTEGRACAO_IFES_ADS= /etc/processoseletivo/*.env`; `sudo stat -c '%a %U' /etc/processoseletivo/integracao-ifes-ads.segredo` | ausente ou `false` até o encarregado de dados e a política de privacidade; ligada, segredo `400 processoseletivo`, e a impressão digital igual à do ifes-ads (§21.5, passo 7) |
 
 ### 25.2 LGPD — implicações operacionais
 
@@ -3104,6 +3484,7 @@ Não é parecer jurídico. É o que a operação precisa garantir, ou decidir co
 | **Retenção e descarte** | **Não implementados** (B-2). Rascunhos, documentos, desafios com e-mail e sessões crescem sem limite | a limpeza de sessões e desafios é diária (§21.4); para documentos e rascunhos, a política institucional é precondição |
 | **Contas administrativas** | a entrada é pela conta do Ifes; papel e suspensão são da gestão, com motivo e trilha | contas nominais, com o menor papel necessário, revogadas no fim do Processo |
 | **Exportação de matrículas** | o `.xlsx` não é guardado; a geração é registrada | o arquivo baixado sai do controle do sistema: o destino (Registro Acadêmico) precisa de canal e guarda próprios |
+| **Envio ao ifes-ads** (`210`) | desligado por padrão. Ligado, a inscrição enviada leva o CPF e os e-mails do candidato, por HTTPS e com assinatura; o GPS não os grava no registro do envio | só se liga com a resposta do encarregado e a menção na política de privacidade (§21.5, passo 1) |
 | **Cópias para outros ambientes** | não existe anonimização | nunca copie produção para desenvolvimento ou homologação (§10.3) |
 | **Incidente** | — | §24, "Suspeita de acesso indevido": preservar, acionar CSIRT e encarregado |
 
@@ -3130,8 +3511,7 @@ evidência. Nenhum foi corrigido neste documento: governança é do usuário.
 
 - Evidência:
   - o README, § "Antes de receber dado pessoal real", a lista como precondição;
-  - não há comando de expurgo de dado pessoal (os comandos são `provisionar_papeis`, `carregar_ceps`,
-    `situacao_dos_ceps`, `semear_unidades`, `despachar_avisos`, `seed_demo`,
+  - não há comando de expurgo de dado pessoal (os comandos são `provisionar_papeis`, `semear_unidades`, `despachar_avisos`, `seed_demo`,
     `avaliar_assistente`, `verificar_servico_de_inferencia` e `excluir_registros_do_piloto` — e o
     último só alcança as trocas do piloto do assistente, da `071`, e não o dado do candidato);
   - `DesafioDeAcesso.email_canonico` guarda qualquer endereço digitado (`identidade/models.py`).
@@ -3254,7 +3634,7 @@ O tutorial foi confrontado com o repositório, pergunta a pergunta.
 
 1. **Todos os serviços necessários foram contemplados?** Sim. PostgreSQL, a aplicação (gunicorn),
    o proxy e o SMTP, externo, são tudo o que o código usa (§2). As tarefas periódicas que o projeto
-   pede e não agenda — CEP mensal (runbook), limpeza de sessões e desafios — viraram timers (§21.4).
+   pede e não agenda, como a limpeza de sessões e desafios, viraram timers (§21.4).
 2. **Algum serviço mencionado não existe?** Não. Não há Redis, fila, Celery nem worker. O nginx, o
    gunicorn, o restic e os timers são **recomendações**, marcadas como tal. Os scripts e as
    unidades dos timers estão no repositório, em `implantacao/`, desde a `222`; a configuração do
@@ -3312,7 +3692,7 @@ mudou cinco coisas, e **nenhuma delas rodou num servidor**:
 - o `ps-backup` e o `ps-verificar` gravam as evidências que o diagnóstico do ambiente lê, por meio
   de dois scripts novos, o `ps-gravar-evidencia` e o `ps-registrar-restauracao`;
 - o `ps-verificar` executa o diagnóstico do ambiente e alerta pelo código de saída;
-- a unidade da base de CEP deixou de ignorar o código de saída, e a de limpeza passou a um comando;
+- a unidade de limpeza passou a um comando, e a da base de CEP deixou de existir na `245`;
 - a retenção remota do `ps-backup` se desliga por variável, e não mais apagando linhas do script.
 
 O que se confere a cada mudança é a sintaxe (`bash -n`, na suíte), as referências de um arquivo a
@@ -3361,6 +3741,7 @@ sudo systemctl daemon-reload && sudo systemctl enable processoseletivo && sudo p
 sudo ps-manage sendtestemail <CAIXA_DE_TESTE>
 # Backup (§18) → sudo systemctl start ps-backup.service → restic snapshots
 # Monitoramento e limpeza (§21) → systemctl list-timers 'ps-*'
+# Integração com o ifes-ads (opcional, nos DOIS servidores): §21.5, na ordem dos 11 passos
 # Smoke test (§17.1) · restauração testada em VM descartável (§19) → sudo ps-registrar-restauracao "<resumo>"
 sudo ps-manage diagnosticar_ambiente --completo              # veredito "pronto" → monitor externo em /diagnostico (§21.1)
 # GO-LIVE (Apêndice B)
@@ -3465,7 +3846,6 @@ APLICAÇÃO
 [ ] gunicorn como processoseletivo, em 127.0.0.1:8000; systemd-analyze security revisado
 [ ] Estáticos: /static/interface/htmx.min.js = 200; /static/interface/gestao/base.css e /static/shared/tokens.css = 200, text/css
 [ ] CSP: /gestao/identificar e /selecoes/ com Content-Security-Policy, nenhum -Report-Only (091, 092)
-[ ] Base de CEP carregada (se usada): situacao_dos_ceps = 0
 
 SEGURANÇA
 [ ] HTTPS válido; http → 301 https; SSL Labs A
@@ -3505,10 +3885,16 @@ OPERAÇÃO
 [ ] Monitoramento externo de /health e do certificado, alertando a: ____________
 [ ] Monitoramento externo de /diagnostico, apontado DEPOIS de ele responder 200 (§21.1)
 [ ] ps-verificar ativo; alerta de teste recebido
-[ ] Timers ativos: ps-backup, ps-verificar, ps-diagnostico, ps-limpeza, ps-avisos, ps-ifes-ads, (ps-ceps), certbot
+[ ] Timers ativos: ps-backup, ps-verificar, ps-diagnostico, ps-limpeza, ps-avisos, ps-ifes-ads, certbot
+[ ] Integração com o ifes-ads (opcional; não bloqueia o go-live): ( ) fica desligada, chave em false
+    ( ) ligada pela §21.5 — encarregado de dados em ____/____ ; política de privacidade publicada em
+    ____/____ ; marco (INTEGRACAO_IFES_ADS_DESDE) com a data do dia em que se ligou: ____/____ ;
+    mesmo segredo nos dois servidores e no cofre; passo 9 = payload_invalido; passo 11 conferido
 [ ] Procedimento de atualização e de rollback lido pela equipe (§22, §23)
 [ ] Runbook (§24) acessível fora da VM
-[ ] Canal PORTAL_ATENDIMENTO atendido por alguém
+[ ] Canal de atendimento de cada unidade ativa preenchido na tela "Unidades", e atendido por alguém
+[ ] Recuperação de acesso (237): provas, representantes, prazo de guarda do requerimento e regra do prazo validados pela instituição; procedimento lido
+    (specs/237-recuperacao-de-acesso/procedimento.md); em cada unidade, alguém que registre o pedido e OUTRA pessoa com o papel de Gestor
 [ ] Calendário de congelamento: sem deploy no último dia de inscrições nem na publicação
 
 Assinaturas:  Infraestrutura ______________   Sistema ______________   Encarregado de dados ______________

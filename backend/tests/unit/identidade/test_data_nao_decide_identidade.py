@@ -28,6 +28,7 @@ LEITORES = {
     # O dado e a regra do núcleo: pedir, validar, congelar.
     "identidade/models.py": "a coluna do cadastro",
     "identidade/application/credenciais.py": "o núcleo: falta, recusa, grava e congela",
+    "portal/static/portal/nome-social.js": "mostra o responsável a quem é menor, na própria tela",
     # A tela em que a própria pessoa informa e relê o que informou.
     "portal/identidade.py": "o contrato que a sessão do titular carrega",
     "portal/views.py": "a tela Seus dados",
@@ -36,14 +37,20 @@ LEITORES = {
     # O ato do envio, que congela na inscrição o que o cadastro tinha.
     "inscricoes/models.py": "a coluna da inscrição",
     "inscricoes/application/submissao.py": "a recusa do envio sem data e a gravação no ato",
+    # O Apoio diz que a data **falta** no rascunho, e nunca qual é (247).
+    "apoio/application/cartao.py": "o que falta para enviar, sem mostrar a data",
     # A única leitura da gestão: por ato, com motivo e trilha (D-002).
     "inscricoes/application/consulta.py": "a conferência de identidade",
     "interface/templates/interface/conferencia_de_identidade.html": "a página da conferência",
     "interface/templates/interface/coincidencias/detalhe.html": (
         "a comissão confere CPF e nascimento manualmente na Receita, sem usar o dado para acesso"
     ),
+    # O nome do campo que a pessoa mudou no cadastro, e nunca a data (235, 236).
+    "apoio/domain/frases.py": 'a frase "mudou: data de nascimento" na linha do tempo do apoio',
     # Só a idade no dia, e nunca quem é a pessoa: menor de 18 não renuncia pelo portal (208, D-019).
     "convocacao/application/renuncia.py": "a recusa da renúncia à vaga por menor de idade",
+    # A mesma idade, para saber se o requerimento assinado pelo responsável é devido (242).
+    "convocacao/application/documentos.py": "quem tem menos de 18 anos, antes do Requerimento",
     # O requerimento de matrícula nasce com ela (D-003).
     "requerimentos/application/preencher.py": "o preenchimento inicial do requerimento",
     # Dados de demonstração e de treinamento: gravam, e não leem para decidir nada.

@@ -402,7 +402,8 @@ de novo.
   num gesto só: tudo, ou tudo menos os itens que apontar, cada um com motivo. Condicional que não for marcado como recebido MUST
   ficar sem registro, sem motivo.
 - **FR-12061**: O registro MUST NOT ser cobrado: nenhuma providência, aviso, impedimento nem cor de pendência por ele
-  faltar.
+  faltar. *Revista em 29/12/2026 pela `242`: menos o do requerimento assinado pelo responsável, que segura o aceite e que se
+  registra também em* Por outro canal.
 - **FR-12062**: MUST ser gravado como conferência de cada item, sem arquivo, marcada como recebimento pessoal, com autor,
   data e trilha. MUST NOT existir nas outras formas.
 - **FR-12063**: Corrigir MUST ser novo registro, com motivo, como nas conferências de hoje.

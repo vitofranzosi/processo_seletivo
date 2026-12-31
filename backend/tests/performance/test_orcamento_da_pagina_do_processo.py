@@ -44,7 +44,12 @@ def acrescentar(processo, quantos):
         add_edital(
             actor=gestao,
             processo_id=processo.id,
-            data={"number": f"{60 + indice}", "year": 2026, "title": f"Acrescido {indice}"},
+            data={
+                "number": f"{60 + indice}",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": f"Acrescido {indice}",
+            },
             idempotency_key=f"orcamento-147-{indice}-000000",
             correlation_id="orcamento-147",
         )

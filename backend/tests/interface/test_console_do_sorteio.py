@@ -112,7 +112,7 @@ def test_a_faixa_de_desfecho_diz_o_que_o_comando_fez(certame, client):
     assert "Sorteio realizado" in depois_do_sorteio
     # A semente e o manifesto são o que a audiência precisa ver no instante em que o ato nasce.
     assert "12345 67890 11223 44556 77889" in depois_do_sorteio
-    assert "Falta publicar a classificação" in depois_do_sorteio
+    assert "O resultado ainda não foi divulgado." in depois_do_sorteio
 
 
 def test_a_recusa_nomeia_o_comando_que_falhou(certame, client):
@@ -207,7 +207,7 @@ def test_o_caminho_para_publicar_aparece_depois_do_sorteio(certame, client):
     corpo = _tela(client, certame)
     sorteio = Sorteio.objects.get()
 
-    assert "Publicar a classificação deste sorteio" in corpo
+    assert "Publicar o resultado</a>" in corpo
     assert (
         reverse(
             "interface:previa-de-publicacao",

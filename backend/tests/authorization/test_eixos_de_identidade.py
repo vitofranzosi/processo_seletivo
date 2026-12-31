@@ -33,7 +33,7 @@ def sessao_de_candidato(client):
 def rotas_da_comissao(processo, edital, etapa_id):
     return [
         reverse("interface:comissao", args=[processo.id]),
-        reverse("interface:alocacoes", args=[processo.id]),
+        reverse("interface:comissao", args=[processo.id]),
         reverse("interface:auditoria-comissao", args=[processo.id]),
         reverse("interface:minhas-etapas"),
         reverse("interface:minha-etapa", args=[edital.id, etapa_id]),

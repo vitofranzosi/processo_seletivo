@@ -19,9 +19,17 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from processo_seletivo.coincidencias.application import selectors as coincidencias
-from processo_seletivo.interface import acoes, andamento, centro, comunicados, quem_faz_o_que
+from processo_seletivo.interface import (
+    acoes,
+    andamento,
+    centro,
+    comunicados,
+    edital_exportado,
+    quem_faz_o_que,
+)
 from processo_seletivo.interface import conceitos as c
 from processo_seletivo.interface import providencias as prov
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import le_o_conteudo
 
 
@@ -85,6 +93,10 @@ def desenhar(request, leitura):
         {
             "edital": edital,
             "centro": composto,
+            # O Edital exportado (255): a entrada de exportar, a quem elabora, e o lembrete do que
+            # a origem tinha, no Edital que partiu de um arquivo. Uma consulta à trilha.
+            "pode_exportar": edital_exportado.pode_exportar(leitura.ator, edital),
+            "refazer_do_importado": edital_exportado.na_pagina_do_edital(edital),
             "fase": centro.fase_consultada(composto, request.GET.get("fase")),
             "andamento": dados,
             "linha_das_inscricoes": andamento.linha_das_inscricoes(dados.inscricoes),
@@ -93,6 +105,8 @@ def desenhar(request, leitura):
             "quem_faz_o_que": (
                 quem_faz_o_que.ler(edital, composto, dados) if composto.ve_a_matriz else None
             ),
+            # O contato em vigor (238, UX-4103).
+            "contato": contato_vigente(edital.id),
             "ator_subject": getattr(leitura.ator, "subject", ""),
             # **Chegar com o bloco aberto** (200, FR-10312): "Ver no Centro", de "Aguardando outros
             # responsáveis", manda `?quem=1`, e o `details` vem aberto do servidor. A âncora sozinha

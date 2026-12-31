@@ -573,7 +573,7 @@ def _enviada(client, certame, perfil_id, *, protocolo="INS-2026-0621"):
         edital=certame.edital,
         profile_id=perfil_id,
         status=Inscricao.Status.SUBMETIDA,
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf="123.456.789-09",
         cpf_normalizado="12345678909",
         versao_aceita=certame.versao,
@@ -627,7 +627,7 @@ def test_voltar_ao_edital_nao_pede_nome_e_cpf_e_a_vaga_continua_pedindo(rf):
         identidade = associacao.criar_identidade_com(
             f"{uuid.uuid4().hex}@exemplo.test", "x@exemplo.test"
         )
-        return _entrar(request, identidade)["Location"]
+        return _entrar(request, identidade, provado_em=timezone.now())["Location"]
 
     edital_id = uuid.uuid4()
     aqui = reverse("portal:selecao", args=[edital_id])

@@ -60,6 +60,8 @@ APPS = (
 # voltar `publicacoes` uma migration desaplica também o que depende dela, e exigir ali o conjunto
 # inteiro cobraria triggers de apps que o próprio teste acabou de desmontar.
 TRIGGERS_POR_APP = {
+    # O histórico do nome social da 243.
+    "identidade": ("nome_social_registrado_append_only",),
     "coincidencias": (
         "solicitacaodeevidencia_append_only",
         "evidenciadeidentificacao_append_only",
@@ -241,6 +243,8 @@ TRIGGERS_POR_APP = {
         "renuncia_sem_efeito_append_only",
         # Como a pessoa atende (214): é do ato, e a correção grava outra.
         "orientacao_de_atendimento_append_only",
+        # O texto para depois da vaga confirmada (241): mudar é gravar outro.
+        "texto_depois_da_vaga_append_only",
     ),
     # Os atos da agenda da Etapa (167, entrega B). As três de imutabilidade são **absolutas**: o
     # horário que muda é ato novo, que substitui o anterior sem apagá-lo. A terceira confere que o
@@ -858,7 +862,9 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # FR-10811, FR-10830). Tabela nova, só de elaboração; os booleanos nascem falsos.
         # **Sobe para 40 com a 217**: a `editais/0040` diz, no Perfil, como a pessoa convocada
         # atende e em que Evento. Duas colunas com padrão constante, sem `UPDATE` de linha.
-        "editais": 40,
+        # **Sobe para 41 com a 242**: a `editais/0041` acrescenta um valor à lista da finalidade do
+        # Documento Exigido — o requerimento assinado pelo responsável. Só `choices`: nenhum DDL.
+        "editais": 41,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato
@@ -1143,7 +1149,9 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # FR-10811, FR-10830). Tabela nova, só de elaboração; os booleanos nascem falsos.
         # **Sobe para 40 com a 217**: a `editais/0040` diz, no Perfil, como a pessoa convocada
         # atende e em que Evento. Duas colunas com padrão constante, sem `UPDATE` de linha.
-        "editais": 40,
+        # **Sobe para 41 com a 242**: a `editais/0041` acrescenta um valor à lista da finalidade do
+        # Documento Exigido — o requerimento assinado pelo responsável. Só `choices`: nenhum DDL.
+        "editais": 41,
         # **Sobe para 5 com a 044**: a `inscricoes/0005` cria a lista exigida — o que foi pedido a
         # cada inscrição, gravado no envio, append-only nas duas camadas. Não é a 022 tocando o que
         # lê: é a Constituição pedindo que os documentos exigidos se **reproduzam**, em vez de se
@@ -1174,7 +1182,11 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 13 com a 204**: a `inscricoes/0013` acrescenta o grupo de prioridade que a
         # pessoa escolheu. Nula em toda inscrição de antes, que é "este Edital não tem grupos"
         # (FR-10807).
-        "inscricoes": 13,
+        # **Sobe para 14 com a 243**: a `inscricoes/0014` separa o nome civil do nome social. A
+        # coluna existente muda de nome, com os valores que tem, e `nome` volta calculada pelo
+        # banco. O gatilho da enviada passa a admitir só a cópia do nome social da conta
+        # (FR-14502).
+        "inscricoes": 14,
         # **Sobe para 3 com a 029**, e a justificativa é própria: a `processos/0003` dá ao Edital a
         # declaração do Requerimento de Matrícula — se o certame o exige, em que momento, e com que
         # texto de veracidade. Não é a 022 tocando o que lê: é outra feature, dizendo o que o
@@ -1196,7 +1208,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # se o certame pergunta em que município o candidato mora. Todo Edital existente fica com
         # "não", que é a verdade sobre ele (205, FR-10900, FR-10905).
         # E 8 com a `217`: a `processos/0008` diz, no Edital, onde a convocação é publicada.
-        "processos": 8,
+        # E 9 com a `238`: a `processos/0009` acrescenta ao Edital o contato que ele publica. Todo
+        # Edital existente fica sem contato declarado, que é a verdade sobre ele (FR-14024).
+        # E 10 pela mesma `238`: a `processos/0010` acrescenta o horário de atendimento (FR-14009).
+        "processos": 10,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato

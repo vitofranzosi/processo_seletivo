@@ -106,7 +106,7 @@ class TestAProvidencia:
         relacao = reverse("interface:convocacao", args=[quem_enviou.edital.id, MARCO_DO_CORTE])
         quadro = client.get(relacao, {"passo": "rever"}).content.decode()
         assert quem_enviou.pessoa.protocolo in quadro
-        assert "não atendimento a rever: a pessoa tinha enviado algo" in quadro
+        assert rever_uma in quadro
 
         rever(gestor, quem_enviou.desfecho, hipotese="RESPONDEU")
 

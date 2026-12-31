@@ -52,3 +52,19 @@ def ator_do_cliente(client):
     request = RequestFactory().get("/gestao/")
     request.session = client.session
     return identidade.ator_da_sessao(request)
+
+
+def no_processo(alguem, processo, *papeis):
+    """Os papéis que valem só naquele Processo, gravados direto (259)."""
+    return [
+        Vinculo.objects.create(
+            pessoa=alguem,
+            escopo=processo.institution_scope,
+            papel=papel,
+            processo=processo,
+            concedido_em=AGORA,
+            concedido_por="fixture",
+            motivo="estado de partida do teste",
+        )
+        for papel in papeis
+    ]

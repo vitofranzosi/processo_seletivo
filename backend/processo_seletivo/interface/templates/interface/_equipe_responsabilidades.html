@@ -1,0 +1,22 @@
+{% load interface_extras %}
+{% for nivel in niveis %}
+<section class="equipe-nivel" aria-labelledby="nivel-{{ forloop.counter }}">
+  <h2 id="nivel-{{ forloop.counter }}">{{ nivel.titulo }}</h2>{% if nivel.nota %}<p class="ajuda">{{ nivel.nota }}</p>{% endif %}
+  <dl>{% for linha in nivel.linhas %}<div><dt>{{ linha.nome }}</dt>
+    <dd>{% if linha.quem %}{{ linha.quem|join:", " }}{% else %}<span class="equipe-fraco">Ninguém designado</span>{% endif %}{% if linha.falta %} <span class="equipe-falta"><span aria-hidden="true">!</span> {{ linha.falta }}</span>{% endif %}{% if linha.nota %} <small>{{ linha.nota }}</small>{% endif %}</dd>
+    <dd class="equipe-linha-acao">{% if linha.url and aberto %}<a href="{{ linha.url }}" aria-label="{{ linha.acao }}: {{ linha.nome }}">{{ linha.acao }}</a>{% endif %}</dd></div>{% endfor %}</dl>
+{% if nivel.traz_a_conferencia and conferencia %}
+<section class="equipe-conferencia" aria-labelledby="conferencia-titulo">
+  <h3 id="conferencia-titulo">Conferência dos documentos da convocação</h3>
+  <p class="ajuda">A presidência sempre confere. Quem for designado abre e confere também, em todos os Perfis ou num só; o desfecho continua com a presidência.</p>
+  {% if conferencia.alocacoes %}<ul>{% for a in conferencia.alocacoes %}<li>{{ a.nome }}: {% if a.perfil %}Perfil {{ a.perfil }}{% else %}todos os Perfis{% endif %}
+    {% if aberto %}<form method="post" action="{% url 'interface:comissao' processo.id %}" class="linha-de-acoes">{% csrf_token %}<input type="hidden" name="acao" value="revogar_conferencia"><input type="hidden" name="edital" value="{{ escolhido.id }}"><input type="hidden" name="alocacao_id" value="{{ a.id }}"><input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-revogar-{{ forloop.counter }}"><button type="submit" class="equipe-ligacao" aria-label="Remover {{ a.nome }} da conferência">Remover</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% if aberto and presidentes %}<form method="post" action="{% url 'interface:comissao' processo.id %}" class="equipe-conferente">{% csrf_token %}
+    <input type="hidden" name="acao" value="alocar_conferencia"><input type="hidden" name="edital" value="{{ escolhido.id }}"><input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-conferencia">
+    <p class="campo"><label for="conferente">Pessoa</label><select id="conferente" name="membro_id" required><option value="">Escolha</option>{% for m in conferencia.membros %}<option value="{{ m.id }}">{{ m.nome_inequivoco }}</option>{% endfor %}</select></p>
+    <p class="campo"><label for="conferencia-perfil">Perfil</label><select id="conferencia-perfil" name="perfil_id"><option value="">Todos os Perfis</option>{% for f in conferencia.perfis %}<option value="{{ f.id }}">{{ f.nome }}</option>{% endfor %}</select></p>
+    <button type="submit" class="acao">Designar para a conferência</button></form>{% endif %}
+</section>
+{% endif %}
+</section>
+{% endfor %}

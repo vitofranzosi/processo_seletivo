@@ -19,19 +19,27 @@ de cada canal, e mora com ele — em `portal/requerimento.py` para quem preenche
 mantém essa recusa real.
 """
 
-from processo_seletivo.requerimentos.domain import nomes
+from processo_seletivo.inscricoes.domain.pessoais import formatar_cpf
+from processo_seletivo.requerimentos.domain import menoridade, nomes, paises
 
 # --- Rótulos de campo ---------------------------------------------------------------------------
 ROTULOS = {
     "data_de_nascimento": "Data de nascimento",
-    "municipio_natal": "Município onde nasceu",
+    "municipio_natal": "Cidade onde nasceu",
     "uf_natal": "UF onde nasceu",
     "nacionalidade": "Nacionalidade",
+    "pais_da_nacionalidade": "País da nacionalidade",
     "sexo": "Sexo",
     "cor_raca": "Cor ou raça",
     "estado_civil": "Estado civil",
     "nome_da_mae": "Nome da mãe",
     "nome_do_pai": "Nome do pai",
+    # O responsável de quem tem menos de 18 anos (242, FR-14451).
+    "emancipado": "Emancipação",
+    "responsavel_nome": "Nome do responsável legal",
+    "responsavel_cpf": "CPF do responsável legal",
+    "responsavel_vinculo": "Vínculo com o estudante",
+    "responsavel_telefone": "Telefone do responsável legal",
     "rg": "Número do documento de identidade",
     "rg_orgao_emissor": "Órgão emissor",
     "rg_expedido_em": "Data de expedição",
@@ -43,6 +51,8 @@ ROTULOS = {
     "telefone_celular": "Telefone celular",
     "necessidade_especifica": "Necessidade específica de atendimento",
     # **O rótulo diz o que a faixa mede.** Ver a razão no topo do módulo.
+    "renda_por_pessoa_faixa": "Faixa de renda da família, por pessoa",
+    # A medida de antes da `242`, só para ler o que já foi enviado.
     "renda_familiar_faixa": "Faixa de renda somada da família",
     "cep": "CEP",
     "logradouro": "Rua, avenida ou logradouro",
@@ -64,7 +74,15 @@ SEXO = {nomes.FEMININO: "Feminino", nomes.MASCULINO: "Masculino"}
 # **"Outro país" é uma declaração, e não uma recusa de declarar.** Quem a escolhe disse que não é o
 # Brasil; o que falta é o país, e ele não é perguntado enquanto a `Q-7` não disser qual esquema de
 # código o destino usa (`D-008`). Quem lê o dossiê precisa ver essa diferença.
-NACIONALIDADE = {nomes.BRASIL: "Brasil", nomes.OUTRO_PAIS: "Outro país"}
+#
+# **Desde a `242` a pergunta é a nacionalidade, e não o país** (FR-14420): "outro país" ficou para
+# ler o que já foi enviado.
+NACIONALIDADE = {
+    nomes.BRASIL: "Brasileira",
+    nomes.BRASILEIRA_DO_EXTERIOR: "Brasileira, nascida no exterior ou naturalizada",
+    nomes.ESTRANGEIRA: "Estrangeira",
+    nomes.OUTRO_PAIS: "Outro país",
+}
 
 COR_RACA = {
     nomes.BRANCA: "Branca",
@@ -94,11 +112,24 @@ RENDA = {
     nomes.RENDA_NAO_DECLARADA: "Não declarada",
 }
 
+VINCULO = {
+    menoridade.MAE: "Mãe",
+    menoridade.PAI: "Pai",
+    menoridade.TUTOR: "Tutor ou tutora",
+    menoridade.GUARDIAO: "Guardião ou guardiã",
+}
+
+#: **"Declarada", e nunca "emancipado"**: a declaração não prova nada (FR-14471).
+EMANCIPACAO_DECLARADA = "Declarada pelo estudante; a declaração não é prova"
+
 VALORES = {
+    "responsavel_vinculo": VINCULO,
     "sexo": SEXO,
     "nacionalidade": NACIONALIDADE,
+    "pais_da_nacionalidade": paises.PAISES,
     "cor_raca": COR_RACA,
     "estado_civil": ESTADO_CIVIL,
+    "renda_por_pessoa_faixa": RENDA,
     "renda_familiar_faixa": RENDA,
 }
 
@@ -114,12 +145,24 @@ GRUPOS = (
         "Dados pessoais",
         (
             "data_de_nascimento",
+            # A nacionalidade antes do lugar: é ela que diz se a UF se pergunta (242, FR-14421).
+            "nacionalidade",
+            "pais_da_nacionalidade",
             "municipio_natal",
             "uf_natal",
-            "nacionalidade",
             "sexo",
             "cor_raca",
             "estado_civil",
+        ),
+    ),
+    (
+        "Responsável legal",
+        (
+            "emancipado",
+            "responsavel_nome",
+            "responsavel_cpf",
+            "responsavel_vinculo",
+            "responsavel_telefone",
         ),
     ),
     ("Filiação", ("nome_da_mae", "nome_do_pai")),
@@ -138,7 +181,7 @@ GRUPOS = (
     ),
     ("Contato", ("telefone_celular",)),
     ("Atendimento durante o curso", ("necessidade_especifica",)),
-    ("Renda", ("renda_familiar_faixa",)),
+    ("Renda", ("renda_por_pessoa_faixa",)),
     (
         "Endereço",
         (
@@ -155,6 +198,44 @@ GRUPOS = (
 )
 
 
+def cabe(campo: str, requerimento) -> bool:
+    """Se este campo é pergunta que se faz a **esta** pessoa (242, FR-14421, FR-14422).
+
+    A UF de nascimento só cabe a quem nasceu no Brasil, e o país, ao estrangeiro. Ler o campo que
+    não cabe como *"não informado"* acusaria uma falta que não existe.
+    """
+    if campo == "uf_natal":
+        return requerimento.nacionalidade not in (nomes.BRASILEIRA_DO_EXTERIOR, nomes.ESTRANGEIRA)
+    if campo == "pais_da_nacionalidade":
+        return requerimento.nacionalidade == nomes.ESTRANGEIRA
+    if campo == "emancipado":
+        return bool(requerimento.emancipado)
+    if campo.startswith("responsavel_"):
+        # Do maior nada se grava, e o grupo inteiro não aparece (FR-14451).
+        return any(getattr(requerimento, nome) for nome, _ in menoridade.DO_RESPONSAVEL)
+    return True
+
+
+def grupos_de(requerimento):
+    """Os grupos deste requerimento, só com os campos que cabem a ele — a leitura das três telas.
+
+    **A renda se lê na medida em que foi declarada** (242, FR-14432): o enviado antes da `242` diz a
+    soma da família, e mostrá-la sob o rótulo *"por pessoa"* poria outra resposta na boca de quem
+    declarou.
+    """
+    antiga = requerimento.renda_familiar_faixa and not requerimento.renda_por_pessoa_faixa
+    lidos = []
+    for titulo, campos in GRUPOS:
+        cabiveis = tuple(
+            "renda_familiar_faixa" if antiga and campo == "renda_por_pessoa_faixa" else campo
+            for campo in campos
+            if cabe(campo, requerimento)
+        )
+        if cabiveis:
+            lidos.append((titulo, cabiveis))
+    return tuple(lidos)
+
+
 def legivel(campo: str, valor) -> str:
     """O valor como uma pessoa o lê — nunca o código guardado.
 
@@ -164,6 +245,10 @@ def legivel(campo: str, valor) -> str:
     """
     if valor in (None, ""):
         return ""
+    if campo == "emancipado":
+        return EMANCIPACAO_DECLARADA
+    if campo == "responsavel_cpf":
+        return formatar_cpf(valor)
     if campo in VALORES:
         return VALORES[campo].get(valor, valor)
     # **Data em dd/mm/aaaa, e não em ISO.** O formato ISO é o que o controle `<input type="date">`

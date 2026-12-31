@@ -152,7 +152,12 @@ def test_reaproveitar_preserva_o_oculto(
         {
             "institutionalCode": "PS-2027-144",
             "title": "Processo Seletivo 2027",
-            "firstEdital": {"number": "44", "year": 2027, "title": "Edital reaproveitado"},
+            "firstEdital": {
+                "number": "44",
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital reaproveitado",
+            },
         },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "destino-144-0001"},

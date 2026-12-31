@@ -34,7 +34,7 @@ def _abrir(client, certame):
 def test_a_tela_mostra_o_metodo_lido_do_edital_e_a_previa_da_relacao(client, certame):
     corpo = _abrir(client, certame).content.decode()
 
-    assert "Sorteio declarado no Edital" in corpo
+    assert "Regra do sorteio, declarada no Edital" in corpo
     assert "IFES-SORTEIO-SHA256-v1" in corpo
     # A fonte **declarada**, e não uma constante do teste: ela é o que determina qual adaptador
     # obtém a semente, e o nome vem do vocabulário publicado (FR-076).
@@ -103,5 +103,5 @@ def test_a_publicacao_congela_e_a_tela_passa_a_dizer_isso(client, certame):
     assert resposta.status_code == 302
     corpo = client.get(resposta["Location"]).content.decode()
     assert "Relação publicada e congelada" in corpo
-    assert "Relação congelada em" in corpo
+    assert "Congelada em" in corpo
     assert "Motivo da sucessão" in corpo, "publicar outra passa a exigir motivo"

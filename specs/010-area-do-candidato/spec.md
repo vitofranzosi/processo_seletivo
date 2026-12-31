@@ -347,6 +347,8 @@ remover o antigo e corrigir o nome.
 - **FR-018b**: Adicionar e remover credencial DEVEM avisar a credencial principal por mensagem. Sem
   senha, a lista de credenciais **é** a conta: quem consegue anexar um endereço entra por ele para
   sempre, e este aviso é o único sinal que a titular teria disso.
+  *(28/12/2026, `237`: a conta que a FR-050 e a FR-053 ainda alcançam não tem e-mail provado, e não há a quem avisar. Na recuperação de
+  acesso, o aviso vai a todos os e-mails que saíram, e não só ao principal.)*
 
 - **FR-019**: Remover credencial NÃO PODE alterar nenhuma inscrição. Trocar qual credencial é a
   principal alcança os rascunhos abertos, e apenas eles, pela regra única da FR-014 — nunca uma
@@ -459,6 +461,9 @@ remover o antigo e corrigir o nome.
   criar identidade sem pedir CPF.
 - **FR-050**: Quando o endereço provado constar de inscrições anteriores, o sistema DEVE oferecer a
   reconciliação como convite recusável, confirmado por CPF.
+  *(Emendada pela `237`, FR-13910, em 28/12/2026: o convite só alcança conta **sem** e-mail provado, ou com recuperação de acesso
+  aprovada para aquele endereço. Na conta que já tem e-mail provado, um endereço de inscrição que não está nela é um que saiu, e o
+  convite abria a conta a quem tivesse ficado com a caixa.)*
 - **FR-051**: Constando o endereço de inscrições de identidades diferentes, o CPF DEVE desempatar,
   reconciliando com aquela cujo CPF confere e com nenhuma outra.
 - **FR-052**: A decisão do convite DEVE ocorrer **antes** de o vínculo entre endereço e identidade
@@ -475,10 +480,11 @@ remover o antigo e corrigir o nome.
   solicitações da FR-030.
 - **FR-053**: A retomada da reconciliação DEVE continuar disponível de dentro da área **enquanto a
   identidade nova não tiver nenhuma inscrição, nem rascunho**. Aceita, as credenciais passam à
-  identidade anterior e a identidade vazia é descartada.
+  identidade anterior e a identidade vazia é descartada. *(Com o alcance da FR-050 emendada pela `237`.)*
 - **FR-054**: Na retomada, **todas** as credenciais verificadas da identidade vazia DEVEM passar
   junto — cada uma já foi provada, e mover só uma perderia o que a pessoa comprovou. O endereço
   principal da identidade anterior não muda por isso.
+  *(Exceção da `237`, FR-13931: na recuperação de acesso, só o e-mail aprovado passa, e ele é o único e o principal.)*
 - **FR-055**: Verificar, mover e descartar DEVEM ocorrer como operação única: verificado antes e
   movido depois, um rascunho criado no intervalo tornaria falsa a premissa no instante do uso.
 - **FR-056**: O sistema NÃO PODE fundir identidades. Quem já tem identidade e prova endereço novo sem
@@ -577,12 +583,13 @@ remover o antigo e corrigir o nome.
 - **FR-084** *(revisada pela `019` em 2026-09-12, pela `066` em 2026-10-09,
   pela `134` em 2026-11-08, pela `156` em 2026-11-11, pela `167` em 2026-11-14, pela `182` em
   2026-11-26, pela `190` em 2026-12-15, pela `208` em 2026-12-22, pela `214` em 2026-12-23,
-  pela `224` em 2026-12-24, pela `179` em 2026-12-26, pela `213` em 2026-12-26 e pela `233` em
-  2026-12-28, com vigência na implementação de cada uma — as redações anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
-  **dezessete** situações, todas nominais: a
-  confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
+  pela `224` em 2026-12-24, pela `179` em 2026-12-26, pela `213` em 2026-12-26, pela `233` em
+  2026-12-28 e pela `237` em 2026-12-28, com vigência na implementação de cada uma — as redações anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
+  **dezoito** situações, todas nominais: a
+  confirmação do envio da inscrição, endereçada à credencial principal, que é a que praticou o ato; o aviso de que um
   endereço passou a alcançar — ou deixou de alcançar — a conta, endereçado à credencial principal
-  (`FR-018b`); a **convocação**, quando o Perfil publicado declara que este Edital comunica por
+  (`FR-018b`) ou, na recuperação de acesso, a toda credencial que saiu; o **aviso de pedido de recuperação
+  de acesso** (`237`), a toda credencial da conta, quando a equipe registra o pedido; a **convocação**, quando o Perfil publicado declara que este Edital comunica por
   mensagem individual (`019`, `FR-287`); o **aviso complementar vinculado a ato oficial** (`066`),
   que a equipe do certame redige e decide enviar aos destinatários que um ato já publicado identifica;
   o **aviso de pendência documental** (`134`), que quem confere os documentos da convocação decide
@@ -608,7 +615,12 @@ remover o antigo e corrigir o nome.
   a existir não torna comunicação
   transacional escopo implícito: outro lembrete que não o da convocação, campanha, aviso que nenhum ato
   oficial fundamente e aviso disparado pela publicação, pela conferência ou pelo registro do desfecho sem
-  decisão humana continuam fora, e acrescentar uma décima oitava situação exige revisar esta regra de novo.
+  decisão humana continuam fora, e acrescentar uma décima nona situação exige revisar esta regra de novo.
+
+  **A décima oitava é o alarme de quem ainda lê a caixa antiga.** Vai a **toda** credencial pela razão da
+  nona: se o pedido é golpe, a titular o vê em qualquer endereço que leia, enquanto nada mudou e a equipe
+  ainda pode encerrá-lo. Diz com quem falar, mostra o e-mail novo encoberto e não leva link. Não permite
+  reverter nada, e a falha dela não desfaz o pedido. As regras são da `237` (FR-13940 a FR-13943).
 
   **A décima sétima não vai a candidato, e o endereço é digitado por quem convida.** O destinatário é
   quem vai acompanhar os números de um Edital sem ter conta no GPS, e só o Gestor ou a presidência do
@@ -688,6 +700,41 @@ remover o antigo e corrigir o nome.
   cria aviso de ato anterior. É o único texto que leva o endereço da sala virtual, e o de uma pessoa
   só: a dela. As regras de conteúdo, de quem recebe e de envio são da `167`, e o envio é o mesmo
   despacho da `066`.
+
+  > **Redação anterior, da revisão da `233` em 2026-12-28, preservada porque a regra mandava
+  > revisá-la e não substituí-la em silêncio:**
+  >
+  > Além do desafio, o sistema envia mensagem em exatamente
+  > **dezessete** situações, todas nominais: a
+  > confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
+  > endereço passou a alcançar — ou deixou de alcançar — a conta, endereçado à credencial principal
+  > (`FR-018b`); a **convocação**, quando o Perfil publicado declara que este Edital comunica por
+  > mensagem individual (`019`, `FR-287`); o **aviso complementar vinculado a ato oficial** (`066`),
+  > que a equipe do certame redige e decide enviar aos destinatários que um ato já publicado identifica;
+  > o **aviso de pendência documental** (`134`), que quem confere os documentos da convocação decide
+  > enviar, num gesto, às pessoas convocadas que têm documento pendente e prazo em curso; o **aviso
+  > do desfecho da convocação** (`156`), que quem registra o desfecho pede, de forma explícita, na
+  > confirmação do registro; o **aviso de agenda** (`167`), com o horário de cada pessoa na agenda
+  > publicada de uma Etapa, que a comissão gera ao confirmar a publicação da agenda, a remarcação ou a
+  > inclusão de uma pessoa; o **aviso operacional de abertura de caso de CPF coincidente** (`182`),
+  > dirigido à presidência ativa ou, sem ela, aos Gestores do escopo, sempre também à caixa
+  > institucional publicada; o **aviso de cancelamento da inscrição** (`190`), endereçado a toda
+  > credencial da conta da titular que cancelou; o **recibo da renúncia à vaga** (`208`), endereçado a
+  > toda credencial da conta da titular que renunciou; o **aviso de renúncia sem efeito** (`208`), às
+  > mesmas credenciais, quando a comissão decide que a renúncia não vale; o **aviso da convocação
+  > publicada** (`214`), a cada pessoa convocada por publicação, criado pela confirmação da publicação ou
+  > do registro dela; a **mensagem de teste do ambiente** (`224`), que quem administra a instituição
+  > pede pela página de diagnóstico e que vai só à caixa institucional de quem a pediu; o **aviso de
+  > programação** (`179`), que diz a quem avalia numa Etapa que a sua programação de entrevistas está
+  > disponível no GPS, ou que mudou, e que a comissão decide enviar depois de ver quem recebe; o **lembrete da
+  > convocação** (`213`), que o sistema envia sozinho, uma vez por vencimento, a quem foi convocado e
+  > ainda precisa agir; o **comprovante de recebimento** (`213`), que o sistema envia à pessoa convocada
+  > quando o que ela mandou completa a entrega; e o **convite
+  > para acompanhar as inscrições** (`233`), a quem a equipe do Processo dá acesso ao painel de um Edital. O canal passar
+  > a existir não torna comunicação
+  > transacional escopo implícito: outro lembrete que não o da convocação, campanha, aviso que nenhum ato
+  > oficial fundamente e aviso disparado pela publicação, pela conferência ou pelo registro do desfecho sem
+  > decisão humana continuam fora, e acrescentar uma décima oitava situação exige revisar esta regra de novo.
 
   > **Redação anterior, da revisão da `213` em 2026-12-26, preservada porque a regra mandava
   > revisá-la e não substituí-la em silêncio:**
@@ -1039,11 +1086,14 @@ remover o antigo e corrigir o nome.
 - **FR-089**: Associação e remoção de credencial DEVEM ser eventos auditáveis na trilha existente, e
   NÃO DEVE ser criada trilha paralela. O encaixe DEVE ser decidido explicitamente: a trilha atual
   registra escopo institucional, e um ato sobre credencial não pertence a Edital algum.
-- **FR-090**: A recuperação de acesso de quem perdeu todas as credenciais está fora desta versão.
-  NÃO DEVEM ser criadas perguntas pessoais, combinações de dados cadastrais nem envio de documento
-  para suporte. A mensagem de recusa DEVE apontar o procedimento institucional existente — a equipe
-  enxerga as inscrições pela consulta administrativa e resolve o caso com a conferência documental
-  que o balcão já pratica.
+- **FR-090** *(emendada em 28/12/2026 pela `237`, por decisão do usuário)*: A recuperação de acesso de quem perdeu todas as credenciais é ato
+  institucional, pedido por uma pessoa e aprovado por outra, com motivo e trilha. A prova DEVE ser a conferência presencial de documento
+  oficial original com foto, ou requerimento da titular com assinatura eletrônica verificável, no gov.br ou por certificado equivalente
+  aceito pela instituição, com o e-mail novo no texto assinado. NÃO DEVEM ser usadas perguntas pessoais, combinações de dados cadastrais nem
+  foto ou cópia de documento enviada para suporte. O acesso só muda depois de a pessoa provar, por código, o e-mail novo. A tela em que a
+  pessoa não consegue entrar DEVE dizer com quem falar.
+
+  > **Redação anterior, preservada:** "A recuperação de acesso de quem perdeu todas as credenciais está fora desta versão. NÃO DEVEM ser criadas perguntas pessoais, combinações de dados cadastrais nem envio de documento para suporte. A mensagem de recusa DEVE apontar o procedimento institucional existente — a equipe enxerga as inscrições pela consulta administrativa e resolve o caso com a conferência documental que o balcão já pratica."
 
 ### Experiência, transversal a todas as histórias
 

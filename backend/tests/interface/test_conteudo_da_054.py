@@ -72,9 +72,11 @@ def test_cada_secao_mostra_o_numero_do_documento_ou_que_nao_sai(client, composto
             assert legenda == f"{secao['rotulo_do_numero']}{secao['title']}"
 
     assert legendas["apresentacao"].endswith("(preâmbulo, sem número)")
+    # "Informações gerais" vem antes, pelo item do contato (238), mesmo sem texto.
+    assert legendas["informacoes-gerais"].startswith("1. ")
     # Público-alvo sai reunido em "Quem pode se inscrever?", e a pergunta vem antes dele.
-    assert legendas["publico-alvo"].startswith("1.1 ")
-    assert "<h3>1. Quem pode se inscrever?</h3>" in resposta.content.decode()
+    assert legendas["publico-alvo"].startswith("2.1 ")
+    assert "<h3>2. Quem pode se inscrever?</h3>" in resposta.content.decode()
     assert legendas["certificado"].endswith("(vazia — não sai no documento)")
 
 

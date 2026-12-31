@@ -4,10 +4,10 @@
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <span aria-current="page">{{ processo.institutional_code }}</span></nav>{% endblock %}
 {% block conteudo %}
 {% comment %}
-A página do Processo (147): o conjunto dos Editais, e o que fazer nele. A ordem é a de UX-440 — quem é
-e como está; o que fazer agora e o que pede atenção; os Editais; a série dos períodos em curso; a
-administração. O vocabulário e o desenho do topo, da grade e da administração são os da página do
-Edital (UX-441), e as classes `cc-` vêm da folha dela.
+A página do Processo (147, 261): o conjunto dos Editais, e o que fazer nele. A ordem é a de UX-5000 —
+quem é; o que fazer agora e o que pede atenção, com os marcos ao lado; os Editais; a série dos
+períodos em curso; a administração. **O que ainda não se aplica não ocupa espaço** (FR-16500): antes
+da primeira publicação não há inscrição, marco nem condição a acompanhar.
 
 **Nenhum número é calculado aqui** (FR-5322): tudo chega pronto de `pagina_do_processo.compor`, que só
 reagrupa o pulso e os sinais da Supervisão, os atos do Processo, as Retificações em curso e a faixa
@@ -24,41 +24,34 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
        condições de antes: a comissão e a supervisão para quem gere (011, a regra da 033), a auditoria
        para quem audita; sem nenhum, o grupo não vem, nem vazio (FR-1776 da 078). {% endcomment %}
     {% if pode_gerir_comissao or pode_auditar %}
-    <nav class="processo-acessos" aria-label="Comissão e supervisão">
+    <nav class="processo-acessos" aria-label="Equipe e supervisão">
       {% if pode_gerir_comissao %}
       <a class="acao" href="{% url 'interface:supervisao' processo.id %}">Supervisão</a>
-      <a class="acao" href="{% url 'interface:comissao' processo.id %}">Comissão</a>
-      <a class="acao" href="{% url 'interface:alocacoes' processo.id %}">Alocação por Etapa</a>
+      <a class="acao" href="{% url 'interface:comissao' processo.id %}">Equipe</a>
       {% endif %}
       {% if pode_auditar %}<a class="acao" href="{% url 'interface:auditoria-comissao' processo.id %}">Auditoria da comissão</a>{% endif %}
     </nav>
     {% endif %}
   </div>
   {% if request.GET.ato %}<p class="sucesso" role="status">Ato registrado.</p>{% endif %}
-  {% comment %} "Onde estamos" diz o conjunto, e só com contagens que a página tem (FR-5301): o
-     Processo não tem fase — o certame anda em cada Edital. {% endcomment %}
-  <div class="cc-onde">
-    <p class="cc-onde-frase"><span class="cc-onde-rotulo">Onde estamos</span> {{ p.onde.0 }}</p>
-    {% if p.onde.1 %}<p class="cc-onde-detalhe">{{ p.onde.1 }}</p>{% endif %}
-  </div>
-  <dl class="cc-estados">
-    {% comment %} Três situações administrativas, e não uma jornada (FR-5302): numa linha, a atual em
-       texto e símbolo. Era um cartão de largura total repetindo o selo de cima. {% endcomment %}
-    <div><dt>Situação administrativa</dt><dd>
-      <ol class="ciclo-do-processo" aria-label="Ciclo administrativo do Processo">
-        {% for etapa in trilha %}<li class="e-{{ etapa.estado }}"{% if etapa.estado == 'atual' %} aria-current="step"{% endif %}><span aria-hidden="true">{% if etapa.estado == 'concluida' %}✓{% elif etapa.estado == 'atual' %}●{% elif etapa.estado == 'fora' %}✕{% else %}○{% endif %}</span> {{ etapa.rotulo }}{% if etapa.estado == 'atual' %}<span class="oculto"> (situação atual)</span>{% elif etapa.estado == 'fora' %}<span class="oculto"> (fora do ciclo)</span>{% endif %}</li>{% endfor %}
-      </ol></dd></div>
-    {% if pulso %}
-    {% comment %} O agregado do pulso, como estado e com o instante da leitura (FR-5321): a contagem
-       recente só com período em curso, porque fora dele é sempre zero (a regra da Supervisão). {% endcomment %}
-    <div><dt>Inscrições no Processo</dt><dd>{{ pulso.submetidas_no_processo }} {{ pulso.submetidas_no_processo|plural:"recebida,recebidas" }} · {{ pulso.rascunhos_no_processo }} em preenchimento{% if pulso.ultimas_24h is not None %} · {{ pulso.ultimas_24h }} nas últimas 24 horas{% endif %}
-      <span class="leitura-do-pulso">Leitura de {{ pulso.lido_em|date:"d/m/Y, H\hi" }}</span></dd></div>
-    {% endif %}
-  </dl>
+  {% comment %} A situação já está no selo, e a contagem por situação, no título dos Editais: aqui fica
+     só o que a página não diz noutro lugar (FR-16501, FR-16502). {% endcomment %}
+  {% if processo.status == 'CANCELADO' %}
+  <p class="resumo-do-processo">Interrupção administrativa. Os Editais mantêm suas próprias situações, e todo o histórico permanece preservado.</p>
+  {% endif %}
+  {% if pulso and p.houve_publicacao %}
+  <p class="resumo-do-processo">{% if p.com_inscricoes_abertas %}Inscrições abertas em {{ p.com_inscricoes_abertas|length }} {{ p.com_inscricoes_abertas|length|plural:"Edital,Editais" }}{% else %}Inscrições{% endif %} · {{ pulso.submetidas_no_processo }} {{ pulso.submetidas_no_processo|plural:"recebida,recebidas" }}{% if pulso.ultimas_24h is not None %}, {{ pulso.ultimas_24h }} nas últimas 24 horas{% endif %}{% if pulso.rascunhos_no_processo %} · {{ pulso.rascunhos_no_processo }} em preenchimento{% endif %}
+    <span class="leitura-do-pulso">· Leitura de {{ pulso.lido_em|date:"d/m/Y, H\hi" }}</span></p>
+  {% endif %}
 </header>
 
-{# ============ O que fazer agora · Precisa de atenção ============ #}
-<div class="cc-grade{% if not atencao_visivel %} sem-atencao{% endif %}">
+{# ============ O que fazer agora · Precisa de atenção · Próximos marcos ============ #}
+{% if p.terminou_sem_nada %}
+<p>O Processo terminou. A consulta continua disponível.</p>
+{% else %}
+{% comment %} O trabalho e a atenção juntos, e os marcos ao lado (UX-5000). Sem marcos, uma coluna só. {% endcomment %}
+<div class="processo-grade{% if not p.marcos %} uma-coluna{% endif %}">
+<div class="processo-coluna">
   <section class="cartao cc-agora" aria-labelledby="acoes-processo">
     <h2 id="acoes-processo">O que fazer agora</h2>
     {% comment %} O próximo passo primeiro, e o trabalho da pessoa depois (FR-5303). O trabalho é o da
@@ -67,9 +60,10 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
        excepcionais e vão para a Administração, no fim (FR-5306). {% endcomment %}
     {% if elaboravel %}
     <p class="proximo-passo"><a class="botao" href="{% url 'interface:compor' elaboravel.id %}">Elaborar o Edital {{ elaboravel.number }}/{{ elaboravel.year }}</a></p>
-    {% elif aguardando_elaboracao %}
+    {% elif aguardando_elaboracao and not orientacoes %}
     <p class="proximo-passo"><strong>Aguardando quem elabora</strong> para compor o Edital <a href="{% url 'interface:detalhe' aguardando_elaboracao.id %}">{{ aguardando_elaboracao.number }}/{{ aguardando_elaboracao.year }}</a>.</p>
     {% endif %}
+    {% for o in orientacoes %}{% include "interface/_orientacao_do_edital.html" %}{% endfor %}
     {% comment %} Todos os Editais em situação final: o próximo passo de quem pode encerrar é o
        Processo (auditoria de 17/12/2026, C14). A tela do ato diz, antes de confirmar, o que ainda
        corre nos Editais (130); aqui só se diz que o ato cabe.
@@ -77,6 +71,10 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
        revisar a U1. É a única exceção à regra de que os atos do Processo moram na Administração
        (FR-5306 da `147`): com todos os Editais finais, encerrar deixa de ser excepcional e passa a
        ser o próximo passo. {% endcomment %}
+    {% if constituir_comissao %}
+    <p class="proximo-passo"><strong>Este Processo ainda não tem quem presida a comissão.</strong>
+      <a class="botao" href="{% url 'interface:comissao' processo.id %}">Constituir a comissão</a></p>
+    {% endif %}
     {% if p.encerravel %}
     <p class="proximo-passo"><strong>Todos os Editais deste Processo estão encerrados ou cancelados: o Processo pode ser encerrado.</strong>
       <a class="botao" href="{% url 'interface:processo-ato' processo.id 'encerrar' %}">Encerrar o Processo</a></p>
@@ -86,26 +84,25 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
       {% for objeto in p.faixa.mostrados %}{% include "interface/_item_de_trabalho.html" with prefixo="processo-mostrado" %}{% endfor %}
     </ul>
     {% if p.faixa.demais %}<details class="demais-acoes"><summary>Mostrar as outras {{ p.faixa.demais|length }}</summary><ul class="itens-de-trabalho">{% for objeto in p.faixa.demais %}{% include "interface/_item_de_trabalho.html" with prefixo="processo-demais" %}{% endfor %}</ul></details>{% endif %}
-    {% elif not elaboravel and not aguardando_elaboracao and not p.encerravel %}
-    {% comment %} Sem nada da pessoa, a frase diz onde o trabalho está (FR-5305), e não "nenhum ato":
-       no Processo ativo, o certame anda em cada Edital. {% endcomment %}
-    <p class="nada-no-processo"><strong>Nenhuma ação sua no nível do Processo.</strong>
-      {% if processo.status == 'ATIVO' %}O trabalho do certame está em cada Edital: abra o Edital na lista abaixo para ver o que ele pede.{% elif processo.status == 'EM_ELABORACAO' %}O próximo passo é compor e publicar o Edital.{% else %}O Processo está em situação final; a consulta continua disponível.{% endif %}</p>
+    {% elif not elaboravel and not aguardando_elaboracao and not orientacoes and not p.encerravel and not constituir_comissao %}
+    {% comment %} Sem nada da pessoa, a frase diz onde o trabalho está (FR-5305), e não "nenhum ato". {% endcomment %}
+    <p class="nada-no-processo">{% if p.final %}O Processo terminou. A consulta continua disponível.{% else %}Nenhum ato seu no Processo: o trabalho está em cada Edital, na lista abaixo.{% endif %}</p>
     {% endif %}
-    {% comment %} A cobertura da faixa, a mesma da Lista (129, FR-4324): sem ela, a lista se passa por
-       fila completa, e quem tem um resultado a divulgar conclui que não há nada. A frase termina em
-       "reunido em" porque o link é do modelo (`trabalho.FORA_DA_FAIXA`): sem ele, como foi até a
-       auditoria de 17/12/2026, o parágrafo parava no meio e não dizia onde. {% endcomment %}
-    <p class="cobertura-no-processo">{{ p.faixa.fora_da_faixa }} <a href="{% url 'interface:minhas-etapas' %}">Minhas atividades</a>.</p>
+    {% if p.houve_publicacao and not p.final %}
+    {% comment %} A ausência dita, e não um cartão vazio: sumir não distinguiria "nada a sinalizar" de "a
+       página falhou" (FR-559 da 038, FR-730 da 045). Quem não alcança espécie alguma não a lê (FR-5318). {% endcomment %}
+    {% if atencao_visivel and not sinais %}<p class="sem-condicao">{{ ausencia }}</p>{% endif %}
+    {% comment %} Que esta lista não é tudo (129, FR-4324), numa linha: as famílias por extenso ficam na Lista
+       de Processos, e aqui só interessam depois de publicado o Edital (FR-16503). {% endcomment %}
+    <p class="cobertura-no-processo">{% if p.faixa or elaboravel or aguardando_elaboracao or orientacoes or p.encerravel or constituir_comissao %}Os demais atos ficam em cada Edital, e o que é da sua comissão, em{% else %}O que é da sua comissão está em{% endif %} <a href="{% url 'interface:minhas-etapas' %}">Minhas atividades</a>.</p>
+    {% endif %}
   </section>
 
   {% comment %} Os sinais da Supervisão, lidos da mesma função (038, FR-557), agrupados por Edital
-     (FR-5317). Quem não alcança espécie alguma não recebe a região: dizer-lhe "nenhuma condição"
-     afirmaria uma ausência (FR-5318, a regra da 038). {% endcomment %}
-  {% if atencao_visivel %}
-  <section class="cartao processo-atencao" aria-labelledby="atencao-titulo">
+     (FR-5317). {% endcomment %}
+  {% if sinais %}
+  <section class="cartao" aria-labelledby="atencao-titulo">
     <h2 id="atencao-titulo">Precisa de atenção{% if p.total_de_sinais %} <span class="fraco-no-titulo">({{ p.total_de_sinais }} em {{ p.com_sinal|length }} {{ p.com_sinal|length|plural:"Edital,Editais" }})</span>{% endif %}</h2>
-    {% if sinais %}
     <ul class="atencao-por-edital">
       {% for linha in p.com_sinal %}
       <li>
@@ -116,28 +113,28 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
       </li>
       {% endfor %}
     </ul>
-    {% else %}<p class="nenhuma">{{ ausencia }}</p>{% endif %}
   </section>
   {% endif %}
+</div>
 
   {% comment %} Os marcos de todos os Editais numa lista só, por data, cada um com o Edital que o
-     sustenta — não existe marco do Processo (a decisão da 022) (FR-5319). Seção própria da coluna
-     do trabalho, para que no estreito a Atenção venha antes dela (UX-440). {% endcomment %}
-  <section class="cartao processo-marcos" aria-labelledby="marcos-titulo">
+     sustenta — não existe marco do Processo (a decisão da 022) (FR-5319). Sem marco, a seção não vem. {% endcomment %}
+  {% if p.marcos %}
+  <section class="cartao" aria-labelledby="marcos-titulo">
     <h2 id="marcos-titulo">Próximos marcos</h2>
-    {% if p.marcos %}
     <ol class="marcos-do-processo">
       {% for marco in p.marcos %}{% include "interface/_marco_do_processo.html" %}{% endfor %}
     </ol>
     {% if p.marcos_demais %}<details class="demais-acoes"><summary>Ver os outros {{ p.marcos_demais|length }}</summary><ol class="marcos-do-processo">{% for marco in p.marcos_demais %}{% include "interface/_marco_do_processo.html" %}{% endfor %}</ol></details>{% endif %}
-    {% else %}<p class="nenhuma">Nenhum marco por vir nos cronogramas publicados.</p>{% endif %}
   </section>
+  {% endif %}
 </div>
+{% endif %}
 
 {# ============ Os Editais ============ #}
 <section aria-labelledby="editais-titulo" class="cartao">
   <div class="titulo-com-acao">
-    <h2 id="editais-titulo">Editais <span class="fraco-no-titulo">({{ editais|length }}{% if p.situacoes %}: {{ p.situacoes }}{% endif %})</span></h2>
+    <h2 id="editais-titulo">Editais {% if editais|length > 1 %}<span class="fraco-no-titulo">({{ editais|length }}: {{ p.situacoes }})</span>{% endif %}</h2>
     {% if pode_criar_edital %}<a class="botao secundario" href="{% url 'interface:edital-criar' processo.id %}">Novo Edital</a>{% endif %}
   </div>
   {% comment %} Uma linha por Edital, em grupos por situação (FR-5310). Lista, e não tabela (FR-5315):
@@ -170,19 +167,18 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
 {% endif %}
 
 {# ============ Administração do Processo ============ #}
-{% comment %} Os atos do Processo, por último e recolhidos os irreversíveis (FR-5306) — a regra que a
-   página do Edital já segue (FR-4741 da 136). Impedidos, desabilitados e com os Editais pendentes
-   nomeados antes deles (FR-5307): pareciam disponíveis, e o impedimento vinha depois, fechado. {% endcomment %}
+{% comment %} Os atos do Processo, por último e num grupo recolhido só (FR-16504): são excepcionais, e
+   publicar o primeiro Edital já ativa o Processo. Impedidos, desabilitados e com os Editais pendentes
+   nomeados antes deles (FR-5307). {% endcomment %}
 {% if p.tem_administracao %}
 <section class="cc-administracao" aria-labelledby="administracao-titulo">
-  <h2 id="administracao-titulo">Administração do Processo</h2>
-  {% for ato in p.comuns %}
-  <p class="ativar-o-processo"><a class="botao secundario" href="{% url 'interface:processo-ato' processo.id ato.chave %}">{{ ato.rotulo }}</a>
-    {% if ato.chave == 'ativar' %}<span class="ajuda">Publicar o primeiro Edital deste Processo já o ativa. Este ato existe para quando a abertura formal precisa vir antes.</span>{% endif %}</p>
-  {% endfor %}
-  {% if p.terminais %}
   <details class="cc-terminais">
-    <summary>Encerrar ou cancelar o Processo{% if p.algum_impedido %} <span class="fraco-no-titulo">— impedidos enquanto houver Edital em andamento</span>{% endif %}</summary>
+    <summary><h2 id="administracao-titulo">Administração do Processo</h2> <span class="fraco-no-titulo">{% if p.comuns %}ativar{% if p.terminais %}, {% endif %}{% endif %}{% if p.terminais %}encerrar ou cancelar{% endif %}</span></summary>
+    {% for ato in p.comuns %}
+    <p class="ativar-o-processo"><a class="botao secundario" href="{% url 'interface:processo-ato' processo.id ato.chave %}">{{ ato.rotulo }}</a>
+      {% if ato.chave == 'ativar' %}<span class="ajuda">Publicar o primeiro Edital deste Processo já o ativa. Este ato existe para quando a abertura formal precisa vir antes.</span>{% endif %}</p>
+    {% endfor %}
+    {% if p.terminais %}
     {% if p.algum_impedido %}
     <p>{{ pendentes|length }} {{ pendentes|length|plural:"Edital precisa ser encerrado ou cancelado,Editais precisam ser encerrados ou cancelados" }} antes:
       {% for edital in pendentes %}<a href="{% url 'interface:detalhe' edital.id %}">{{ edital.number }}/{{ edital.year }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
@@ -203,8 +199,8 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
       {% endfor %}
     </ul>
     <p class="ajuda">Encerrar ou cancelar o Processo não encerra nem cancela os Editais: cada um exige ato próprio.</p>
+    {% endif %}
   </details>
-  {% endif %}
 </section>
 {% endif %}
 {% endwith %}

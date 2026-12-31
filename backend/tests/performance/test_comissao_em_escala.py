@@ -55,26 +55,13 @@ def test_a_comissao_e_lida_em_numero_constante_de_consultas(
     """Se voltar a custar por membro, este teste é o que avisa."""
     identificar(client, "carlos", ["gestor"])
 
-    with django_assert_max_num_queries(15):
+    # Vinte e uma desde a `250`, que juntou nesta página as duas telas que custavam 15 e 22: as
+    # contas, a organização, o trabalho de cada um e o que falta, uma vez cada.
+    with django_assert_max_num_queries(21):
         resposta = client.get(reverse("interface:comissao", args=[processo_a.id]))
 
     assert resposta.status_code == 200
     assert resposta.content.decode().count("Servidor Sobrenome") >= TAMANHO
-
-
-def test_a_alocacao_e_lida_em_numero_constante_de_consultas(
-    client, seletor_ligado, django_assert_max_num_queries, processo_a, comissao_grande
-):
-    identificar(client, "carlos", ["gestor"])
-
-    # Vinte e uma desde a `109`: a sigla da unidade na moldura da gestão, uma por página, que não
-    # cresce com a comissão. Vinte e duas desde a `115`: a pergunta se algum Edital do Processo pede
-    # documento na convocação, que decide se a seção da conferência existe — uma, e não uma por
-    # Edital.
-    with django_assert_max_num_queries(22):
-        resposta = client.get(reverse("interface:alocacoes", args=[processo_a.id]))
-
-    assert resposta.status_code == 200
 
 
 def test_minhas_etapas_nao_custa_pelo_tamanho_da_comissao(

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo — recuperação de acesso</title>
+<style>
+  :root { --tinta:#1c2b24; --suave:#54635b; --linha:#cfd8d2; --verde:#1f6b43; --fundo:#f3f6f4; --ambar:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--tinta); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:24px 20px 64px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; } h2 { font-size:1.2rem; margin:44px 0 4px; } h3 { font-size:1.08rem; margin:0 0 12px; } h4 { font-size:.98rem; margin:18px 0 6px; }
+  .nota { color:var(--suave); margin:0 0 14px; }
+  .par { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; align-items:start; }
+  .largo { grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr)); }
+  .tela { background:#fff; border:1px solid var(--linha); border-radius:8px; padding:20px; }
+  .onde { font-size:.82rem; color:var(--suave); margin:0 0 10px; }
+  .novo { border-left:4px solid var(--verde); background:#eef6f1; padding:10px 14px; margin:14px 0 0; }
+  .alerta { border-left:4px solid var(--ambar); background:#fdf6e6; padding:10px 14px; margin:0 0 14px; }
+  .novo p, .tela p { margin:0 0 10px; } .novo p:last-child, .alerta p:last-child { margin:0; }
+  label, legend { font-weight:600; display:block; margin:12px 0 4px; padding:0; } fieldset { border:0; margin:0; padding:0; }
+  fieldset label { font-weight:400; margin:4px 0; }
+  input[type=text], input[type=email], textarea { width:100%; font:inherit; padding:8px 10px; border:1px solid #87968d; border-radius:5px; }
+  .botao { display:inline-block; background:var(--verde); color:#fff; border-radius:5px; padding:9px 16px; font-weight:600; margin:10px 4px 0 0; }
+  .leve { background:#fff; color:var(--verde); border:1px solid var(--verde); }
+  dl { display:grid; grid-template-columns:minmax(110px,34%) 1fr; gap:5px 14px; margin:0; } dt { color:var(--suave); } dd { margin:0; overflow-wrap:anywhere; }
+  ul { margin:0 0 10px; padding-left:20px; } a { color:var(--verde); }
+  @media (max-width:480px) { dl { grid-template-columns:1fr; gap:0; } dd { margin-bottom:8px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Recuperação de acesso: as telas que mudam</h1>
+<p class="nota">Desenho da spec 237, no escopo reduzido, sem código do GPS. Pessoas, telefones e endereços são fictícios. A barra verde marca o que é novo.</p>
+
+<h2>1. Não perder o acesso, e saber o que fazer</h2>
+<p class="nota">Portal. Texto e link; a tela de cadastrar e-mail já existe.</p>
+<div class="par">
+  <section class="tela">
+    <p class="onde">Comprovante e Minhas inscrições, com um e-mail só</p>
+    <h3>Comprovante de inscrição</h3>
+    <p>Pós-graduação em Informática na Educação</p>
+    <div class="novo"><p><strong>Você entra por um e-mail só.</strong> O do trabalho ou da escola pode deixar de existir quando você sai de lá. <a href="#">Cadastrar um segundo e-mail</a></p>
+    <p>É opcional, e serve para entrar. Os avisos vão ao principal.</p></div>
+  </section>
+  <section class="tela">
+    <p class="onde">Tela do código</p>
+    <h3>Informe o código de acesso</h3>
+    <label for="c">Código de seis dígitos</label><input id="c" type="text">
+    <div class="novo"><p><strong>Não abre mais este e-mail?</strong></p>
+    <ul><li>Entre por outro e-mail da sua conta.</li><li>Se o portal estiver aberto em outro aparelho, cadastre outro e-mail por lá, em “Acesso à conta”.</li><li>Se já enviou inscrição e nada disso serve, fale com <a href="#">contato@exemplo.test</a>.</li></ul></div>
+  </section>
+  <section class="tela">
+    <p class="onde">Minhas inscrições, vazia</p>
+    <h3>Minhas inscrições</h3>
+    <p>Você ainda não possui inscrições.</p>
+    <div class="novo"><p><strong>Já se inscreveu com outro e-mail?</strong> Entre com ele. Se o perdeu, fale com <a href="#">contato@exemplo.test</a>.</p></div>
+  </section>
+</div>
+
+<h2>2. Pedir</h2>
+<p class="nota">Gestão. Lúcia, do Apoio ao atendimento, conferiu a prova. É a única página nova.</p>
+<div class="par largo">
+  <section class="tela">
+    <p class="onde">Apoio ao atendimento · Ana Exemplo</p>
+    <h3>Consegue entrar no portal?</h3>
+    <p>Há impedimento provável.</p>
+    <p><strong>ana@empresa.test</strong> principal. O servidor recusou a última mensagem, em 28/12.</p>
+    <div class="novo"><p><a href="#">Perdeu todos os e-mails? Recuperar o acesso</a></p></div>
+  </section>
+  <section class="tela">
+    <p class="onde">Recuperar o acesso · Lúcia</p>
+    <div class="novo" style="margin:0">
+    <h3>Recuperar o acesso de Ana Exemplo</h3>
+    <p>CPF ***.456.789-**. Outra pessoa, Gestora ou Gestor, precisa aprovar. O pedido não suspende prazo nem reserva vaga.</p>
+    <label for="e">E-mail novo</label><input id="e" type="email" value="ana.nova@exemplo.test">
+    <fieldset><legend>Prova conferida</legend>
+      <label><input type="radio" name="p"> Documento oficial original com foto, mostrado pessoalmente</label>
+      <label><input type="radio" name="p" checked> Requerimento com assinatura eletrônica verificada</label></fieldset>
+    <label for="q">Quando a pessoa pediu</label><input id="q" type="text" value="28/12/2026 09h00">
+    <label for="m">Motivo</label><textarea id="m" rows="2">Saiu do emprego e perdeu a caixa. Assinatura conferida por mim no validador.</textarea>
+    <p class="onde" style="margin-top:8px">Não escreva e-mail, CPF nem telefone no motivo. O documento e o requerimento não entram no GPS.</p>
+    <span class="botao">Registrar o pedido</span></div>
+  </section>
+</div>
+
+<h2>3. Aprovar</h2>
+<p class="nota">A mesma página, aberta por Paulo, Gestor. Quem pediu não vê o botão de aprovar.</p>
+<div class="par largo">
+  <section class="tela">
+    <p class="onde">Recuperar o acesso · Paulo</p>
+    <div class="novo" style="margin:0">
+    <h3>Aprovar o e-mail novo de Ana Exemplo?</h3>
+    <dl><dt>E-mail novo</dt><dd>ana.nova@exemplo.test</dd><dt>Prova</dt><dd>Requerimento com assinatura eletrônica</dd><dt>Motivo</dt><dd>Saiu do emprego e perdeu a caixa. Assinatura conferida por mim no validador.</dd><dt>Pedido por</dt><dd>Lúcia, 28/12 às 10h12</dd><dt>Prazo correndo</dt><dd>Convocação, até 30/12 às 17h</dd></dl>
+    <h4>O que o GPS registrou</h4>
+    <ul><li>ana@empresa.test: último código usado em 12/11/2026; o servidor recusou a última mensagem, em 28/12.</li><li><a href="#">Ver a linha do tempo, com as mudanças de e-mail</a></li></ul>
+    <p class="onde">São fatos, e não conclusão.</p>
+    <p><strong>Ao entrar pelo e-mail novo, todos os e-mails de hoje saem da conta.</strong></p>
+    <span class="botao">Aprovar</span><span class="botao leve">Encerrar o pedido</span></div>
+  </section>
+  <section class="tela">
+    <p class="onde">Recuperar o acesso · depois de tudo</p>
+    <div class="novo" style="margin:0"><h3>Recuperação concluída</h3>
+    <dl><dt>A pessoa pediu</dt><dd>28/12/2026 às 09h00</dd><dt>Registrado</dt><dd>28/12/2026 às 10h12, por Lúcia</dd><dt>Aprovado</dt><dd>28/12/2026 às 14h30, por Paulo</dd><dt>Ana entrou</dt><dd>28/12/2026 às 15h02</dd></dl>
+    <p style="margin-top:12px">Nenhum prazo mudou.</p></div>
+  </section>
+</div>
+
+<h2>4. Ana entra</h2>
+<p class="nota">Portal. As duas telas já existem; muda a frase da primeira.</p>
+<div class="par">
+  <section class="tela">
+    <p class="onde">Depois do código, com o e-mail novo</p>
+    <h3>Confirme que é você</h3>
+    <div class="novo" style="margin:0 0 12px"><p>A instituição aprovou este e-mail para uma conta que já existe. Para entrar nela, confirme o CPF da inscrição.</p></div>
+    <label for="cpf">Seu CPF</label><input id="cpf" type="text">
+    <span class="botao">Confirmar agora</span>
+  </section>
+  <section class="tela">
+    <p class="onde">Minhas inscrições, em seguida</p>
+    <h3>Minhas inscrições</h3>
+    <p>Pós-graduação em Informática na Educação<br>✓ Inscrição enviada</p>
+    <p><strong>Você foi convocada.</strong> Envie os documentos até 30/12 às 17h.</p>
+    <span class="botao">Ver a convocação</span>
+  </section>
+  <section class="tela">
+    <p class="onde">No outro aparelho, com a conta aberta antes</p>
+    <h3>Informe seu e-mail</h3>
+    <p>A sessão antiga não vale mais. Depois do código, a pessoa volta à página que queria.</p>
+  </section>
+</div>
+
+<h2>5. A titular fica sabendo</h2>
+<p class="nota">Dois e-mails, sem link que altere algo.</p>
+<div class="par largo">
+  <section class="tela">
+    <p class="onde">A todos os e-mails da conta, quando o pedido é registrado</p>
+    <div class="novo" style="margin:0"><p><strong>Pediram para trocar o e-mail da sua conta</strong></p>
+    <p>Alguém que se identificou como você pediu que a sua conta de candidato passe a abrir por an•••@exemplo.test. Nada mudou ainda.</p>
+    <p>Se foi você, não é preciso fazer nada. <strong>Se não foi, fale agora com contato@exemplo.test.</strong></p></div>
+  </section>
+  <section class="tela">
+    <p class="onde">Aos e-mails que saíram, quando a pessoa entra. É o último que recebem</p>
+    <div class="novo" style="margin:0"><p><strong>O e-mail da sua conta mudou</strong></p>
+    <p>A sua conta de candidato passou a abrir por an•••@exemplo.test. Este endereço não a abre mais e não receberá outros avisos dela.</p>
+    <p>Se não foi você, fale agora com contato@exemplo.test. Para desfazer, será preciso provar quem você é.</p></div>
+  </section>
+</div>
+
+<h2>6. Quando não dá certo</h2>
+<p class="nota">As recusas aparecem na própria página, com o que foi digitado preservado.</p>
+<div class="par">
+  <section class="tela"><p class="onde">Conta sem inscrição enviada</p><div class="alerta" style="margin:0"><p>Não há inscrição enviada a recuperar. A pessoa pode entrar com outro e-mail e começar de novo.</p></div></section>
+  <section class="tela"><p class="onde">E-mail novo que já abre outra conta</p><div class="alerta" style="margin:0"><p>Este e-mail não pode ser usado. Peça outro à pessoa.</p></div></section>
+  <section class="tela"><p class="onde">Encerrado enquanto a pessoa entrava</p><div class="alerta" style="margin:0"><p>Não foi possível confirmar. Fale com contato@exemplo.test.</p></div></section>
+</div>
+</main>
+</body>
+</html>

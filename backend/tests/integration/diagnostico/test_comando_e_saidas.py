@@ -187,9 +187,10 @@ def test_dentro_do_grupo_a_falha_vem_antes_e_so_ela_traz_o_que_fazer():
         )
     )
     grupo = texto.split("ROTINAS AGENDADAS\n")[1].split("\nSORTEIO")[0]
-    ordem = [grupo.index(nome) for nome in ("Despacho dos avisos", "Limpeza", "Base de CEP")]
+    nomes_na_ordem = ("Despacho dos avisos", "Limpeza", "Verificação contínua")
+    ordem = [grupo.index(nome) for nome in nomes_na_ordem]
     assert ordem == sorted(ordem)
-    assert grupo.index("Base de CEP") < grupo.index("Envio dos eventos de conversão")
+    assert grupo.index("Verificação contínua") < grupo.index("Envio dos eventos de conversão")
     # A falha e a atenção trazem os dois textos; o operacional e o que não se aplica, não.
     assert grupo.count("O que depende disso:") == 2
     assert grupo.count("O que fazer:") == 2

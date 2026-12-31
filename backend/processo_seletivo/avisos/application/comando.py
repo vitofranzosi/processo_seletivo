@@ -88,7 +88,7 @@ def base_do_aviso(actor, processo, *, origem):
         *nomes.AUTOMATICAS,
     ):
         return pode_gerir_comissao(actor, processo)
-    if actor.can(nomes.PERMISSAO):
+    if actor.no(processo.pk).can(nomes.PERMISSAO):
         return Base(nomes.PERMISSAO)
     return pode_gerir_comissao(actor, processo)
 

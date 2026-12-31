@@ -1211,3 +1211,63 @@ Descrita sobre a `main` em `9ba29460`, que já traz o PR #757. O PR não tem mig
 - **A nota das Novidades** nasce com o "Saiba mais".
 - **Pendente:** ler a carta no Gmail, no Outlook e num celular de verdade. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código da `main`.
+
+# Atualização de 28/12/2026 da Visão do Sistema: a central de captação (232, 233 e 234)
+
+Descrita sobre a `main` com os PRs #763, #764 e #765. São três migrations (`captacao/0001`, `captacao/0002` e `identidade/0009`), um papel e duas permissões novas. A central nasce desligada em produção.
+
+- **Seção nova, `#central-de-captacao`**, em *Acompanhar e operar em escala*, depois da Visão Geral: as três telas, quem vê o quê, o convite por e-mail (`#convite-para-acompanhar`), o link da TV (`#link-da-tv`), o que ela não mostra e o que falta antes de ligar.
+- **Corrigidos** os trechos que ficaram falsos: são onze papéis, e não dez, e a lacuna da Diretoria tem agora uma parte coberta pelo papel Captação.
+- **Também mudaram** o menu da gestão, o cartão "Precisa fazer outra coisa?", os dois catálogos de e-mails, os dados pessoais, a trilha da unidade, as rotas, o catálogo de capacidades, o glossário e as pendências do encarregado de dados.
+- **Três notas das Novidades**, com `requer_configuracao`: só aparecem onde a central está ligada. Com elas, os três PRs saíram do registro dos que não levam nota.
+- **Pendente:** a resposta do encarregado de dados sobre os municípios, a origem dos dois sons, o teste das regras do nginx, uma televisão de verdade e caixas de e-mail reais. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código e nas capturas das specs. As telas não foram abertas nesta atualização.
+
+# Atualização de 28/12/2026 da Visão do Sistema: a reavaliação que sai pior (018)
+
+Descrita sobre a `main` em `4c2ac6ef`, que já traz o PR #756. O PR não tem migration.
+
+- **Parágrafo novo, `#reavaliacao-que-sai-pior`**, junto da regra de que o recurso não piora a situação de quem recorreu: a consolidação encerra a reavaliação com o resultado mantido, e o caso que continua pendente.
+- **Corrigidos** os trechos que ficaram falsos: a lacuna "Reavaliação que piora vira beco" saiu, e a tabela das decisões diz o que o candidato lê depois.
+- **Duas notas das Novidades**, do #752 (a vaga de cota sem ninguém) e do #756.
+- Rótulos e frases foram conferidos no código. As telas não foram abertas nesta atualização.
+
+# Atualização de 29/12/2026 da Visão do Sistema: o Apoio ao atendimento e a recuperação de acesso (235 a 237)
+
+Descrita sobre a `main` em `f10d48f3`, que traz os PRs #768 e #769, e com o texto da caixa cheia, que entra junto com esta atualização.
+
+- **Seção nova, `#apoio-ao-atendimento`**, em *Acompanhar e operar em escala*, depois da central de captação: o que se procura e o que se vê, o que o GPS passou a registrar, quem vê e a recuperação de acesso (`#recuperacao-de-acesso`).
+- **Corrigidos** os trechos que ficaram falsos: são doze papéis, e não onze; o aviso de mudança de acesso sai também quando o endereço entra pela confirmação do CPF; e a trilha da unidade mostra o nome de quem foi consultado no Apoio.
+- **Também mudaram** o menu da gestão, os dois catálogos de e-mails, os dados pessoais, as rotas, o catálogo de capacidades, as perguntas frequentes e o glossário.
+- **Duas notas das Novidades**, uma do #768 e outra do #769, só para quem tem a capacidade.
+- **Pendente:** a validação institucional das provas, dos representantes, da guarda do requerimento, da regra do prazo e dos prazos do registro; e a medida, com duas pessoas da equipe, do tempo de pedir e aprovar. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código. As telas não foram abertas nesta atualização.
+
+# Atualização de 29/12/2026 da Visão do Sistema: o rastro de todo e-mail (239)
+
+Descrita sobre o PR #772. A única migration dá nome a três tipos de mensagem.
+
+- **Trecho novo, `#rastro-de-todo-email`**, na seção do Apoio ao atendimento: o que se registra, a falta de conexão e onde está a matriz completa.
+- **Também mudaram**, na mesma seção, o que se lê ao abrir uma mensagem e a página de alguém da equipe.
+- **Uma nota das Novidades**, só para quem tem o Apoio.
+- Rótulos conferidos no código e nas telas, com dados fictícios.
+
+# Atualização de 29/12/2026 da Visão do Sistema: o contato do Edital (238)
+
+Descrita na própria branch do PR #770, a pedido do usuário, e não depois do merge. O PR traz duas migrations (`processos/0009` e `processos/0010`, a do horário de atendimento) e retira a configuração `PORTAL_ATENDIMENTO`.
+
+- **Seção nova, `#contato-do-edital`**, em *Processo, Edital e publicação*, antes da Autoridade Signatária e da Unidade: os campos, onde o contato aparece, como muda, o que acontece com o Edital já publicado e a quem vai a resposta a um e-mail.
+- **Corrigidos** os trechos que ficaram falsos: o canal de atendimento da unidade era opcional e recaía no `PORTAL_ATENDIMENTO`; as versões de cinco modelos do GPS; as linhas do resumo do documento; e o número de verificações do diagnóstico, que são vinte e oito.
+- **Também mudaram** a etapa Identificação, as seções de conteúdo, o alcance da Retificação, a página pública, o catálogo de e-mails (`#a-quem-se-responde`), o catálogo de capacidades e o glossário.
+- **Uma nota das Novidades**, com o "Saiba mais".
+- **Concluído em 29/12/2026, pelo usuário:** a resposta a um e-mail real da homologação saiu endereçada ao contato (SC-7407), e o texto dos cinco modelos foi aprovado. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código, e a criação do Processo e a página do Edital publicado, no navegador.
+
+# Atualização de 29/12/2026 da Visão do Sistema: o requerimento assinado (240) e o prazo do e-mail sem conta (235)
+
+Descrita sobre a `main` com os PRs #774 e #776. Uma migration, `identidade/0011`.
+
+- **Mudou a recuperação de acesso** (`#recuperacao-de-acesso`): o requerimento se anexa ao pedido, quem aprova o abre, e ele fica no pedido terminado. Também a linha dos dados pessoais, a tabela das páginas e a lista do que a instituição precisa validar, de que saiu "onde" se guarda.
+- **O registro de um e-mail que nunca entrou dura 60 dias**, e não 30, por decisão do usuário. O de um ano não mudou.
+- **Uma nota das Novidades**, só para quem pede ou aprova a recuperação. O #774 não leva nota.
+- Rótulos conferidos no código e nas telas, com dados fictícios.

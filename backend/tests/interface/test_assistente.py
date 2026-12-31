@@ -167,17 +167,18 @@ def test_a_recusa_da_conferencia_aparece_no_lugar_da_resposta(
 #: A exceção da `074` ao `FR-1462`, rota a rota: o painel na página da seleção, só no
 #: desenvolvimento local. Uma rota nova no mesmo módulo reprova até entrar aqui.
 ROTAS_DA_PAGINA_LOCAL = {
-    f"selecoes/<uuid:edital_id>/assistente/{envio}" for envio in ("perguntar", "sugestao", "nova")
+    f"selecoes/<uuid:edital_id>/assistente/{envio}"
+    for envio in ("perguntar", "sugestao", "nova", "esclareceu")
 }
 
 
 def test_nenhuma_rota_publica_leva_ao_piloto(client, settings):
     """`FR-1462`: o piloto só existe na gestão.
 
-    A exceção é a da `074`: as três rotas do portal que servem o painel na página da seleção, atrás
-    de uma chave que produção recusa (`FR-1683`). Elas são nomeadas uma a uma, e o caso prova que,
-    com a chave desligada, as três respondem 404 — sem isso, uma rota pública do assistente
-    escaparia por morar no mesmo módulo.
+    A exceção é a da `074`: as rotas do portal que servem o painel na página da seleção, atrás de
+    uma chave que produção recusa (`FR-1683`), e a da `257`, que diz se a resposta esclareceu. Elas
+    são nomeadas uma a uma, e o caso prova que, com a chave desligada, todas respondem 404
+    — sem isso, uma rota pública do assistente escaparia por morar no mesmo módulo.
     """
     from django.urls import get_resolver
 

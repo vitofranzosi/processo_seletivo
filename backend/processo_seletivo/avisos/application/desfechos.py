@@ -7,6 +7,7 @@ A gravação corre na transação do desfecho (FR-6431), e quem envia é o despa
 from processo_seletivo.avisos.application.comando import envio_do_desfecho_habilitado
 from processo_seletivo.avisos.domain import desfecho as texto
 from processo_seletivo.avisos.domain import nomes
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.shared.api.problems import DomainError
 
 CORRIGIDA = "convocação corrigida depois do aviso"
@@ -36,7 +37,7 @@ def gravar(desfechos, *, edital, endereco_do_portal, actor, agora, idempotency_k
 
     por_inscricao = {d.convocacao.inscricao_id: d for d in desfechos}
     enderecos = enderecos_das_inscricoes(d.convocacao.inscricao for d in por_inscricao.values())
-    unidade = identificacao.da_unidade(edital.institution_scope)
+    unidade = atendimento_do_edital.do_edital(edital)
     pares = []
     for inscricao_id, desfecho in por_inscricao.items():
         if not enderecos[inscricao_id]:

@@ -77,7 +77,9 @@ def linha(
     aberta = desfecho is None and renuncia is None
     identidade = uuid4()
     return {
-        "convocacao": SimpleNamespace(id=identidade, inscricao_id=uuid4(), vencimento="v"),
+        "convocacao": SimpleNamespace(
+            id=identidade, inscricao_id=uuid4(), vencimento="v", especie=nomes.VAGA_INICIAL
+        ),
         "inscricao": {"nome": nome, "protocolo": f"INS-{str(identidade)[:8]}"},
         "estado": estado,
         "desfecho": desfecho,

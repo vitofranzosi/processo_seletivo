@@ -1,0 +1,15 @@
+"""Porta de entrada: código aceito, recusado, errado cinco vezes, espera, domínio trocado, conta sem inscrição."""
+from hom import *
+correio("normal"); regras(c550=["osvaldo.leite@exemplo.test"], c452=["dirce.campos@exemplo.test"])
+def t(r): print("  ", r.status, r.path, "|", r.texto()[:230])
+print("1 aceito, domínio errado"); a=Candidato("olavo.pires@gmial.com"); t(a.pedir())
+print("2 recusado 550"); a=Candidato("osvaldo.leite@exemplo.test"); t(a.pedir())
+print("3 adiado 452"); a=Candidato("dirce.campos@exemplo.test"); t(a.pedir())
+print("4 errou cinco vezes + pediu de novo"); v=Candidato("vera.maciel@exemplo.test"); v.pedir()
+for i in range(5): r=v.digitar("000000")
+t(r); t(v.digitar(codigo(v.email)))
+for i in range(3): r=v.pedir()
+t(r)
+print("5 conta sem inscrição"); i=Candidato("iara.fontes@exemplo.test"); t(i.entrar())
+print(sql("select ato,natureza,motivo,endereco,detalhe,referencia from apoio_tentativanaoconcluida order by ocorrida_em"))
+print(sql("select tipo,endereco,resultado,detalhe_tecnico,identificador from apoio_enviodemensagem order by iniciado_em"))

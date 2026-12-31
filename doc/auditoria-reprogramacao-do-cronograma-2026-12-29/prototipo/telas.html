@@ -1,0 +1,50 @@
+<div class="faixa-do-prototipo" role="note"><strong>Protótipo</strong> — nada é gravado. Cenário:
+  <label class="oculto" for="caso">Cenário</label>
+  <select id="caso"><option value="154">Nova edição: Edital 154/2025 importado para 2027</option><option value="028">O PDF traz ano errado: Edital 28/2026</option><option value="adiar">Rascunho pronto, publicação adiada</option></select>
+  <span class="passos-do-prototipo"><a href="#importar">1 · Conferir a importação</a> <a href="#reprogramar">2 · Reprogramar</a> <a href="#cronograma">3 · Cronograma</a></span></div>
+
+<section data-tela="importar">
+  <h1>Conferir a importação</h1><p class="sub" data-edital></p>
+  <div class="situacao-da-importacao s-pronto" role="status"><p><strong>Pronto para importar.</strong> O arquivo é válido e as decisões estão respondidas. Confira o resumo abaixo antes de importar.</p></div>
+  <dl class="ficha-do-arquivo"><div><dt>Arquivo</dt><dd data-arquivo></dd></div><div><dt>Edital de origem</dt><dd data-origem></dd></div><div><dt>Edital de destino</dt><dd data-edital></dd></div></dl>
+  <fieldset class="grupo-de-decisoes" id="escolha">
+    <legend>Datas do Cronograma</legend>
+    <p class="decisao-normativa" data-resumo-das-datas></p>
+    <p class="opcao"><input type="radio" name="datas" id="d-rep" value="rep" checked><label for="d-rep"><strong>É uma nova edição: reprogramar o Cronograma</strong><span class="ajuda">Você informa quando abrem as inscrições e confere todas as datas novas na tela seguinte.</span></label></p>
+    <p class="opcao"><input type="radio" name="datas" id="d-man" value="man"><label for="d-man"><strong>Manter as datas do documento</strong><span class="ajuda">Para um edital que ainda vai valer com estas datas. Dá para reprogramar depois, no Cronograma.</span></label></p>
+  </fieldset>
+  <div class="rodape-da-importacao"><p>Nada foi gravado ainda. Ao importar, o rascunho recebe o que está acima, e a importação fica registrada na trilha.</p>
+    <p class="acoes"><button type="button" class="botao" id="importar-agora">Importar e reprogramar as datas</button></p></div>
+</section>
+
+<section data-tela="reprogramar" hidden>
+  <h1>Reprogramar o Cronograma</h1><p class="sub" data-edital></p>
+  <section class="cartao" aria-labelledby="nova-data">
+    <h2 id="nova-data">Quando abrem as inscrições?</h2>
+    <p class="aviso" id="suspeita" role="alert" hidden></p>
+    <form id="calcular" class="formulario-da-ancora"><p class="campo"><label for="ancora">Nova data de abertura</label>
+      <input type="date" id="ancora" required aria-describedby="ajuda-ancora">
+      <span class="ajuda" id="ajuda-ancora"></span></p>
+      <p class="acoes"><button class="botao secundario" type="submit">Calcular as datas</button></p></form>
+  </section>
+  <div id="resultado" hidden>
+    <p class="situacao-da-importacao" id="sintese" role="status"></p>
+    <table class="datas-calculadas comparacao"><caption>Confira cada data. Você pode mudar qualquer uma aqui.</caption>
+      <thead><tr><th scope="col">Evento</th><th scope="col">Data atual</th><th scope="col">Nova data</th><th scope="col">Conferir</th></tr></thead><tbody></tbody></table>
+    <section class="cartao" aria-labelledby="fora"><h2 id="fora">O que não muda sozinho</h2>
+      <ul class="fora-do-alcance"><li><strong>Feriados e recessos.</strong> O GPS não tem calendário: confira as datas contra o da sua unidade.</li>
+      <li><strong>Datas escritas no texto.</strong> <span id="textos"></span></li>
+      <li><strong>Datas de leis e resoluções.</strong> São da norma citada, e continuam como estão.</li></ul></section>
+    <p class="navegacao-etapa"><a href="#cronograma" data-sem-mudar>Voltar sem mudar as datas</a><button type="button" class="botao" id="gravar">Gravar estas datas no rascunho</button></p>
+  </div>
+</section>
+
+<section data-tela="cronograma" hidden>
+  <h1 data-numero></h1><p class="sub"><span data-titulo></span> <span class="situacao s-EM_ELABORACAO">Em elaboração</span></p>
+  <h2>Cronograma</h2>
+  <div id="recado"></div>
+  <p class="acoes"><a class="botao secundario" href="#reprogramar">Reprogramar o Cronograma</a></p>
+  <section class="previa-do-cronograma"><h3>O Cronograma em uma olhada</h3><p class="contagem" id="contagem"></p>
+    <table><thead><tr><th scope="col">Evento</th><th scope="col">Início</th><th scope="col">Término</th></tr></thead><tbody id="olhada"></tbody></table></section>
+  <p class="ajuda">Abaixo desta tabela continuam os cartões de cada Evento, como hoje.</p>
+</section>

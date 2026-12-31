@@ -7,22 +7,58 @@
 A gestão de acessos, nos dois níveis (107, `FR-3106`, `FR-3107`, `FR-3120`).
 
 Quem atua, e o histórico, lidos dos vínculos e das revogações — e não da trilha: são eles a resposta
-de quem tinha qual papel quando. Revogar está ao lado de cada vínculo que o ator pode revogar, e o
-servidor recusa os demais de qualquer modo (`FR-3111`). Nada aqui grava: cada ato passa por uma
-confirmação, com motivo (`FR-3116`).
+de quem tinha qual papel quando. Na unidade, uma linha por pessoa, com um caminho só para mudar o que
+ela tem (254); no institucional, o papel é um, e se revoga aqui (`FR-3111`). Nada aqui grava: cada ato
+passa por uma confirmação, com motivo (`FR-3116`).
 {% endcomment %}
 <h1>{{ nivel.titulo }}</h1>
 <p class="sub">{% if nivel.institucional %}Os administradores de acessos de cada unidade. Os papéis
   operacionais são concedidos na própria unidade.{% else %}{{ nome_da_unidade }}{% endif %}</p>
+{% if not nivel.institucional %}{% include "interface/_acessos_alcance.html" with alcance="unidade" %}{% endif %}
 
 {% if feito == "concedido" %}<p class="sucesso" role="status">Acesso concedido. Vale na próxima ação da pessoa.</p>{% endif %}
+{% if feito == "alterado" %}<p class="sucesso" role="status">Papéis alterados. Vale na próxima ação da pessoa.</p>{% endif %}
 {% if feito == "revogado" %}<p class="sucesso" role="status">Acesso revogado. A pessoa o perde na próxima ação.</p>{% endif %}
 
-{% if pode_conceder %}<p class="acoes-de-acesso"><a class="botao" href="{% url nivel.rota_conceder %}">Conceder acesso</a>{% if nivel.institucional %} <a class="botao secundario" href="{% url 'interface:administracao-de-acessos-pessoas' %}">Suspender ou reativar pessoas</a>{% else %} <a class="botao secundario" href="{% url 'interface:acessos-formalizacao' %}">Editais da formalização</a>{% endif %}</p>{% endif %}
+{% if pode_conceder %}<p class="acoes-de-acesso"><a class="botao" href="{% url nivel.rota_conceder %}">{% if nivel.institucional %}Conceder acesso{% else %}Conceder ou alterar acesso{% endif %}</a>{% if nivel.institucional %} <a class="botao secundario" href="{% url 'interface:administracao-de-acessos-pessoas' %}">Suspender ou reativar pessoas</a>{% else %} <a class="botao secundario" href="{% url 'interface:acessos-formalizacao' %}">Editais da formalização</a>{% endif %}</p>{% endif %}
 
+{% if not nivel.institucional %}
+<section aria-labelledby="quem-tem-papel" class="quem-atua">
+  <h2 id="quem-tem-papel">Quem tem papel na unidade</h2>
+  {% if por_papel %}
+  <p class="ajuda">Por papel. <a href="{% url nivel.rota %}">Ver por pessoa</a></p>
+  <div class="tabela-rolavel">
+    <table>
+      <thead><tr><th scope="col">Papel</th><th scope="col">Quem tem</th></tr></thead>
+      <tbody>
+        {% for grupo in por_papel %}<tr><th scope="row">{{ grupo.papel }}</th>
+          <td>{% for linha in grupo.linhas %}<a href="{% url 'interface:acessos-pessoa' linha.vinculo.pessoa.username %}">{{ linha.pessoa }}</a>{% if linha.suspensa or linha.vinculo.pessoa.username in suspensas_aqui %} (suspensa){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}<span class="ajuda">Ninguém</span>{% endfor %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif pessoas %}
+  <p class="ajuda">Por pessoa. <a href="?ver=papel">Ver por papel</a></p>
+  <div class="tabela-rolavel">
+    <table>
+      <thead><tr><th scope="col">Pessoa</th><th scope="col">Papéis</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
+      <tbody>
+        {% for linha in pessoas %}
+        <tr>
+          <td><strong><a href="{% url 'interface:acessos-pessoa' linha.identificador %}">{{ linha.nome }}</a></strong>{% if linha.suspensa or linha.identificador in suspensas_aqui %} <span class="situacao s-CANCELADO">suspensa</span>{% endif %}{% if linha.email %}<span class="detalhe-da-pessoa">{{ linha.email }}</span>{% endif %}</td>
+          <td>{{ linha.papeis|join:", " }}</td>
+          <td>{% if linha.alteravel %}<a class="acao" href="{% url 'interface:acessos-pessoa-papeis' linha.identificador %}" aria-label="Alterar os papéis de {{ linha.nome }}">Alterar</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="ajuda">Ninguém com papel vigente.</p>{% endif %}
+</section>
+{% else %}
 {% for grupo in grupos %}
 <section aria-labelledby="quem-atua-{{ forloop.counter }}" class="quem-atua">
-  <h2 id="quem-atua-{{ forloop.counter }}">{% if nivel.institucional %}{% if grupo.unidade %}{{ grupo.unidade.nome }}{% endif %}{% else %}Quem atua na unidade{% endif %}</h2>
+  <h2 id="quem-atua-{{ forloop.counter }}">{% if grupo.unidade %}{{ grupo.unidade.nome }}{% endif %}</h2>
   {% if grupo.vinculos %}
   <div class="tabela-rolavel">
     <table>
@@ -36,7 +72,7 @@ confirmação, com motivo (`FR-3116`).
           <td>{{ linha.vinculo.concedido_em|date:"d/m/Y" }}</td>
           <td>{{ linha.quem_concedeu }}</td>
           <td>{% if linha.revogavel %}
-            <form method="post" action="{% url nivel.rota_revogar linha.vinculo.pk %}">
+            <form method="post" action="{% url 'interface:administracao-de-acessos-revogar' linha.vinculo.pk %}">
               {% csrf_token %}
               <input type="hidden" name="acao" value="conferir">
               <button type="submit" class="acao" aria-label="Revogar {{ linha.papel }} de {{ linha.pessoa }}">Revogar</button>
@@ -47,26 +83,48 @@ confirmação, com motivo (`FR-3116`).
     </table>
   </div>
   {% else %}
-  <p class="ajuda">{% if nivel.institucional %}Nenhum administrador de acessos vigente.{% else %}Ninguém com acesso vigente.{% endif %}</p>
+  <p class="ajuda">Nenhum administrador de acessos vigente.</p>
   {% endif %}
 </section>
 {% endfor %}
+{% endif %}
+
+{% if not nivel.institucional %}
+{% comment %} O acesso pela designação (249, FR-15214): não é papel concedido, e termina com a comissão. {% endcomment %}
+<section aria-labelledby="pela-comissao" class="quem-atua">
+  <h2 id="pela-comissao">Quem entra pela comissão</h2>
+  {% if pela_comissao %}
+  <p class="ajuda">Enquanto integra a comissão e o Processo não termina, a pessoa entra e vê só esse Processo.</p>
+  <div class="tabela-rolavel">
+    <table>
+      <thead><tr><th scope="col">Pessoa</th><th scope="col">Comissão</th></tr></thead>
+      <tbody>
+        {% for linha in pela_comissao %}
+        <tr>
+          <td><strong><a href="{% url 'interface:acessos-pessoa' linha.identificador %}">{{ linha.pessoa }}</a></strong>{% if linha.suspensa %} <span class="situacao s-CANCELADO">suspensa</span>{% endif %}<span class="detalhe-da-pessoa">{{ linha.email }}</span></td>
+          <td>{% for membro in linha.comissoes|slice:":3" %}{{ membro.processo.institutional_code }}, {{ membro.get_funcao_display|lower }}{% if not forloop.last %}; {% endif %}{% endfor %}{% if linha.comissoes|length > 3 %} e <a href="{% url 'interface:acessos-pessoa' linha.identificador %}#comissoes-titulo" aria-label="Ver as outras comissões de {{ linha.pessoa }}">mais {{ linha.comissoes|length|add:"-3" }}</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="ajuda">Ninguém integra comissão de Processo em andamento.</p>{% endif %}
+</section>
+
+{% if suspensas %}
+<section aria-labelledby="suspensas-aqui" class="quem-atua">
+  <h2 id="suspensas-aqui">Suspensas nesta unidade</h2>
+  <ul>{% for s in suspensas %}<li><a href="{% url 'interface:acessos-pessoa' s.identificador %}">{{ s.pessoa }}</a>, desde {{ s.desde|date:"d/m/Y" }}. Motivo: {{ s.motivo }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endif %}
 
 <section aria-labelledby="historico-titulo" class="historico-de-acessos">
   <h2 id="historico-titulo">Histórico</h2>
   {% if historico %}
-  <ol>
-    {% for evento in historico %}
-    <li>
-      <span class="quando">{{ evento.quando|date:"d/m/Y H:i" }}</span>
-      <span><strong>{{ evento.por }}</strong> {% if evento.tipo == "concessao" %}concedeu{% else %}revogou{% endif %}
-        {{ evento.papel }} a <strong>{{ evento.pessoa }}</strong>{% if nivel.institucional %} em {{ evento.unidade }}{% endif %}.</span>
-      <span class="motivo">Motivo: {{ evento.motivo }}</span>
-    </li>
-    {% endfor %}
-  </ol>
+  {% include "interface/_acessos_historico.html" with eventos=historico %}
   {% else %}
-  <p class="ajuda">Nenhuma concessão nem revogação ainda.</p>
+  <p class="ajuda">Nenhum registro ainda.</p>
   {% endif %}
 </section>
 {% endblock %}

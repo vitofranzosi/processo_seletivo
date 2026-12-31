@@ -20,7 +20,7 @@ from django.utils import timezone  # noqa: E402
 from tests.fixtures.captacao import (  # noqa: E402
     CHAVE,
     cancelar,
-    gravar_a_chave,
+    criar_tv,
     inscrever,
     oferta,
     publicar,
@@ -76,7 +76,7 @@ DEFEITOS = """() => {
 
 
 @pytest.fixture
-def televisao(navegador, live_server, settings, tmp_path):
+def televisao(navegador, live_server):
     contexto = navegador.new_context(viewport={"width": 1920, "height": 1080})
     pagina = contexto.new_page()
     pagina.set_default_timeout(10_000)
@@ -86,7 +86,7 @@ def televisao(navegador, live_server, settings, tmp_path):
         lambda m: pagina.recusas.append(m.text) if m.type in ("error", "warning") else None,
     )
     pagina.on("pageerror", lambda erro: pagina.recusas.append(str(erro)))
-    gravar_a_chave(settings, tmp_path)
+    pagina.tv = criar_tv()
     pagina.central = live_server.url + reverse("interface:central-de-captacao")
     yield pagina
     contexto.close()
@@ -238,7 +238,7 @@ def test_a_tela_muda_sozinha_comemora_uma_vez_e_corrige_em_silencio(
 
 
 def test_sem_resposta_os_numeros_ficam_e_o_rodizio_comeca_pelo_endereco(
-    televisao, api_client, manager_headers, settings
+    televisao, api_client, manager_headers
 ):
     """FR-13421, FR-13424, EC-6."""
     polo = oferta("Polo Iúna", 3)
@@ -259,17 +259,66 @@ def test_sem_resposta_os_numeros_ficam_e_o_rodizio_comeca_pelo_endereco(
     assert televisao.locator("#posicao").inner_text() == "2 de 2"
 
 
-def test_trocada_a_chave_a_televisao_para_e_vai_para_a_entrada(
-    televisao, api_client, manager_headers, settings, tmp_path
+def test_do_link_criado_na_tela_a_tv_ligada_e_retirada(
+    televisao, navegador, live_server, api_client, manager_headers, settings
 ):
-    """FR-13444, EC-10."""
+    """234: FR-13604, FR-13605, FR-13607, FR-13608, FR-13610, FR-13611, SC-7005, SC-7006."""
     settings.INTERFACE_SELETOR_IDENTIDADE = True
-    publicar(api_client, manager_headers, "28", [oferta("Polo Iúna", 3)])
+    for numero in ("28", "58"):
+        polo = oferta("Polo Iúna", 3)
+        inscrever(
+            publicar(api_client, manager_headers, numero, [polo], titulo=LONGO), polo["id"], 2
+        )
     _abrir(televisao)
+    mesa = navegador.new_context(viewport={"width": 1280, "height": 800})
+    mesa.grant_permissions(["clipboard-read", "clipboard-write"], origin=live_server.url)
+    gestao = mesa.new_page()
+    gestao.set_default_timeout(10_000)
+    recusas = []
+    gestao.on("console", lambda m: recusas.append(m.text) if m.type == "error" else None)
+    gestao.goto(televisao.central)
+    gestao.get_by_text("Acessar ambiente de demonstração").click()
+    gestao.locator(".identidade-da-demonstracao", has_text="Conduz os Processos").click()
+    gestao.get_by_role("link", name="Mostrar numa TV").click()
+    gestao.get_by_text("TV é um aparelho na parede da sala, e não uma pessoa").wait_for()
+    gestao.get_by_label("Nome da TV").fill("TV da direção")
+    gestao.get_by_label(re.compile("Edital 58/2026")).check()
+    capturar(gestao, "tvs")
+    gestao.get_by_role("button", name="Criar link").click()
+    gestao.get_by_role("button", name="Copiar").click()
+    gestao.get_by_text("Texto copiado").wait_for()
+    link = gestao.evaluate("navigator.clipboard.readText()")
+    capturar(gestao, "link-da-tv")
+    assert recusas == []
 
-    gravar_a_chave(settings, tmp_path, "outra-chave-da-televisao-0123456789abc")
+    parede = navegador.new_context(viewport={"width": 1920, "height": 1080})
+    nova = parede.new_page()
+    nova.set_default_timeout(10_000)
+    nova.goto(link)
+    nova.locator(".selecao").first.wait_for()
+    assert "chave" not in nova.url
+    assert nova.locator(".selecao").count() == 1
+    assert "Edital 58/2026" in nova.locator(".selecao").inner_text()
+    assert nova.locator("#rodizio").get_attribute("aria-pressed") == "true"
 
-    televisao.wait_for_url("**/gestao/identificar*", timeout=15_000)
+    gestao.goto(live_server.url + reverse("interface:central-de-captacao-tvs"))
+    assert link.partition("chave=")[2] not in gestao.content()
+    linha = gestao.locator("tr", has_text="TV da direção")
+    assert "Ainda não abriu" not in linha.inner_text()
+    linha.scroll_into_view_if_needed()
+    capturar(gestao, "tvs-com-link")
+    gestao.set_viewport_size({"width": 375, "height": 740})
+    assert gestao.evaluate("document.documentElement.scrollWidth") <= 375
+    capturar(gestao, "tvs-no-celular")
+    linha.get_by_role("button", name="Retirar o link de TV da direção").click()
+    gestao.get_by_text('Link de "TV da direção" retirado').wait_for()
+
+    nova.wait_for_url("**/gestao/identificar*", timeout=15_000)
+    televisao.wait_for_timeout(500)
+    assert "identificar" not in televisao.url, "a outra TV continua"
+    assert televisao.locator("#estado.parado").count() == 0
+    mesa.close()
+    parede.close()
 
 
 def test_a_pessoa_entra_pela_gestao_e_volta_a_ela(

@@ -6,6 +6,7 @@
 <h1>{{ inscricao.nome|default:"Inscrição em preenchimento" }}</h1>
 <p class="sub">{% if inscricao.protocolo %}Protocolo {{ inscricao.protocolo }} ·
   enviada em {{ inscricao.submitted_at|date:"d/m/Y" }} às {{ inscricao.submitted_at|date:"H\hi" }}{% else %}Ainda não enviada{% endif %}</p>
+{% if conta_no_apoio %}<p><a href="{% url 'interface:apoio-pessoa' conta_no_apoio %}">Ver no Apoio ao atendimento</a></p>{% endif %}
 {% if cancelamento %}
 {% comment %} O ato da titular (190, FR-9224): quando e o motivo que ela escolheu. Não participa de nenhum ato. {% endcomment %}
 <p class="aviso" role="status"><strong>Cancelada pela titular</strong> em {{ cancelamento.cancelada_em|date:"d/m/Y" }} às {{ cancelamento.cancelada_em|date:"H\hi" }} · Motivo informado: {{ cancelamento.get_motivo_display }}. Esta inscrição não participa de nenhum ato da seleção.</p>
@@ -15,7 +16,7 @@
   <h2 id="dados-da-inscricao">Dados da inscrição</h2>
   <dl class="dados-da-inscricao">
     <dt>CPF</dt><dd>{{ cpf }}</dd>
-    <dt>E-mail</dt><dd>{{ inscricao.email }}</dd>
+    <dt>E-mail na inscrição</dt><dd>{{ inscricao.email }}</dd>
     {% comment %}
     A linha aparece sempre (206, FR-11023). Desde a `206` o envio exige telefone, e a ausência passou
     a dizer alguma coisa — a inscrição é de antes, ou ainda é rascunho. Linha que some não diz nada.
@@ -53,7 +54,7 @@
 
   So para a enviada: rascunho nao e ato, e o que ele mostraria e o cadastro de agora.
   {% endcomment %}
-  <p>Para conferir CPF e data de nascimento na Receita, em caso de dúvida. Fica registrado quem
+  <p>Para conferir o nome civil, o CPF e a data de nascimento na Receita, em caso de dúvida. Fica registrado quem
     conferiu e por quê.</p>
   <form method="post" action="{% url 'interface:conferir-identidade' inscricao.id %}">
     {% csrf_token %}

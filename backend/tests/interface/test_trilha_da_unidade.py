@@ -40,7 +40,7 @@ from processo_seletivo.seguranca.domain import Actor
 from processo_seletivo.unidades.application import autoridades, registro
 from processo_seletivo.unidades.models import Unidade
 from tests.conftest import ator_institucional
-from tests.fixtures.autoridades import CEFOR, registrar_unidade
+from tests.fixtures.autoridades import CEFOR, declarar_canal, registrar_unidade
 from tests.fixtures.avisos import ASSUNTO, CORPO, PUBLICADORA, avisar_resultado
 from tests.fixtures.divulgacao import montar_ato_publicavel, publicar_o_ato
 from tests.interface.conftest import identificar
@@ -55,6 +55,10 @@ ADMINISTRADORA = Actor("ines.institucional", "institucional", frozenset({"unidad
 
 
 def _alterar_o_cefor(**mudancas):
+    if "atendimento" not in mudancas:
+        # O canal é obrigatório (238): já declarado, ele não entra no que mudou.
+        declarar_canal("cefor@ifes.example")
+        mudancas["atendimento"] = "cefor@ifes.example"
     campos = {**{k: v for k, v in CEFOR.items() if k not in ("codigo", "ativa")}, **mudancas}
     conferencia = registro.conferir_alteracao(ADMINISTRADORA, codigo="cefor", campos=campos)
     return registro.alterar(
@@ -140,6 +144,7 @@ def test_a_alteracao_pela_aplicacao_aparece_com_quem_fez_e_os_dados_mudados(clie
             "nome": "Campus B",
             "cabecalho": ["Campus B"],
             "local": "Vila Velha (ES)",
+            "atendimento": "campus.b@ifes.example",
         },
         motivo="Teste da 108",
     )

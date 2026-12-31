@@ -123,7 +123,7 @@ def test_caso_3_agir_antes_nao_reserva_o_cpf_alheio(client, canal, selecao):
     """E a inscrição legítima **não** é recusada por causa do CPF que o terceiro declarou."""
     do_terceiro = CandidateIdentity.objects.create(
         subject=novo_subject(),
-        nome="Terceiro Qualquer",
+        nome_civil="Terceiro Qualquer",
         cpf_normalizado=CPF_DE_MARIA,
         created_at=timezone.now(),
     )
@@ -132,7 +132,7 @@ def test_caso_3_agir_antes_nao_reserva_o_cpf_alheio(client, canal, selecao):
         identity_subject=do_terceiro.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="Terceiro Qualquer",
+        nome_civil="Terceiro Qualquer",
         cpf=CPF_DE_MARIA,
         cpf_normalizado=CPF_DE_MARIA,
         email="terceiro@exemplo.test",
@@ -154,7 +154,7 @@ def test_caso_4_quem_controla_a_caixa_hoje_entra_na_propria_identidade(client, c
     """Maria digitou por engano um endereço que hoje é de outra pessoa."""
     legada = CandidateIdentity.objects.create(
         subject=novo_subject(),
-        nome="Maria",
+        nome_civil="Maria",
         cpf_normalizado=CPF_DE_MARIA,
         created_at=timezone.now(),
     )
@@ -163,7 +163,7 @@ def test_caso_4_quem_controla_a_caixa_hoje_entra_na_propria_identidade(client, c
         identity_subject=legada.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="Maria",
+        nome_civil="Maria",
         cpf=CPF_DE_MARIA,
         cpf_normalizado=CPF_DE_MARIA,
         email="joao@reciclado.test",
@@ -188,7 +188,7 @@ def test_caso_4_quem_controla_a_caixa_hoje_entra_na_propria_identidade(client, c
 def test_caso_5_recusar_por_engano_e_retomar(client, canal, selecao):
     legada = CandidateIdentity.objects.create(
         subject=novo_subject(),
-        nome="Maria",
+        nome_civil="Maria",
         cpf_normalizado=CPF_DE_MARIA,
         created_at=timezone.now(),
     )
@@ -197,7 +197,7 @@ def test_caso_5_recusar_por_engano_e_retomar(client, canal, selecao):
         identity_subject=legada.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="Maria",
+        nome_civil="Maria",
         cpf=CPF_DE_MARIA,
         cpf_normalizado=CPF_DE_MARIA,
         email="maria@antiga.test",

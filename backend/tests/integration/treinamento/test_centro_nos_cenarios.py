@@ -97,24 +97,21 @@ def conferir_papel(resposta, papel):
     ve = papel in VEEM_A_MATRIZ
     assert centro.ve_a_matriz == ve, papel
     assert ('aria-labelledby="listas-titulo"' in texto) == ve, papel
-    # A tabela é das fases por lista. Quem não tem ação própria abre na primeira fase com algo em
-    # aberto, e desde 18/12 (196, FR-9815) ela pode ser a das inscrições, que não tem tabela.
-    por_lista = resposta.context["fase"].chave in c.POR_LISTA
-    assert ('class="cc-tabela-da-fase"' in texto) == (ve and por_lista), papel
-    assert ('class="cc-roteiro"' in texto) == (ve and por_lista), papel
+    # O detalhe de uma fase é de quem a escolhe (262, FR-16602).
+    assert resposta.context["fase"] is None and 'id="detalhe-da-fase"' not in texto, papel
     assert ('class="cc-tabela-das-listas"' in texto) == ve, papel
     if centro.total and not centro.suas:
-        assert "Nenhuma ação é sua agora." in texto, papel
+        assert "Nada depende de você neste Edital agora." in texto, papel
     if centro.suas:
-        assert "Nenhuma ação é sua agora." not in texto, papel
+        assert "Nada depende de você neste Edital agora." not in texto, papel
     terminais = resposta.context["grupo"].terminais
     assert ('<details class="cc-terminais">' in texto) == bool(terminais), papel
     if terminais:
         recolhido = texto.split('<details class="cc-terminais">', 1)[1].split("</details>", 1)[0]
         for acao in terminais:
             assert acao.rotulo in recolhido
-    # A fase consultada é a única com `true`; nenhuma leva `step`, que diria "o passo atual".
-    assert mapa(texto).count('aria-current="true"') == 1, papel
+    # Sem escolha, nenhuma fase é a consultada; `step` diria "o passo atual", que não existe.
+    assert 'aria-current="true"' not in mapa(texto), papel
     assert 'aria-current="step"' not in texto, papel
     conferir_coerencia(resposta)
 
@@ -146,9 +143,10 @@ def c06_destaca_fixar_os_participantes_e_diz_por_que(client, edital):
     assert "no GPS" not in destaque, "o nome é o próprio termo (U2)"
     assert f'href="{centro.destaque.item.p.url}"' in destaque
     assert c.PARALELA in texto, "a Etapa de títulos não segura o sorteio"
-    # US3: a fase consultada, sem pedido, é a da ação em destaque.
+    # US3: escolhida a fase, o roteiro dela diz por que o passo seguinte ainda não começou.
+    resposta = abrir(client, edital, "presidência", fase="classificacao")
     assert resposta.context["fase"].chave == c.CLASSIFICACAO
-    assert "Ainda não começou: nenhuma relação deste marco está congelada" in texto
+    assert "Ainda não começou: nenhuma relação deste marco está congelada" in html(resposta)
 
 
 def c06_quem_nao_pratica_nao_recebe_o_link_e_a_tela_real_recusa(client, edital):
@@ -218,7 +216,7 @@ def c12_nao_destaca_e_diz_que_o_gps_nao_escolhe_a_ordem(client, edital):
 
     assert centro.destaque is None
     assert '<article class="cc-destaque"' not in texto
-    assert "o GPS não escolhe a ordem entre elas" in texto
+    assert "Todas já podem ser feitas, em qualquer ordem." in texto
     assert len(centro.suas) >= 2
     assert "Onde estamos" in texto and "aguardam prazo ou resposta" in centro.onde_detalhe
 
@@ -242,4 +240,4 @@ def c12_a_lista_ppp_aparece_com_o_que_falta_nela(client, edital):
     listas = texto.split('aria-labelledby="listas-titulo"', 1)[1].split("</section>", 1)[0]
     linha = re.search(r'<th scope="row">PPP</th>.*?</tr>', listas, re.S)
     assert linha, "a PPP tem a sua linha"
-    assert 'class="cc-agora-da-lista"' in linha.group(0)
+    assert '<span class="cc-marca acao-da-lista">ação</span>' in linha.group(0)

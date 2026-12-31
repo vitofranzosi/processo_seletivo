@@ -1,0 +1,3 @@
+# Estado da 069
+
+O Edital oficial em linguagem simples, lote 1: as frases geradas na redação 2, sem rótulos internos, e a redação gravada no ato para a página do ato de ordenação; os Editais novos organizados pelas perguntas do candidato (catálogo com títulos e ordem novos, as chaves iguais), com seções reunidas, resumo feito só de dado, sumário e agrupamento por identidade; fonte embutida (Edital Sans, OFL), hierarquia tipográfica, paginação com equilíbrio e a última seção junto do fecho; título, idioma, marcadores, links e nome do arquivo. Os publicados antes não mudam, e os consolidados deles mantêm a estrutura do original; o PDF continua sem marcação

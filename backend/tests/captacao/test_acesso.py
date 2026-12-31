@@ -1,4 +1,4 @@
-"""Quem vê a central de captação: a pessoa pela permissão, a televisão pela chave (232, D-004)."""
+"""Quem vê a central de captação: a pessoa pela permissão, a TV pela chave (232, D-004)."""
 
 import logging
 
@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from processo_seletivo.captacao import acesso
 from processo_seletivo.interface.identidade import DESCRICOES, PAPEIS, permissoes_de
-from tests.fixtures.captacao import CHAVE, entrar_como_televisao, gravar_a_chave, oferta, publicar
+from tests.fixtures.captacao import CHAVE, criar_tv, entrar_como_televisao, oferta, publicar
 from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -87,12 +87,12 @@ def test_o_menu_oferece_a_central_so_com_ela_ligada(client, settings):
     assert CENTRAL not in client.get(lista).content.decode()
 
 
-# --- A televisão ----------------------------------------------------------------------------------
+# --- A TV: a chave do link, e o que ela abre. Criar e retirar: `test_televisoes` --------------
 
 
-def test_a_chave_abre_a_central_e_some_do_endereco(client, settings, tmp_path):
+def test_a_chave_abre_a_central_e_some_do_endereco(client):
     """FR-13445."""
-    gravar_a_chave(settings, tmp_path)
+    criar_tv()
 
     entrada = client.get(CENTRAL, {"chave": CHAVE, "rodizio": "", "editais": "28/2026"})
 
@@ -103,58 +103,35 @@ def test_a_chave_abre_a_central_e_some_do_endereco(client, settings, tmp_path):
     assert (cookie["path"], cookie["httponly"], cookie["samesite"]) == (CENTRAL, True, "Lax")
     pagina = client.get(entrada["Location"])
     assert pagina.status_code == 200
-    assert "Voltar à gestão" not in pagina.content.decode()
+    assert acesso.COOKIE in pagina.cookies, "renovado: o link não tem prazo (234, FR-13609)"
+    corpo = pagina.content.decode()
+    assert "Voltar à gestão" not in corpo and "Mostrar numa TV" not in corpo
     assert client.get(DADOS).status_code == 200
 
 
-def test_a_televisao_nao_entra_na_gestao(client, settings, tmp_path):
+def test_a_televisao_nao_entra_na_gestao(client):
     """FR-13445: a chave abre só a central."""
-    entrar_como_televisao(client, settings, tmp_path)
+    entrar_como_televisao(client)
 
-    assert client.get(reverse("interface:visao-geral")).status_code == 302
-    assert client.get(reverse("interface:lista")).status_code == 302
-
-
-def test_trocar_a_chave_tira_a_televisao(client, settings, tmp_path):
-    """FR-13444, sem reinício."""
-    entrar_como_televisao(client, settings, tmp_path)
-    assert client.get(DADOS).status_code == 200
-
-    gravar_a_chave(settings, tmp_path, "outra-chave-da-televisao-0123456789abc")
-
-    assert client.get(DADOS).status_code == 403
+    for rota in ("visao-geral", "lista", "central-de-captacao-tvs"):
+        assert client.get(reverse(f"interface:{rota}")).status_code == 302
 
 
 @pytest.mark.parametrize("informada", ["", "errada", CHAVE[:-1], "ã" * 40])
-def test_a_chave_errada_e_recusada(client, settings, tmp_path, informada):
-    gravar_a_chave(settings, tmp_path)
+def test_a_chave_errada_e_recusada_e_nao_aparece_no_log(client, caplog, informada):
+    criar_tv()
 
-    resposta = client.get(CENTRAL, {"chave": informada})
+    with caplog.at_level(logging.DEBUG):
+        resposta = client.get(CENTRAL, {"chave": informada})
 
     assert resposta.status_code == 403
     assert "não vale" in resposta.content.decode()
     assert acesso.COOKIE not in resposta.cookies
+    if informada:
+        assert informada not in caplog.text
 
 
-@pytest.mark.parametrize("situacao", ["sem-arquivo", "ausente", "curta", "vazia"])
-def test_sem_chave_que_valha_nenhuma_televisao_entra(client, settings, tmp_path, caplog, situacao):
-    """FR-13444: negar por padrão, inclusive a quem manda a chave vazia ou curta."""
-    chave = {"curta": "curta", "vazia": ""}.get(situacao, CHAVE)
-    if situacao == "sem-arquivo":
-        settings.CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO = ""
-    elif situacao == "ausente":
-        settings.CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO = str(tmp_path / "nao-existe")
-    else:
-        gravar_a_chave(settings, tmp_path, chave)
-
-    with caplog.at_level(logging.DEBUG):
-        assert client.get(CENTRAL, {"chave": chave}).status_code == 403
-    if chave:
-        assert chave not in caplog.text.replace("central_de_captacao_chave_curta", "")
-
-
-def test_o_cookie_forjado_nao_vale(client, settings, tmp_path):
-    gravar_a_chave(settings, tmp_path)
-    client.cookies[acesso.COOKIE] = acesso._resumo(CHAVE)
+def test_o_cookie_forjado_nao_vale(client):
+    client.cookies[acesso.COOKIE] = criar_tv().resumo
 
     assert client.get(DADOS).status_code == 403

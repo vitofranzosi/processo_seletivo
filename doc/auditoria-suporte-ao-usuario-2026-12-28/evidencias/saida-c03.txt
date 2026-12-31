@@ -1,0 +1,52 @@
+{"level": "WARNING", "logger": "django.request", "message": "Conflict: /selecoes/972739c3-6565-44dd-9b72-5a85a3b39b3d/vagas/7f9e21d7-197e-506d-8759-da370e52bc21/inscrever", "timestamp": "2026-12-28T17:32:37-0300"}
+{"code": "envio_de_codigo_falhou", "level": "ERROR", "logger": "processo_seletivo.identidade", "message": "Falha ao enviar código de acesso (SMTPRecipientsRefused).", "operation": "identidade.solicitar_codigo.entrar", "timestamp": "2026-12-28T17:32:38-0300"}
+
+================ A. erro 500: o que a pessoa vê e o que o log guarda
+    HTTP 500 | X-Correlation-ID: 44638a4d-56aa-4af8-a2c0-7aeb8924f79b
+    tela: O sistema falhou ao abrir esta página O erro foi nosso, e não seu. Tente de novo em alguns minutos. Se você estava enviando ou gravando algo, volte à página e confira se foi registrado antes de repetir. Se o erro continuar, fale com o atendimento do Processo Seletivo. Voltar ao início
+    a página traz o identificador? False
+
+================ B. prazo encerrado (SIM03)
+
+### entra
+    HTTP 200 /selecoes/inscricoes/
+    tela da seleção: ← Todas as seleções Em andamento Edital SIM03/2026 — Inscrições encerradas (treinamento) SIM-TREINAMENTO-003 — Inscrições encerradas (FICTÍCIO) (SIM-TREINAMENTO-003) · Edital SIM03/2026 · Unidade: Cefor Inscrições encerradas em 28/12/2026. O que esta seleção oferece Professor de Informática — 4 vagas e cadastro reserva Ver vagas Próximo, em 22/01/2027: Aplicação da prova no Campus Vitória, em turno único. TREINAMENTO
+    botão de inscrever na página: False
+
+### força o POST de inscrever fora do prazo
+    HTTP 409 
+    tela: Operação incompatível com a situação atual Esta seleção não está recebendo inscrições. Voltar às seleções
+    eventos novos na trilha: 0
+
+================ C. rascunho abandonado (SIM02)
+
+### entra
+    HTTP 200 /selecoes/inscricoes/
+    Minhas inscrições: Minhas inscrições Acesso à conta SIM-TREINAMENTO-002 — Inscrições abertas (FICTÍCIO) Edital SIM02/2026 · Professor de Informática Inscrição não enviada Prazo: até 27/01/2027, às 17h24 Continuar inscrição
+
+--- banco: rascunho do Diego (1)
+    protocolo= | status=RASCUNHO | revision=2 | criada=17:32:37 | submitted_at=None
+
+--- banco: trilha do rascunho (2)
+    quando=17:32:37 | operation=CRIAR | aggregate_type=Inscricao | escopo=cefor | reason=
+    quando=17:32:37 | operation=GRAVAR | aggregate_type=Inscricao | escopo=cefor | reason=
+
+================ D. recurso: prazo aberto (SIM08) e sem recurso (SIM09)
+
+### entra
+    HTTP 200 /selecoes/inscricoes/
+    acompanhamento: Minhas inscrições › SIM-TREINAMENTO-008 — Resultado preliminar e recursos (FICTÍCIO) · Edital SIM08/2026 Acompanhar Perfil de Vaga: Professor de Informática Sua situação Eliminado Por quê Você foi eliminado na etapa Prova objetiva. pontuação inferior à nota mínima da Etapa (5,0000 < 6,0000) O que fazer Nada por enquanto. Se você discordar de Prova objetiva, pode recorrer até 02/01/2027 às 23h59. Recorrer de um resultado Este Edital foi atualizado após sua inscrição. Sua inscrição continua valendo sob a versão que você aceitou. Ver o Edital vigente Resultado das etapas Prova objetiva Eliminada · pontuação 5 pontuação inferior à nota mínima da Etapa (5,0000 < 6,0000) Fundamentação escrita por 
+    link de recorrer: True
+    objetos recorríveis: []
+
+### entra (SIM09)
+    HTTP 200 /selecoes/inscricoes/
+    acompanhamento: Minhas inscrições › SIM-TREINAMENTO-009 — Resultado definitivo (FICTÍCIO) · Edital SIM09/2026 Acompanhar Perfil de Vaga: Professor de Informática Sua situação Aguardando chamada Por quê Ampla concorrência: 6º lugar no resultado definitivo de Classificação final, publicado em 28/12/2026. O que fazer Nada por enquanto. Novas chamadas, se houver, serão publicadas conforme o Edital. As convocações deste Perfil são feitas por mensagem individual à pessoa convocada. O Edital prevê cadastro reserva de até 3 pessoas na ampla concorrência e 5 na lista Pessoas pretas, pardas e indígenas deste Perfil. Este Edital foi atualizado após sua inscrição. Sua inscrição continua valendo sob a versão que você aceitou. Ver o Edital vigente Classificação por lista Ampla concorrência — Classificação final Resulta
+    link de recorrer: False
+    GET /recorrer leva a: /selecoes/inscricoes/57faadf0-2c5b-4419-b9da-c405f233fd4c/acompanhamento
+    POST /recorrer sem objeto válido: HTTP 200 | Recorrer SIM-TREINAMENTO-009 — Resultado definitivo (FICTÍCIO) Recurso não encontrado. Voltar ao acompanhamento
+    eventos novos na trilha: 0
+
+================ E. convocação: quem foi chamado (SIM26) e quem não foi (SIM10)
+                    ~~~~~~~~~~~~~~~^^
+           ^^^^^^

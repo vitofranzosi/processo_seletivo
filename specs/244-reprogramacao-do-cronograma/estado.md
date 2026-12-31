@@ -1,0 +1,3 @@
+# Estado da 244
+
+**Entrega 1A implementada e mergeada em 29/12 (#785); sem migration.** Uma tela opcional na composição move todas as datas do rascunho a partir da nova abertura das inscrições, com prévia editável, para qualquer origem do Edital. O cálculo é o dos modelos do GPS e a gravação é a do passo Cronograma, as duas chamadas como estão. Postergadas por decisão do usuário: a retomada por 24 horas e a entrega 1B, que listaria o que o texto ainda diz da edição passada. Pendente, e humano: o teste com uma pessoa da equipe (SC-7956). Mover só os Eventos seguintes, por duração, foi estudado e suspenso

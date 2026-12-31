@@ -109,7 +109,7 @@ def julgar(
     `criterios` é o detalhamento da correção fixada numa Etapa com barema (146, FR-5227): o total
     sai dele, pela função da Mesa, e não de `pontuacao`.
     """
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, recurso_id=recurso_id)
     if not (motivacao or "").strip():
         raise DomainError("appeal_reason_required", SEM_MOTIVACAO, 422)
     especie = _especie(especie)

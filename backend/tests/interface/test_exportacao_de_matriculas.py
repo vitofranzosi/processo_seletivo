@@ -141,16 +141,14 @@ def test_a_tela_exige_escolher_a_populacao(client, seletor_ligado, cenario):
 def test_as_lacunas_aparecem_antes_do_download(client, seletor_ligado, cenario):
     """`UX-060`, `C3`: o resumo vem **antes**, porque depois do download ninguém lê.
 
-    E o aviso da coluna 31 aparece mesmo sem nenhuma outra lacuna (`FR-452`, `SC-153`): se ele não
-    estiver lá, o cenário falhou — mesmo com o arquivo perfeito.
+    O aviso da coluna 31 só vem com quem ainda declarou a soma da família (242, FR-14433).
     """
     edital, _ = cenario
     entrar(client)
     corpo = client.get(tela(edital, populacao=_primeira(edital))).content.decode()
     assert "O que sairá vazio" in corpo
     assert "COD_CURSO" in corpo and "sistema acadêmico" in corpo
-    assert "RENDA_PER_CAPITA_PNP" in corpo
-    assert "por pessoa" in corpo
+    assert "RENDA_PER_CAPITA_PNP" not in corpo
     assert "Baixar o arquivo" in corpo
     # Nada foi gerado: ler o resumo não é exportar.
     assert not GeracaoDeArquivo.objects.exists()

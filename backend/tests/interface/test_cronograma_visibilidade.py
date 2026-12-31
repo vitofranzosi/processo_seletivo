@@ -91,7 +91,14 @@ def test_recarregar_a_etapa_mostra_o_oculto(client, oculto):
 @pytest.mark.parametrize(
     ("etapa", "dados"),
     [
-        ("identificacao", {"title": "Outro título", "description": "Qualquer."}),
+        (
+            "identificacao",
+            {
+                "title": "Outro título",
+                "description": "Qualquer.",
+                "contato_email": "selecao@exemplo.test",
+            },
+        ),
         ("inscricao", {"periodo-inscricoes": EVENTO}),
     ],
 )

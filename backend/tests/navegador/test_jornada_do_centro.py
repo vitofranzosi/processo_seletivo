@@ -7,8 +7,9 @@ O que só o navegador mede — e que o cliente de teste não vê:
 - **a tela estreita**: a 375 px, nada rola na horizontal;
 - **a CSP**: nenhuma violação, que no servidor não deixa rastro — a única pista é o navegador;
 - **o teclado**: o Tab percorre o mapa antes das providências, na ordem visual;
-- **as duas colunas** (225, FR-12760), no C11: a fase aberta é a da primeira ação listada, e o
-  cartão "Precisa fazer outra coisa?" ocupa a coluna que ficava em branco abaixo dela.
+- **as duas colunas** (262), no C11: as ações e "Precisa fazer outra coisa?" lado a lado, e a fase
+  só quando a pessoa a escolhe;
+- **o atalho** (262, UX-5101): no celular, o caminho até as ações está na primeira tela.
 
 É inspeção automatizada, e não teste com pessoas: a validação com operadores é do plano de produção
 do estudo, e fica para a homologação.
@@ -125,25 +126,38 @@ def test_o_tab_percorre_o_mapa_antes_das_providencias(navegador, live_server, c0
     assert paradas.index("mapa") < paradas.index("agora"), paradas
 
 
-def test_a_fase_aberta_e_a_da_primeira_acao_e_a_outra_coluna_se_usa(navegador, live_server, c11):
-    """225, FR-12760: o C11 listava primeiro a Convocação e abria a Classificação."""
+def test_as_acoes_e_a_outra_coisa_lado_a_lado_e_a_fase_sob_demanda(navegador, live_server, c11):
+    """262, FR-16600, FR-16602: o detalhe só vem quando a pessoa escolhe a fase no mapa."""
     pagina = abrir(navegador, live_server, c11, 1366)
 
-    primeira = pagina.locator(".cc-agora .cc-providencia .cc-rotulo-pequeno").first
-    assert primeira.inner_text().endswith("CONVOCAÇÃO")
-    assert "Convocação" in pagina.locator("#detalhe-titulo").inner_text()
-
     agora = pagina.locator(".cc-agora").bounding_box()
-    detalhe = pagina.locator("#detalhe-da-fase").bounding_box()
     outra = pagina.locator("#outra-coisa").bounding_box()
-    assert outra["x"] == detalhe["x"] > agora["x"] + agora["width"]
-    assert outra["y"] >= detalhe["y"] + detalhe["height"]
-    # O cartão cabe ao lado das ações: não alonga a página para além delas.
-    assert outra["y"] + outra["height"] <= agora["y"] + agora["height"]
+    assert outra["x"] > agora["x"] + agora["width"] and outra["y"] == agora["y"]
+    assert na_primeira_dobra(pagina, "#outra-coisa")
+    assert not pagina.locator(".cc-atalho").is_visible(), "na tela larga, as ações já estão à vista"
+    assert pagina.locator("#detalhe-da-fase").count() == 0
 
-    # A ordem do teclado continua a visual: as ações, a fase, e só então a outra coisa.
+    pagina.locator('.cc-fase[data-fase="convocacao"] a').click()
+    pagina.wait_for_url("**fase=convocacao**")
+    assert "Convocação" in pagina.locator("#detalhe-titulo").inner_text()
+    assert pagina.locator('.cc-mapa [aria-current="true"]').count() == 1
+    # A ordem do teclado continua a visual: as ações, a outra coisa, e só então a fase.
     assert pagina.evaluate(
         """[...document.querySelectorAll('.cc-grade > .cc-agora, #detalhe-da-fase, #outra-coisa')]
            .map((e) => e.id || 'agora')"""
-    ) == ["agora", "detalhe-da-fase", "outra-coisa"]
+    ) == ["agora", "outra-coisa", "detalhe-da-fase"]
+    assert pagina.evaluate("window.__violacoes") == []
+
+
+def test_no_celular_o_atalho_esta_na_primeira_tela_e_leva_as_acoes(navegador, live_server, c11):
+    """262, UX-5101, SC-9601: o mapa vem antes das ações, e o atalho é o caminho até elas."""
+    pagina = abrir(navegador, live_server, c11, 390, 844)
+
+    atalho = pagina.locator(".cc-atalho a")
+    assert atalho.is_visible() and na_primeira_dobra(pagina, ".cc-atalho", 844)
+    assert "Ir para as suas" in atalho.inner_text()
+    atalho.click()
+    pagina.wait_for_function(
+        "document.querySelector('#agora-titulo').getBoundingClientRect().y < 80"
+    )
     assert pagina.evaluate("window.__violacoes") == []

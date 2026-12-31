@@ -129,6 +129,8 @@ def test_a_verificacao_de_sistema_acusa_a_folha_que_falta(monkeypatch):
         "shared/tokens.css",
         *estaticos.FOLHAS_DA_GESTAO,
         "shared/erro.css",
+        # As regras do bloco "Sua situação", comuns ao portal e ao Apoio (247).
+        "shared/situacao.css",
         "portal/portal.css",
     }
     assert "interface/telas/visao-geral.css" in exigidas
@@ -173,10 +175,10 @@ def test_as_outras_bases_carregam_os_tokens_antes_de_qualquer_regra(client, sele
     # a 091.
     assert ordem_das_folhas(resposta.content) == [
         "/static/shared/tokens.css",
-        {
-            "acesso da gestão": "/static/interface/grupos/acesso.css",
-            "vitrine do portal": "/static/portal/portal.css",
-            "página de erro": "/static/shared/erro.css",
+        *{
+            "acesso da gestão": ["/static/interface/grupos/acesso.css"],
+            "vitrine do portal": ["/static/shared/situacao.css", "/static/portal/portal.css"],
+            "página de erro": ["/static/shared/erro.css"],
         }[pagina],
     ]
     assert "--verde:" in folha_aplicada(resposta.content)
@@ -299,6 +301,29 @@ QUEM_CARREGA = {
         "convocacao_conferir.html",
         "publicacao_de_convocados.html",
     },
+    # O serviço de IA e a página do assistente, que o conduz (252).
+    "interface/grupos/servico-de-ia.css": {
+        "habilitacao_do_assistente.html",
+        "servico_de_ia_chave.html",
+        "servico_de_ia_conexao.html",
+        "servico_de_ia_conferencia.html",
+        "servico_de_ia_limites.html",
+        "servico_de_ia_modelo.html",
+        # A experimentação (253) usa os cartões e as pílulas dele.
+        "experimentar.html",
+        "experimentar_compatibilidade.html",
+        "experimento.html",
+    },
+    # O painel do candidato: a página pública, e a experimentação que o mostra igual (253).
+    "interface/telas/prototipo-do-assistente.css": {
+        "experimento.html",
+        "prototipo_do_assistente.html",
+    },
+    "interface/grupos/experimentar.css": {
+        "experimentar.html",
+        "experimentar_compatibilidade.html",
+        "experimento.html",
+    },
     "interface/grupos/lista-exigida.css": {"inscricao_detalhe.html", "mesa_inscricao.html"},
     # A coluna das três telas que conduzem um recorte (polimento de 11/11).
     "interface/grupos/conducao-do-recorte.css": {
@@ -306,6 +331,7 @@ QUEM_CARREGA = {
         # A página da pessoa e a conferência do lote (216), na mesma coluna.
         "convocacao_pessoa.html",
         "nao_atendimento_conferir.html",
+        "confirmar_vagas.html",
         "ordenacao.html",
         "ordenacao_confirmar.html",
     },
@@ -317,7 +343,22 @@ QUEM_CARREGA = {
         "marco_conferir.html",
         "percurso.html",
     },
-    "interface/telas/percurso.css": {"percurso.html"},
+    # O percurso da 230, e a linha do tempo e o resumo do Apoio ao atendimento (236).
+    "interface/telas/percurso.css": {
+        "percurso.html",
+        "apoio/pessoa.html",
+        "apoio/endereco.html",
+        "apoio/codigo.html",
+    },
+    # O Apoio ao atendimento (236).
+    "interface/telas/apoio.css": {
+        "apoio/procura.html",
+        "apoio/recuperar.html",
+        "apoio/pessoa.html",
+        "apoio/endereco.html",
+        "apoio/equipe.html",
+        "apoio/codigo.html",
+    },
     # A ficha do barema (146): na Mesa, resumida nas conclusões preservadas, e no julgamento.
     "interface/grupos/ficha-do-barema.css": {
         "mesa_inscricao.html",
@@ -337,6 +378,8 @@ QUEM_CARREGA = {
         "ocupacao_sequencia.html",
         "ocupacao_acrescimo_no_perfil.html",
         "ocupacao_chamada_externa.html",
+        # O texto da comissão para depois da vaga confirmada (241), um formulário da mesma família.
+        "depois_da_vaga.html",
     },
     "interface/grupos/terminais.css": {
         # O Centro de Controle (136) desenha Encerrar e Cancelar como o detalhe os desenha.
@@ -365,8 +408,18 @@ QUEM_CARREGA = {
         # A suspensão e a reativação, do incremento 2.
         "acessos_pessoas.html",
         "acessos_suspensao.html",
+        # A pessoa na unidade, e a suspensão só nela (249).
+        "acessos_da_pessoa.html",
+        "acessos_suspensao_na_unidade.html",
+        "apoio/recuperar.html",
         # Os Editais da formalização (117), ao lado dos vínculos da unidade.
         "acessos_formalizacao.html",
+        # Os papéis de uma pessoa, de uma vez (254).
+        "acessos_papeis.html",
+        "acessos_papeis_conferir.html",
+        # A escolha do Processo e quem tem papel nele (259).
+        "acessos_processos.html",
+        "acessos_do_processo.html",
     },
     # A entrega documental à formalização (117): a lista, a página do Edital, a verificação, as
     # recusas da exportação e a definição na condução dividem a folha.
@@ -378,6 +431,8 @@ QUEM_CARREGA = {
         "formalizacao_recusa.html",
         "formalizacao_definicao.html",
     },
+    # O que os visitantes perguntaram ao assistente (258).
+    "interface/telas/duvidas-dos-visitantes.css": {"duvidas_dos_visitantes.html"},
     # O diagnóstico do ambiente (224): a página e a confirmação da mensagem de teste.
     "interface/telas/diagnostico-do-ambiente.css": {
         "diagnostico_do_ambiente.html",
@@ -407,7 +462,13 @@ QUEM_CARREGA = {
     # A página do Processo (147) usa o topo, a grade e a administração do Centro — o mesmo desenho
     # nas duas páginas é requisito (UX-441) —, e a faixa de trabalho e a marca da Retificação da
     # Lista. A folha dela só acrescenta o que é do Processo.
-    "interface/telas/centro.css": {"centro_do_edital.html", "processo_detalhe.html"},
+    "interface/telas/centro.css": {
+        "centro_do_edital.html",
+        "processo_detalhe.html",
+        "sorteio.html",
+        # A convocação de uma lista (263): a situação, as ações e as outras operações, como lá.
+        "convocacao.html",
+    },
     "interface/telas/lista.css": {"lista.html", "processo_detalhe.html"},
     "interface/telas/processo.css": {"processo_detalhe.html"},
     # A publicação das convocações no GPS (149): a prévia, a escolha dos recortes e o que já saiu.
@@ -427,17 +488,17 @@ QUEM_CARREGA = {
         f"interface/telas/{tela}.css": {f"{tela.replace('-', '_')}.html"}
         for tela in (
             "agenda",
-            "alocacoes",
             "assistente",
-            "comissao",
             "compor-anexos",
             "compor-conteudo",
             "compor-cronograma",
             # A seção Barema do cartão da Etapa (146).
             "compor-etapas",
             "compor-revisao",
-            # A conferência do não atendimento em lote (216).
-            "nao-atendimento-conferir",
+            # A confirmação de vagas em lote (251).
+            "confirmar-vagas",
+            # Comissão e Alocação por Etapa viraram uma página (250).
+            "equipe",
             "duvidas",
             "inscricao-detalhe",
             # O kit de divulgação (111).
@@ -445,7 +506,6 @@ QUEM_CARREGA = {
             "marco",
             # As Novidades do GPS (168).
             "novidades",
-            "prototipo-do-assistente",
             "relatorio-do-edital",
             "retificar",
             "sorteio",
@@ -453,6 +513,11 @@ QUEM_CARREGA = {
             "trilha-da-unidade",
             "visao-geral",
         )
+    },
+    # A conferência do não atendimento em lote (216), que a confirmação de vagas também usa (251).
+    "interface/telas/nao-atendimento-conferir.css": {
+        "nao_atendimento_conferir.html",
+        "confirmar_vagas.html",
     },
     # A da agenda da Etapa (167), na moldura que era também a de convocar; a de convocar tem a dela
     # desde a 215.
@@ -465,6 +530,7 @@ QUEM_CARREGA = {
         "convocacao_documentos.html",
         "convocacao_pessoa.html",
         "nao_atendimento_conferir.html",
+        "confirmar_vagas.html",
     },
     # Os documentos de uma convocação (115), que a página da pessoa também mostra (216).
     "interface/telas/convocacao-documentos.css": {
@@ -476,6 +542,7 @@ QUEM_CARREGA = {
         "convocacao.html",
         "convocacao_pessoa.html",
         "nao_atendimento_conferir.html",
+        "confirmar_vagas.html",
         # O quadro do setor da formalização (218) usa os mesmos grupos, relação e sinais.
         "formalizacao_edital.html",
         "formalizacao_pessoa.html",
@@ -488,11 +555,15 @@ QUEM_CARREGA = {
     # As publicações das inscrições (148): a escolha do ato e a conferência dos nomes.
     "interface/telas/publicacoes-das-inscricoes.css": {"publicacoes_das_inscricoes.html"},
     # A importação por arquivo (183): escolher, conferir e a orientação sobre o arquivo.
+    # Desde a `255`, também a tela de exportar, que usa a ficha e as listas da conferência.
     "interface/telas/importacao.css": {
         "importar.html",
         "importar_conferencia.html",
         "arquivo_de_configuracao.html",
+        "exportar_edital.html",
     },
+    # A reprogramação do Cronograma (244): uma tela só.
+    "interface/telas/reprogramacao.css": {"reprogramar.html"},
     # A biblioteca de Modelos de Edital (188): a lista, o detalhe e o formulário da curadoria; e o
     # detalhe do modelo do GPS (201).
     "interface/telas/modelos-de-edital.css": {

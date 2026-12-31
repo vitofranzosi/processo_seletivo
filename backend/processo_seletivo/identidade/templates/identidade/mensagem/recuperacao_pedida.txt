@@ -1,0 +1,15 @@
+{% autoescape off %}{% comment %}
+O pedido de recuperação de acesso (237), a todos os e-mails da conta. Nada mudou ainda, e o texto diz
+isso antes de dizer o que fazer. Sem link: quem não pediu fala com alguém.
+A PRIMEIRA LINHA É O ASSUNTO.
+{% endcomment %}Pediram para trocar o e-mail da sua conta — Seleções {{ assinatura }}
+
+Alguém que se identificou como você pediu que a sua conta de candidato passe a abrir por outro e-mail: {{ endereco }}.
+
+Nada mudou ainda. Se foi você, não é preciso fazer nada.
+
+Se não foi você, fale agora com {{ atendimento }}.
+
+{{ assinatura }} — Seleções
+Esta mensagem é automática; não responda.
+{% endautoescape %}

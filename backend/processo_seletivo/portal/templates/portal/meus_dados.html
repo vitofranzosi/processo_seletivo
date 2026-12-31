@@ -16,18 +16,40 @@ vez. O texto abaixo é a proposta que aguarda validação de quem responde pela 
 **A data de nascimento, desde a `180`** (FR-8300, FR-8314): a finalidade é dita aqui, no ponto da
 coleta, como a `072` pede para nome e CPF.
 {% endcomment %}
-<p class="sub">Seu nome completo e seu CPF identificam você nas inscrições e nos resultados. A data de
+<p class="sub">Seu nome e seu CPF identificam você nas inscrições e nos resultados. A data de
   nascimento, junto do CPF, permite à instituição confirmar sua identidade em caso de dúvida. Pedimos
   uma única vez: nas próximas inscrições, não perguntamos de novo.</p>
 
 <form method="post" action="{% url 'portal:meus-dados' %}" novalidate>
   {% csrf_token %}
   <div class="campo">
-    <label for="nome">Nome completo</label>
+    <label for="nome">Nome civil completo</label>
+    <span class="sub" id="dica-nome">Como está no seu documento.</span>
     <input type="text" id="nome" name="nome" value="{{ dados.nome }}" autocomplete="name"
-           {% if not foco_na_data %}autofocus{% endif %} required
-           {% if erros.nome %}aria-invalid="true" aria-describedby="erro-nome"{% endif %}>
+           {% if not foco_na_data and not foco_no_nome_social %}autofocus{% endif %} required
+           {% if erros.nome %}aria-invalid="true" aria-describedby="dica-nome erro-nome"{% else %}aria-describedby="dica-nome"{% endif %}>
     {% if erros.nome %}<span class="recusa" id="erro-nome">{{ erros.nome }}</span>{% endif %}
+  </div>
+  {% comment %}
+  **O nome social, com o mesmo destaque do civil** (243, FR-14500; Decreto 8.727/2016, art. 3º). A
+  referência basta: listar para quem é faria a pessoa se enquadrar para usar um direito. Não pede prova, motivo
+  nem identidade de gênero, e quem repete o nome civil é avisado ao guardar.
+  {% endcomment %}
+  <div class="campo">
+    <label for="nome_social">Nome social <span class="ajuda">(opcional)</span></label>
+    <span class="sub" id="dica-nome_social">Garantido pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8727.htm" target="_blank" rel="noopener">Decreto nº 8.727/2016</a>.</span>
+    <input type="text" id="nome_social" name="nome_social" value="{{ dados.nome_social }}" autocomplete="off"
+           data-exibido="{{ dados.nome_social_exibido }}"
+           {% if erros.nome_social and foco_no_nome_social %}autofocus{% endif %}
+           {% if erros.nome_social %}aria-invalid="true" aria-describedby="dica-nome_social erro-nome_social"{% else %}aria-describedby="dica-nome_social"{% endif %}>
+    <input type="hidden" name="nome_social_exibido" value="{{ dados.nome_social_exibido }}">
+    {% if erros.nome_social %}<span class="recusa" id="erro-nome_social">{{ erros.nome_social }}</span>{% endif %}
+    <details class="trecho-do-edital"><summary>O que muda com o nome social</summary>
+      <p class="instrucao">Usamos só este nome nas telas, nos e-mails e nas próximas listas. O que já foi publicado não
+        muda. O nome civil aparece só para você e para quem confere seus documentos ou faz sua matrícula.</p>
+      <p class="instrucao">Você pode mudar ou retirar quando quiser. Para usá-lo nos registros do Ifes, peça ao Registro
+        Acadêmico na matrícula.</p>
+    </details>
   </div>
   <div class="campo curto">
     <label for="cpf">CPF</label>
@@ -73,8 +95,31 @@ coleta, como a `072` pede para nome e CPF.
     {% include "portal/_atendimento.html" %}.</span>
     {% endif %}
   </div>
+  {% comment %}
+  De quem tem menos de 18 anos, o pedido é feito com o responsável legal (243, FR-14509; Resolução CS/Ifes
+  70/2020, art. 4º). É declaração da pessoa: ninguém telefona, e o nome vale na hora.
+  {% endcomment %}
+  <fieldset class="grupo-de-campos" id="pedido-do-nome-social" data-pedido-do-nome data-hoje="{{ hoje|date:'Y-m-d' }}"{% if not pede_o_responsavel %} hidden{% endif %}>
+    <legend>Nome social de quem tem menos de 18 anos</legend>
+    <p class="sub">O pedido é feito com o seu responsável legal: mãe, pai, tutor ou guardião. Não vamos telefonar.</p>
+    <div class="campo">
+      <label for="responsavel_do_nome">Nome do responsável legal</label>
+      <input type="text" id="responsavel_do_nome" name="responsavel_do_nome" value="{{ dados.responsavel_do_nome|default:'' }}" autocomplete="off"
+             {% if erros.responsavel_do_nome and foco_no_nome_social %}autofocus{% endif %}
+             {% if erros.responsavel_do_nome %}aria-invalid="true" aria-describedby="erro-responsavel_do_nome"{% endif %}>
+      {% if erros.responsavel_do_nome %}<span class="recusa" id="erro-responsavel_do_nome">{{ erros.responsavel_do_nome }}</span>{% endif %}
+    </div>
+    <p class="papel">
+      <input type="checkbox" id="pedido_com_o_responsavel" name="pedido_com_o_responsavel" value="1"{% if dados.pedido_com_o_responsavel %} checked{% endif %}
+             {% if erros.pedido_com_o_responsavel and foco_no_nome_social and not erros.responsavel_do_nome %}autofocus{% endif %}
+             {% if erros.pedido_com_o_responsavel %}aria-invalid="true" aria-describedby="erro-pedido_com_o_responsavel"{% endif %}>
+      <label for="pedido_com_o_responsavel">Declaro que faço este pedido com o meu responsável legal.</label>
+    </p>
+    {% if erros.pedido_com_o_responsavel %}<p class="recusa" id="erro-pedido_com_o_responsavel">{{ erros.pedido_com_o_responsavel }}</p>{% endif %}
+  </fieldset>
   <button type="submit" class="principal">Continuar</button>
 </form>
-{% load static %}{% if cpf_editavel %}<script src="{% static 'portal/cpf.js' %}" defer></script>{% endif %}
+{% load static %}<script src="{% static 'portal/nome-social.js' %}" defer></script>
+{% if cpf_editavel %}<script src="{% static 'portal/cpf.js' %}" defer></script>{% endif %}
 {% if data_editavel %}<script src="{% static 'portal/data.js' %}" defer></script>{% endif %}
 {% endblock %}

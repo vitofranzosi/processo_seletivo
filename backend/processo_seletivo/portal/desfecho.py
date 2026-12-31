@@ -28,7 +28,11 @@ FUNDAMENTO_DA_CONVOCACAO = "Fundamento da convocação"
 MOTIVO_DA_REVISAO = "Motivo da revisão"
 
 ENCERRADA = "Esta convocação está encerrada para você."
-NAO_E_MATRICULA = "Este registro não é matrícula, bolsa nem contrato."
+#: No fim da página, com os dados do ato (241, FR-14303). Dita ao lado dos próximos passos, punha em
+#: dúvida a vaga que a pessoa acabava de ganhar, e não dizia o que fazer.
+RESSALVA_DA_CONFIRMACAO = (
+    "A confirmação da vaga não substitui a matrícula, a concessão da bolsa nem a contratação."
+)
 
 #: O fato atestado, dito como a pessoa o diria (FR-6407): um por espécie de atestado da `019`.
 FATO_ATESTADO = {
@@ -47,12 +51,9 @@ def frase_do_desfecho(especie, *, registrado_em, fim_do_prazo=None, atestado="")
     """
     data = _data(registrado_em)
     if especie == nomes.ACEITE:
-        return f"A comissão registrou o resultado da sua convocação em {data}. {NAO_E_MATRICULA}"
+        return f"A comissão confirmou a sua vaga em {data}."
     if especie == nomes.REGULARIZACAO:
-        return (
-            "A comissão registrou a regularização da sua situação nesta convocação em "
-            f"{data}. {NAO_E_MATRICULA}"
-        )
+        return f"A comissão registrou a sua regularização e confirmou a sua vaga em {data}."
     if especie == nomes.INDEFERIMENTO:
         return (
             f"A comissão registrou o indeferimento desta convocação em {data}: ela concluiu que o "
@@ -138,6 +139,12 @@ def titulo_do_painel(especie, *, nome):
     return f"{saudacao}{', ' + quem if quem else ''}! Você tem uma convocação."
 
 
+def titulo_da_vaga_confirmada(nome):
+    """O do painel verde de quem teve a vaga confirmada (241, FR-14301)."""
+    quem = primeiro_nome(nome)
+    return f"Parabéns{', ' + quem if quem else ''}! Sua vaga está confirmada."
+
+
 def do_desfecho(desfecho, convocacao):
     """A frase de um desfecho lido, com a convocação a que ele pertence.
 
@@ -168,10 +175,11 @@ __all__ = [
     "FUNDAMENTO_DA_CONVOCACAO",
     "FUNDAMENTO_DO_REGISTRO",
     "MOTIVO_DA_REVISAO",
-    "NAO_E_MATRICULA",
+    "RESSALVA_DA_CONFIRMACAO",
     "do_desfecho",
     "frase_da_convocacao",
     "frase_da_revisao",
     "frase_do_desfecho",
     "fundamento_do_registro",
+    "titulo_da_vaga_confirmada",
 ]

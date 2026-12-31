@@ -54,7 +54,12 @@ def test_a_mesma_ficha_pontua_os_tres_perfis(gestor, api_client, manager_headers
         {
             "institutionalCode": "PS-2026-T151",
             "title": "Processo T151",
-            "firstEdital": {"number": "T151", "year": 2026, "title": "Edital T151"},
+            "firstEdital": {
+                "number": "T151",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital T151",
+            },
         },
         draft=rascunho,
     )

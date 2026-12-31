@@ -130,7 +130,7 @@ def _finalize_processo(
         )
         if idem.result_id:
             return ProcessoSeletivo.objects.get(pk=idem.result_id), idem.response_status
-        check(processo)
+        check(processo, now)
         previous = _Previous(processo)
         compare_and_swap(
             ProcessoSeletivo.objects,
@@ -173,10 +173,23 @@ def _editais_pendentes_travados(processo):
 def close_process(
     *, actor, processo_id, expected_revision, reason, idempotency_key, correlation_id
 ):
-    """Encerrar exige os Editais em estado final, como cancelar (RC-118, decisão de 28/09)."""
+    """Encerrar exige os Editais em estado final, como cancelar (RC-118, decisão de 28/09).
 
-    def check(processo):
-        finalizacao.ensure_processo_can_be_closed(processo, _editais_pendentes_travados(processo))
+    E nenhuma obrigação de recurso em aberto nos encerrados (256). A trava do Processo é a que a
+    interposição, o julgamento e a divulgação tomam: nada disso muda entre a leitura e o ato.
+    """
+    from processo_seletivo.processos.application import pendencias_do_edital as pendencias
+
+    def check(processo, agora):
+        pendentes = _editais_pendentes_travados(processo)
+        impedimentos = []
+        if not pendentes and processo.status in finalizacao.PROCESSO_ENCERRAVEL:
+            impedimentos = [
+                f"Edital {edital.number}/{edital.year}: {pendencias.frase(situacao)}"
+                for edital in processo.editais.order_by("year", "number", "id")
+                for situacao in pendencias.impedimentos_do_processo(edital, agora=agora)
+            ]
+        finalizacao.ensure_processo_can_be_closed(processo, pendentes, impedimentos)
 
     return _finalize_processo(
         actor=actor,
@@ -197,7 +210,7 @@ def cancel_process(
 ):
     """Bloqueia o cancelamento sob concorrência travando o Processo e depois seus Editais."""
 
-    def check(processo):
+    def check(processo, _agora):
         finalizacao.ensure_processo_can_be_cancelled(
             processo, _editais_pendentes_travados(processo)
         )

@@ -198,7 +198,12 @@ def convite(request, convite_id):
         # O último já foi usado, esgotou as tentativas ou nem saiu: dizer "enviamos" seria mentira.
         return _tela(request, guardado, espera=recibo.bloqueio.segundos)
     if recibo.bloqueio is None:
-        saiu = enviar_codigo(para=guardado.email_canonico, codigo=codigo, finalidade=FINALIDADE)
+        saiu = enviar_codigo(
+            para=guardado.email_canonico,
+            codigo=codigo,
+            finalidade=FINALIDADE,
+            pedido_id=recibo.desafio_id,
+        )
         desafio.registrar_envio(recibo, saiu)
         if not saiu:
             return _tela(request, guardado, nao_saiu=True)

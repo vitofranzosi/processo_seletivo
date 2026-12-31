@@ -232,7 +232,7 @@ def preparar(edital, etapa_id, natureza, *, agora):
 
 
 def publicar(*, actor, edital_id, etapa_id, natureza, autoridade, assinatura, chave, motivo=""):
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     motivo = motivo.strip()
     with command_context() as agora:
         edital = Edital.objects.filter(

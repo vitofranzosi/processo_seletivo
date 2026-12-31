@@ -196,7 +196,9 @@ def test_registro_preenchido_nao_grava_nem_le_o_arquivo(tmp_path):
 def test_unidade_fora_do_arquivo_e_valores_diferentes_permanecem(tmp_path):
     """FR-3301, FR-3303 — item 3 do pedido: a unidade do banco sem estar no arquivo continua."""
     registro.registrar(
-        ADMINISTRADORA, campos={**SERRA, "codigo": "serra"}, motivo="Cadastro de teste"
+        ADMINISTRADORA,
+        campos={**SERRA, "codigo": "serra", "atendimento": "atendimento@serra.example"},
+        motivo="Cadastro de teste",
     )
     arquivo = _arquivo(tmp_path, _declarado(vitoria={**SERRA, "nome": "Campus Vitória"}))
     antes = (_registro(), _eventos_de_unidade())

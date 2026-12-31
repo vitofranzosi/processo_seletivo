@@ -1,0 +1,6 @@
+{% comment %} Os três passos (252, UX-4500), no componente de etapas da gestão. {% endcomment %}
+<ol class="etapas" aria-label="Passos da configuração">
+  <li class="{% if passo > 1 %}e-concluida{% else %}e-atual{% endif %}"{% if passo == 1 %} aria-current="step"{% endif %}><span class="ponto" aria-hidden="true"></span><span class="rotulo">Conexão</span>{% if passo == 1 %}<span class="agora">Agora</span>{% endif %}</li>
+  <li{% if passo > 2 %} class="e-concluida"{% elif passo == 2 %} class="e-atual" aria-current="step"{% endif %}><span class="ponto" aria-hidden="true"></span><span class="rotulo">Modelo</span>{% if passo == 2 %}<span class="agora">Agora</span>{% endif %}</li>
+  <li{% if passo == 3 %} class="e-atual" aria-current="step"{% endif %}><span class="ponto" aria-hidden="true"></span><span class="rotulo">Conferência</span>{% if passo == 3 %}<span class="agora">Agora</span>{% endif %}</li>
+</ol>

@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from django.conf import settings as django_settings
 from django.core import mail
+from django.core.mail.backends.base import BaseEmailBackend
 from django.urls import reverse
 from django.utils import timezone
 
@@ -43,7 +44,7 @@ PROIBIDOS_NA_CORRECAO = ("recebeu", "recebida", "novo prazo", "prorrogação", "
 HH_MM = re.compile(r"\b\d{2}:\d{2}\b")
 
 
-class CorreioQueGuardaEFalha:
+class CorreioQueGuardaEFalha(BaseEmailBackend):
     """Aceita a chamada, guarda o que recebeu, e devolve zero: a mensagem não saiu."""
 
     guardadas = []
@@ -506,6 +507,7 @@ def test_o_envio_da_convocacao_continua_em_comunicar():
         modulos_que_enviam,
     )
 
+    # Dezoito com a `237` (o pedido de recuperação de acesso, pelo módulo da identidade).
     # Dezessete com a `233` (o convite para acompanhar as inscrições, a quem não é candidato).
     # Dezesseis com a `213` (o lembrete e o comprovante, pelo despacho), quatorze com a `179` (a
     # programação de quem avalia), treze com a `156` (o aviso do desfecho, também pelo despacho),
@@ -513,6 +515,6 @@ def test_o_envio_da_convocacao_continua_em_comunicar():
     # `214` (o aviso da convocação publicada), dez desde a `208` (o recibo da renúncia e o aviso sem
     # efeito), oito desde a `190` (o cancelamento pela titular), sete desde a `182` (a abertura do
     # caso de CPF coincidente), e seis antes.
-    assert len(SITUACOES) == 17
+    assert len(SITUACOES) == 18
     assert modulos_que_enviam() <= MODULOS_DAS_SITUACOES
     assert modulo_do_envio.__name__.endswith("convocacao.application.comunicar")

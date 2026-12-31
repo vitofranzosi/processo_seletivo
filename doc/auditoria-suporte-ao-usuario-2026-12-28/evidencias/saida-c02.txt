@@ -1,0 +1,97 @@
+
+### entra com o código
+    HTTP 200 /selecoes/inscricoes/
+    tela: Minhas inscrições Acesso à conta Você ainda não possui inscrições. Ver processos seletivos
+    rota de inscrever: /selecoes/42dad1cd-9b2c-4fb0-997d-6c534f6f1d76/vagas/4a387923-f9de-5577-8948-f06b24709954/inscrever
+
+### abre a inscrição (rascunho)
+    HTTP 200 /selecoes/inscricoes/72915592-773e-43ef-9cc9-ded4a12d518a/
+    modalidades: ['e4217446-452a-5a47-af2a-bda9c6068fdc', 'dde59fd2-919f-50f8-9489-4e8b75432398'] | requisitos: ['a7556fdb-59f6-557d-b203-ffdbeffe89b7']
+
+================ 1. telefone inválido ao avançar
+
+### avança com telefone truncado
+    HTTP 200 
+    recado: Confira o telefone: informe o DDD e o número, como (27) 99999-0000.
+
+================ 2. guarda a modalidade e o telefone
+
+### guardar
+    HTTP 200 /selecoes/inscricoes/72915592-773e-43ef-9cc9-ded4a12d518a/
+    recado: Escolha guardada. A lista de documentos foi atualizada.
+
+================ 3. tenta enviar sem o documento
+
+### abre a revisão
+    HTTP 200 
+    recado: Ainda não anexado.
+    recado: Falta enviar: Documento de identificação com foto.
+    tela: ✓ Seus dados e documentos 2 Revisão Etapa 2 de 3 3 Comprovante Revisar e enviar SIM-TREINAMENTO-002 — Inscrições abertas (FICTÍCIO) · Edital SIM02/2026 Oportunidade Perfil Professor de Informática Concorrência Ampla concorrência Editar Seus dados Nome Carla Menezes Duarte CPF 111.222.333-96 Data de nascimento 17/05/1994 E-mail carla.menezes@exemplo.test Telefone (27) 99888-1234 Editar Documentos ○ Documento de identificação com foto Ainda não anexado. Editar Falta enviar: Documento de identifica
+
+### envia sem documento
+    HTTP 200 
+    recado: Falta enviar: Documento de identificação com foto.
+    recado: Ainda não anexado.
+    tela: ✓ Seus dados e documentos 2 Revisão Etapa 2 de 3 3 Comprovante Revisar e enviar SIM-TREINAMENTO-002 — Inscrições abertas (FICTÍCIO) · Edital SIM02/2026 Falta enviar: Documento de identificação com foto. Oportunidade Perfil Professor de Informática Concorrência Ampla concorrência Editar Seus dados Nome Carla Menezes Duarte CPF 111.222.333-96 Data de nascimento 17/05/1994 E-mail carla.menezes@exempl
+
+================ 4. uploads recusados
+
+### foto renomeada para .pdf
+    HTTP 200 
+    recado: Este arquivo é uma imagem (JPEG), e não um PDF — é o que o celular produz ao fotografar um documento. Converta a imagem em PDF e envie novamente.
+
+### PDF de 11 MB
+    HTTP 200 
+    recado: O arquivo tem 11,0 MB e o limite é 10,0 MB. Reduza o tamanho e envie novamente.
+
+### nenhum arquivo
+    HTTP 200 
+    recado: Escolha um arquivo em PDF.
+
+================ 5. upload aceito, e depois substituído
+
+### primeiro arquivo
+    HTTP 200 
+
+--- banco: documento gravado (1)
+    nome_original=rg-frente.pdf | tamanho=3015 | sha=d2f6d282a644 | quando=17:29:45
+
+### substitui pelo segundo
+    HTTP 200 
+
+--- banco: documento gravado (1)
+    nome_original=rg-frente-e-verso.pdf | tamanho=5015 | sha=8f86ae5e0291 | quando=17:29:45
+
+================ 6. envia sem marcar as declarações
+
+### sem declarações
+    HTTP 200 
+    recado: As duas declarações são obrigatórias para enviar a inscrição.
+
+================ 7. envia, com o correio fora do ar
+
+### envio
+    HTTP 200 /selecoes/inscricoes/72915592-773e-43ef-9cc9-ded4a12d518a/comprovante
+    recado: Não conseguimos enviar a confirmação para carla.menezes@exemplo.test.
+    tela: Instituto Federal do Espírito Santo Cefor — Centro de Referência em Formação e em Educação a Distância ✓ Seus dados e documentos ✓ Revisão 3 Comprovante Etapa 3 de 3 ✓ Inscrição enviada Comprovante de inscrição Não conseguimos enviar a confirmação para carla.menezes@exemplo.test. Sua inscrição foi enviada do mesmo jeito, e este comprovante vale como prova: baixe o PDF abaixo. Enviar a confirmação de novo Protocolo INS-2026-RKGCERFS Código de verificação B74C-02DC-A9FB-6B37 Processo Seletivo SIM-TREINAMENTO-002 — Inscrições abertas (FICTÍCIO) (SIM-TREINAMENTO-002) Edital SIM02/2026 Perfil de Vaga Professor de Informática Concorrência Ampla concorrência Candidato Carla Menezes Duarte CPF 111.2
+
+================ 8. a titular pede a confirmação de novo
+
+### reenvio logo em seguida
+    HTTP 200 /selecoes/inscricoes/72915592-773e-43ef-9cc9-ded4a12d518a/comprovante
+    recado: Não conseguimos enviar a confirmação para carla.menezes@exemplo.test.
+
+================ O QUE FICOU
+
+--- banco: inscrição (1)
+    protocolo=INS-2026-RKGCERFS | status=SUBMETIDA | email=carla.menezes@exemplo.test | criada=17:29:45 | enviada=17:29:45 | revision=3
+
+--- banco: trilha do agregado Inscricao (6)
+    quando=17:29:45 | operation=CRIAR | de=None | para=1 | reason= | detalhe=None
+    quando=17:29:45 | operation=GRAVAR | de=None | para=2 | reason= | detalhe=None
+    quando=17:29:45 | operation=ANEXAR | de=None | para=2 | reason=requisito a7556fdb-59f6-557d-b203-ffdbeffe89b7 | detalhe=None
+    quando=17:29:45 | operation=ANEXAR | de=None | para=2 | reason=requisito a7556fdb-59f6-557d-b203-ffdbeffe89b7 | detalhe=None
+    quando=17:29:45 | operation=SUBMETER | de=None | para=3 | reason=edital 42dad1cd-9b2c-4fb0-997d-6c534f6f1d76 versao 17178751-f416-4cef-85d1-daed7db5493c perfil 4a387923-f9de-5577-8948-f06b24709954 | detalhe=None
+    quando=17:29:45 | operation=CONFIRMAR_POR_EMAIL | de=None | para=None | reason=Tentativa 1 da confirmação por e-mail: não enviada. | detalhe={"resultado": "NAO_ENVIADA", "tentativa": 1}
+
+INSCRICAO 72915592-773e-43ef-9cc9-ded4a12d518a

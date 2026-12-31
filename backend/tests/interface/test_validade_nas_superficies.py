@@ -171,7 +171,12 @@ def test_a_lista_le_a_validade_em_numero_fixo_de_consultas(
     for numero in range(4):
         api_client.post(
             f"/api/v1/admin/processos/{edital.processo_id}/editais",
-            {"number": str(40 + numero), "year": 2026, "title": f"Edital {numero}"},
+            {
+                "number": str(40 + numero),
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": f"Edital {numero}",
+            },
             format="json",
             **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": f"lote-187-{numero:012d}"},
         )

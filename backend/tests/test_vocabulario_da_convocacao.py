@@ -53,9 +53,24 @@ DA_216 = [
             "_acao_da_linha",
             "_sinal_do_item",
             "nao_atendimento_conferir",
+            "_prontas_para_confirmacao",
+            "confirmar_vagas",
+            "_linhas_a_confirmar",
+            # A `263` repartiu `convocacao.html`: a situação, as ações e cada formulário.
+            "_agora_na_convocacao",
+            "_aviso_de_pendencia_na_convocacao",
+            "_outra_coisa_na_convocacao",
+            "_convocar_titulares",
+            "_convocacoes_pendentes",
+            "_fila_da_convocacao",
+            "_regularizar_na_convocacao",
+            "_numeros_da_convocacao",
         )
     ),
+    RAIZ / "interface/agora_na_convocacao.py",
     RAIZ / "interface/quadro_da_convocacao.py",
+    RAIZ / "interface/views_confirmar_vagas.py",
+    RAIZ / "convocacao/application/confirmar_vagas.py",
     RAIZ / "convocacao/domain/atendimento.py",
 ]
 
@@ -92,12 +107,18 @@ DA_019 = [
     PORTAL / "_onde_voce_esta.html",
     PORTAL / "_sobre_esta_convocacao.html",
     RAIZ / "portal/atendimento.py",
+    # A `241`: a vaga confirmada no portal, e o texto que a comissão escreve para depois dela.
+    PORTAL / "_vaga_confirmada.html",
+    TEMPLATES / "depois_da_vaga.html",
+    RAIZ / "interface/views_depois_da_vaga.py",
+    RAIZ / "convocacao/application/depois_da_vaga.py",
     RAIZ / "convocacao/domain/o_que_fazer.py",
     PORTAL / "inscricoes.html",
     # A `063`: o topo do acompanhamento passou a dizer o estado da convocação — prazo, consequência,
     # desfecho —, e as frases moram no módulo, e não no template.
     RAIZ / "portal/situacao.py",
     PORTAL / "acompanhamento.html",
+    PORTAL / "_situacao_da_inscricao.html",
     # A `156`: a frase simples de cada desfecho e o fundamento recolhido sob ela.
     RAIZ / "portal/desfecho.py",
     PORTAL / "_fundamento_do_ato.html",
@@ -204,7 +225,10 @@ def test_a_tela_da_019_nao_calcula_o_numero_que_exibe():
     é o que a apuração gravou; qualquer `add`, `sub` ou contagem própria sobre essas quantidades
     produziria um número que ato nenhum sustenta.
     """
-    corpo = visivel(TEMPLATES / "convocacao.html")
+    corpo = "".join(
+        visivel(TEMPLATES / f"{nome}.html")
+        for nome in ("convocacao", "_numeros_da_convocacao", "_agora_na_convocacao")
+    )
 
     for filtro in ("|add:", "|sub:", "|divisibleby", "widthratio"):
         assert filtro not in corpo, f"{filtro} sobre número de ocupação faria a 019 contar vaga"

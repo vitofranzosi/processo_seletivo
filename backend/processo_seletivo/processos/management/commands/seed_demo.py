@@ -837,6 +837,7 @@ class Command(BaseCommand):
                 "firstEdital": {
                     "number": numero,
                     "year": ano,
+                    "contactEmail": "selecao@exemplo.test",
                     "title": f"Edital {numero}/{ano} — {AREA}",
                     "description": "Seleção simplificada para professor substituto e técnico.",
                 },
@@ -997,6 +998,7 @@ class Command(BaseCommand):
                 # Processo: um `--ano` que valesse só para o primeiro produziria uma demonstração
                 # com dois anos diferentes dentro do mesmo certame.
                 "year": ano,
+                "contactEmail": "selecao@exemplo.test",
                 "title": f"Edital {numero}/{ano} — seleção concluída",
                 "description": "Seleção com inscrições encerradas e resultado divulgado.",
             },
@@ -1138,6 +1140,7 @@ class Command(BaseCommand):
             data={
                 "number": numero,
                 "year": ano,
+                "contactEmail": "selecao@exemplo.test",
                 "title": f"Edital {numero}/{ano} — seleção por sorteio",
                 "description": "Seleção cuja ordem é produzida por sorteio público auditável.",
             },
@@ -1220,7 +1223,7 @@ class Command(BaseCommand):
                 identity_subject=f"cand:sorteio-{chave}-{indice:02d}",
                 edital=edital,
                 profile_id=perfil_id,
-                nome=nome,
+                nome_civil=nome,
                 cpf="111.444.777-35",
                 cpf_normalizado="11144477735",
                 email=f"{nome.split()[0].lower()}.sorteio@exemplo.test",
@@ -1392,7 +1395,7 @@ class Command(BaseCommand):
                 identity_subject=f"cand:seed-{chave}-{indice:02d}",
                 edital=edital,
                 profile_id=perfil_id,
-                nome=nome,
+                nome_civil=nome,
                 cpf="111.444.777-35",
                 cpf_normalizado="11144477735",
                 email=f"{nome.split()[0].lower()}@exemplo.test",
@@ -1689,7 +1692,7 @@ class Command(BaseCommand):
                 "secao_eleitoral": "128",
                 "telefone_celular": "(27) 98888-7766",
                 "necessidade_especifica": "NENHUMA",
-                "renda_familiar_faixa": requerimento.DE_UM_E_MEIO_A_DOIS_E_MEIO,
+                "renda_por_pessoa_faixa": requerimento.DE_UM_E_MEIO_A_DOIS_E_MEIO,
                 "cep": "29040860",
                 "logradouro": "Rua Barão de Mauá",
                 "numero": "s/n",
@@ -1729,7 +1732,7 @@ class Command(BaseCommand):
         identidade, _ = CandidateIdentity.objects.get_or_create(
             subject=inscricao.identity_subject,
             defaults={
-                "nome": inscricao.nome,
+                "nome_civil": inscricao.nome_civil,
                 "cpf_normalizado": inscricao.cpf_normalizado,
                 # A data entrou no cadastro com a `180`: sem ela, quem entra no portal com uma
                 # identidade da demonstração seria levado a "Seus dados" antes de qualquer vaga.

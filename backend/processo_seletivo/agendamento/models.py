@@ -322,6 +322,10 @@ class HorarioPublicado(_AppendOnly):
         related_name="horarios_publicados",
     )
     banca_nome = models.CharField(max_length=80, blank=True, default="")
+    # O nome que este ato publicou (243, FR-14505): a página não o relê da inscrição, ou o nome
+    # social informado depois mudaria a agenda ao lado do PDF que a publicou. Vazio nos de antes da
+    # `243`.
+    nome_publicado = models.CharField(max_length=255, blank=True, default="")
     inicio = models.DateTimeField(null=True, blank=True)
     fim = models.DateTimeField(null=True, blank=True)
     # Chave estrangeira com `UNIQUE` nomeado, e não `OneToOneField`: o nome da constraint é o
@@ -376,6 +380,11 @@ class HorarioPublicado(_AppendOnly):
 
     def __str__(self):
         return f"{self.situacao} {self.inscricao_id} em {self.inicio}"
+
+    @property
+    def nome(self):
+        """O que o ato publicou. Antes da `243` só havia o nome civil, e era ele."""
+        return self.nome_publicado or self.inscricao.nome_civil
 
 
 class DocumentoDoAtoDaAgenda(_AppendOnly):

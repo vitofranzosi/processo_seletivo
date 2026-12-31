@@ -27,7 +27,7 @@ def atualizar_municipio_do_candidato(
     **O mesmo valor não grava nem audita.** A etapa Inscrição chama este comando a cada gravação, e
     um registro por gravação encheria a trilha de atos que não aconteceram.
     """
-    require_permission(actor, "edital:elaborar")
+    require_permission(actor, "edital:elaborar", edital_id=edital_id)
     if not isinstance(solicita, bool):
         raise DomainError(
             "invalid_payload",

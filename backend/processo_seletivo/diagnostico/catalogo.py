@@ -41,6 +41,7 @@ G_CORREIO = "Correio"
 G_ENTRADA = "Entrada da equipe"
 G_ROTINAS = "Rotinas agendadas"
 G_SORTEIO = "Sorteio"
+G_IA = "Serviço de IA"
 G_INFRA = "Infraestrutura"
 # A ordem em que a saída apresenta os grupos (contracts/saidas.md, §1.2).
 GRUPOS = (
@@ -51,6 +52,7 @@ GRUPOS = (
     G_ENTRADA,
     G_ROTINAS,
     G_SORTEIO,
+    G_IA,
     G_INFRA,
 )
 
@@ -121,6 +123,20 @@ VERIFICACOES = (
         _SONDAS + "ambiente.data_e_hora",
         "Prazos de inscrição, de recurso e de convocação abrem e fecham na hora errada.",
         "No servidor, confira a sincronia do relógio (`timedatectl`).",
+    ),
+    Verificacao(
+        "canal-de-atendimento",
+        "Canal de atendimento das unidades",
+        G_AMBIENTE,
+        IMPORTANTE,
+        OBRIGATORIA,
+        True,
+        nomes.CONFIGURADO,
+        QUINZE,
+        APP,
+        _SONDAS + "ambiente.canal_de_atendimento",
+        "O candidato que o sistema não consegue ajudar sozinho não fica sabendo a quem procurar.",
+        "Em Administração, abra Unidades e informe o canal de atendimento de cada uma.",
     ),
     # --- Banco de dados ------------------------------------------------------------------------
     Verificacao(
@@ -222,6 +238,20 @@ VERIFICACOES = (
         APP,
         _SONDAS + "documentos.composicao",
         "Edital, resultado, convocação e comprovante não podem ser publicados.",
+        "A release está incompleta: reconstrua-a a partir do commit.",
+    ),
+    Verificacao(
+        "base-de-cep",
+        "Base de CEP",
+        G_ARQUIVOS,
+        IMPORTANTE,
+        OBRIGATORIA,
+        True,
+        nomes.TESTADO,
+        QUINZE,
+        APP,
+        _SONDAS + "documentos.base_de_cep",
+        "O endereço do Requerimento deixa de ser preenchido pelo CEP, e a pessoa o digita inteiro.",
         "A release está incompleta: reconstrua-a a partir do commit.",
     ),
     # --- Correio -------------------------------------------------------------------------------
@@ -371,34 +401,6 @@ VERIFICACOES = (
         "apagados.",
         "No servidor, confira `systemctl status ps-limpeza.timer`.",
     ),
-    Verificacao(
-        "rotina-base-de-cep",
-        "Atualização da base de CEP",
-        G_ROTINAS,
-        INFORMATIVA,
-        OPCIONAL,
-        True,
-        nomes.DISPONIVEL,
-        QUINZE,
-        INFRA,
-        _SONDAS + "rotinas.atualizacao_da_base_de_cep",
-        "A base de endereços envelhece, e o preenchimento automático erra mais.",
-        "No servidor, confira `systemctl status ps-ceps.timer` e quem repõe o arquivo da base.",
-    ),
-    Verificacao(
-        "base-de-cep",
-        "Base de CEP",
-        G_ROTINAS,
-        IMPORTANTE,
-        OPCIONAL,
-        True,
-        nomes.CONFIGURADO,
-        QUINZE,
-        INFRA,
-        _SONDAS + "rotinas.base_de_cep",
-        "O endereço do Requerimento deixa de ser preenchido pelo CEP, ou sai desatualizado.",
-        "Carregue a base de CEP pelo roteiro do manual de implantação.",
-    ),
     # --- Sorteio -------------------------------------------------------------------------------
     Verificacao(
         "fonte-do-sorteio",
@@ -413,6 +415,23 @@ VERIFICACOES = (
         _SONDAS + "sorteio.fonte_do_sorteio",
         "A semente pública do sorteio não pode ser obtida, e a classificação por sorteio espera.",
         "A fonte é externa: tente de novo mais tarde, e avise a comissão se o sorteio for hoje.",
+    ),
+    # --- Serviço de IA (252) -------------------------------------------------------------------
+    # **Importante, e nunca crítica**: sem ela, o assistente deixa de responder à pergunta livre, e
+    # inscrição, recurso e convocação seguem iguais.
+    Verificacao(
+        "servico-de-ia",
+        "Serviço de IA",
+        G_IA,
+        IMPORTANTE,
+        OPCIONAL,
+        True,
+        nomes.DISPONIVEL,
+        QUINZE,
+        APP,
+        _SONDAS + "ia.servico_de_ia",
+        "O assistente do Edital não responde às perguntas escritas. Nada mais depende disso.",
+        "Em Administração, abra Assistente do Edital: a página diz o que houve e o próximo passo.",
     ),
     # --- Infraestrutura: evidências fornecidas, e não verificadas pelo GPS (FR-12441) ---------
     Verificacao(

@@ -30,7 +30,7 @@ def achados(edital, etapas):
 
 def regravar(*, actor, edital_id, registros):
     """Substitui o contexto do Edital por `registros` (`{id: {"modelo", "confirmadas"}}`)."""
-    require_permission(actor, "edital:elaborar")
+    require_permission(actor, "edital:elaborar", edital_id=edital_id)
     edital = (
         Edital.objects.select_for_update()
         .select_related("processo")

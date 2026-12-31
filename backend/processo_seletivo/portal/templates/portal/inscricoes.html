@@ -67,7 +67,7 @@ para esta apagava a cor de estado daquela. Nome próprio no lugar de disputa de 
     {% if inscricao.cancelada %}
     <span class="situacao cancelada selo-da-inscricao">Inscrição cancelada{% if inscricao.cancelada_em %} em {{ inscricao.cancelada_em|date:"d/m/Y" }}{% endif %}</span>
     {% elif inscricao.enviada %}
-    <span class="situacao enviada selo-da-inscricao">✓ Inscrição enviada</span>
+    {% if inscricao.efeito_de_cpf.sem_efeito %}<span class="situacao selo-da-inscricao">Inscrição sem efeito</span>{% else %}<span class="situacao enviada selo-da-inscricao">✓ Inscrição enviada</span>{% endif %}
     {% if inscricao.identificacao %}<span class="situacao passo selo-da-inscricao{% if inscricao.identificacao_pendente %} atencao{% endif %}"><span aria-hidden="true">{% if inscricao.identificacao_pendente %}➜{% else %}✓{% endif %}</span> {{ inscricao.identificacao.rotulo }}</span>{% endif %}
     {% if inscricao.passo_pendente %}<span class="situacao passo selo-da-inscricao atencao"><span aria-hidden="true">➜</span> Falta um passo seu: {{ inscricao.passo_pendente }}</span>{% endif %}
     {% if inscricao.convocacao_vencida %}<span class="situacao selo-da-inscricao">Prazo da convocação encerrado</span>{% elif inscricao.convocacao_aberta %}<span class="situacao convocada selo-da-inscricao atencao"><span aria-hidden="true">➜</span> Convocação aberta</span>{% endif %}
@@ -78,7 +78,7 @@ para esta apagava a cor de estado daquela. Nome próprio no lugar de disputa de 
     <span class="situacao selo-da-inscricao">Inscrição não enviada</span>
     {% endif %}
     </span>
-    {% if inscricao.efeito_de_cpf %}<p class="sub">{{ inscricao.efeito_de_cpf.rotulo }}. Consulte o Edital para o prazo e o canal institucional de revisão.</p>{% endif %}
+    {% if inscricao.efeito_de_cpf %}<p class="sub">{{ inscricao.efeito_de_cpf.rotulo }}. Para pedir revisão, procure o atendimento informado no Edital.</p>{% endif %}
     {% comment %}
     **O prazo da ação do cartão, quando corre** (177, FR-8106, D-003): o da convocação, o do passo ou o
     do envio do rascunho — um só, o da ação que o botão abre. Sem prazo, a linha não aparece.
@@ -112,10 +112,13 @@ para esta apagava a cor de estado daquela. Nome próprio no lugar de disputa de 
   </li>
   {% endfor %}
 </ul>
+{% include "portal/_convite_do_segundo_email.html" %}
 {% else %}
 {% comment %} Estado vazio, e não erro: é o estado normal de todo candidato novo, no minuto seguinte ao
    primeiro acesso (FR-061). {% endcomment %}
 <p class="sub">Você ainda não possui inscrições.</p>
+{% comment %} Quem entra com outro e-mail abre outra conta, e lia só a frase acima (237, FR-13902). {% endcomment %}
+<p class="sub">Já se inscreveu com outro e-mail? Saia e entre com ele. Se o perdeu, fale com {% include "portal/_atendimento.html" %}.</p>
 <p><a class="principal" href="{% url 'portal:vitrine' %}">Ver processos seletivos</a></p>
 {% if pode_retomar %}
 {% comment %}

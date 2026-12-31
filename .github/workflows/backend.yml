@@ -16,17 +16,56 @@ on:
 # anterior seguir até o fim — 26 minutos verificando um commit que já não é o da branch. O grupo é
 # por branch de origem, de modo que PRs diferentes não se cancelam.
 #
-# **A condição existe para proteger a `main`.** Ali o evento é `push`, e cancelar significaria
-# deixar um commit da `main` sem verificação nenhuma quando dois merges caem perto. Em PR o
+# **Na `main`, cada commit é um grupo.** Com o grupo pela branch, o segundo merge esperava o primeiro
+# terminar, e o terceiro cancelava o segundo, que ficava sem verificação nenhuma: entre 22 e
+# 29/12/2026 foram 22 runs da `main` cancelados, e um que esperou até fechar em 64 minutos. Em PR o
 # cancelamento não perde nada: o que importa é o último commit, e é ele que fica.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: ${{ github.workflow }}-${{ github.head_ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# `actions: read` é o que deixa o job `arvore` procurar a marca de uma run anterior.
+permissions:
+  contents: read
+  actions: read
+
 jobs:
+  # **A `main` não testa de novo a árvore que o PR acabou de testar.** Dos 168 merges dos 14 dias até
+  # 29/12/2026, 96 deixaram na `main` exatamente os arquivos da branch, e a suíte inteira rodava outra
+  # vez, ~28 minutos que o deploy esperava. A run verde de um PR deixa uma marca com o nome da árvore
+  # do git (job `registrar`), que é o resumo de todos os arquivos, este incluído; aqui o `push` a
+  # procura. Árvore diferente — a `main` andou enquanto o PR rodava —, marca vencida ou API fora do
+  # ar: não acha, e roda tudo. A marca só vale se a run veio deste repositório, e não de um *fork*.
+  arvore:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    # A marca é atalho: uma falha da API não pode deixar vermelha uma run cujos testes passaram.
+    continue-on-error: true
+    outputs:
+      verde: ${{ steps.procurar.outputs.verde }}
+    steps:
+      - id: procurar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          arvore=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=arvore-$arvore" --jq \
+            '[.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].workflow_run.id // empty')
+          if [ -n "$run" ]; then
+            echo "verde=true" >> "$GITHUB_OUTPUT"
+            echo "Árvore $arvore já verificada: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Árvore $arvore sem run verde anterior: a verificação inteira roda." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   # **O lint num job próprio**, sem banco nem navegador: devolve em segundos o que antes esperava a
   # instalação do Chromium, e não se repete em cada fatia.
+  #
+  # O `if` deste job e dos três seguintes: em PR o job `arvore` é pulado, e `!cancelled()` é o que
+  # impede o pulo de se propagar. Se ele falhar, a saída vem vazia e a verificação roda.
   lint:
+    needs: arvore
+    if: ${{ !cancelled() && needs.arvore.outputs.verde != 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -52,17 +91,23 @@ jobs:
       # `ruff format` pela primeira vez.
       - run: uv run ruff format --check .
 
-  # **A suíte em três fatias, cada uma num runner com o seu PostgreSQL** (`tests/fatias.py`). Num
+  # **A suíte em oito fatias, cada uma num runner com o seu PostgreSQL** (`tests/fatias.py`). Num
   # runner só, o pytest foi de 836s (17/10) a 2287s (11/11) com a suíte crescendo 60%, e mais workers
   # no mesmo runner não rendem: o disco do serviço é um só. Outro runner traz outro disco, e o
   # repositório é público. `fail-fast: false` para uma fatia vermelha não esconder as outras.
+  #
+  # **Eram três até 29/12/2026**, quando a suíte passou de 31 mil casos e cada fatia levava de 21 a 26
+  # minutos. Oito, e não mais: cada uma gasta ~2,5 minutos antes do primeiro caso (instalar, coletar),
+  # e a conta gratuita roda 20 jobs ao mesmo tempo — com oito, cabem duas runs juntas.
   fatia:
-    name: test (${{ matrix.fatia }}/3)
+    name: test (${{ matrix.fatia }}/8)
+    needs: arvore
+    if: ${{ !cancelled() && needs.arvore.outputs.verde != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        fatia: [1, 2, 3]
+        fatia: [1, 2, 3, 4, 5, 6, 7, 8]
     services:
       postgres:
         # **Pelo espelho do Docker Hub, e não por ele.** O Docker Hub limita os downloads sem login
@@ -99,6 +144,17 @@ jobs:
           python-version: "3.13"
       - name: Instalar cliente e diretório LDAP descartável
         run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install --yes libldap2-dev libsasl2-dev slapd ldap-utils
+      # **O PostgreSQL do CI não precisa sobreviver a uma queda.** `fsync`, `synchronous_commit` e
+      # `full_page_writes` só protegem o dado contra a máquina que desliga no meio, e este banco morre
+      # com o runner. Gatilho, privilégio, trava e isolamento, que é o que a suíte prova, não mudam.
+      # O serviço do Actions não aceita argumento para o servidor; os três valem com o `reload`.
+      - name: Dispensar a durabilidade do PostgreSQL descartável
+        run: |
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 \
+            -c "ALTER SYSTEM SET fsync = off" \
+            -c "ALTER SYSTEM SET synchronous_commit = off" \
+            -c "ALTER SYSTEM SET full_page_writes = off" \
+            -c "SELECT pg_reload_conf()"
       # O perfil AppArmor do pacote só deixa o `slapd` ler `/etc/ldap` e `/var/lib/ldap`; o
       # servidor descartável dos testes (186) monta configuração, certificados e base no diretório
       # temporário do pytest e morria antes de abrir a porta. O perfil só vale neste runner. Sem
@@ -124,7 +180,7 @@ jobs:
       # teste no mesmo serviço; as medições estão em `doc/estudo-paralelizacao-da-suite.md`.
       # `python -m`, e não o executável `pytest`: o `-p tests.fatias` é importado antes de o
       # `pythonpath` do `pyproject.toml` valer, e só o `-m` põe o diretório corrente no caminho.
-      - run: uv run python -m pytest -n 4 --dist worksteal -p tests.fatias --fatia=${{ matrix.fatia }}/3
+      - run: uv run python -m pytest -n 4 --dist worksteal -p tests.fatias --fatia=${{ matrix.fatia }}/8
 
   # **Os documentos que o GPS compõe são PDF/A, e um validador independente o confere** (178,
   # FR-8168). Um exemplar de cada um dos quinze tipos (`tests/pdfa/exemplares.py`), gravado pela
@@ -133,6 +189,8 @@ jobs:
   # nível que ele declara; `conferir_o_verapdf.py` exige, além disso, que a declaração seja a
   # esperada (2u, e 2a nos relatórios). Produção não ganha Java: o validador só existe aqui.
   pdfa:
+    needs: arvore
+    if: ${{ !cancelled() && needs.arvore.outputs.verde != 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -159,23 +217,51 @@ jobs:
       - run: uv run python scripts/conferir_o_verapdf.py "$PDFA_EXEMPLARES/manifesto.json" "$RUNNER_TEMP/verapdf.json"
 
   # **O nome `test` continua sendo o veredito da suíte**, para quem lê os checks e para o que
-  # dependa dele: verde só com o lint, as três fatias e o PDF/A verdes. `!cancelled()` para que uma
+  # dependa dele: verde só com o lint, as fatias e o PDF/A verdes — ou, na `main`, com a árvore já verificada. `!cancelled()` para que uma
   # fatia vermelha dê um `test` vermelho, e não um `test` pulado — pulado conta como aprovado —, sem
   # fazê-lo rodar numa run que a concorrência cancelou, como `always()` faria.
   test:
-    needs: [lint, fatia, pdfa]
+    needs: [arvore, lint, fatia, pdfa]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - if: ${{ needs.arvore.outputs.verde != 'true' }}
+        run: |
           test "${{ needs.lint.result }}" = success
           test "${{ needs.fatia.result }}" = success
           test "${{ needs.pdfa.result }}" = success
+
+  # A marca que o job `arvore` procura depois do merge: só com **tudo** verde, a pilha do `compose`
+  # inclusive. Num PR, `GITHUB_SHA` é o merge de teste com a `main`, e é a árvore dele que rodou.
+  # Vale 7 dias: depois disso o runner e as imagens de fora já podem ser outros.
+  registrar:
+    needs: [test, compose]
+    # Os resultados por extenso: num PR o job `arvore` é pulado, e o `success()` implícito pularia
+    # este também, porque olha todos os ancestrais.
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.test.result == 'success' && needs.compose.result == 'success' }}
+    runs-on: ubuntu-latest
+    # A marca é atalho: uma falha da API não pode deixar vermelha uma run cujos testes passaram.
+    continue-on-error: true
+    steps:
+      - id: arvore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          arvore=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          echo "sha=$arvore" >> "$GITHUB_OUTPUT"
+          echo "$GITHUB_SHA" > commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arvore-${{ steps.arvore.outputs.sha }}
+          path: commit.txt
+          retention-days: 7
 
   # O ambiente containerizado é o caminho canônico de desenvolvimento, e caminho documentado que
   # ninguém executa apodrece calado. Este job é o que impede isso: ele sobe a mesma pilha que a
   # pessoa sobe na máquina dela, com o mesmo `.env.example`, e falha se ela não ficar utilizável.
   compose:
+    needs: arvore
+    if: ${{ !cancelled() && needs.arvore.outputs.verde != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

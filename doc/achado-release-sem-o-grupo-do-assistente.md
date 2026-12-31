@@ -2,6 +2,8 @@
 
 Encontrado em 14/10/2026, ao escrever a §10.4 do guia de implantação (`073`).
 
+> **Situação: resolvido em 30/12/2026 pela opção A** (252): toda release e a imagem levam o grupo.
+
 > **Não vira escopo por estar escrito aqui.** O que se registra é uma lacuna entre o guia de
 > implantação e o piloto do assistente, o que ela custa, e as correções possíveis. A correção é
 > decisão explícita do usuário, e não define o próximo incremento.

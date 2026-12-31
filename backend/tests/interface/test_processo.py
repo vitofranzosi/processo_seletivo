@@ -39,6 +39,7 @@ def sem_publicacao(client, seletor_ligado):
             "numero": "09",
             "ano": "2028",
             "titulo_edital": "Edital em elaboração",
+            "contato_email": "selecao@exemplo.test",
             "descricao": "Ainda não publicado",
             "chave_idempotencia": "ui-criacao-000000009",
         },
@@ -60,14 +61,14 @@ def ato(client, processo, acao, motivo="Ato motivado"):
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
-def test_detalhe_mostra_a_trilha_e_os_editais(client, seletor_ligado, cenario):
+def test_detalhe_mostra_a_situacao_e_os_editais(client, seletor_ligado, cenario):
     processo, edital = cenario
     identificar(client, "marcia.gestora", GESTOR)
     corpo = client.get(reverse("interface:processo-detalhe", args=[processo.id])).content.decode()
 
     assert processo.institutional_code in corpo
     assert f"{edital.number}/{edital.year}" in corpo
-    assert 'class="e-atual"' in corpo
+    assert '<span class="situacao s-ATIVO">' in corpo
     # Publicar o primeiro Edital já abriu o certame (E2E-005): o que resta é encerrá-lo.
     assert "Encerrar Processo" in corpo
     assert "Ativar Processo" not in corpo
@@ -81,10 +82,9 @@ def test_impedimento_do_cancelamento_e_mostrado_antes_da_tentativa(client, selet
     identificar(client, "marcia.gestora", GESTOR)
 
     detalhe = client.get(reverse("interface:processo-detalhe", args=[processo.id])).content.decode()
-    # Ativo, o Processo tem os dois desfechos impedidos pelo mesmo Edital (RC-118, 28/09). Desde a
-    # 147 o resumo do grupo diz o impedimento antes de abri-lo, e o corpo nomeia o Edital (FR-5307).
-    assert "Encerrar ou cancelar o Processo" in detalhe
-    assert "impedidos enquanto houver Edital em andamento" in detalhe
+    # Ativo, o Processo tem os dois desfechos impedidos pelo mesmo Edital (RC-118, 28/09), nomeado
+    # antes deles, no grupo da administração (FR-5307; 261, FR-16504).
+    assert "encerrar ou cancelar</span></summary>" in detalhe
     assert "1 Edital precisa ser encerrado ou cancelado antes" in detalhe
     assert f"{edital.number}/{edital.year}" in detalhe
     assert reverse("interface:detalhe", args=[edital.id]) in detalhe, "link para a pendência"
@@ -248,6 +248,7 @@ def test_criar_processo_com_o_primeiro_edital(client, seletor_ligado):
             "numero": "01",
             "ano": "2027",
             "titulo_edital": "Primeiro Edital",
+            "contato_email": "selecao@exemplo.test",
             "descricao": "Seleção de docentes",
             "chave_idempotencia": "ui-criacao-000000001",
         },
@@ -270,6 +271,7 @@ def test_reenviar_o_formulario_com_a_mesma_chave_nao_cria_dois_processos(client,
         "numero": "02",
         "ano": "2027",
         "titulo_edital": "Primeiro Edital",
+        "contato_email": "selecao@exemplo.test",
         "chave_idempotencia": "ui-criacao-000000002",
     }
 
@@ -291,6 +293,7 @@ def test_campo_obrigatorio_ausente_preserva_o_que_foi_digitado(client, seletor_l
             "numero": "03",
             "ano": "2027",
             "titulo_edital": "Primeiro Edital",
+            "contato_email": "selecao@exemplo.test",
             "chave_idempotencia": "ui-criacao-000000003",
         },
     )
@@ -312,6 +315,7 @@ def test_identificacao_repetida_e_recusada_pelo_dominio(client, seletor_ligado):
         "numero": "04",
         "ano": "2027",
         "titulo_edital": "Primeiro Edital",
+        "contato_email": "selecao@exemplo.test",
     }
     client.post(
         reverse("interface:processo-criar"), {**dados, "chave_idempotencia": "ui-a-00000001"}
@@ -340,6 +344,7 @@ def test_sem_permissao_a_criacao_e_recusada_pelo_command(client, seletor_ligado)
             "numero": "05",
             "ano": "2027",
             "titulo_edital": "E",
+            "contato_email": "selecao@exemplo.test",
             "chave_idempotencia": "ui-criacao-000000005",
         },
     )
@@ -367,6 +372,7 @@ def test_campo_maior_que_a_coluna_e_recusado_na_borda(client, seletor_ligado, ca
         "numero": "90",
         "ano": "2027",
         "titulo_edital": "Primeiro Edital",
+        "contato_email": "selecao@exemplo.test",
         "chave_idempotencia": "ui-borda-00000000001",
     }
 
@@ -396,6 +402,7 @@ def test_ano_fora_da_faixa_e_recusado_na_borda(client, seletor_ligado, ano):
             "numero": "91",
             "ano": ano,
             "titulo_edital": "E",
+            "contato_email": "selecao@exemplo.test",
             "chave_idempotencia": "ui-borda-00000000002",
         },
     )
@@ -480,6 +487,7 @@ def criar_edital(client, processo, **campos):
         "numero": "02",
         "ano": "2028",
         "titulo_edital": "Segundo Edital do mesmo Processo",
+        "contato_email": "selecao@exemplo.test",
         "descricao": "",
         "chave_idempotencia": chave,
     }
@@ -535,6 +543,7 @@ def test_o_reenvio_com_a_mesma_chave_nao_cria_dois_editais(client, seletor_ligad
         "numero": "02",
         "ano": "2028",
         "titulo_edital": "Segundo Edital do mesmo Processo",
+        "contato_email": "selecao@exemplo.test",
         "descricao": "",
         "chave_idempotencia": chave,
     }

@@ -95,6 +95,9 @@ class Resposta:
     orientacao: str = ""
     #: Como se atende a esta chamada (217, `domain/forma_de_atender.py`).
     atendimento: object = None
+    #: A lista gravada tem tudo o que o Edital pede a esta pessoa. **Quem enviou é `ENVIOU` até
+    #: com a lista incompleta**, e o aceite a recusa: o registro em lote precisa saber (251).
+    lista_completa: bool = True
 
     @property
     def atende_por_outro_meio(self):
@@ -215,6 +218,7 @@ def derivar(
         requerimento=requerimento,
         orientacao=orientacao,
         atendimento=atendimento,
+        lista_completa=lista_completa,
     )
 
 
@@ -223,7 +227,10 @@ def _situacao(documentos, requerimento, *, lista_completa, orientacao):
     if recebimento is not None:
         # A comissão registrou a entrega (217, FR-12066): houve resposta, e nada cabe ao lote.
         com_pendencia = any(lido.estado == nomes.ITEM_PENDENTE for lido in documentos.pedidos)
-        if com_pendencia or requerimento.falta_na_chamada:
+        # **O que ninguém registrou não foi atendido** (242): no balcão, a assinatura;
+        # por outro canal, onde só ela se registra, todos os demais.
+        falta_receber = getattr(documentos, "falta_receber", ())
+        if com_pendencia or requerimento.falta_na_chamada or falta_receber:
             return ENVIOU
         return NA_COMISSAO if documentos.aguardando_conferencia else ATENDIDA
     if documentos.houve_apresentacao or requerimento.nesta_chamada:

@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
@@ -15,13 +16,14 @@ BLOCO = 1024 * 1024
 
 
 def _origens():
-    """As cinco origens de arquivo de candidato: `(rótulo, [(caminho, resumo, instante)])`.
+    """As seis origens de arquivo de candidato: `(rótulo, [(caminho, resumo, instante)])`.
 
     Só os campos de que a conferência precisa. Nenhum identifica pessoa, e nenhum vai ao resultado:
     o que sai é a quantidade por origem (FR-12404).
     """
     from processo_seletivo.coincidencias.models import ConsultaCadastral, EvidenciaDeIdentificacao
     from processo_seletivo.convocacao.models import ApresentacaoDeDocumento
+    from processo_seletivo.identidade.models import RecuperacaoDeAcesso
     from processo_seletivo.inscricoes.models import DocumentoSubmetido
     from processo_seletivo.verificacao.models import VideoDaVerificacao
 
@@ -51,6 +53,12 @@ def _origens():
             .exclude(sha256="")
             .order_by("-consultada_em")
             .values_list("comprovante", "sha256", "consultada_em")[:teto],
+        ),
+        (
+            "requerimento de recuperação de acesso",
+            RecuperacaoDeAcesso.objects.exclude(arquivo="")
+            .order_by("-pedido_em")
+            .values_list("arquivo", "content_hash", "pedido_em")[:teto],
         ),
         (
             "vídeo da verificação",
@@ -201,4 +209,31 @@ def composicao(contexto) -> Leitura:
         nomes.OPERACIONAL,
         "Um documento de teste foi composto em PDF/A e descartado. Fontes e perfil de cor "
         "conferidos.",
+    )
+
+
+#: O CEP do Cefor: resolver o próprio endereço da instituição prova a leitura, e não só o arquivo.
+CEP_DE_PROVA = "29040860"
+
+
+def base_de_cep(contexto) -> Leitura:
+    """A base que vem com o sistema abre e responde (222, FR-12432, revista pela 245).
+
+    **Ausente é falha, e não "não se aplica".** Ela não depende mais de ninguém carregá-la: se não
+    está, a release foi construída pela metade — e a pessoa que preenche só veria "CEP não
+    encontrado", sem ninguém saber por quê.
+    """
+    from processo_seletivo.requerimentos.infrastructure import referencia_embutida
+
+    try:
+        ficha = referencia_embutida.ficha()
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+        ficha = None
+    if ficha is None or referencia_embutida.buscar(CEP_DE_PROVA) is None:
+        return Leitura(nomes.FALHA, "A base de CEP que vem com o sistema não pôde ser lida.")
+    dia = datetime.fromisoformat(ficha["instantaneo"])
+    total = f"{ficha['ceps']:,}".replace(",", ".")
+    return Leitura(
+        nomes.OPERACIONAL,
+        f"{total} endereços, com dados de {dia:%d/%m/%Y}. Um CEP foi consultado e respondeu.",
     )

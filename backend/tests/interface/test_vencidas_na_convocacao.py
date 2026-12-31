@@ -194,7 +194,7 @@ def test_o_indeferimento_cita_o_requerimento_que_nao_veio(client, seletor_ligado
         dela = cartao(client, convocacao)
 
     assert "com a entrega incompleta" in dela
-    assert "Requerimento de Matrícula</strong> — começado e não enviado" in dela
+    assert "Requerimento de Matrícula (formulário do GPS)</strong> — começado e não enviado" in dela
     assert "Indeferir pelas pendências de documento" in dela
     assert "Requerimento de Matrícula: não enviado no prazo." in dela
 
@@ -240,7 +240,7 @@ def test_o_cartao_diz_a_situacao_do_requerimento_nos_tres_estados(client, seleto
     ):
         dela, pagina = ler()
         for lido in (dela, pagina):
-            assert f"Requerimento de Matrícula — {situacao}" in lido
+            assert f"Requerimento de Matrícula (formulário do GPS) — {situacao}" in lido
             assert "Aguardando o candidato enviar o Requerimento de Matrícula" in lido
             assert "Pronta para o desfecho" not in lido
         assert (
@@ -251,11 +251,9 @@ def test_o_cartao_diz_a_situacao_do_requerimento_nos_tres_estados(client, seleto
 
     dela, pagina = ler()
     for lido in (dela, pagina):
-        assert "Requerimento de Matrícula — enviado em" in lido
+        assert "Requerimento de Matrícula (formulário do GPS) — enviado em" in lido
         assert "Pronta para o desfecho: os documentos obrigatórios estão conferidos, e o " in lido
-    assert "Registrar o desfecho de 1 convocação pronta" in [
-        c.ato for c in _celulas(edital, fx.gestor)
-    ]
+    assert "Confirmar 1 vaga" in [c.ato for c in _celulas(edital, fx.gestor)]
 
 
 def test_sem_requerimento_no_edital_nao_ha_linha_dele(client, seletor_ligado, dois):

@@ -26,6 +26,7 @@ from datetime import datetime
 
 from django.utils import timezone
 
+from processo_seletivo.duvidas.domain import canal as canal_do_texto
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain import (
     cadastro_de_reserva,
@@ -34,10 +35,14 @@ from processo_seletivo.editais.domain import (
     quadro,
     residencia,
 )
+from processo_seletivo.editais.domain import contato as regra_do_contato
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import secoes as catalogo
 from processo_seletivo.editais.domain import validade as regra_da_validade
-from processo_seletivo.editais.domain.documentos import denominacao_do_codigo
+from processo_seletivo.editais.domain.documentos import (
+    denominacao_do_codigo,
+    e_a_assinatura_do_responsavel,
+)
 from processo_seletivo.editais.domain.etapas import vinculos_do_resultado
 from processo_seletivo.editais.domain.mutabilidade import RAIZ
 from processo_seletivo.editais.domain.perfis import CAMPOS_DO_METODO
@@ -562,6 +567,14 @@ def _documento(documento, snapshot):
     }.get(documento.get("identityEvidenceKind"))
     if finalidade:
         linhas.append(Rotulada("Finalidade de identificação", finalidade))
+    if e_a_assinatura_do_responsavel(documento):
+        # O que o modelo trouxe e nenhuma pergunta mostra, a revisão diz (242, FR-14457).
+        linhas.append(
+            Rotulada(
+                "Assinatura do responsável",
+                "pedida só a quem tem menos de 18 anos; o aceite espera por ela",
+            )
+        )
     return {
         "titulo": f"{documento.get('order', '')}. {documento.get('name', '')}",
         "linhas": linhas,
@@ -1130,6 +1143,10 @@ _LIDOS_POR_COLECAO = {
         "requestsResidenceMunicipality",
         "callVenue",
         "callVenueAddress",
+        "contactEmail",
+        "contactPhone",
+        "contactPhoneIsWhatsapp",
+        "contactHours",
         *(f"drawMethod/{campo}" for campo in _METODO_LIDO),
         "validity/anchor",
         "validity/duration/amount",
@@ -1453,6 +1470,32 @@ def _identificacao(snapshot):
     return linhas
 
 
+def _contato_do_edital(snapshot):
+    """O item do contato como sai no documento, ao lado do que o texto disser (238, FR-14017).
+
+    O texto entra inteiro: se ele repete o contato ou traz outro, só quem lê os dois decide.
+    """
+    contato = regra_do_contato.do_conteudo(snapshot)
+    linhas = [
+        Rotulada(
+            "Como sai no Edital",
+            regra_do_contato.clausula(contato) or "não declarado neste Edital",
+        )
+    ]
+    if contato.declarado:
+        linhas.extend(
+            Rotulada(f"O texto do Edital em «{e.secao.get('title') or ''}»", e.paragrafo)
+            for e in canal_do_texto.escritos_no_texto(snapshot)
+        )
+    return [
+        {
+            "titulo": "Contato do Edital",
+            "etapa": "identificacao",
+            "itens": [{"titulo": "Dúvidas e contato", "linhas": linhas}],
+        }
+    ]
+
+
 def _teto_de_inscricoes(snapshot):
     """Quantas inscrições cada candidato pode enviar, na frase do documento (RC-12).
 
@@ -1598,6 +1641,7 @@ def blocos(snapshot, registros=None, redacao=None):
             ],
         }
     ]
+    conferencia.extend(_contato_do_edital(snapshot))
     conferencia.extend(_teto_de_inscricoes(snapshot))
     conferencia.extend(_regra_de_cpf_coincidente(snapshot))
     conferencia.extend(_municipio_do_candidato(snapshot))

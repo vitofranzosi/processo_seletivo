@@ -53,7 +53,12 @@ def montar_etapa_de_leitura_unica(
         {
             "institutionalCode": f"PS-2026-{codigo}",
             "title": f"Processo {codigo}",
-            "firstEdital": {"number": codigo, "year": 2026, "title": f"Edital {codigo}"},
+            "firstEdital": {
+                "number": codigo,
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": f"Edital {codigo}",
+            },
         },
         seed=seed,
         avaliacoes=avaliacoes,
@@ -107,7 +112,12 @@ def montar_tres_etapas(gestor, api_client, manager_headers, *, seed, codigo, ava
         {
             "institutionalCode": f"PS-2026-{codigo}",
             "title": f"Processo {codigo}",
-            "firstEdital": {"number": codigo, "year": 2026, "title": f"Edital {codigo}"},
+            "firstEdital": {
+                "number": codigo,
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": f"Edital {codigo}",
+            },
         },
         draft=rascunho,
     )
@@ -169,7 +179,7 @@ def semear_prontas(cenario, quantas, *, primeiro, avaliador="joao", pontuacao="7
             identity_subject=f"cpf:massa-{n:05d}",
             edital=edital,
             profile_id="00000000-0000-0000-0000-000000000401",
-            nome=f"Candidata {n}",
+            nome_civil=f"Candidata {n}",
             cpf="111.444.777-35",
             cpf_normalizado="11144477735",
             email=f"massa{n}@exemplo.br",

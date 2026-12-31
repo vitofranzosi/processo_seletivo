@@ -136,7 +136,12 @@ def _item_sem_tipo(situacao, edital, ator, acao):
                 mensagem, reverse("interface:recursos", args=[edital.id]), "Ir aos recursos"
             )
         return Item(mensagem, a_quem_pedir="Peça a quem julga recursos.")
-    if tipo in (p.REAVALIACAO_PENDENTE, p.PROVIDENCIA_PENDENTE) and situacao.marco_id:
+    if situacao.marco_id and tipo in (
+        p.REAVALIACAO_PENDENTE,
+        p.PROVIDENCIA_PENDENTE,
+        p.CORRECAO_POR_PUBLICAR,
+        p.RESULTADO_POR_DIVULGAR,
+    ):
         if pode_gerir_comissao(ator, edital.processo) is not None:
             return Item(
                 mensagem,
@@ -164,6 +169,7 @@ DA_099 = (
     p.RESULTADO_NAO_DIVULGADO,
     p.DEFINITIVO_NAO_PUBLICADO,
     p.APURACAO_DESATUALIZADA,
+    p.APURACAO_AGUARDA_CPF,
     # A passagem ao setor (153, FR-6124): advertência no Edital e no Processo, pela mesma regra.
     p.APTAS_SEM_DISPONIBILIZACAO,
 )
@@ -298,20 +304,12 @@ def _frase_da_099(texto):
 #
 # **A mesma regra e a mesma frase do Edital, Edital a Edital** (FR-4351). O encerramento do
 # Processo corta o que ainda corre nos Editais finais dele — o convocado no prazo é o caso que
-# motivou a feature —, e a tela diz isso antes do ato. Diz, e não impede: impedir seria outra
-# decisão de domínio (a décima decisão da revisão de 06/11 da página de Processos Seletivos).
+# motivou a feature —, e a tela diz isso antes do ato. Desde a `256`, o que se deve a quem recorreu
+# impede, porque depois do fim não há como cumprir; o resto continua sendo dito, e não impede.
 
-#: Os tipos da `113` que dizem algo verdadeiro num Edital já final. Os de recurso continuam a
-#: correr depois do encerramento do Edital, e aqui são advertência mesmo os que lá impedem (D-003
-#: da `130`).
-TIPOS_NO_PROCESSO = frozenset(
-    {
-        p.PRAZO_RECURSAL_EM_CURSO,
-        p.RECURSO_AGUARDANDO,
-        p.REAVALIACAO_PENDENTE,
-        p.PROVIDENCIA_PENDENTE,
-    }
-)
+#: Os tipos da `113` e da `256` que dizem algo verdadeiro num Edital já final. No encerrado,
+#: impedem; no cancelado, são advertência (256, FR-16004).
+TIPOS_NO_PROCESSO = p.TIPOS_NO_PROCESSO
 
 #: Os que não: o Edital final já não recebe inscrição, e desde o A-09 recusa os atos da
 #: Retificação — a frase da homologada mandaria "publique-a ou devolva-a" (D-002 da `130`). O
@@ -341,18 +339,21 @@ class AdvertenciaDoProcesso:
     """O que a confirmação do Processo diz, e o resumo que o envio devolve (FR-4365)."""
 
     grupos: tuple = ()
+    #: Os que impedem, por Edital encerrado (256). Fora do resumo: com eles o Confirmar some.
+    impedimentos: tuple = ()
     convocado_no_prazo: bool = False
     resumo: str = ""
 
     @property
     def vazia(self):
-        return not self.grupos
+        return not self.grupos and not self.impedimentos
 
     @classmethod
-    def de(cls, grupos):
+    def de(cls, grupos, impedimentos=()):
         grupos = tuple(grupos)
         return cls(
             grupos=grupos,
+            impedimentos=tuple(impedimentos),
             convocado_no_prazo=any(
                 item.tipo == p.CONVOCACAO_AGUARDANDO for grupo in grupos for item in grupo.itens
             ),
@@ -418,7 +419,7 @@ def _validade_vigente(edital, agora):
 
 
 def do_processo(processo, ator, *, agora):
-    """A advertência de "Encerrar Processo": por Edital final publicado, o que está em aberto (130).
+    """O que está em aberto em cada Edital final publicado: o que impede, e o que só se adverte.
 
     Supõe `leitura_consistente` aberta por quem chama, como `fatos_do_edital`: os Editais são lidos
     no mesmo instante (FR-4361). O Edital nunca publicado não tem conteúdo vigente, e fica de fora;
@@ -432,15 +433,19 @@ def do_processo(processo, ator, *, agora):
         .filter(Exists(Publicacao.objects.filter(edital=OuterRef("pk"))))
         .order_by("year", "number", "id")
     )
-    grupos = []
+    grupos, impedimentos = [], []
     for edital in editais:
         itens = [
             _item(situacao, edital, ator, "encerrar")
             for situacao in p.situacoes(edital, agora=agora, ato="encerrar", com_advertencias=True)
             if situacao.tipo in TIPOS_NO_PROCESSO
         ]
+        if edital.status == Edital.Status.ENCERRADO:
+            if itens:
+                impedimentos.append(GrupoDoEdital(edital, tuple(itens)))
+            itens = []
         itens.extend(_providencias_da_099(edital, agora, ator))
         itens.extend(_validade_vigente(edital, agora))
         if itens:
             grupos.append(GrupoDoEdital(edital, tuple(itens)))
-    return AdvertenciaDoProcesso.de(grupos)
+    return AdvertenciaDoProcesso.de(grupos, impedimentos)

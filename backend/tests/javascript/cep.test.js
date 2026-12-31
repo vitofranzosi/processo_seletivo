@@ -16,7 +16,9 @@ const { Elemento, carregar, montar } = require("./dom.js");
 
 const SCRIPT = path.join(__dirname, "../../processo_seletivo/portal/static/portal/cep.js");
 
-const CAMPOS = ["cep", "logradouro", "bairro", "municipio", "uf", "aviso-do-cep"];
+const CAMPOS = [
+  "cep", "logradouro", "numero", "bairro", "municipio", "uf", "aviso-do-cep",
+];
 
 /* **A UF é um `<select>`, e modelá-la como `<input>` escondeu um defeito.** `readonly` não existe
    para lista: o atributo era escrito, o navegador o ignorava, e a UF seguia editável enquanto o
@@ -76,7 +78,7 @@ test("CEP reconhecido preenche município e UF e os fecha", async () => {
   assert.equal(porId.uf.value, "ES");
   assert.equal(porId.municipio.getAttribute("readonly"), "readonly");
   assert.equal(porId.uf.disabled, true, "`readonly` não fecha um `<select>`: o que fecha é `disabled`");
-  assert.match(porId["aviso-do-cep"].textContent, /vieram do CEP/);
+  assert.match(porId["aviso-do-cep"].textContent, /Endereço encontrado/);
 });
 
 test("o CEP vai no corpo, e nunca no endereço", async () => {
@@ -201,8 +203,8 @@ test("trocar o CEP troca também a rua e o bairro que vieram dele", async () => 
   ]);
   assert.equal(
     porId["aviso-do-cep"].textContent,
-    "Rua, bairro, município e UF vieram do CEP.",
-    "UX-055: a tela diz o que preencheu"
+    "Endereço encontrado. Confira a rua e o bairro.",
+    "UX-055: a tela diz que preencheu"
   );
 });
 
@@ -213,7 +215,7 @@ test("CEP sem rua tira a rua do CEP anterior", async () => {
   await digitar(porId, "29500-000");
 
   assert.deepEqual(endereco(porId), ["", "", "Alegre", "ES"]);
-  assert.equal(porId["aviso-do-cep"].textContent, "Município e UF vieram do CEP.");
+  assert.equal(porId["aviso-do-cep"].textContent, "Cidade encontrada. Escreva a rua.");
 });
 
 test("o que a pessoa corrigiu fica na troca, e a tela pede que confira", async () => {
@@ -338,7 +340,7 @@ test("a falha de uma consulta antiga não descarta a resposta nova do mesmo CEP"
   await assentar();
 
   assert.equal(porId.municipio.value, "Vitória");
-  assert.match(porId["aviso-do-cep"].textContent, /vieram do CEP/);
+  assert.match(porId["aviso-do-cep"].textContent, /Endereço encontrado/);
 });
 
 test("CEP com nove números é acusado, e não cortado", async () => {
@@ -348,4 +350,49 @@ test("CEP com nove números é acusado, e não cortado", async () => {
 
   assert.deepEqual(globalThis.__enviados, [], "o servidor não guarda o que não é CEP");
   assert.match(porId["aviso-do-cep"].textContent, /oito números/);
+});
+
+/* --- 246: no oitavo número, e para onde vai o cursor ------------------------------------------ */
+
+async function teclar(porId, valor) {
+  porId.cep.focus();
+  porId.cep.value = valor;
+  porId.cep.disparar("input");
+  for (let i = 0; i < 3; i += 1) await Promise.resolve();
+}
+
+const RESPOSTA = { conferido: true, municipio: "Vitória", uf: "ES", logradouro: "Rua X", bairro: "B" };
+
+test("o oitavo número consulta sem sair do campo, e o cursor vai ao número da casa", async () => {
+  const porId = tela({ resposta: RESPOSTA });
+
+  await teclar(porId, "2904086");
+  assert.equal(globalThis.__enviados.length, 0, "antes do oitavo, nada, nem cobrança");
+  assert.equal(porId["aviso-do-cep"].textContent, "");
+  await teclar(porId, "29040-860");
+
+  assert.equal(porId.logradouro.value, "Rua X");
+  assert.equal(globalThis.__documento.activeElement, porId.numero);
+  porId.cep.disparar("blur");
+  assert.equal(globalThis.__enviados.length, 1, "sair do campo não consulta de novo");
+});
+
+test("CEP sem rua leva à rua, e o não encontrado não tira o cursor do lugar", async () => {
+  const semRua = tela({ resposta: { ...RESPOSTA, logradouro: "" } });
+  await teclar(semRua, "29185000");
+  assert.equal(globalThis.__documento.activeElement, semRua.logradouro);
+
+  const desconhecido = tela({ resposta: { conferido: false } });
+  await teclar(desconhecido, "29000001");
+  assert.equal(globalThis.__documento.activeElement, desconhecido.cep);
+});
+
+test("quem já seguiu em frente não é puxado de volta", async () => {
+  const porId = tela({ resposta: RESPOSTA });
+  porId.cep.focus();
+  porId.cep.value = "29040860";
+  porId.cep.disparar("input");
+  porId.bairro.focus();
+  for (let i = 0; i < 3; i += 1) await Promise.resolve();
+  assert.equal(globalThis.__documento.activeElement, porId.bairro);
 });

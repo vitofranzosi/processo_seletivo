@@ -4,6 +4,7 @@ As datas são relativas a hoje, na zona institucional: o comando lê o relógio,
 `freezegun`.
 """
 
+import json
 import uuid
 from datetime import datetime, time, timedelta
 from io import StringIO
@@ -15,7 +16,14 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from processo_seletivo.auditoria.models import RegistroAuditoria
-from processo_seletivo.duvidas.domain.estruturas_do_piloto import RESPONDIDA_E_CONFERIDA, TELA
+from processo_seletivo.duvidas.domain.estruturas_do_piloto import (
+    AVALIACAO,
+    EXPERIMENTO,
+    ORIGENS,
+    PAGINA,
+    RESPONDIDA_E_CONFERIDA,
+    TELA,
+)
 from processo_seletivo.duvidas.management.commands.excluir_registros_do_piloto import OPERACAO
 from processo_seletivo.duvidas.models import TrocaDoPiloto
 from processo_seletivo.processos.models import Edital
@@ -24,13 +32,13 @@ from processo_seletivo.shared.tempo import ZONA
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
 
-def _troca(edital, criada_em):
+def _troca(edital, criada_em, origem=TELA):
     troca = TrocaDoPiloto.objects.create(
         conversa=uuid.uuid4(),
         ordem=1,
         edital=edital,
         instante=criada_em,
-        origem=TELA,
+        origem=origem,
         pergunta="Quantas vagas há?",
         estado=RESPONDIDA_E_CONFERIDA,
         servico="ollama",
@@ -83,7 +91,8 @@ def test_depois_so_as_trocas_ate_a_data_e_so_a_tabela_do_piloto(edital, hoje):
     assert list(TrocaDoPiloto.objects.values_list("pk", flat=True)) == [depois.pk]
     assert Edital.objects.filter(pk=edital.pk).exists()
     exclusoes = [c["sql"] for c in consultas.captured_queries if c["sql"].startswith("DELETE")]
-    assert exclusoes and all('"duvidas_trocadopiloto"' in sql for sql in exclusoes)
+    # A das medidas do experimento (253) entra por referência, e nada tem do piloto.
+    assert exclusoes and all('"duvidas_trocado' in sql for sql in exclusoes)
 
 
 def test_a_exclusao_fica_na_trilha_com_a_contagem_e_o_relatorio(edital, hoje):
@@ -105,6 +114,33 @@ def test_a_exclusao_fica_na_trilha_com_a_contagem_e_o_relatorio(edital, hoje):
 def test_sem_troca_a_excluir_nada_vai_para_a_trilha(edital, hoje):
     assert _excluir(hoje - timedelta(days=90)).strip() == "0 trocas excluídas"
     assert not RegistroAuditoria.objects.filter(operation=OPERACAO).exists()
+
+
+def test_a_exclusao_nao_alcanca_a_pagina_publica_nem_o_experimentar(edital, hoje):
+    """257, FR-16103: as perguntas de candidatos não saem pelo prazo do piloto."""
+    antiga = timezone.now() - timedelta(days=200)
+    for origem in ORIGENS:
+        _troca(edital, antiga, origem=origem)
+
+    assert _excluir(hoje - timedelta(days=95)).strip() == "2 trocas excluídas"
+
+    ficaram = set(TrocaDoPiloto.objects.values_list("origem", flat=True))
+    assert ficaram == {PAGINA, EXPERIMENTO} == set(ORIGENS) - {TELA, AVALIACAO}
+
+
+def test_a_exportacao_do_piloto_nao_traz_a_pagina_publica(edital, tmp_path):
+    """257, FR-16104: o arquivo vai para a máquina da equipe, e não leva pergunta de candidato."""
+    agora = timezone.now()
+    do_piloto = _troca(edital, agora)
+    for origem in (AVALIACAO, EXPERIMENTO, PAGINA):
+        _troca(edital, agora, origem=origem)
+
+    call_command(
+        "avaliar_assistente", "--saida", str(tmp_path), "--exportar-conversas", stdout=StringIO()
+    )
+
+    trocas = json.loads((tmp_path / "conversas.json").read_text(encoding="utf-8"))
+    assert [troca["conversa"] for troca in trocas] == [str(do_piloto.conversa)]
 
 
 def test_data_invalida_recusa(edital):

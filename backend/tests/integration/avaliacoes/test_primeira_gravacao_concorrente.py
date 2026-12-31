@@ -47,7 +47,12 @@ def cenario(gestor, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-071",
             "title": "Processo concorrente",
-            "firstEdital": {"number": "71", "year": 2026, "title": "Edital concorrente"},
+            "firstEdital": {
+                "number": "71",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital concorrente",
+            },
         },
         seed=SEED,
         maxima="100.0000",

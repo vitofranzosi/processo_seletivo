@@ -38,8 +38,10 @@ def pulso_de(*itens):
     return SimpleNamespace(por_edital=itens)
 
 
-def item(e, *, marcos=(), per=None):
-    return SimpleNamespace(edital=e, proximos_marcos=tuple(marcos), periodo=per)
+def item(e, *, marcos=(), per=None, submetidas=0):
+    return SimpleNamespace(
+        edital=e, proximos_marcos=tuple(marcos), periodo=per, submetidas=submetidas
+    )
 
 
 def sinal(e):
@@ -74,7 +76,7 @@ def compor(
     )
 
 
-# ---- Onde estamos (FR-5301) ---------------------------------------------------------------------
+# ---- O que se aplica à fase (261) --------------------------------------------------------------
 
 
 def test_a_frase_conta_os_editais_por_situacao_na_ordem_administrativa():
@@ -84,26 +86,33 @@ def test_a_frase_conta_os_editais_por_situacao_na_ordem_administrativa():
     )
 
 
-def test_a_frase_diz_inscricoes_abertas_e_atencao_so_quando_ha():
-    frase, detalhe = pagina.onde_estamos(processo(), {"PUBLICADO": 4}, abertas=1, com_sinal=2)
-    assert frase == "4 Editais: 4 publicados."
-    assert detalhe == "Inscrições abertas em 1 Edital. 2 Editais com condição de atenção."
-    assert pagina.onde_estamos(processo(), {"PUBLICADO": 1}, abertas=0, com_sinal=0)[1] == ""
+@pytest.mark.parametrize(
+    ("situacoes", "saiu"),
+    [
+        (("EM_ELABORACAO", "EM_REVISAO", "HOMOLOGADO"), False),
+        (("EM_ELABORACAO", "PUBLICADO"), True),
+        (("ENCERRADO",), True),
+        # Cancelado antes de publicar: não houve inscrição nem período.
+        (("CANCELADO",), False),
+    ],
+)
+def test_so_ha_o_que_acompanhar_depois_da_primeira_publicacao(sem_leituras, situacoes, saiu):
+    """261, FR-16500."""
+    editais = [edital(n, situacao) for n, situacao in enumerate(situacoes, 1)]
+    assert compor(editais).houve_publicacao is saiu
 
 
-def test_o_processo_final_diz_a_situacao_final():
-    assert pagina.onde_estamos(processo("ENCERRADO"), {"ENCERRADO": 2}, abertas=0, com_sinal=0)[
-        0
-    ] == ("Processo encerrado.")
-    frase, detalhe = pagina.onde_estamos(
-        processo("CANCELADO"), {"CANCELADO": 1}, abertas=0, com_sinal=0
-    )
-    assert frase == "Processo cancelado."
-    assert "mantêm suas próprias situações" in detalhe
+def test_o_cancelado_que_recebeu_inscricao_foi_publicado(sem_leituras):
+    cancelado = edital(1, "CANCELADO")
+    assert compor([cancelado], pulso=pulso_de(item(cancelado, submetidas=2))).houve_publicacao
 
 
-def test_processo_sem_edital_diz_nenhum():
-    assert pagina.onde_estamos(processo(), {}, abertas=0, com_sinal=0)[0] == "Nenhum Edital."
+@pytest.mark.parametrize("status", ["ENCERRADO", "CANCELADO"])
+def test_o_processo_final_sem_nada_a_mostrar_diz_uma_frase(sem_leituras, status):
+    encerrado = edital(1, "ENCERRADO")
+    assert compor([encerrado], status=status).terminou_sem_nada
+    assert not compor([encerrado], status=status, sinais=[sinal(encerrado)]).terminou_sem_nada
+    assert not compor([encerrado]).terminou_sem_nada
 
 
 # ---- Os grupos (FR-5310, FR-5311) --------------------------------------------------------------

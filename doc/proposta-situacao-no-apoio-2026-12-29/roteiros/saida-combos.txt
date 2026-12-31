@@ -1,0 +1,730 @@
+## SIM05 p02 | —
+ PORTAL Inscrição enviada | Nada por enquanto. O resultado será publicado conforme o Edital.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 0 | RESPOSTA: 
+## SIM05 p02 | proc ENCERRADO
+ PORTAL Inscrição enviada | Nada a fazer.  | prazo False | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi encerrado.
+## SIM05 p02 | edital ENCERRADO
+ PORTAL Inscrição enviada | Nada a fazer.  | prazo False | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi encerrado.
+## SIM05 p02 | edital CANCELADO
+ PORTAL Edital cancelado | Nada a fazer. Com o Edital cancelado, esta seleção não continua.  | prazo False | recurso 0
+   – edital : O Edital foi cancelado, e esta seleção não continua.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi cancelado, e esta seleção não continua.
+## SIM05 p02 | proc CANCELADO
+ PORTAL Edital cancelado | Nada a fazer. Com o Edital cancelado, esta seleção não continua.  | prazo False | recurso 0
+   – edital : O Edital foi cancelado, e esta seleção não continua.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi cancelado, e esta seleção não continua.
+## SIM08 p02 | —
+ PORTAL Aguardando resultado definitivo | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   RESUMO 1 | RESPOSTA: Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM08 p02 | proc ENCERRADO
+ PORTAL Aguardando resultado definitivo | Nada a fazer.  | prazo False | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   RESUMO 2 | RESPOSTA: O Edital foi encerrado. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM08 p02 | edital ENCERRADO
+ PORTAL Aguardando resultado definitivo | Nada a fazer.  | prazo False | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   RESUMO 2 | RESPOSTA: O Edital foi encerrado. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM08 p02 | edital CANCELADO
+ PORTAL Aguardando resultado definitivo | Nada a fazer.  | prazo False | recurso 3
+   – edital : O Edital foi cancelado, e esta seleção não continua.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   RESUMO 2 | RESPOSTA: O Edital foi cancelado, e esta seleção não continua. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM08 p02 | proc CANCELADO
+ PORTAL Aguardando resultado definitivo | Nada a fazer.  | prazo False | recurso 3
+   – edital : O Edital foi cancelado, e esta seleção não continua.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   RESUMO 2 | RESPOSTA: O Edital foi cancelado, e esta seleção não continua. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM09 p05 | —
+ PORTAL Aguardando chamada | Nada por enquanto.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 0 | RESPOSTA: 
+## SIM09 p05 | proc ENCERRADO
+ PORTAL Aguardando chamada | Nada a fazer.  | prazo False | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi encerrado.
+## SIM09 p05 | edital ENCERRADO
+ PORTAL Aguardando chamada | Nada por enquanto.  | prazo False | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi encerrado.
+## SIM09 p05 | edital CANCELADO
+ PORTAL Aguardando chamada | Nada a fazer.  | prazo False | recurso 0
+   – edital : O Edital foi cancelado, e esta seleção não continua.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi cancelado, e esta seleção não continua.
+## SIM09 p05 | proc CANCELADO
+ PORTAL Aguardando chamada | Nada a fazer.  | prazo False | recurso 0
+   – edital : O Edital foi cancelado, e esta seleção não continua.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi cancelado, e esta seleção não continua.
+## SIM18 p02 | —
+ PORTAL Falta um passo seu | Está acontecendo até 05/01/2027. A comissão vai informar o dia, a hora e como participar.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 0 | RESPOSTA: 
+## SIM18 p02 | proc ENCERRADO
+ PORTAL Inscrição enviada | Nada a fazer.  | prazo False | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi encerrado.
+## SIM18 p02 | edital ENCERRADO
+ PORTAL Inscrição enviada | Nada a fazer.  | prazo False | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi encerrado.
+## SIM18 p02 | edital CANCELADO
+ PORTAL Edital cancelado | Nada a fazer. Com o Edital cancelado, esta seleção não continua.  | prazo False | recurso 0
+   – edital : O Edital foi cancelado, e esta seleção não continua.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi cancelado, e esta seleção não continua.
+## SIM18 p02 | proc CANCELADO
+ PORTAL Edital cancelado | Nada a fazer. Com o Edital cancelado, esta seleção não continua.  | prazo False | recurso 0
+   – edital : O Edital foi cancelado, e esta seleção não continua.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   RESUMO 1 | RESPOSTA: O Edital foi cancelado, e esta seleção não continua.
+## SIM02  | —
+ PORTAL - |  | prazo False | recurso 0
+   ✓ enviar : Pode enviar a inscrição até 28/01/2027 às 19h24. Ainda falta: Documento de identificação com foto.
+   RESUMO 1 | RESPOSTA: Sua inscrição no Edital SIM02/2026 foi começada, e ainda não foi enviada. / Para concorrer, entre no portal, abra “Minhas inscrições” e envie até 28/01/2027 às 19h24. A página mostra o que ainda falta.
+## SIM02  | proc ENCERRADO
+ PORTAL - |  | prazo False | recurso 0
+   – enviar : Não pode enviar: as inscrições terminaram em 28/01/2027 às 19h24.
+   RESUMO 0 | RESPOSTA: Sua inscrição no Edital SIM02/2026 foi começada, e ainda não foi enviada. / Não é mais possível enviá-la: as inscrições terminaram em 28/01/2027 às 19h24.
+## SIM02  | edital ENCERRADO
+ PORTAL - |  | prazo False | recurso 0
+   – enviar : Não pode enviar: as inscrições terminaram em 28/01/2027 às 19h24.
+   RESUMO 0 | RESPOSTA: Sua inscrição no Edital SIM02/2026 foi começada, e ainda não foi enviada. / Não é mais possível enviá-la: as inscrições terminaram em 28/01/2027 às 19h24.
+## SIM02  | edital CANCELADO
+ PORTAL - |  | prazo False | recurso 0
+   – enviar : Não pode enviar: o Edital foi cancelado.
+   RESUMO 0 | RESPOSTA: Sua inscrição no Edital SIM02/2026 foi começada, e ainda não foi enviada. / Não é mais possível enviá-la: o Edital foi cancelado.
+## SIM02  | proc CANCELADO
+ PORTAL - |  | prazo False | recurso 0
+   – enviar : Não pode enviar: o Edital foi cancelado.
+   RESUMO 0 | RESPOSTA: Sua inscrição no Edital SIM02/2026 foi começada, e ainda não foi enviada. / Não é mais possível enviá-la: o Edital foi cancelado.
+## SIM11 p01 | —
+ PORTAL Convocado | Enviar 2 documentos  | prazo True | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   ✓ convocacao : Está convocada, e precisa atender até 08/01/2027 às 19h24. Próximo passo: enviar 2 documentos.
+   – documentos : Documentos da convocação — falta enviar: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 1 | RESPOSTA: Há uma convocação para você, e o prazo para atender vai até 08/01/2027 às 19h24. O próximo passo é enviar 2 documentos. As instruções estão na página da inscrição.
+## SIM11 p01 | proc ENCERRADO
+ PORTAL Convocado | Nada mais a enviar por aqui  | prazo True | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   – documentos : Documentos da convocação — não enviado: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O Edital foi encerrado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem.
+## SIM11 p01 | edital ENCERRADO
+ PORTAL Convocado | Enviar 2 documentos  | prazo True | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   ✓ convocacao : Está convocada, e precisa atender até 08/01/2027 às 19h24. Próximo passo: enviar 2 documentos.
+   – documentos : Documentos da convocação — falta enviar: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O Edital foi encerrado. / Há uma convocação para você, e o prazo para atender vai até 08/01/2027 às 19h24. O próximo passo é enviar 2 documentos. As instruções estão na página da inscrição.
+## SIM11 p01 | edital CANCELADO
+ PORTAL Convocado | Enviar 2 documentos  | prazo True | recurso 0
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   ✓ convocacao : Está convocada, e precisa atender até 08/01/2027 às 19h24. Próximo passo: enviar 2 documentos.
+   – documentos : Documentos da convocação — falta enviar: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O Edital foi cancelado. / Há uma convocação para você, e o prazo para atender vai até 08/01/2027 às 19h24. O próximo passo é enviar 2 documentos. As instruções estão na página da inscrição.
+## SIM11 p01 | proc CANCELADO
+ PORTAL Convocado | Nada mais a enviar por aqui  | prazo True | recurso 0
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   – documentos : Documentos da convocação — não enviado: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O Edital foi cancelado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem.
+## SIM11 p01 | vencida
+ PORTAL Convocado | Aguardar o resultado O prazo terminou em 28/12/2026, às 23h32. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Não é mais possível enviar documentos pelo portal. Se você enviou algo que não aparece aqui, fale com o atendimento: selecao@exemplo.test. Até o prazo, ficaram sem envio: Diploma de graduação e Comprovante de residência. | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e o prazo terminou em 28/12/2026 às 23h32, sem resultado registrado.
+   – documentos : Documentos da convocação — não enviado até o prazo: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 1 | RESPOSTA: O prazo da sua convocação terminou em 28/12/2026 às 23h32. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Se você não conseguiu atender, responda a esta mensagem.
+## SIM11 p01 | ACEITE
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   – documentos : Documentos da convocação — não enviado: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 1 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação.
+## SIM11 p01 | INDEFERIMENTO
+ PORTAL Indeferido na convocação | Nada por enquanto.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: indeferimento.
+   – documentos : Documentos da convocação — não enviado: Diploma de graduação, Comprovante de residência.
+   RESUMO 1 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Indeferido na convocação”, com a explicação.
+## SIM11 p01 | NAO_ATENDIMENTO
+ PORTAL Convocação não atendida | Nada por enquanto.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: não atendimento à convocação.
+   – documentos : Documentos da convocação — não enviado: Diploma de graduação, Comprovante de residência.
+   RESUMO 1 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Convocação não atendida”, com a explicação.
+## SIM11 p01 | DESISTENCIA_EXPRESSA
+ PORTAL Desistência registrada | Nada por enquanto.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: desistência expressa.
+   – documentos : Documentos da convocação — não enviado: Diploma de graduação, Comprovante de residência.
+   RESUMO 1 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Desistência registrada”, com a explicação.
+## SIM11 p01 | RECLASSIFICACAO
+ PORTAL Reclassificado | Nada por enquanto.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: reclassificação.
+   – documentos : Documentos da convocação — não enviado: Diploma de graduação, Comprovante de residência.
+   RESUMO 1 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Reclassificado”, com a explicação.
+## SIM11 p01 | ACEITE + proc encerrado
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   – documentos : Documentos da convocação — não enviado: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O Edital foi encerrado. / A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação.
+## SIM12 p01 | —
+ PORTAL Convocado | Aguardar a análise da comissão Você não tem mais documentos para enviar agora. A comissão ainda vai concluir a análise. | prazo True | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Está convocada, e nada depende dela agora: o portal manda aguardar a comissão, que registra o resultado.
+   ✓ documentos : Documentos da convocação — enviado, à espera de conferência: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: Há uma convocação para você, e nada depende de você agora. Aguarde a análise da comissão: o resultado aparece na página da inscrição. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM12 p01 | proc ENCERRADO
+ PORTAL Convocado | Nada mais a enviar por aqui Você não tem mais documentos para enviar agora. A comissão ainda vai concluir a análise. | prazo True | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   – documentos : Documentos da convocação — enviado, sem conferência registrada: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM12 p01 | edital ENCERRADO
+ PORTAL Convocado | Aguardar a análise da comissão Você não tem mais documentos para enviar agora. A comissão ainda vai concluir a análise. | prazo True | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Está convocada, e nada depende dela agora: o portal manda aguardar a comissão, que registra o resultado.
+   ✓ documentos : Documentos da convocação — enviado, à espera de conferência: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / Há uma convocação para você, e nada depende de você agora. Aguarde a análise da comissão: o resultado aparece na página da inscrição. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM12 p01 | edital CANCELADO
+ PORTAL Convocado | Aguardar a análise da comissão Você não tem mais documentos para enviar agora. A comissão ainda vai concluir a análise. | prazo True | recurso 3
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Está convocada, e nada depende dela agora: o portal manda aguardar a comissão, que registra o resultado.
+   ✓ documentos : Documentos da convocação — enviado, à espera de conferência: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi cancelado. / Há uma convocação para você, e nada depende de você agora. Aguarde a análise da comissão: o resultado aparece na página da inscrição. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM12 p01 | proc CANCELADO
+ PORTAL Convocado | Nada mais a enviar por aqui Você não tem mais documentos para enviar agora. A comissão ainda vai concluir a análise. | prazo True | recurso 3
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   – documentos : Documentos da convocação — enviado, sem conferência registrada: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi cancelado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM12 p01 | vencida
+ PORTAL Convocado | Aguardar o resultado O prazo terminou em 28/12/2026, às 23h32. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Não é mais possível enviar documentos pelo portal. Se você enviou algo que não aparece aqui, fale com o atendimento: selecao@exemplo.test. | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Está convocada, e nada depende dela agora: o portal manda aguardar a comissão, que registra o resultado.
+   ✓ documentos : Documentos da convocação — enviado, à espera de conferência: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: Há uma convocação para você, e nada depende de você agora. Aguarde a análise da comissão: o resultado aparece na página da inscrição. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM12 p01 | ACEITE
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   – documentos : Documentos da convocação — enviado, sem conferência registrada: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM12 p01 | INDEFERIMENTO
+ PORTAL Indeferido na convocação | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: indeferimento.
+   – documentos : Documentos da convocação — enviado, sem conferência registrada: Diploma de graduação, Comprovante de residência.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Indeferido na convocação”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM12 p01 | NAO_ATENDIMENTO
+ PORTAL Convocação não atendida | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: não atendimento à convocação.
+   – documentos : Documentos da convocação — enviado, sem conferência registrada: Diploma de graduação, Comprovante de residência.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Convocação não atendida”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM12 p01 | DESISTENCIA_EXPRESSA
+ PORTAL Desistência registrada | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: desistência expressa.
+   – documentos : Documentos da convocação — enviado, sem conferência registrada: Diploma de graduação, Comprovante de residência.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Desistência registrada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM12 p01 | RECLASSIFICACAO
+ PORTAL Reclassificado | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: reclassificação.
+   – documentos : Documentos da convocação — enviado, sem conferência registrada: Diploma de graduação, Comprovante de residência.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Reclassificado”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM12 p01 | ACEITE + proc encerrado
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   – documentos : Documentos da convocação — enviado, sem conferência registrada: Diploma de graduação, Comprovante de residência.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM24 p03 | —
+ PORTAL Convocado | Levar o que falta A comissão registrou que falta 1 documento. | prazo True | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   ✓ convocacao : Está convocada, e precisa atender até 28/01/2027 às 19h24. Próximo passo: levar o que falta. A comissão devolveu: Comprovante de residência (Comprovante com mais de três meses: traga um recente).
+   ✓ documentos : Documentos da convocação — conferido: Diploma de graduação.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: Há uma convocação para você, e o prazo para atender vai até 28/01/2027 às 19h24. O próximo passo é levar o que falta. As instruções estão na página da inscrição. / A comissão pediu correção: Comprovante de residência (Comprovante com mais de três meses: traga um recente). / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM24 p03 | proc ENCERRADO
+ PORTAL Convocado | Nada mais a enviar por aqui Este Processo Seletivo foi encerrado, e o portal não recebe mais envios. Se tiver dúvida, fale com o atendimento. | prazo False | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de residência (motivo: Comprovante com mais de três meses: traga um recente); conferido: Diploma de graduação.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM24 p03 | edital ENCERRADO
+ PORTAL Convocado | Levar o que falta A comissão registrou que falta 1 documento. | prazo True | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   ✓ convocacao : Está convocada, e precisa atender até 28/01/2027 às 19h24. Próximo passo: levar o que falta. A comissão devolveu: Comprovante de residência (Comprovante com mais de três meses: traga um recente).
+   ✓ documentos : Documentos da convocação — conferido: Diploma de graduação.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / Há uma convocação para você, e o prazo para atender vai até 28/01/2027 às 19h24. O próximo passo é levar o que falta. As instruções estão na página da inscrição. / A comissão pediu correção: Comprovante de residência (Comprovante com mais de três meses: traga um recente). / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de tít
+## SIM24 p03 | edital CANCELADO
+ PORTAL Convocado | Levar o que falta A comissão registrou que falta 1 documento. | prazo True | recurso 3
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   ✓ convocacao : Está convocada, e precisa atender até 28/01/2027 às 19h24. Próximo passo: levar o que falta. A comissão devolveu: Comprovante de residência (Comprovante com mais de três meses: traga um recente).
+   ✓ documentos : Documentos da convocação — conferido: Diploma de graduação.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi cancelado. / Há uma convocação para você, e o prazo para atender vai até 28/01/2027 às 19h24. O próximo passo é levar o que falta. As instruções estão na página da inscrição. / A comissão pediu correção: Comprovante de residência (Comprovante com mais de três meses: traga um recente). / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de tít
+## SIM24 p03 | proc CANCELADO
+ PORTAL Convocado | Nada mais a enviar por aqui Este Processo Seletivo foi cancelado, e o portal não recebe mais envios. Se tiver dúvida, fale com o atendimento. | prazo False | recurso 3
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de residência (motivo: Comprovante com mais de três meses: traga um recente); conferido: Diploma de graduação.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi cancelado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM24 p03 | vencida
+ PORTAL Convocado | Aguardar o resultado O prazo terminou em 28/12/2026, às 23h32. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Faltou: Comprovante de residência. Se não conseguiu atender, fale com o atendimento. | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o prazo terminou em 28/12/2026 às 23h32, sem resultado registrado.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de residência (motivo: Comprovante com mais de três meses: traga um recente); conferido: Diploma de graduação.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O prazo da sua convocação terminou em 28/12/2026 às 23h32. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Se você não conseguiu atender, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM24 p03 | ACEITE
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de residência (motivo: Comprovante com mais de três meses: traga um recente); conferido: Diploma de graduação.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM24 p03 | INDEFERIMENTO
+ PORTAL Indeferido na convocação | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: indeferimento.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de residência (motivo: Comprovante com mais de três meses: traga um recente); conferido: Diploma de graduação.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Indeferido na convocação”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM24 p03 | NAO_ATENDIMENTO
+ PORTAL Convocação não atendida | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: não atendimento à convocação.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de residência (motivo: Comprovante com mais de três meses: traga um recente); conferido: Diploma de graduação.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Convocação não atendida”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM24 p03 | DESISTENCIA_EXPRESSA
+ PORTAL Desistência registrada | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: desistência expressa.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de residência (motivo: Comprovante com mais de três meses: traga um recente); conferido: Diploma de graduação.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Desistência registrada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM24 p03 | RECLASSIFICACAO
+ PORTAL Reclassificado | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: reclassificação.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de residência (motivo: Comprovante com mais de três meses: traga um recente); conferido: Diploma de graduação.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Reclassificado”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM24 p03 | ACEITE + proc encerrado
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de residência (motivo: Comprovante com mais de três meses: traga um recente); conferido: Diploma de graduação.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM25 p01 | —
+ PORTAL Convocado | Você não precisa fazer nada Valem os documentos que você enviou na inscrição. Não é preciso comparecer nem enviar de novo. | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Está convocada, e nada depende dela agora: o portal manda aguardar a comissão, que registra o resultado.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 1 | RESPOSTA: Há uma convocação para você, e nada depende de você agora. Aguarde a análise da comissão: o resultado aparece na página da inscrição.
+## SIM25 p01 | proc ENCERRADO
+ PORTAL Convocado | Nada mais a enviar por aqui Este Processo Seletivo foi encerrado, e o portal não recebe mais envios. Se tiver dúvida, fale com o atendimento. | prazo False | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O Edital foi encerrado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem.
+## SIM25 p01 | edital ENCERRADO
+ PORTAL Convocado | Você não precisa fazer nada Valem os documentos que você enviou na inscrição. Não é preciso comparecer nem enviar de novo. | prazo False | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Está convocada, e nada depende dela agora: o portal manda aguardar a comissão, que registra o resultado.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O Edital foi encerrado. / Há uma convocação para você, e nada depende de você agora. Aguarde a análise da comissão: o resultado aparece na página da inscrição.
+## SIM25 p01 | edital CANCELADO
+ PORTAL Convocado | Você não precisa fazer nada Valem os documentos que você enviou na inscrição. Não é preciso comparecer nem enviar de novo. | prazo False | recurso 0
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Está convocada, e nada depende dela agora: o portal manda aguardar a comissão, que registra o resultado.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O Edital foi cancelado. / Há uma convocação para você, e nada depende de você agora. Aguarde a análise da comissão: o resultado aparece na página da inscrição.
+## SIM25 p01 | proc CANCELADO
+ PORTAL Convocado | Nada mais a enviar por aqui Este Processo Seletivo foi cancelado, e o portal não recebe mais envios. Se tiver dúvida, fale com o atendimento. | prazo False | recurso 0
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O Edital foi cancelado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem.
+## SIM25 p01 | vencida
+ PORTAL Convocado | Você não precisa fazer nada Valem os documentos que você enviou na inscrição. Não é preciso comparecer nem enviar de novo. | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Está convocada, e nada depende dela agora: o portal manda aguardar a comissão, que registra o resultado.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 1 | RESPOSTA: Há uma convocação para você, e nada depende de você agora. Aguarde a análise da comissão: o resultado aparece na página da inscrição.
+## SIM25 p01 | ACEITE
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 1 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação.
+## SIM25 p01 | INDEFERIMENTO
+ PORTAL Indeferido na convocação | Nada por enquanto.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: indeferimento.
+   RESUMO 1 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Indeferido na convocação”, com a explicação.
+## SIM25 p01 | NAO_ATENDIMENTO
+ PORTAL Convocação não atendida | Nada por enquanto.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: não atendimento à convocação.
+   RESUMO 1 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Convocação não atendida”, com a explicação.
+## SIM25 p01 | DESISTENCIA_EXPRESSA
+ PORTAL Desistência registrada | Nada por enquanto.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: desistência expressa.
+   RESUMO 1 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Desistência registrada”, com a explicação.
+## SIM25 p01 | RECLASSIFICACAO
+ PORTAL Reclassificado | Nada por enquanto.  | prazo False | recurso 0
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: reclassificação.
+   RESUMO 1 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Reclassificado”, com a explicação.
+## SIM25 p01 | ACEITE + proc encerrado
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 0
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 09/12/2026 às 19h24.
+   – recorrer : Não há prazo de recurso aberto.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O Edital foi encerrado. / A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação.
+## SIM26 p03 | —
+ PORTAL Convocado | Enviar 1 documento e preencher o Requerimento de Matrícula  | prazo True | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   ✓ convocacao : Está convocada, e precisa atender até 28/01/2027 às 19h24. Próximo passo: enviar 1 documento e preencher o Requerimento de Matrícula.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   ✓ requerimento : Pode enviar o Requerimento de Matrícula, e ainda não enviou.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: Há uma convocação para você, e o prazo para atender vai até 28/01/2027 às 19h24. O próximo passo é enviar 1 documento e preencher o Requerimento de Matrícula. As instruções estão na página da inscrição. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p03 | proc ENCERRADO
+ PORTAL Convocado | Nada mais a enviar por aqui  | prazo True | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   – requerimento : Não enviou o Requerimento de Matrícula, e não pode: o processo seletivo foi encerrado.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p03 | edital ENCERRADO
+ PORTAL Convocado | Enviar 1 documento e preencher o Requerimento de Matrícula  | prazo True | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   ✓ convocacao : Está convocada, e precisa atender até 28/01/2027 às 19h24. Próximo passo: enviar 1 documento e preencher o Requerimento de Matrícula.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   ✓ requerimento : Pode enviar o Requerimento de Matrícula, e ainda não enviou.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / Há uma convocação para você, e o prazo para atender vai até 28/01/2027 às 19h24. O próximo passo é enviar 1 documento e preencher o Requerimento de Matrícula. As instruções estão na página da inscrição. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p03 | edital CANCELADO
+ PORTAL Convocado | Enviar 1 documento e preencher o Requerimento de Matrícula  | prazo True | recurso 3
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   ✓ convocacao : Está convocada, e precisa atender até 28/01/2027 às 19h24. Próximo passo: enviar 1 documento e preencher o Requerimento de Matrícula.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   ✓ requerimento : Pode enviar o Requerimento de Matrícula, e ainda não enviou.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi cancelado. / Há uma convocação para você, e o prazo para atender vai até 28/01/2027 às 19h24. O próximo passo é enviar 1 documento e preencher o Requerimento de Matrícula. As instruções estão na página da inscrição. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p03 | proc CANCELADO
+ PORTAL Convocado | Nada mais a enviar por aqui  | prazo True | recurso 3
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   – requerimento : Não enviou o Requerimento de Matrícula, e não pode: o processo seletivo foi encerrado.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi cancelado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p03 | vencida
+ PORTAL Convocado | Aguardar o resultado O prazo terminou em 28/12/2026, às 23h32. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Não é mais possível enviar documentos nem o Requerimento de Matrícula pelo portal. Se você enviou algo que não aparece aqui, fale com o atendimento: selecao@exemplo.test. Até o prazo, ficaram sem envio: Comprovante de quitação com o serviço militar e Requerimento de Matrícula. | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o prazo terminou em 28/12/2026 às 23h32, sem resultado registrado.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   – requerimento : Não enviou o Requerimento de Matrícula, e não pode: o prazo da convocação terminou.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O prazo da sua convocação terminou em 28/12/2026 às 23h32. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Se você não conseguiu atender, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p03 | ACEITE
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   – requerimento : Não enviou o Requerimento de Matrícula, e não pode: a convocação já tem resultado registrado.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p03 | INDEFERIMENTO
+ PORTAL Indeferido na convocação | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: indeferimento.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   – requerimento : Não enviou o Requerimento de Matrícula, e não pode: a convocação já tem resultado registrado.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Indeferido na convocação”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p03 | NAO_ATENDIMENTO
+ PORTAL Convocação não atendida | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: não atendimento à convocação.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   – requerimento : Não enviou o Requerimento de Matrícula, e não pode: a convocação já tem resultado registrado.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Convocação não atendida”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p03 | DESISTENCIA_EXPRESSA
+ PORTAL Desistência registrada | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: desistência expressa.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   – requerimento : Não enviou o Requerimento de Matrícula, e não pode: a convocação já tem resultado registrado.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Desistência registrada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p03 | RECLASSIFICACAO
+ PORTAL Reclassificado | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: reclassificação.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   – requerimento : Não enviou o Requerimento de Matrícula, e não pode: a convocação já tem resultado registrado.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Reclassificado”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p03 | ACEITE + proc encerrado
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   – documentos : Documentos da convocação — só se for o caso dela, e não enviado: Comprovante de quitação com o serviço militar.
+   – requerimento : Não enviou o Requerimento de Matrícula, e não pode: a convocação já tem resultado registrado.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p02 | —
+ PORTAL Convocado | Aguardar o resultado O prazo terminou em 27/12/2026, às 19h27. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Não é mais possível enviar documentos pelo portal. Se você enviou algo que não aparece aqui, fale com o atendimento: selecao@exemplo.test. Até o prazo, ficaram sem envio: Comprovante de quitação com o serviço militar (correção pedida). | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o prazo terminou em 27/12/2026 às 19h27, sem resultado registrado.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O prazo da sua convocação terminou em 27/12/2026 às 19h27. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Se você não conseguiu atender, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p02 | proc ENCERRADO
+ PORTAL Convocado | Nada mais a enviar por aqui O prazo terminou em 27/12/2026, às 19h27. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Não é mais possível enviar documentos pelo portal. Se você enviou algo que não aparece aqui, fale com o atendimento: selecao@exemplo.test. Até o prazo, ficaram sem envio: Comprovante de quitação com o serviço militar (correção pedida). | prazo False | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p02 | edital ENCERRADO
+ PORTAL Convocado | Aguardar o resultado O prazo terminou em 27/12/2026, às 19h27. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Não é mais possível enviar documentos pelo portal. Se você enviou algo que não aparece aqui, fale com o atendimento: selecao@exemplo.test. Até o prazo, ficaram sem envio: Comprovante de quitação com o serviço militar (correção pedida). | prazo False | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o prazo terminou em 27/12/2026 às 19h27, sem resultado registrado.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / O prazo da sua convocação terminou em 27/12/2026 às 19h27. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Se você não conseguiu atender, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p02 | edital CANCELADO
+ PORTAL Convocado | Aguardar o resultado O prazo terminou em 27/12/2026, às 19h27. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Não é mais possível enviar documentos pelo portal. Se você enviou algo que não aparece aqui, fale com o atendimento: selecao@exemplo.test. Até o prazo, ficaram sem envio: Comprovante de quitação com o serviço militar (correção pedida). | prazo False | recurso 3
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o prazo terminou em 27/12/2026 às 19h27, sem resultado registrado.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi cancelado. / O prazo da sua convocação terminou em 27/12/2026 às 19h27. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Se você não conseguiu atender, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p02 | proc CANCELADO
+ PORTAL Convocado | Nada mais a enviar por aqui O prazo terminou em 27/12/2026, às 19h27. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Não é mais possível enviar documentos pelo portal. Se você enviou algo que não aparece aqui, fale com o atendimento: selecao@exemplo.test. Até o prazo, ficaram sem envio: Comprovante de quitação com o serviço militar (correção pedida). | prazo False | recurso 3
+   – edital : O Edital foi cancelado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que atender.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi cancelado. / O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se tiver dúvida, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p02 | vencida
+ PORTAL Convocado | Aguardar o resultado O prazo terminou em 28/12/2026, às 23h32. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Não é mais possível enviar documentos pelo portal. Se você enviou algo que não aparece aqui, fale com o atendimento: selecao@exemplo.test. Até o prazo, ficaram sem envio: Comprovante de quitação com o serviço militar (correção pedida). | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+   – convocacao : Foi convocada, e o prazo terminou em 28/12/2026 às 23h32, sem resultado registrado.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: O prazo da sua convocação terminou em 28/12/2026 às 23h32. O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão. Se você não conseguiu atender, responda a esta mensagem. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos.
+## SIM26 p02 | ACEITE
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p02 | INDEFERIMENTO
+ PORTAL Indeferido na convocação | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: indeferimento.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Indeferido na convocação”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p02 | NAO_ATENDIMENTO
+ PORTAL Convocação não atendida | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: não atendimento à convocação.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Convocação não atendida”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p02 | DESISTENCIA_EXPRESSA
+ PORTAL Desistência registrada | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: desistência expressa.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Desistência registrada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p02 | RECLASSIFICACAO
+ PORTAL Reclassificado | Nada por enquanto.  | prazo False | recurso 3
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: reclassificação.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   RESUMO 2 | RESPOSTA: A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Reclassificado”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.
+## SIM26 p02 | ACEITE + proc encerrado
+ PORTAL Vaga confirmada | Você não precisa enviar mais nada por aqui.  | prazo False | recurso 3
+   – edital : O Edital foi encerrado.
+   – cancelar : Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.
+   ✓ recorrer : Pode recorrer até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é recurso contra o resultado da convocação.
+   – convocacao : Foi convocada, e a convocação já tem resultado registrado: aceite.
+   – documentos : Documentos da convocação — devolvido pela comissão: Comprovante de quitação com o serviço militar (motivo: Falta o verso do documento: envie novamente, frente e verso (treinamento)).
+   – requerimento : Já enviou o Requerimento de Matrícula em 29/12/2026.
+   ✓ renunciar : Pode renunciar à vaga pelo portal.
+   RESUMO 3 | RESPOSTA: O Edital foi encerrado. / A comissão registrou o resultado da sua convocação. Na página da inscrição ele aparece como “Vaga confirmada”, com a explicação. / Cabe recurso, pela página da inscrição, até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Ele não é contra o resultado da convocação.

@@ -12,7 +12,7 @@ em `avisos/domain/nomes.py::ROTULO_DO_ESTADO`, e a tela só o lê.
 from datetime import timedelta
 
 from django.conf import settings
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Max, Prefetch, Q
 
 from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import nomes
@@ -167,6 +167,35 @@ def despacho_parado(aviso, estados, *, agora):
     return agora >= limite and any(estado == nomes.PENDENTE for _, estado, _ in estados)
 
 
+_NAO_SAIU = (nomes.ESTADO_FALHA_DEFINITIVA, nomes.ESTADO_FALHA_TEMPORARIA)
+
+
+def _recusa(destinatario, estado):
+    """O motivo da última tentativa em palavras, só quando ela não saiu."""
+    from processo_seletivo.avisos.domain.detalhe import explicar
+
+    if estado not in _NAO_SAIU:
+        return ""
+    ultima = list(destinatario.tentativas.all())[-1]
+    resultado = getattr(ultima, "resultado", None)
+    return explicar(resultado.detalhe_tecnico) if resultado else ""
+
+
+def quedas_dos_avisos(avisos):
+    """`{aviso: instante}` da última vez em que faltou conexão a cada um (239, FR-14122)."""
+    from processo_seletivo.auditoria.models import RegistroAuditoria
+
+    return dict(
+        RegistroAuditoria.objects.filter(
+            aggregate_type=Aviso.__name__,
+            aggregate_id__in=avisos,
+            operation=nomes.OPERACAO_SEM_CONEXAO,
+        )
+        .values_list("aggregate_id")
+        .annotate(Max("occurred_at"))
+    )
+
+
 def historico(aviso, *, agora):
     """O que a tela do aviso mostra (contracts/telas.md): texto, ato, contagens, linhas e alerta."""
     estados = estados_do_aviso(aviso, agora=agora)
@@ -181,6 +210,10 @@ def historico(aviso, *, agora):
                 "rotulo": nomes.ROTULO_DO_ESTADO[estado],
                 "motivo": nomes.MOTIVO_DA_INELEGIBILIDADE.get(destinatario.elegibilidade, ""),
                 "tentativas": len(tentativas),
+                # 236 (FR-13861): o endereço usado, quando foi a última, e por que não saiu.
+                "endereco": destinatario.para_onde_foi,
+                "ultima_em": tentativas[-1].iniciada_em if tentativas else None,
+                "recusa": _recusa(destinatario, estado),
             }
             for destinatario, estado, tentativas in estados
         ],
@@ -189,6 +222,7 @@ def historico(aviso, *, agora):
         "concluido": estado_.concluido([estado for _, estado, _ in estados]),
         "interrompido": _tem_interrupcao(aviso),
         "despacho_parado": despacho_parado(aviso, estados, agora=agora),
+        "sem_conexao_desde": quedas_dos_avisos([aviso.pk]).get(aviso.pk),
         "reenvio_de_falhas": reenvio_de_falhas_de(aviso),
         "reenviaveis": {
             motivo: sum(1 for _, estado, _ in estados if estado in alcance)
@@ -247,6 +281,7 @@ __all__ = [
     "estados_do_aviso",
     "historico",
     "linha_de_estado",
+    "quedas_dos_avisos",
     "reenvio_de_falhas_de",
     "tentativas_de",
     "ultimos_por_convocacao",

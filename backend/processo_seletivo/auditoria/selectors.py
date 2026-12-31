@@ -118,11 +118,22 @@ ASSUNTOS_DA_UNIDADE = {
     "avisos": ("Aviso", "InterrupcaoDoAviso"),
     # A designação para a formalização (117, FR-3668) é acesso também: concedida e revogada pela
     # mesma capacidade que concede o papel, e é aqui que quem fiscaliza a unidade a procura.
-    "acessos": ("Vinculo", "DesignacaoParaFormalizacao"),
+    # O link que abre a central de captação numa TV, sem login, também é acesso (234).
+    "acessos": ("Vinculo", "DesignacaoParaFormalizacao", "Televisao"),
     # A página pública de um Edital da unidade aberta ou fechada ao assistente (170, FR-7529). O
     # ato é do Administrador institucional, e é gravado no escopo da unidade do Edital, como o
     # registro de Unidades da 110 — é aqui que quem fiscaliza a unidade o procura.
     "assistente": ("HabilitacaoDoAssistente",),
+    # Quem consultou uma pessoa no Apoio ao atendimento (236, FR-13802): é o que se fiscaliza de um
+    # papel que só lê. E quem pediu, aprovou ou encerrou a recuperação do acesso de um candidato
+    # (237, FR-13950): duas pessoas abrem a conta de alguém, e é aqui que quem fiscaliza as acha.
+    "apoio": (
+        "CandidateIdentity",
+        "EnderecoSemConta",
+        "PessoaDaEquipe",
+        "CodigoDeReferencia",
+        "RecuperacaoDeAcesso",
+    ),
 }
 
 
@@ -255,6 +266,7 @@ def _atos_da_conducao(edital):
         RenunciaAVaga,
         RenunciaSemEfeito,
         RevisaoDoNaoAtendimento,
+        TextoDepoisDaVaga,
     )
     from processo_seletivo.divulgacao.models import InicioDaValidade, ProrrogacaoDaValidade
     from processo_seletivo.formalizacao.models import DesignacaoParaFormalizacao
@@ -339,6 +351,8 @@ def _atos_da_conducao(edital):
             RevisaoDoNaoAtendimento.objects.filter(desfecho__convocacao__edital=edital).values_list(
                 "id", flat=True
             ),
+            # O que a comissão escreveu para depois da vaga confirmada (241). Na mesma união.
+            TextoDepoisDaVaga.objects.filter(edital=edital).values_list("id", flat=True),
         ),
     ]
 

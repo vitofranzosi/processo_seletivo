@@ -25,7 +25,7 @@ def inscricao(selecao, identidade, *, perfil=PERFIL_DOCENTE, quando=None, enviad
         identity_subject=identidade.subject,
         edital_id=selecao.id,
         profile_id=perfil,
-        nome=identidade.nome,
+        nome_civil=identidade.nome,
         cpf=identidade.cpf,
         cpf_normalizado=identidade.cpf.replace(".", "").replace("-", ""),
         email=identidade.email,

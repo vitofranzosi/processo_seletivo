@@ -15,7 +15,7 @@ def test_us2_replaces_profiles_without_affecting_other_edital(
     processo_id = created.json()["id"]
     api_client.post(
         f"/api/v1/admin/processos/{processo_id}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo"},
+        {"number": "02", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "us2-second-edital"},
     )

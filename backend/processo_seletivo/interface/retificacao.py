@@ -23,6 +23,7 @@ from decimal import Decimal, InvalidOperation
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from processo_seletivo.editais.domain import cadastro_de_reserva, mutabilidade, nomes_do_sorteio
+from processo_seletivo.editais.domain import contato as regra_do_contato
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import secoes as catalogo
 from processo_seletivo.editais.domain import validade as regra_da_validade
@@ -35,6 +36,7 @@ from processo_seletivo.editais.domain.etapas import (
 )
 from processo_seletivo.editais.domain.marcos import declara_sorteio
 from processo_seletivo.editais.domain.validation import vazio_e_ausencia
+from processo_seletivo.inscricoes.domain.pessoais import formatar_telefone, telefone_valido
 from processo_seletivo.interface.forms import (
     opcoes_do_metodo,
     sequencia_do_formulario,
@@ -54,6 +56,9 @@ TEXTO, INTEIRO, INSTANTE = "texto", "inteiro", "instante"
 # o motor endereçava os três, a interface alcançava nenhum. Estes três tipos são o que faltava
 # para descrevê-los — decimal canônico, texto longo e booleano.
 DECIMAL, TEXTO_LONGO, BOOLEANO = "decimal", "texto_longo", "booleano"
+# O telefone de contato (238): texto que se guarda numa forma só, e em que vazio é `""`, "sem
+# telefone", e não ausência.
+TELEFONE = "telefone"
 # O Documento Exigido trouxe o primeiro campo que **não** é escalar digitado: `profileId` e
 # `modalityId` referenciam entidades do próprio conteúdo, e `null` neles significa "sem restrição"
 # (009, FR-009). Digitar UUID à mão faria um erro de digitação mudar em silêncio quem precisa
@@ -225,6 +230,11 @@ CAMPOS_RAIZ = [
     # passa a publicar em outro endereço, e a publicação recusa uma sem a outra.
     ("callVenue", "Onde a convocação é publicada", REFERENCIA),
     ("callVenueAddress", "Endereço em que a convocação é publicada", TEXTO),
+    # O contato (238, FR-14025): o Edital publicado sem ele o declara por aqui.
+    ("contactEmail", "E-mail de contato", TEXTO),
+    ("contactPhone", "Telefone de contato", TELEFONE),
+    ("contactPhoneIsWhatsapp", "O telefone de contato é WhatsApp", BOOLEANO),
+    ("contactHours", "Horário de atendimento do contato", TEXTO),
     # O texto da declaração de veracidade do Requerimento de Matrícula (029, `D-011`). **Retificável
     # como todo texto normativo**, e sem risco para quem já aceitou: o aceite guarda o **resumo do
     # texto exibido**, de modo que corrigi-lo aqui não reescreve o que ninguém leu.
@@ -1676,6 +1686,8 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
             },
             rotulos_do_vazio={
                 "callVenue": "Não declarado — quem convoca responde em cada ato",
+                "contactPhone": "Em branco, o Edital fica sem telefone de contato",
+                "contactHours": "Em branco, o Edital não diz o horário de atendimento",
                 "validity/anchor": "Não estruturada — a validade fica só no texto do Edital",
                 "validity/duration/unit": "Não declarada",
                 "validity/extension": "Não declarada",
@@ -2463,6 +2475,10 @@ def _converter(bruto, tipo, rotulo, opcoes=()):
         # exigir nada. O que não é legítimo é o item em branco — `""` publicado afirmaria que
         # existe exigência sem texto.
         return [linha.strip() for linha in _linhas(bruto) if linha.strip()]
+    if tipo == TELEFONE:
+        if not telefone_valido(bruto):
+            raise ValueError(f"{rotulo}: {regra_do_contato.FRASE_DO_TELEFONE_INVALIDO}")
+        return formatar_telefone(bruto)
     if bruto == "":
         return None
     if tipo == OCULTO:

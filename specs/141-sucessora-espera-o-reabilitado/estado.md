@@ -1,0 +1,3 @@
+# Estado da 141
+
+**Especificada e implementada, mergeada em 10/11 (#449).** A correção do achado F-2 do estudo de continuidade operacional (`doc/estudo-continuidade-operacional-2026-11-10/`, triagem do PR #446): depois de um recurso deferido que reabilita, a ordem sucessora fica *Depois* enquanto a Etapa que ela lê está por fazer — o mesmo predicado da primeira ordem —, e o corte fica *Depois* enquanto houver reingresso pendente no marco, pelo predicado da publicação; a tela do corte avisa do reingresso. A correção de nota sem reabilitar continua oferecendo a sucessora na hora. O serviço não muda: a ordem parcial continua aceita (`128`). Sem migration.

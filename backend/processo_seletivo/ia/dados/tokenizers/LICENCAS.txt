@@ -1,0 +1,3 @@
+qwen3.8-27b.json.xz
+  O tokenizer.json publicado em https://huggingface.co/Qwen/Qwen3.8-27B, comprimido, sem alteração.
+  Licença: Apache License 2.0 (https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/LICENSE).

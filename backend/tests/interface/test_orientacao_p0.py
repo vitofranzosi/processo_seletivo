@@ -222,9 +222,9 @@ def test_a_convocacao_da_lista_sem_inscrito_nao_manda_a_lugar_nenhum(client, cot
 
     assert "Não se aplica." in pagina
     assert "Ninguém concorre por esta lista" in pagina
-    assert "Ir para a apuração de ocupação" not in pagina
+    assert "Abrir ocupação" not in pagina
     assert "faixa seguinte" not in pagina
-    assert "Quem pode ser chamado" not in pagina
+    assert "Fila e convocação individual" not in pagina
 
 
 def test_sem_corte_a_convocacao_nao_fala_em_faixa(client, cotas_com_pcd_vazia):
@@ -236,10 +236,12 @@ def test_sem_corte_a_convocacao_nao_fala_em_faixa(client, cotas_com_pcd_vazia):
         client.get(reverse("interface:convocacao", args=[certame["edital"].id, certame["marco"]]))
     )
 
-    assert "Ainda não há fila neste recorte" in pagina
+    assert "As vagas ainda não foram apuradas." in pagina
+    assert "Fila e convocação individual" not in pagina, "a fila nasce da apuração"
     assert "faixa que o corte alcançou" not in pagina
     assert "pedir a faixa seguinte" not in pagina
-    assert "Ir para a apuração de ocupação" in pagina, "a ampla continua precisando da apuração"
+    assert "A convocação começa depois da apuração das vagas." in pagina
+    assert "Abrir ocupação" in pagina, "a ampla continua precisando da apuração"
 
 
 def test_a_ocupacao_da_lista_sem_inscrito_nao_manda_emitir_a_ordem(client, cotas_com_pcd_vazia):
@@ -418,7 +420,8 @@ def test_a_relacao_publicada_nomeia_o_recorte_e_a_sucessao_vem_recolhida(
     assert re.search(
         r"Relação publicada e congelada — <strong>[^<]*PPI[^<]*</strong>", " ".join(pagina.split())
     )
-    assert _blocos_de_sucessao(pagina) == [(False, "Suceder esta relação (exige motivo)")]
+    # A correção da relação vem recolhida no cartão da lista (264), e nunca aberta por si.
+    assert pagina.count("<details><summary>Corrigir a relação (exige motivo)</summary>") == 1
 
 
 def test_a_marca_da_faixa_seguinte_nao_sobra_para_o_corte_seguinte(client, ordem_emitida):

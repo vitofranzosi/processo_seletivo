@@ -1,0 +1,158 @@
+{
+ "modelo": "ingresso-por-titulos-com-reserva",
+ "arquivo_bytes": 19496,
+ "origem": {
+  "ambiente": "ensaio",
+  "edital": "201/2027",
+  "exportado_em": "2026-12-30T18:14:27.995014+00:00",
+  "publicacoes_aplicadas": 1,
+  "situacao": "PUBLICADO",
+  "tipo": "versao_vigente",
+  "titulo": "Edital 201/2027",
+  "unidade": "cefor",
+  "vigente_desde": "2026-12-30T18:14:27.677271+00:00"
+ },
+ "ensaiado": {
+  "depois_da_verificacao": {
+   "ordem_da_ampla": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "ordem_da_PPI": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "indeferida_na_verificacao": 1,
+   "ausente_na_verificacao": 2,
+   "ocupadas_na_ampla": 1,
+   "ocupadas_na_PPI": 0,
+   "fila_da_PPI": [],
+   "fila_da_ampla": [
+    0
+   ]
+  },
+  "depois_da_faixa_seguinte": {
+   "ordem_da_ampla": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "ordem_da_PPI": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "indeferida_na_verificacao": 1,
+   "ausente_na_verificacao": 2,
+   "ocupadas_na_ampla": 3,
+   "ocupadas_na_PPI": 0,
+   "fila_da_PPI": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "fila_da_ampla": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "importado": {
+  "depois_da_verificacao": {
+   "ordem_da_ampla": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "ordem_da_PPI": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "indeferida_na_verificacao": 1,
+   "ausente_na_verificacao": 2,
+   "ocupadas_na_ampla": 1,
+   "ocupadas_na_PPI": 0,
+   "fila_da_PPI": [],
+   "fila_da_ampla": [
+    0
+   ]
+  },
+  "depois_da_faixa_seguinte": {
+   "ordem_da_ampla": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "ordem_da_PPI": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "indeferida_na_verificacao": 1,
+   "ausente_na_verificacao": 2,
+   "ocupadas_na_ampla": 3,
+   "ocupadas_na_PPI": 0,
+   "fila_da_PPI": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "fila_da_ampla": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "identicos": true
+}

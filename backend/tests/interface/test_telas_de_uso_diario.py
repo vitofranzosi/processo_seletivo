@@ -118,7 +118,7 @@ def test_na_etapa_a_trilha_sobe_ao_cabecalho(client, seletor_ligado, cenario):
 @pytest.mark.integration
 def test_pela_gestao_a_trilha_continua_pela_alocacao(client, seletor_ligado, cenario):
     """`FR-1747`, `FR-1752`: a porta da gestão continua dizendo por onde se chegou — a trilha da
-    Alocação, a partir da seção —, e a barra marca a mesma seção que a trilha nomeia."""
+    Equipe, a partir da seção —, e a barra marca a mesma seção que a trilha nomeia."""
     identificar(client, "carlos", ["gestor"])
     processo = cenario["processo"]
     corpo = client.get(
@@ -130,7 +130,7 @@ def test_pela_gestao_a_trilha_continua_pela_alocacao(client, seletor_ligado, cen
         f'<a href="{reverse("interface:lista")}">Processos Seletivos</a> ›',
         f'<a href="{reverse("interface:processo-detalhe", args=[processo.id])}">'
         f"{processo.institutional_code}</a> ›",
-        f'<a href="{reverse("interface:alocacoes", args=[processo.id])}">Alocação por Etapa</a> ›',
+        f'<a href="{reverse("interface:comissao", args=[processo.id])}">Equipe</a> ›',
     ]
     posicoes = [trilha.index(nivel) for nivel in niveis]
     assert posicoes == sorted(posicoes)
@@ -180,7 +180,7 @@ def test_fora_das_telas_de_uso_diario_o_cabecalho_e_o_da_076(client, seletor_lig
 # comum (`FR-1760` a `FR-1762` da 078, provados em `test_telas_de_quem_elabora.py`). Fica aqui a do
 # sorteio, que é da tela.
 CORRECOES = {
-    "sorteio.html": ".imutavel code{overflow-wrap:anywhere}",
+    "sorteio.html": ".sucesso code,.fatos-do-sorteio code{overflow-wrap:anywhere}",
 }
 
 

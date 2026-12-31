@@ -1,0 +1,54 @@
+{% load interface_extras %}{% comment %}
+**As relações que nunca sortearão com a extração delas** (102, FR-2660, FR-2661), uma vez por causa,
+com o nome das listas (264): com três listas, o mesmo aviso aparecia três vezes. O método lido é o da
+versão que a relação cita, e não o vigente. A data do congelamento está no cartão de cada lista.
+{% endcomment %}
+{% for d in diagnosticos %}
+<div class="erro">
+  {% if d.na_anulacao %}
+  {% comment %} **Suceder de novo não é saída aqui**: a anulação só aceita a relação que sucede diretamente a do sorteio anulado (021, FR-054). {% endcomment %}
+  <p><strong>A relação nova{{ d.quais }} não serve para anular o sorteio com a extração do Edital.</strong>
+    Ela foi congelada com a extração {{ d.referencia }} de {{ d.fonte }}, e uma relação congelada não acompanha Retificações.</p>
+  <p><strong>Não publique outra relação:</strong> a anulação só aceita a que sucede diretamente a do sorteio anulado.
+    {% if d.volta_para %}Para anular, o Edital precisa voltar a declarar a extração {{ d.volta_para.referencia }} de {{ d.volta_para.fonte }}:
+    {% if pode_retificar %}<a href="{% url 'interface:retificar' edital.id %}">retifique o Edital</a>{% else %}peça a quem elabora as Retificações deste Edital que o retifique{% endif %} e depois observe essa extração.
+    {% else %}A extração desta relação também não serve, e por isso o GPS não tem como concluir esta anulação.{% endif %}</p>
+  {% elif d.metodo_retificado %}
+  <p><strong>A extração foi trocada por Retificação, e a relação congelada{{ d.quais }} continua presa à antiga.</strong>
+    {% if d.extracao_nova %}Vale agora a {{ d.extracao_nova.referencia }} de {{ d.extracao_nova.fonte }}, e não mais a {{ d.referencia }}. {% endif %}Uma relação congelada não acompanha Retificações.</p>
+  {% if d.nova_ja_observada %}
+  <p>Os números da extração {{ d.nova_ja_observada.referencia }} já foram obtidos, em {{ d.nova_ja_observada.observada_em|date:"d/m/Y" }} às {{ d.nova_ja_observada.observada_em|date:"H:i" }}, e por
+    isso ela também não serve para uma relação congelada agora.</p>
+  <p>Para sortear, nesta ordem:</p>
+  <ol>
+    <li>{% if pode_retificar %}<a href="{% url 'interface:retificar' edital.id %}">Retifique o Edital de novo</a>{% else %}Peça a quem elabora as Retificações deste Edital que o retifique de novo{% endif %},
+      trocando a extração por uma {% if d.nova_ja_observada.so_a_data %}a partir de <strong>{{ d.primeiro_dia|date:"d/m/Y" }}</strong>
+      {% if inscricoes_em_curso %}(contado do fim das inscrições){% else %}(se a relação nova for congelada hoje){% endif %}{% else %}que ainda não aconteceu{% endif %}.</li>
+    <li>{% include "interface/_suceder_a_relacao.html" %}</li>
+    <li>Só depois observe a nova extração e realize o sorteio.</li>
+  </ol>
+  <p>Publicar a relação nova sem retificar antes não resolve.</p>
+  {% else %}
+  <p>{% include "interface/_suceder_a_relacao.html" %} Só depois observe a nova extração e realize o sorteio.</p>
+  {% endif %}
+  {% if d.nova_cedo_demais and not d.nova_ja_observada %}
+  <p><strong>Atenção:</strong> a extração nova ({{ d.nova_cedo_demais.referencia }}, de {{ d.nova_cedo_demais.dia|date:"d/m/Y" }})
+    também é cedo demais para uma relação congelada {% if d.nova_cedo_demais.inscricoes_correndo %}depois do fim das inscrições{% else %}hoje{% endif %}. Retifique de novo, para uma extração a
+    partir de {{ d.nova_cedo_demais.primeiro_dia|date:"d/m/Y" }}, antes de publicar a relação nova.</p>
+  {% endif %}
+  {% else %}
+  <p><strong>A relação{{ d.quais }} não pode ser sorteada com a extração do Edital.</strong>
+    A extração {{ d.referencia }} de {{ d.fonte }} é de {{ d.dia|date:"d/m/Y" }}, e a relação não foi congelada antes desse dia. Essa fonte publica
+    só a data, sem o horário, e o sorteio só aceita extração de dia posterior ao congelamento.</p>
+  <p>Para sortear, nesta ordem:</p>
+  <ol>
+    <li>{% if pode_retificar %}<a href="{% url 'interface:retificar' edital.id %}">Retifique o Edital</a>{% else %}Peça a quem elabora as Retificações deste Edital que o retifique{% endif %},
+      trocando a extração por uma a partir de <strong>{{ d.primeiro_dia|date:"d/m/Y" }}</strong>
+      {% if inscricoes_em_curso %}(contado do fim das inscrições){% else %}(se a relação nova for congelada hoje){% endif %}.</li>
+    <li>{% include "interface/_suceder_a_relacao.html" %}</li>
+    <li>Observe a nova extração e realize o sorteio.</li>
+  </ol>
+  <p>Publicar a relação nova sem retificar antes não resolve.</p>
+  {% endif %}
+</div>
+{% endfor %}

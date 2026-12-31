@@ -10,6 +10,7 @@ from processo_seletivo.divulgacao.application import etapas
 from processo_seletivo.divulgacao.application.definitivas_da_etapa import definitivas_do_recorte
 from processo_seletivo.interface import andamento
 from processo_seletivo.portal.identidade import IdentidadeDoCandidato
+from processo_seletivo.processos.application import pendencias_do_edital as pendencias
 from processo_seletivo.publicacoes.application.retificacoes import (
     _recusar_mudanca_de_regime_com_ato_dependente,
 )
@@ -85,6 +86,15 @@ def _aguardam_o_ato(edital, etapa_id):
     sem_ato = etapas.eventos_sem_ato(edital.pk, conteudo)
     eventos = etapas.eventos_do_resultado(conteudo, etapa_id)
     return {papel for papel, evento in eventos.items() if evento["id"] in sem_ato}
+
+
+def _impede_encerrar(edital):
+    """O que impede encerrar o Edital por causa desta Etapa: as situações com o nome dela (256)."""
+    return [
+        situacao.tipo
+        for situacao in pendencias.impedimentos(edital, agora=timezone.now())
+        if situacao.marco == "Heteroidentificação"
+    ]
 
 
 def _no_mapa(edital, ator):
@@ -181,6 +191,8 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         etapas.preparar(edital, etapa_id, etapas.PRELIMINAR, agora=timezone.now())
     _ausencia(cenario, [inscricao], chave="185-ausencia")
     assert resultados_visiveis(inscricao) == []
+    # Só se publica com o Edital em andamento, e por isso encerrá-lo espera a publicação (256).
+    assert _impede_encerrar(edital) == [pendencias.RESULTADO_POR_DIVULGAR]
     publicador = ator_institucional("publicador", "resultado:publicar")
     # O mapa leva quem publica à preliminar, e não diz que nada depende da Etapa (FR-8715).
     mapa = andamento.do_edital(edital, publicador)
@@ -216,6 +228,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     assert resposta.status_code == 302
     preliminar = etapas.vigente(edital, etapa_id)
     assert _aguardam_o_ato(edital, etapa_id) == {"DEFINITIVA"}
+    assert _impede_encerrar(edital) == [pendencias.PRAZO_RECURSAL_EM_CURSO]
     assert _no_mapa(edital, publicador) == [
         ("Publicar o resultado definitivo de Heteroidentificação", andamento.AGUARDA, False)
     ]
@@ -294,6 +307,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     )
     depois = preliminar.recurso_ate + timedelta(seconds=1)
     monkeypatch.setattr(timezone, "now", lambda: depois)
+    assert _impede_encerrar(edital) == [pendencias.CORRECAO_POR_PUBLICAR]
     previa = etapas.preparar(edital, etapa_id, etapas.DEFINITIVA, agora=depois)
     definitiva = etapas.publicar(
         **argumentos,
@@ -302,6 +316,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         chave="185-definitiva",
     )
     assert definitiva.anterior == preliminar
+    assert _impede_encerrar(edital) == []
     assert _aguardam_o_ato(edital, etapa_id) == set()
     assert _no_mapa(edital, publicador) == []
     assert definitiva.linhas.get(inscricao=inscricao).desfecho == "HABILITADA"

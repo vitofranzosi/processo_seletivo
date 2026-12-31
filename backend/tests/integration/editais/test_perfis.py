@@ -19,7 +19,7 @@ def test_profile_code_is_unique_only_inside_its_edital(
     second_headers = {**manager_headers, "HTTP_IDEMPOTENCY_KEY": "profile-second-edital"}
     api_client.post(
         f"/api/v1/admin/processos/{processo_id}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo"},
+        {"number": "02", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **second_headers,
     )

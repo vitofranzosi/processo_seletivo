@@ -16,7 +16,12 @@ def test_us1_create_add_and_activate(api_client, manager_headers, process_payloa
     assert (
         api_client.post(
             f"/api/v1/admin/processos/{processo_id}/editais",
-            {"number": "02", "year": 2026, "title": "Edital independente"},
+            {
+                "number": "02",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital independente",
+            },
             format="json",
             **second_headers,
         ).status_code

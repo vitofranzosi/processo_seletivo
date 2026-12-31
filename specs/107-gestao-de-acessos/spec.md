@@ -428,6 +428,9 @@ identificador exibe o nome, e o identificador continua nos registros.
 - **FR-3112**: A busca MUST exigir, no escopo ativo, a capacidade de conceder do nível da tela —
   `acesso:gerir` na unidade, ou `acesso:administrar` no institucional —, conferida no servidor
   antes de consultar.
+  *(Emendada em 30/12/2026 pela `250`, FR-15303: quem gere a comissão de um Processo, ou a preside,
+  também procura, na página da equipe. O alcance de cada resultado não muda, e ali o próprio ator
+  aparece.)*
 - **FR-3113**: A busca MUST exigir termo de ao menos três caracteres, MUST procurar no nome e no
   e-mail, e MUST devolver no máximo dez pessoas, ordenadas pelo nome, dizendo quando houver mais.
 - **FR-3114**: A busca MUST alcançar só pessoas institucionais ativas, e MUST NOT incluir o próprio
@@ -440,6 +443,8 @@ identificador exibe o nome, e o identificador continua nos registros.
 - **FR-3116**: Toda concessão e toda revogação pela tela MUST passar por uma tela de confirmação que
   mostra pessoa, unidade, papel, alcance (o que o papel permite) e consequência — quando passa a
   valer, e que o registro não se apaga — antes de gravar. Nada MUST ser gravado antes da confirmação.
+  *(Revista pela `254`, 30/12/2026: na unidade, uma confirmação alcança todos os papéis da pessoa —
+  FR-15803; e revogar é desmarcar, no lugar do botão por vínculo da FR-3110 — FR-15801.)*
 - **FR-3117**: A confirmação MUST exigir motivo; sem ele, MUST recusar sem gravar e voltar à mesma
   confirmação dizendo o que falta.
 - **FR-3118**: A confirmação MUST reconferir no servidor tudo o que a primeira etapa conferiu —

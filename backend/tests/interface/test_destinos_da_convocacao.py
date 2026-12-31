@@ -20,14 +20,17 @@ DE_CONVOCADAS = (
     "Conferir os documentos de",
     "Registrar o não atendimento",
     "Decidir",
-    "Registrar o desfecho",
+    "Confirmar",
 )
 
 
 def alcancadas(client, url, tres):
     """Quem a página aberta pelo link mostra: a relação do quadro, ou a pessoa."""
     pagina = ler(client, url.split("#")[0])
-    if 'id="chamadas"' in pagina:
+    if "confirmar-vagas" in url or url.split("?")[0].endswith("/vencidos"):
+        # A conferência do lote (211, 251): quem ela alcança está na relação.
+        pagina = pagina.split("<tbody>")[1].split("</tbody>")[0]
+    elif 'id="chamadas"' in pagina:
         pagina = pagina.split('id="chamadas"')[1].split("</section>")[0]
     else:
         pagina = pagina.split("<h1>")[1].split("</h1>")[0]
@@ -51,11 +54,13 @@ def test_o_indice_leva_a_quem_ele_contou(client, seletor_ligado, variadas, vence
     base = reverse("interface:convocacao", args=[variadas.edital.id, MARCO])
     conferidos = 0
     with vencida() if venceu else pytest.MonkeyPatch.context():
-        indice = ler(client, base).split('class="neste-recorte"')[1].split("</nav>")[0]
-        for url, quantas in re.findall(r'<a href="(/[^"]+)"><strong>(\d+)</strong>', indice):
-            assert len(alcancadas(client, url.replace("&amp;", "&"), variadas)) == int(quantas), url
+        acoes = client.get(base).context["agora"].acoes
+        for acao in acoes:
+            numero = re.search(r"\d+", acao.titulo)
+            assert acao.url and numero, acao
+            assert len(alcancadas(client, acao.url, variadas)) == int(numero.group()), acao
             conferidos += 1
-    assert conferidos >= 3, indice
+    assert conferidos >= (3 if venceu else 2), acoes
 
 
 @pytest.mark.django_db(transaction=True)

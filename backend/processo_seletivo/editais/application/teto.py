@@ -42,7 +42,7 @@ def atualizar_teto_de_inscricoes(*, actor, edital_id, expected_revision, teto, c
     a trilha de atos que não aconteceram, e quem pergunta *"quando o Edital passou a limitar?"*
     teria de procurar a resposta entre eles.
     """
-    require_permission(actor, "edital:elaborar")
+    require_permission(actor, "edital:elaborar", edital_id=edital_id)
     # Antes da trava: valor recusado não chega a abrir transação.
     teto = teto_declarado(teto)
     with command_context() as now:

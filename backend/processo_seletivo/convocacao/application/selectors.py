@@ -28,6 +28,7 @@ from processo_seletivo.ocupacao.domain.nomes import ALCANCE_RECORTE
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
 from processo_seletivo.resultados.application.prontidao import sem_a_verificacao
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 
 def convocacoes_do_recorte(*, edital, perfil_id, marco_id, lista_id=None):
@@ -144,6 +145,7 @@ def _desde(convocacao, vigente):
     return primeiro.registrado_em
 
 
+@uma_vez
 def chamada_em_aberto(inscricao):
     """A convocação vigente **sem desfecho** desta Inscrição, ou `None` (029, `FR-373`).
 
@@ -292,6 +294,7 @@ def ha_convocacao_visivel_no_recorte(*, edital, perfil_id):
     return any(forma_do_perfil(p, perfil_id) != FORMA_POR_PUBLICACAO for p in versoes)
 
 
+@uma_vez
 def vigentes_por_inscricao(inscricao_ids):
     """A convocação que o portal mostra de cada Inscrição pedida: `{inscricao_id: Convocacao}`.
 
@@ -858,6 +861,47 @@ def chamadas_do_perfil(*, edital, perfil_id, marco_id, at=None):
     return chamadas
 
 
+def _anotar_o_impedimento(linhas, contexto, *, edital, perfil_id, marco_id, lista_id):
+    """`linha["impedimentoDoRecorte"]`: o que as vagas e as outras listas dizem do aceite em lote.
+
+    **Aqui, e não na tela** (251, FR-15503): o quadro, o andamento e o comando leem o recorte por
+    esta função, e uma segunda conta ofereceria no lote quem o registro recusa. Sem consulta, salvo
+    a das destinações, e só onde alguém que saiu da lista foi chamado de novo.
+    """
+    from processo_seletivo.convocacao.domain import atendimento
+    from processo_seletivo.ocupacao.application import destinacao
+    from processo_seletivo.ocupacao.domain import destinacao as conta
+
+    abertas = [linha for linha in linhas if linha["desfecho"] is None]
+    if not abertas:
+        return
+    a_mais = pessoas_a_mais(contexto)
+    voltariam = set()
+    if lista_id is not None:
+        sairam = conta.excluidos_por_efeito(
+            efeitos_de_ocupacao.efeitos_lidos_por(contexto["efeitos"])
+        )
+        voltariam = sairam & {conta.chave(x["convocacao"].inscricao_id) for x in abertas}
+        apuracao = contexto["apuracao"]
+        if voltariam and (
+            (apuracao is not None and apuracao.faltando)
+            or not destinacao.destinacoes_de_pe(
+                edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
+            )
+        ):
+            voltariam = set()
+    for linha in abertas:
+        inscricao = linha["convocacao"].inscricao_id
+        noutra = contexto["noutraLista"].get(calculo.chave_da_inscricao(inscricao))
+        if noutra is not None and noutra.aceita:
+            linha["impedimentoDoRecorte"] = atendimento.OUTRA_LISTA
+        elif conta.chave(inscricao) in voltariam:
+            linha["impedimentoDoRecorte"] = atendimento.VAGA_DESTINADA
+        elif a_mais:
+            # Escolher quem fica com a vaga é decisão, e o lote confirmaria as duas.
+            linha["impedimentoDoRecorte"] = atendimento.SEM_VAGA_PARA_TODAS
+
+
 def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     """O que a tela do recorte mostra: os quatro números da `016` e o estado de cada chamada.
 
@@ -902,6 +946,9 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         }
         for convocacao in vigentes_do_recorte
     ]
+    _anotar_o_impedimento(
+        linhas, contexto, edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
+    )
     # **Quem conduz o certame não reconhece ninguém por UUID.** O percurso conduzido encontrou a
     # fila, os dois seletores e o histórico inteiro escritos em identificador — tecnicamente exato e
     # operacionalmente inútil: a pessoa que vai convocar precisa conferir contra a lista publicada,

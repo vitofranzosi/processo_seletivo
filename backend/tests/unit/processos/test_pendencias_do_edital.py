@@ -171,7 +171,7 @@ def test_sem_resultado_divulgado_nao_ha_prazo(gestor, api_client, manager_header
 
 
 def recursos(edital):
-    return p._dos_recursos(edital, p._marcos_do_conteudo(_conteudo(edital, timezone.now())))
+    return p._dos_recursos(edital, p._marcos_do_conteudo(_conteudo(edital, timezone.now())), {})
 
 
 @pytestmark_db

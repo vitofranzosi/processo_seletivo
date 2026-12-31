@@ -18,6 +18,7 @@ from processo_seletivo.avisos.models import ResultadoDaTentativa, TentativaDeEnv
 from processo_seletivo.inscricoes.models import Inscricao
 from tests.fixtures.avisos import avisar_resultado
 from tests.fixtures.divulgacao import montar_ato_publicavel, publicar_o_ato
+from tests.fixtures.publicacao import retify
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
 
@@ -52,6 +53,29 @@ def test_uma_mensagem_por_destinatario_com_um_endereco_so(avisado):
     assert enderecos == esperados
 
 
+def test_a_resposta_vai_ao_contato_em_vigor_na_hora_do_envio(avisado, api_client):
+    """238, FR-14033: a Retificação entre a confirmação e o envio troca o `Reply-To`, e só ele."""
+    retify(
+        api_client,
+        avisado["edital"],
+        [
+            {
+                "targetPath": "/contactEmail",
+                "operation": "REPLACE",
+                "newValue": "nova.caixa@exemplo.test",
+            }
+        ],
+    )
+    mail.outbox.clear()
+
+    despachar()
+
+    assert len(mail.outbox) == 2
+    for mensagem in mail.outbox:
+        assert mensagem.reply_to == ["nova.caixa@exemplo.test"]
+        assert "nova.caixa@exemplo.test" not in mensagem.body, "o texto confirmado não muda"
+
+
 def test_o_texto_e_o_confirmado_com_o_nome_resolvido(avisado):
     despachar()
 
@@ -71,6 +95,17 @@ def test_aceita_e_registrada_e_nao_sai_de_novo(avisado):
     assert TentativaDeEnvio.objects.count() == 2
     assert set(ResultadoDaTentativa.objects.values_list("resultado", flat=True)) == {nomes.ACEITA}
     assert len(mail.outbox) == 2
+
+
+def test_a_tentativa_guarda_o_identificador_da_mensagem(avisado):
+    """É por ele que o setor de correio acha a mensagem nos registros dele (235, FR-13734)."""
+    despachar()
+
+    guardados = set(
+        ResultadoDaTentativa.objects.values_list("identificador_da_mensagem", flat=True)
+    )
+    assert guardados == {m.extra_headers["Message-ID"] for m in mail.outbox}
+    assert len(guardados) == 2 and "" not in guardados
 
 
 def test_chave_desligada_nao_tenta(avisado, settings):

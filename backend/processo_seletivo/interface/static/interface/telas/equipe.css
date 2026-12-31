@@ -1,0 +1,145 @@
+/* Equipe do Processo (250): a prontidão em linhas, um painel por vez e a matriz. Sem cartões nem
+   indicadores: a tabela é o conteúdo. */
+.equipe-topo{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;margin-bottom:1rem}
+.equipe-topo>*{grid-column:1}
+.equipe-topo .equipe-acoes{grid-column:2;grid-row:1/span 3;align-self:start}
+.equipe-topo .sub{margin:0}
+.equipe-topo~.sucesso p{margin:0}
+.equipe-numeros{margin:.35rem 0 0}
+.equipe-acoes,.equipe-botoes{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0}
+.equipe-botoes{margin-top:1rem}
+.equipe-prontidao{list-style:none;margin:0 0 1.25rem;padding:0;border-top:1px solid var(--borda)}
+.equipe-prontidao li{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;align-items:center;
+  padding:.5rem 0;border-bottom:1px solid var(--borda)}
+.equipe-prontidao li>span{flex:1 1 20rem}
+.equipe-sinal{display:inline-block;width:1.2rem;font-weight:700;color:var(--amarelo)}
+.equipe-sinal.grave{color:var(--vermelho)}
+.equipe-falta,.equipe-matriz small.equipe-falta{color:var(--vermelho);font-weight:600}
+.equipe-certo,.equipe-matriz small.equipe-certo{color:var(--sucesso)}
+.equipe-mais{margin:-.75rem 0 1.25rem}
+.equipe-alterar{font-weight:400;font-size:.8125rem}
+.equipe-fraco{color:var(--texto-fraco)}
+.equipe-painel{background:var(--branco);border:1px solid var(--verde);border-radius:var(--raio-p);padding:1rem;
+  margin:0 0 1.25rem}
+.equipe-painel h2{margin:0 0 .75rem}
+/* As três opções da pessoa, uma por linha: só a escolhida se abre. */
+.equipe-opcao{margin:0;padding:.65rem 0;border-top:1px solid var(--linha)}
+.equipe-opcao>summary{cursor:pointer}
+.equipe-opcao>summary span{color:var(--verde-texto);text-decoration:underline}
+.equipe-opcao>summary::marker{color:var(--texto-fraco)}
+.equipe-opcao[open]>summary{font-weight:600;margin-bottom:.75rem}
+.equipe-opcao>.equipe-ligacao{padding-left:0;font-size:1rem}
+.equipe-opcao>.equipe-remover{color:var(--vermelho)}
+.equipe-painel small,.equipe-matriz small,.equipe-prontidao small,.equipe-nivel small{color:var(--texto-fraco);
+  font-weight:400;font-size:.8125rem}
+.equipe-procura label,.equipe-colega label{display:block;font-size:.8125rem;font-weight:600;margin-bottom:.25rem}
+.equipe-campo{display:flex;gap:.5rem}
+.equipe-campo input{flex:1 1 auto;min-width:0;padding:.55rem;border:1px solid #8a8a8a;border-radius:4px;font:inherit}
+.equipe-colega select{max-width:100%;padding:.5rem;border:1px solid #8a8a8a;border-radius:4px;font:inherit;
+  background:var(--branco)}
+.equipe-achadas{list-style:none;margin:.25rem 0 0;padding:0;border:1px solid var(--borda);border-radius:4px}
+.equipe-achadas li{border-bottom:1px solid var(--linha)}
+.equipe-achadas li:last-child{border-bottom:0}
+.equipe-achada,.equipe-achadas li>span{display:block;width:100%;text-align:left;border:0;background:none;
+  font:inherit;padding:.5rem .7rem}
+.equipe-achada{cursor:pointer}
+.equipe-achada:hover,.equipe-achada:focus{background:var(--verde-claro)}
+.equipe-achadas small{display:block}
+.equipe-colar{margin:.75rem 0}
+.equipe-escolhidas{margin-top:.75rem}
+.equipe-escolhidas th{font-weight:600}
+.equipe-escolhidas td label{display:inline-block;margin-right:1rem}
+.equipe-escolhidas small{display:block}
+.equipe-ligacao{border:0;background:none;padding:.35rem .2rem;font:inherit;font-size:.875rem;cursor:pointer;
+  color:var(--verde-texto);text-decoration:underline}
+.equipe-etapas{border:0;margin:1rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;align-items:center}
+.equipe-etapas legend{font-weight:600;padding:0;margin-bottom:.25rem}
+.equipe-etapas .ajuda{flex:1 1 100%;margin:0}
+.equipe-consequencia{margin-top:1rem;border-left:4px solid var(--verde);padding:.5rem 1rem;background:var(--fundo)}
+.equipe-consequencia ul{margin:.35rem 0 0;padding-left:1.1rem}
+.equipe-origens{list-style:none;margin:0;padding:0}
+.equipe-origens li{display:flex;flex-wrap:wrap;gap:.5rem 1rem;justify-content:space-between;align-items:center;
+  padding:.5rem 0;border-bottom:1px solid var(--linha)}
+.equipe-barra{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin:0 0 .6rem}
+.equipe-segmentos{display:inline-flex;flex-wrap:wrap;border:1px solid var(--verde);border-radius:6px;overflow:hidden}
+.equipe-segmentos a{padding:.45rem .9rem;text-decoration:none;font-size:.9375rem;background:var(--branco)}
+.equipe-segmentos a[aria-current]{background:var(--verde);color:var(--branco);font-weight:600}
+.equipe-busca{display:flex;gap:.4rem;margin:0 0 0 auto}
+.equipe-busca input{width:15rem;max-width:100%;padding:.4rem .6rem;border:1px solid #8a8a8a;border-radius:4px;
+  font:inherit}
+/* A matriz rola dentro da moldura, e é isso que mantém o cabeçalho e os nomes à vista (FR-15309). */
+.equipe-moldura{position:relative;overflow:auto;max-height:75vh;background:var(--branco);border:1px solid var(--borda);
+  border-radius:var(--raio-p)}
+.equipe-matriz th,.equipe-matriz td{vertical-align:middle}
+.equipe-matriz td{padding-top:.4rem;padding-bottom:.4rem}
+.equipe-matriz thead th{position:sticky;top:0;z-index:2;background:var(--branco);vertical-align:bottom;
+  text-transform:none;letter-spacing:0;font-size:.8125rem;color:var(--texto);border-bottom:1px solid var(--borda)}
+.equipe-matriz thead th:first-child{left:0;z-index:3}
+.equipe-matriz tbody th{position:sticky;left:0;z-index:1;background:var(--branco);font-weight:600;min-width:12rem}
+.equipe-matriz th small{display:block}
+.equipe-etapa{text-align:center;min-width:7.75rem;border-left:1px solid var(--linha);scroll-margin-top:4rem}
+.equipe-etapa:target{background:var(--verde-claro)}
+.equipe-etapa a,.equipe-etapa .equipe-ligacao{font-weight:400;font-size:.8125rem}
+.equipe-na-coluna{display:flex;justify-content:center;align-items:center;gap:.6rem;white-space:nowrap}
+.equipe-etapa .equipe-ligacao{padding:.2rem 0}
+.equipe-matriz .marca{padding:0;text-align:center;border-left:1px solid var(--linha)}
+.equipe-matriz .marca label{display:flex;align-items:center;justify-content:center;min-height:2.75rem;cursor:pointer}
+.equipe-matriz .marca input{width:1.2rem;height:1.2rem;margin:0;accent-color:var(--verde)}
+.equipe-matriz .marca:has(input:checked){background:var(--verde-claro)}
+.equipe-matriz .marca:has(input:disabled) label{cursor:default}
+.equipe-matriz tbody tr:hover>*,.equipe-matriz tbody tr:focus-within>*{background:var(--fundo)}
+.equipe-matriz tbody tr:hover .marca:has(input:checked),
+.equipe-matriz tbody tr:focus-within .marca:has(input:checked){background:var(--verde-100)}
+.equipe-matriz .na-coluna{background:var(--fundo)}
+.equipe-matriz .marca.mudou{box-shadow:inset 0 0 0 2px var(--amarelo)}
+.equipe-matriz .marca.mudou label::after{content:"•";color:var(--amarelo);font-weight:700;margin-left:.25rem}
+.equipe-situacao{font-size:.875rem;white-space:nowrap}
+.equipe-situacao>span{display:block}
+.equipe-linha-acao{white-space:nowrap;text-align:right;font-size:.875rem}
+.equipe-resumo,.equipe-abrir{display:none}
+.equipe-salvar{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-top:.75rem}
+.equipe-salvar.com-mudancas{position:sticky;bottom:0;z-index:4;background:var(--amarelo-fundo);
+  border:1px solid var(--amarelo);border-radius:var(--raio-p);padding:.6rem 1rem}
+.equipe-salvar [data-mudancas]:empty{display:none}
+.equipe-salvar [data-mudancas]{flex:1 1 12rem;font-weight:600}
+.equipe-nivel{margin-bottom:1.5rem}
+.equipe-nivel dl{margin:.5rem 0 0;background:var(--branco);border:1px solid var(--borda);border-radius:var(--raio-p)}
+.equipe-nivel dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 10rem;gap:.25rem 1rem;
+  padding:.6rem .9rem;border-bottom:1px solid var(--linha);align-items:baseline}
+.equipe-nivel dl>div:last-child{border-bottom:0}
+.equipe-nivel dt{font-weight:600}
+.equipe-nivel dd{margin:0}
+.equipe-conferencia{margin-top:1rem}
+.equipe-conferencia h3,.equipe-conferente .campo{margin:0}
+.equipe-conferente{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:flex-end}
+.com-script .sem-script{display:none}
+@media(max-width:760px){
+  .equipe-topo .equipe-acoes{grid-column:1/-1;grid-row:auto;margin-top:.75rem}
+  /* Uma linha compacta por pessoa, e as Etapas sob demanda (FR-15326). Sem script, ficam abertas. */
+  .equipe-moldura{max-height:none;overflow:visible}
+  .equipe-matriz,.equipe-matriz tbody{display:block}
+  .equipe-matriz thead{display:none}
+  .equipe-matriz tr{display:flex;flex-wrap:wrap;gap:0 .75rem;align-items:center;padding:.4rem .75rem;
+    border-bottom:1px solid var(--borda)}
+  .equipe-matriz tbody th,.equipe-matriz td{display:block;border:0;padding:0;position:static;min-width:0}
+  .equipe-matriz tbody th{flex:1 1 0}
+  .equipe-matriz .marca{flex:1 1 100%;order:3;text-align:left}
+  .equipe-matriz .marca label{justify-content:flex-start;gap:.6rem}
+  .equipe-matriz .marca label::before{content:attr(data-nome);order:2}
+  .equipe-situacao{order:2;flex-basis:100%;flex-grow:1}
+  .equipe-linha-acao{order:1}
+  .com-script .equipe-resumo{display:block;font-weight:400;font-size:.8125rem;color:var(--texto-fraco)}
+  .com-script .equipe-abrir{display:inline-block}
+  .com-script .equipe-matriz tr:not(.aberta) th small,
+  .com-script .equipe-matriz tr:not(.aberta) .equipe-regular,
+  .com-script .equipe-matriz tr:not(.aberta) .marca,
+  .com-script .equipe-matriz tr:not(.aberta) .equipe-linha-acao a{display:none}
+  .com-script .equipe-matriz tr:not(.aberta) th .equipe-homonimo{display:block}
+  .com-script .equipe-matriz .aberta .equipe-linha-acao{order:4;flex:1 1 100%;display:flex;
+    justify-content:space-between;align-items:center;padding:.35rem 0}
+  .com-script .equipe-matriz .aberta .equipe-resumo{display:none}
+  .equipe-nivel dl>div{grid-template-columns:1fr}
+  .equipe-nivel .equipe-linha-acao{text-align:left}
+  .equipe-busca{margin-left:0;flex-grow:1;flex-basis:100%;width:auto}
+}
+.equipe-papeis{margin-top:2rem}

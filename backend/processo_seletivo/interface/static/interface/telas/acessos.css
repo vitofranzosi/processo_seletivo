@@ -35,3 +35,41 @@
 
 /* Os dois botões do topo da administração institucional — conceder e suspender — na mesma linha. */
 .acoes-de-acesso{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
+
+/* Os papéis de uma pessoa (254): a caixa, o nome e, embaixo, o que o papel permite. */
+.grupo-de-papeis{min-width:0;margin:0 0 1rem;padding:.25rem 1rem .5rem;background:var(--branco);
+  border:1px solid var(--borda);border-radius:var(--raio-p)}
+.grupo-de-papeis legend{padding:0 .4rem;font-weight:600}
+.papel-da-pessoa{display:grid;grid-template-columns:1.5rem minmax(0,1fr);gap:.1rem .5rem;padding:.55rem 0}
+.papel-da-pessoa input{width:1.15rem;height:1.15rem;margin:.2rem 0 0;accent-color:var(--verde)}
+.papel-da-pessoa label{margin:0;font-weight:600}
+.papel-da-pessoa p{grid-column:2;margin:0;color:var(--texto-fraco);font-size:.9375rem}
+.ja-tem{color:var(--verde-texto);font-size:.8125rem;font-weight:400}
+.dados-do-ato ul{margin:0;padding-left:1.1rem}
+
+/* Os dois alcances de um papel (259): duas opções fixas, e o Processo se escolhe pela busca. */
+.alcance-do-papel{display:inline-flex;flex-wrap:wrap;margin:0 0 1.25rem;border:1px solid var(--verde);
+  border-radius:6px;overflow:hidden}
+.alcance-do-papel a{flex:1 1 auto;padding:.45rem .9rem;text-decoration:none;background:var(--branco)}
+.alcance-do-papel a[aria-current]{background:var(--verde);color:var(--branco);font-weight:600}
+.onde-vale{margin:0 0 1.25rem;padding:.75rem 1rem;border-left:4px solid var(--verde);background:var(--verde-claro)}
+.historico-anterior summary{padding:.6rem 0;color:var(--verde-texto);cursor:pointer}
+
+/* Quem, onde e o quê, numa página (260): cada pergunta num quadro, e a respondida encolhe. */
+.pergunta{margin:0 0 1rem;padding:1rem 1.25rem;border:1px solid var(--borda);border-radius:var(--raio);background:var(--branco)}
+.pergunta h2{margin:0 0 .6rem}
+.pergunta .busca-de-pessoa,.pergunta .campo,.pergunta .onde-vale{margin-bottom:0}
+.pergunta .grupo-de-papeis:last-child{margin-bottom:0}
+.pergunta.por-vir{border-style:dashed;background:none;color:var(--texto-fraco)}
+.respondida{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3rem 1rem}
+.campo-e-botao{display:flex;gap:.5rem;align-items:center}
+.campo-e-botao input{flex:1 1 auto;min-width:0}
+.escolhas{max-width:46rem;list-style:none;margin:.6rem 0 0;padding:0;border:1px solid var(--borda);border-radius:var(--raio-p)}
+.escolhas li+li{border-top:1px solid var(--borda)}
+.escolhas a{display:block;padding:.6rem .8rem;color:var(--texto);text-decoration:none;overflow-wrap:anywhere}
+.escolhas a:hover,.escolhas a:focus-visible{background:var(--verde-claro)}
+#conceder.htmx-request{opacity:.6}
+#conceder.htmx-request a,#conceder.htmx-request button{pointer-events:none}
+.escolhas a[aria-current]{border-left:4px solid var(--verde);background:var(--verde-claro)}
+.escolhas + .busca-de-pessoa{margin-top:1rem}
+.escolhas small{color:var(--texto-fraco)}

@@ -42,14 +42,14 @@ def pode_gerir_autoridades(ator):
 
 def pode_gerir_modelos(ator):
     # Os modelos de aviso da unidade (066): por papel, como as autoridades.
-    return ator.can("aviso:enviar")
+    return ator.na_unidade("aviso:enviar")
 
 
 def pode_ver_modelos_de_edital(ator):
     # A biblioteca institucional de Modelos de Edital (188, FR-9044): quem elabora, em qualquer
     # unidade, e quem cura, no escopo institucional. **Não é `pode_gerir_modelos`**, que é dos
     # modelos de aviso da unidade — os dois nomes se parecem, e as duas coisas não.
-    return ator.can("edital:elaborar") or ator.can("modelo:curar")
+    return ator.em_algum("edital:elaborar") or ator.can("modelo:curar")
 
 
 def pode_ver_trilha_da_unidade(ator):
@@ -96,6 +96,11 @@ def pode_ver_formalizacao(ator):
     # A página do setor que formaliza (117, `FR-3675`): pela capacidade do papel, sem consulta. A
     # designação se confere na página, e sem ela a lista diz que não há Edital.
     return ator.can("formalizacao:acessar")
+
+
+def pode_ver_apoio(ator):
+    # A consulta de quem responde ao candidato (236): permissão própria, que não abre ficha nem ato.
+    return ator.can("apoio:consultar")
 
 
 def _ha_tutorial_disponivel(ator):
@@ -162,6 +167,8 @@ SECOES = (
     # O setor que formaliza (117): no grupo do trabalho, porque é onde ele trabalha. Pelo papel,
     # que o seletor de demonstração oferece como os demais do `PAPEIS`.
     Secao("Formalização", "interface:formalizacao", TRABALHO, pode_ver_formalizacao, "i-pacote"),
+    # O Apoio ao atendimento (236): no trabalho, porque é onde se responde a quem escreve.
+    Secao("Apoio ao atendimento", "interface:apoio", TRABALHO, pode_ver_apoio, "i-apoio"),
     Secao(
         "Autoridades da unidade",
         "interface:autoridades",
@@ -248,10 +255,10 @@ def _secoes_da_barra():
 
 
 # As telas cuja matriz não cabe ao lado da barra a 1.280 px (DP-4). Nelas a barra fica recolhida
-# em qualquer largura, como no celular: a Alocação por Etapa, com nove Etapas, tem ~1.213 px de
-# matriz, e a 057 exige que ela caiba sem rolagem interna e com o cabeçalho preso à janela
-# (`FR-1062`). Pela rota, e não por marcação na tela, para não tocar o conteúdo dela.
-TELAS_LARGAS = frozenset({"interface:alocacoes"})
+# em qualquer largura, como no celular: a Equipe do Processo, que desde a 250 traz a matriz da
+# Alocação por Etapa, chega a ~1.213 px com nove Etapas, e a barra lhe tomaria a
+# largura. Pela rota, e não por marcação na tela, para não tocar o conteúdo dela.
+TELAS_LARGAS = frozenset({"interface:comissao"})
 
 
 def secao_da_rota(rota):
@@ -274,7 +281,7 @@ def declarar_secao(request, rota):
     """A view diz a seção quando o endereço não basta para dizê-la (077, `FR-1752`).
 
     A Etapa mora sob `minhas-etapas` porque é dali que o avaliador a alcança, mas quem gere a
-    comissão chega a ela pela Alocação, que é de Processos Seletivos. Pelo endereço, a barra
+    comissão chega a ela pela Equipe, que é de Processos Seletivos. Pelo endereço, a barra
     marcava Minhas Etapas e a trilha do cabeçalho, ao lado, dizia Alocação por Etapa: duas
     orientações contraditórias na mesma faixa da tela. Só a view sabe a porta; ela a declara
     antes de renderizar, e a barra, que só se monta quando lida, já a encontra.

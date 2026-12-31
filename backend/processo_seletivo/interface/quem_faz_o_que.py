@@ -16,11 +16,10 @@ avaliar; a conferência sem alocado não conta, porque a presidência confere (D
 
 from dataclasses import dataclass, field
 
-from django.urls import reverse
-
 from processo_seletivo.interface import andamento as a
 from processo_seletivo.interface import centro as ce
 from processo_seletivo.interface import conceitos as c
+from processo_seletivo.interface import equipe
 from processo_seletivo.interface import responsaveis as r
 
 #: A nota única do Gestor (FR-6911, D-004; R-4 da revisão de 21/12, depois da Q-MA-1 da `196`).
@@ -49,11 +48,11 @@ FORA = (
     (
         "Os avisos por e-mail aos candidatos",
         "em «Precisa fazer outra coisa?», neste Centro, quando há o que avisar; o histórico, em "
-        "Administração e histórico",
+        "Documentos, consultas e histórico",
     ),
     (
         "O Requerimento de Matrícula",
-        "em Administração e histórico, neste Centro, para quem exporta",
+        "em Documentos, consultas e histórico, neste Centro, para quem exporta",
     ),
     ("O encerramento do Edital", "em «Precisa fazer outra coisa?», neste Centro"),
     (
@@ -221,7 +220,21 @@ def frase_da_falta(responsavel, bases):
     return vinculo
 
 
-def _linha(item, bases, *, ativo, urls):
+def _so_quem_deve(quem, etapa_id, bases, pendentes):
+    """Os alocados que têm avaliação pendente na Etapa (248, FR-15102).
+
+    Todo alocado tem a base, e nem todo alocado tem o que avaliar: a linha dizia "quem pode" e
+    nomeava quem não tinha inscrição nenhuma. Sem a conta — a Etapa sem panorama —, ficam todos.
+    """
+    devem = {
+        pessoa.subject
+        for pessoa, membro_id in bases.alocados.get(etapa_id or "", ())
+        if pendentes.get((etapa_id, membro_id))
+    }
+    return [q for q in quem if q.subject in devem] or quem
+
+
+def _linha(item, bases, *, ativo, urls, pendentes):
     p = item.p
     if p.situacao not in a.A_PRATICAR:
         return Linha(item)
@@ -229,6 +242,8 @@ def _linha(item, bases, *, ativo, urls):
     if quem is None:
         return Linha(item)
     da_comissao = p.responsavel in _DA_COMISSAO
+    if p.responsavel == a.AVALIA:
+        quem = _so_quem_deve(quem, etapa_da(p), bases, pendentes)
     if quem:
         return Linha(item, quem)
     if da_comissao and not ativo:
@@ -298,7 +313,11 @@ def compor(centro, bases, *, etapas, perfis, pendentes=None, ativo=True, urls=No
     frentes, sem_frente = [], []
     for fase in centro.fases:
         frente = Frente(
-            fase, [_linha(item, bases, ativo=ativo, urls=urls) for item in fase.providencias]
+            fase,
+            [
+                _linha(item, bases, ativo=ativo, urls=urls, pendentes=pendentes)
+                for item in fase.providencias
+            ],
         )
         if fase.chave in (c.AVALIACAO, c.VAGAS):
             frente.etapas = _etapas_na_fase(
@@ -365,7 +384,7 @@ def ler(edital, centro, andamento):
     )
     urls = {}
     if alcance is not None and alcance.conduz:
-        urls["alocacoes"] = reverse("interface:alocacoes", args=[edital.processo_id])
+        urls["alocacoes"] = equipe.endereco_de(edital.processo_id, edital=edital.id)
     # O destino de quem designa é o da providência de designar, que a derivação já resolveu com
     # `_onde_designar` (FR-6708 da `117`) e só preenche para quem designa: perguntá-lo de novo
     # repetiria as consultas (code review do #660).

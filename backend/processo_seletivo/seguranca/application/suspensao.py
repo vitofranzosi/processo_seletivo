@@ -165,10 +165,16 @@ def acessos_que_voltam(pessoa):
     """Os vínculos vigentes da pessoa, por escopo — o que a reativação devolve (`FR-3145`)."""
     catalogo = acessos.catalogo()
     por_escopo = {}
-    for vinculo in acessos.vigentes().filter(pessoa=pessoa).order_by("escopo", "papel"):
-        por_escopo.setdefault(vinculo.escopo, []).append(
-            catalogo.get(vinculo.papel, (vinculo.papel,))[0]
-        )
+    for vinculo in (
+        acessos.em_vigor()
+        .filter(pessoa=pessoa)
+        .select_related("processo")
+        .order_by("escopo", "papel", "processo__institutional_code")
+    ):
+        nome = catalogo.get(vinculo.papel, (vinculo.papel,))[0]
+        if vinculo.processo:
+            nome = f"{nome} só em {vinculo.processo.institutional_code}"
+        por_escopo.setdefault(vinculo.escopo, []).append(nome)
     return por_escopo
 
 

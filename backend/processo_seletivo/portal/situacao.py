@@ -67,6 +67,9 @@ PASSO_AGUARDA_RESULTADO = "PASSO_AGUARDA_RESULTADO"
 # do usuário). Não é degrau da precedência: sai de `_no_desfecho_do_edital`, depois dela, e só no
 # lugar dos degraus que esperavam resultado.
 EDITAL_CANCELADO = "EDITAL_CANCELADO"
+# **A inscrição que a decisão sobre o CPF deixou sem efeito** (182, FR-8461). O topo seguia dizendo
+# "o resultado será publicado conforme o Edital", e a decisão só aparecia no bloco de baixo.
+INSCRICAO_SEM_EFEITO = "INSCRICAO_SEM_EFEITO"
 
 ROTULOS = {
     CONVOCADO: "Convocado",
@@ -86,6 +89,7 @@ ROTULOS = {
     PASSO_AGUARDA_COMISSAO: "Aguardando a comissão",
     PASSO_AGUARDA_RESULTADO: "Aguardando o resultado",
     EDITAL_CANCELADO: "Edital cancelado",
+    INSCRICAO_SEM_EFEITO: "Inscrição sem efeito",
 }
 
 # **O rótulo de cada desfecho em linguagem simples, e nenhum promovido a matrícula** (FR-1172). O
@@ -93,7 +97,7 @@ ROTULOS = {
 # confirma matrícula ou contratação (L-3). O sexto diz "matrícula" porque é o nome que a `019` dá ao
 # desfecho, e não escolha desta tela por tipo de certame.
 DESFECHOS = {
-    convocacao_nomes.ACEITE: "Vaga aceita",
+    convocacao_nomes.ACEITE: "Vaga confirmada",
     convocacao_nomes.REGULARIZACAO: "Regularização registrada",
     convocacao_nomes.INDEFERIMENTO: "Indeferido na convocação",
     convocacao_nomes.DESISTENCIA_EXPRESSA: "Desistência registrada",
@@ -114,6 +118,47 @@ PROVISORIAS = {
     PASSO_AGUARDA_COMISSAO,
     PASSO_AGUARDA_RESULTADO,
 }
+
+# --- O tom do selo (063, UX-155, emendada em 30/12/2026) ------------------------------------------
+# **A cor diz o que a situação significa para a pessoa, e não se o registro é definitivo.** Até
+# aqui o selo tinha dois tons, provisório e registrado, e "Indeferido na convocação" saía em verde
+# com sinal de visto, porque o registro dele é definitivo. O ícone segue a mesma leitura: o relógio
+# continua sendo só do provisório, e o visto, só do que foi favorável.
+FAVORAVEL = "favoravel"
+PEDE_ACAO = "pede-acao"
+ANDAMENTO = "andamento"
+CONTRARIA = "contraria"
+NEUTRA = "neutra"
+
+TOM = {
+    CONVOCADO: ANDAMENTO,  # e `PEDE_ACAO` enquanto a vez for da pessoa: ver `Situacao.tom`
+    ELIMINADO: CONTRARIA,
+    AGUARDANDO_CHAMADA: ANDAMENTO,
+    AGUARDANDO_DEFINITIVO: ANDAMENTO,
+    NAO_CLASSIFICADO: NEUTRA,
+    INSCRICAO_ENVIADA: ANDAMENTO,
+    INSCRICAO_RECEBIDA: ANDAMENTO,
+    INSCRICAO_ACEITA_PRELIMINAR: ANDAMENTO,
+    INSCRICAO_NAO_ACEITA_PRELIMINAR: CONTRARIA,
+    INSCRICAO_ACEITA: FAVORAVEL,
+    INSCRICAO_NAO_ACEITA: CONTRARIA,
+    PASSO_PENDENTE: PEDE_ACAO,
+    PASSO_AGUARDA_COMISSAO: ANDAMENTO,
+    PASSO_AGUARDA_RESULTADO: ANDAMENTO,
+    EDITAL_CANCELADO: NEUTRA,
+    INSCRICAO_SEM_EFEITO: NEUTRA,
+    # A renúncia é escolha da pessoa, e não perda (`portal/situacao_da_renuncia.py`).
+    "RENUNCIA_CONFIRMADA": NEUTRA,
+    "RENUNCIA_REGISTRADA": NEUTRA,
+    f"DESFECHO_{convocacao_nomes.ACEITE}": FAVORAVEL,
+    f"DESFECHO_{convocacao_nomes.REGULARIZACAO}": FAVORAVEL,
+    f"DESFECHO_{convocacao_nomes.INDEFERIMENTO}": CONTRARIA,
+    f"DESFECHO_{convocacao_nomes.DESISTENCIA_EXPRESSA}": NEUTRA,
+    f"DESFECHO_{convocacao_nomes.NAO_ATENDIMENTO}": CONTRARIA,
+    f"DESFECHO_{convocacao_nomes.INERCIA}": CONTRARIA,
+    f"DESFECHO_{convocacao_nomes.RECLASSIFICACAO}": NEUTRA,
+}
+ICONE_DO_TOM = {FAVORAVEL: "confirmado", CONTRARIA: "contrario"}
 
 # O que o ato diz da inscrição, já traduzido pela view (148): a função pura não lê o vocabulário
 # do ato, que é o do deferimento — e a varredura do requerimento (UX-058) lê este arquivo.
@@ -247,6 +292,24 @@ class Situacao:
     # O template o põe em linha própria, antes do porquê: no meio da frase principal, a data que
     # decide tudo ficava enterrada.
     prazo_do_passo: str = ""
+    # A convocação espera algo da pessoa, pela mesma leitura da página dela (214).
+    vez_da_pessoa: bool = False
+
+    @property
+    def tom(self):
+        """A cor do selo. Código sem tom declarado sai neutro, e a suíte o acusa."""
+        if self.codigo == CONVOCADO and self.vez_da_pessoa:
+            return PEDE_ACAO
+        tom = TOM.get(self.codigo, NEUTRA)
+        # O que esperava e não espera mais (Edital encerrado, validade vencida) não está em curso.
+        if tom == ANDAMENTO and not self.provisoria:
+            return NEUTRA
+        return tom
+
+    @property
+    def icone(self):
+        """O relógio é só do provisório (UX-155): a distinção sobrevive ao preto e branco."""
+        return "relogio" if self.provisoria else ICONE_DO_TOM.get(self.tom, "encerrado")
 
 
 def ordenar_cartoes(cartoes, perfil):
@@ -291,6 +354,8 @@ def situacao_da_inscricao(
     processo_final=False,
     suspensao_das_inscricoes=None,
     renuncia=None,
+    sem_efeito="",
+    pode_cancelar=False,
 ):
     """A situação, pela primeira regra da precedência que se aplica (D-002), lida depois à luz do
     desfecho do Edital (`_no_desfecho_do_edital`).
@@ -298,6 +363,8 @@ def situacao_da_inscricao(
     `desfecho_do_edital` é o `Desfecho` da `047` que a view já leu para o Cronograma, ou `None`.
     Sem ele, nada aqui muda. `validade` é a `Leitura` da `187`, que só o Edital encerrado traz.
     `processo_final` diz que o Processo foi encerrado ou cancelado, e nele nada mais se convoca.
+    `pode_cancelar` é a resposta do próprio cancelamento (190), que a suspensão não dispensa.
+    `sem_efeito` é a frase da decisão sobre o CPF que tirou o efeito desta inscrição (182).
     """
     # **O passo da Etapa restrita não é pendência num Edital que terminou.** "Falta um passo seu" e
     # "a comissão vai informar o dia" anunciam o que o cancelamento interrompeu, e o encerramento
@@ -327,29 +394,51 @@ def situacao_da_inscricao(
         validade,
         processo_final,
     )
+    if sem_efeito and situacao.provisoria and situacao.codigo != CONVOCADO:
+        return _sem_efeito(situacao, sem_efeito)
     return _nas_inscricoes_suspensas(
-        situacao, inscricao, suspensao_das_inscricoes, desfecho_do_edital
+        situacao, inscricao, suspensao_das_inscricoes, desfecho_do_edital, pode_cancelar
     )
 
 
-def _nas_inscricoes_suspensas(situacao, inscricao, suspensao, desfecho_do_edital):
+def _sem_efeito(situacao, frase):
+    """Nada mais vem para esta inscrição: a decisão é a situação, e o que já houve fica no porquê.
+
+    **Só no lugar do que era provisório.** O fato registrado (eliminação, desfecho da convocação)
+    continua dito, e a convocação em aberto também, porque só a comissão a encerra.
+    """
+    return _situacao(
+        INSCRICAO_SEM_EFEITO,
+        porque=(Linha(f"{frase}."), *_sem_futuro(situacao.porque)),
+        acao=Acao(NADA_A_FAZER),
+    )
+
+
+def _nas_inscricoes_suspensas(
+    situacao, inscricao, suspensao, desfecho_do_edital, pode_cancelar=False
+):
     """A inscrição enviada num Edital com as inscrições suspensas (194, FR-9634, FR-9655).
 
     **O fato da pessoa não muda** — a inscrição continua enviada —, e o porquê ganha a linha da
     suspensão, com o caminho para desistir: a titular pode cancelar durante a suspensão (`Q-SUS-6`
     da 194). Só onde se espera resultado, e nunca por cima do desfecho do Edital, que vence.
+
+    **O caminho só aparece quando o cancelamento o aceitaria**: o término publicado que passa com a
+    suspensão aberta fecha também o cancelamento, e o link levava a uma recusa.
     """
     if suspensao is None or _do_edital(desfecho_do_edital):
         return situacao
     if situacao.codigo not in ESPERAM_RESULTADO:
         return situacao
-    from django.urls import reverse
-
-    linha = Linha(
-        f"As inscrições estão suspensas desde {_data(suspensao.desde)}. A sua continua enviada; "
-        "se quiser desistir, você pode cancelá-la.",
-        link=reverse("portal:cancelar-inscricao", args=[inscricao.id]),
-        link_rotulo="Cancelar esta inscrição",
+    fato = f"As inscrições estão suspensas desde {_data(suspensao.desde)}. A sua continua enviada"
+    linha = (
+        Linha(
+            f"{fato}; se quiser desistir, você pode cancelá-la.",
+            link=reverse("portal:cancelar-inscricao", args=[inscricao.id]),
+            link_rotulo="Cancelar esta inscrição",
+        )
+        if pode_cancelar
+        else Linha(f"{fato}.")
     )
     return replace(situacao, porque=(*situacao.porque, linha))
 
@@ -619,6 +708,7 @@ def _pela_precedencia(
                 if obrigacoes is not None
                 else _acao_da_convocacao(inscricao, convocacao, estado, atendimento, recurso)
             ),
+            vez_da_pessoa=atendimento.vez_da_pessoa,
         )
 
     # **A retirada da reserva não é eliminação** (164, FR-7024, UX-742): quem a recebeu continua na
@@ -643,7 +733,7 @@ def _pela_precedencia(
                 *(
                     Linha(
                         f"Você foi eliminado na etapa {etapa['etapa']}."
-                        + (f" {etapa['motivo']}" if etapa.get("motivo") else "")
+                        + (f" {_frase(etapa['motivo'])}" if etapa.get("motivo") else "")
                     )
                     for etapa in eliminacoes
                 ),
@@ -976,7 +1066,7 @@ def nome_da_lista_da_convocacao(convocacao, perfil, cartoes):
     return ""
 
 
-def _situacao(codigo, rotulo=None, *, porque, acao, prazo_do_passo=""):
+def _situacao(codigo, rotulo=None, *, porque, acao, prazo_do_passo="", vez_da_pessoa=False):
     return Situacao(
         codigo=codigo,
         rotulo=rotulo or ROTULOS[codigo],
@@ -984,6 +1074,7 @@ def _situacao(codigo, rotulo=None, *, porque, acao, prazo_do_passo=""):
         porque=tuple(porque),
         o_que_fazer=acao,
         prazo_do_passo=prazo_do_passo,
+        vez_da_pessoa=vez_da_pessoa,
     )
 
 
@@ -1003,6 +1094,18 @@ def _acao_do_desfecho(
     conferir = reverse("portal:requerimento", args=[inscricao.id])
     # O próximo passo, o mesmo da página da convocação (FR-6410 da `156`; 214, FR-11809).
     aceite = atendimento.proximo_passo_em_texto
+    if atendimento.vaga_confirmada:
+        # **Leva aos próximos passos** (241, FR-14306): "Nada por enquanto." os calava, e a frase do
+        # Edital não tinha link nenhum.
+        return Acao(
+            da_pagina.NADA_MAIS_POR_AQUI,
+            link=reverse("portal:convocacao", args=[inscricao.id]),
+            link_rotulo=da_pagina.VER_OS_PROXIMOS_PASSOS,
+            recurso=recurso,
+            **_requerimento_da_vaga_confirmada(
+                requerimento, politica, desfecho, obrigacoes, conferir
+            ),
+        )
     if obrigacoes is not None:
         return Acao(
             NADA_POR_ENQUANTO,
@@ -1028,6 +1131,23 @@ def _acao_do_desfecho(
             politica, desfecho=desfecho
         ),
     )
+
+
+def _requerimento_da_vaga_confirmada(requerimento, politica, desfecho, obrigacoes, conferir):
+    """O Requerimento enviado continua a um clique; o que não foi, na linha informativa (D-019)."""
+    if obrigacoes is not None:
+        return _secundaria(obrigacoes, conferir)
+    if requerimento == "conferir":
+        return {
+            "secundaria": obrigacoes_da_convocacao.REQUERIMENTO_ENVIADO,
+            "secundaria_link": conferir,
+            "secundaria_rotulo": CONFERIR_O_ENVIADO,
+        }
+    return {
+        "informativo": obrigacoes_da_convocacao.linha_informativa_do_requerimento(
+            politica, desfecho=desfecho
+        )
+    }
 
 
 def _secundaria(obrigacoes, conferir):
@@ -1191,6 +1311,11 @@ def natureza_do_cartao(cartao):
     return cartao["natureza_rotulo"] or cartao["publicacao"].get_natureza_display()
 
 
+def _frase(motivo):
+    """O motivo gravado começa em minúscula e sem ponto, e aqui vem depois de outra frase."""
+    return f"{motivo[:1].upper()}{motivo[1:].rstrip('.')}."
+
+
 def _linha_da_retirada(etapa):
     """A reserva perdida, dita pelo que acontece com a pessoa, e nunca como eliminação (UX-742).
 
@@ -1200,7 +1325,7 @@ def _linha_da_retirada(etapa):
     return Linha(
         f"Na etapa {etapa['etapa']}, você deixou de concorrer pela reserva de vagas e continua "
         "concorrendo pela ampla concorrência."
-        + (f" {etapa['motivo'][:1].upper()}{etapa['motivo'][1:]}." if etapa.get("motivo") else "")
+        + (f" {_frase(etapa['motivo'])}" if etapa.get("motivo") else "")
     )
 
 

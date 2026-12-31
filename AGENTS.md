@@ -37,7 +37,7 @@ ficou anos sem efeito nenhum.
 novo. Não é redundância — a segunda passada é a que concede privilégio sobre as tabelas que as
 migrations acabaram de criar. O comando informa quantas protegeu, no formato `N de M`; se o
 primeiro número vier `0`, a segunda passada não rodou. O `M` cresce a cada tabela append-only nova
-— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, são **99** com a revisão do não atendimento da `212` — e é por isso que a armadilha é o zero,
+— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, eram **99** com a revisão do não atendimento da `212`, eram **100** com o texto da comissão para depois da vaga confirmada, da `241`, eram **102** com a suspensão na unidade e a reversão dela, da `249`, eram **103** com o histórico do nome social da `243`, são **104** com a configuração do serviço de IA da `252` — e é por isso que a armadilha é o zero,
 e não o total.
 
 **Depois dos três, o `make preparar` semeia as Unidades** de
@@ -130,11 +130,14 @@ falha junto de outros, `make test-pg PYTEST_WORKERS=0` volta ao serial. As medi�
 [doc/estudo-paralelizacao-da-suite.md](doc/estudo-paralelizacao-da-suite.md). No CI, o primeiro run
 paralelo levou 836s de pytest e 14m35s de job, contra 1729s a 2856s em série — o runner varia muito.
 
-**No CI, a suíte roda em três fatias, cada uma num runner com o seu PostgreSQL** (desde 11/11). Com a
-suíte em 18 mil casos, o pytest de um runner só chegou a 1610s–2287s, e mais workers no mesmo runner
-não rendem. `tests/fatias.py` reparte pelo hash do nodeid (`-p tests.fatias --fatia=K/N`, chamado
-por `python -m pytest`); o lint virou job próprio, e o job `test` é só o veredito das fatias. Uma
-falha que aparece numa fatia e não na suíte local inteira é acoplamento entre casos: rode a fatia.
+**No CI, a suíte roda em oito fatias, cada uma num runner com o seu PostgreSQL** (três até 29/12).
+`tests/fatias.py` reparte pelo hash do nodeid (`-p tests.fatias --fatia=K/N`, chamado por
+`python -m pytest`); o lint é job próprio, e o job `test` é só o veredito das fatias. Uma falha que
+aparece numa fatia e não na suíte local inteira é acoplamento entre casos: rode a fatia. **Depois do
+merge, a `main` só roda a suíte se a árvore dela for diferente da que o PR testou**: atualizada a
+branch e verde o PR, o run da `main` fecha em cerca de um minuto, com as fatias puladas, e está
+certo — o resumo do job `arvore` aponta a run que verificou. As medições estão em
+[doc/estudo-tempo-do-ci-2026-12-29.md](doc/estudo-tempo-do-ci-2026-12-29.md).
 
 **Várias sessões rodando a suíte ao mesmo tempo multiplicam o tempo de todas.** Em 11/11, com outras
 três suítes no mesmo cluster, a de uma worktree levou 55 minutos, e quatro casos de menos de um
@@ -205,6 +208,24 @@ habilitava saiu na `010`, e o candidato entra por código enviado ao e-mail. A c
 como armadilha — `production.py` recusa subir com ela ligada (`portal/identidade.py`,
 `provedor_de_demonstracao`, que ninguém chama).
 
+**Integrar a comissão basta para entrar (249), e quem entra só por ela vê só os Processos dela.** O ator vem sem permissão e com
+`so_pela_comissao`, lido a cada ação em `acessos.acesso_da_pessoa`: nada é gravado como papel. Quatro armadilhas: **tela nova que liste
+Processo ou Edital da unidade** passa por `leitura_do_nao_publicado`, ou mostra a unidade inteira a quem só avalia; `vigentes()` diz o que não foi
+revogado, e quem pergunta "essa pessoa atua?" usa `que_valem()`, que tira a suspensa; a suspensão **na unidade** é outra tabela, e não a
+institucional; e o seletor de demonstração não tem vínculo nem suspensão, de modo que acesso só se verifica pela entrada institucional
+(`tests/homologacao`).
+
+**Um papel vale na unidade ou num Processo só (259), e `vigentes()` só responde pela unidade.** O do Processo sai de `acessos.nos_processos()`, e os dois juntos, de `em_vigor()`. Três
+armadilhas: comando novo de um papel de `PAPEIS_NO_PROCESSO` diz o objeto a `require_permission` (`edital_id=…`), ou quem só tem o papel no Processo é recusado, e a suíte reprova; página que mostra
+vários Editais pergunta por `ator.no(edital.processo_id)`, porque `ator.can` responde pelo Processo da rota; e formulário da gestão de acessos leva o campo `unidade`, sem o qual o envio é recusado.
+
+**Comissão e Alocação por Etapa são uma página só, a Equipe do Processo (250).** A rota continua se chamando `interface:comissao`, no
+endereço `/processos/<id>/equipe`. Quatro armadilhas: a página **não decide**, reúne comandos numa transação (`comissoes/application/equipe.py`,
+`avaliacoes/application/substituicao.py`), e avaliação só muda de pessoa pela distribuição, que é quem confere impedimento, exposição e agenda;
+os painéis são partes de um formulário reenviado inteiro, e quem o browser diz ter escolhido é reconferido a cada envio, de modo que campo novo do
+painel volta no `POST` ou se perde; a consulta da página é presa por `tests/performance/test_comissao_em_escala.py`; e "pessoa apta" é a alocada com conta
+e sem suspensão, em `interface/equipe.py::apta`.
+
 **Os avisos aos candidatos (066) não saem no clique.** A confirmação grava o aviso e responde; quem
 envia é `manage.py despachar_avisos`, que em produção roda num timer a cada minuto e, em
 desenvolvimento, **ninguém roda por você**: rode-o à mão depois de confirmar, e a mensagem sai no
@@ -274,7 +295,7 @@ reinício. Ligada sem URL, segredo ou marco, produção recusa subir. Em desenvo
 assinatura e a janela do ifes-ads (`servidor.py`).
 
 **O diagnóstico do ambiente (222) também é um app que ninguém importa, e toda rotina agendada passa a
-ter de dizer que rodou.** `diagnostico` lê as outras apps e roda vinte e sete verificações só de
+ter de dizer que rodou.** `diagnostico` lê as outras apps e roda vinte e oito verificações só de
 leitura, consolidadas num veredito e em oito capacidades do GPS; quem as chama é
 `manage.py diagnosticar_ambiente [--completo] [--json]`, e o monitor externo lê só o veredito em
 `/diagnostico`. Quatro armadilhas: **comando de rotina novo que não chama `diagnostico.rotinas.registrar`
@@ -290,6 +311,27 @@ são constantes do código, conferidas contra `specs/222-diagnostico-do-ambiente
 a tabela e o código mudam no mesmo commit. As duas tabelas do app **não** são append-only e não
 contam no `M`. Os scripts `ps-*` e as unidades do systemd moram em `implantacao/`, e o manual aponta
 para eles: mudou um, mude o outro.
+
+**A tentativa recusada do candidato deixa registro, e é a view que o faz (235).** O ato novo do portal que tenha prazo ou consequência vai dentro
+de `with tentativas.observar(...)`: a recusa desfaz a transação do comando, e o registro só sobrevive fora dela. Cinco armadilhas: **nada do
+certame lê o app `apoio`** (`tests/test_apoio_nao_decide.py`), porque o registro tem prazo e pode falhar; **mensagem nova fora da
+fila, a quem for, sai por `envios.enviar`**, com um tipo e uma frase em `apoio/domain/nomes.py` e uma linha na matriz da `239`: a suíte recusa o envio direto; o registro nunca leva o que a pessoa digitou nem nome de arquivo; o
+pedido de código dura até o prazo de guarda, e a limpeza diária só lhe tira os resumos; e o log leva a correlação de toda linha escrita dentro de
+uma requisição, com o código de referência da página de erro nas de erro — `raise_request_exception = False` no cliente de teste mostra a página.
+
+**O Requerimento de Matrícula é uma página por parte (246), e `GET` sem parte abre onde falta algo.** Teste que
+procura um campo ou a declaração na página abre a parte dela (`?parte=contato`, `renda`, `conferir`) e grava antes o que
+a conferência exige; no navegador, `percorrer` e `preencher` (`tests/navegador/test_jornada_do_requerimento.py`) fazem o
+caminho. Campo novo entra numa das tuplas de `portal/requerimento.py` e no template da parte. O script pede a resposta em
+dados (`X-Sem-Recarregar`): ação nova dessa página que devolva HTML a ele aparece à pessoa como falta de internet.
+
+**A base de CEP vem com o sistema (245), e responde também na suíte.** É o arquivo
+`requerimentos/dados/ceps.zip`, lido por faixa a cada consulta: não há tabela, carga nem rotina, e
+ninguém roda nada no servidor. Trocar os dados é rodar `backend/scripts/atualizar_base_de_cep.py` na
+máquina de quem desenvolve e entregar o arquivo num PR. Duas armadilhas: caso que grava um CEP real tem
+o município e a UF **trocados pelos do CEP**, e quem precisa do endereço digitado usa CEP vazio ou
+`sem_base(monkeypatch)` (`tests/fixtures/cep.py`); e, na jornada de navegador, município e UF ficam
+fechados depois do CEP — `preencher`, de `tests/navegador/test_jornada_do_requerimento.py`, já trata.
 
 **A página do diagnóstico (224) só abre na entrada institucional, e a mensagem de teste é a décima
 terceira situação de envio.** "Diagnóstico do ambiente" fica na gestão, ao lado de Unidades e do
@@ -312,15 +354,43 @@ entre pedidos, 3 mensagens por hora, 7 dias de validade) foram confirmados pelo 
 (`diagnostico/domain/limites.py`), que no mesmo dia mandou **cortar o relatório em PDF**: o anexo do
 checklist é a saída do comando.
 
-**A central de captação (232, 233) tem três portas, e nenhuma é o proxy.** Mora em `/gestao/central-de-captacao/`, na app `captacao`, que ninguém importa (a
+**A central de captação (232, 233, 234) tem três portas, e nenhuma é o proxy.** Mora em `/gestao/central-de-captacao/`, na app `captacao`, que ninguém importa (a
 rota entra por `include`); vem ligada em desenvolvimento e desligada em produção (`CENTRAL_DE_CAPTACAO`). A pessoa entra com `captacao:consultar`, do papel
-Captação e do Gestor, e vê só a unidade dela; a televisão entra pela chave do arquivo `CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO`, que vira cookie e sai do endereço; e o
-convidado entra pelo código que chega ao e-mail dele, e vê todos os Editais em que aquele **e-mail** tem convite vigente, relido no banco a cada consulta (`captacao/convites.py`).
-Quem preside vê os Editais do Processo dele, sem convite. Cinco armadilhas: teste que lê os dados precisa de uma das três (`entrar_como_televisao`); a seleção encerrada fica
+Captação e do Gestor, e vê só a unidade dela; a TV, que é um aparelho e não uma pessoa, entra pelo link que o Gestor cria na tela (`captacao/televisoes.py`), cuja
+chave vira cookie e sai do endereço, e alcança só a unidade do link; e o convidado entra pelo código que chega ao e-mail dele, e vê todos os Editais em que aquele **e-mail** tem convite vigente, relido no banco a cada consulta (`captacao/convites.py`).
+Quem preside vê os Editais do Processo dele, sem convite. Sete armadilhas: teste que lê os dados precisa de uma das três (`entrar_como_televisao`); **a chave da TV só existe na
+resposta à criação** — a tela a mostra sem redirecionar, porque a sessão mora no banco, e quem a grava em sessão, log ou trilha quebra a FR-13605 —; a primeira consulta de cada
+minuto de uma TV grava o instante dela, a única escrita de uma leitura do painel, e por isso conta uma consulta a mais; a seleção encerrada fica
 30 dias no painel, menos no da televisão (`encerradas`, em `leitura.ler`); o retrato só traz agregados, e campo novo nele é dado exposto num
 corredor — `tests/captacao/test_central.py` procura nome, CPF, protocolo e instante de envio —; a localidade pequena se soma **no servidor**, com a omissão
 complementar do relatório (`100`); e a barra de progresso leva a largura em `data-largura`, porque `style` no texto é recusado pela política de conteúdo e a
 barra sai cheia, sem erro no servidor.
+
+**O Apoio ao atendimento (236) só lê, e pergunta às regras do portal em vez de repeti-las.** Mora em `/gestao/apoio-ao-atendimento/`, na app `apoio`, para o Gestor e o papel
+próprio (`apoio:consultar`). Cinco armadilhas: **o alcance é a inscrição na unidade**, porque a conta do candidato não tem unidade, e quem só tem inscrição noutra responde 404
+igual ao inexistente; o que a pessoa pode fazer sai de `apoio/application/possibilidades.py`, que chama as funções do portal — ato novo do portal com prazo ganha ali uma
+linha, e a frase dele, em `apoio/domain/frases.py` (operação da trilha fora de `ATOS_DA_PESSOA` não aparece na linha do tempo, e motivo sem frase aparece como código); a página da
+equipe monta o ator da pessoa e chama `atividades.ler`, e não abre sessão em nome dela; o termo da busca fica na sessão, e nunca no endereço; e a folha é
+`interface/telas/apoio.css`, porque o nginx só serve as pastas de estáticos que o §14 do manual nomeia, e os templates, `interface/apoio/`, onde os guardiões os leem.
+
+**O Apoio mostra a situação do portal, e não uma tradução dela (247).** O bloco "Sua situação" sai de `ler_a_situacao` (`portal/views.py`), do modelo `portal/_situacao_da_inscricao.html` e da folha
+`shared/situacao.css`, os mesmos nas duas telas: no Apoio, com `consulta=True`, link vira texto. Cinco armadilhas: **situação nova no portal** precisa de linha em `portal/situacao.py::TOM` e em `apoio/domain/natureza.py`, e
+a suíte reprova a que faltar; link novo no bloco precisa do ramo de `consulta`, ou leva quem atende à conta da pessoa; **o nome da lista reservada não chega ao Apoio** até a instituição autorizar, e texto novo da página
+passa por `apoio/domain/exposicao.py`, inclusive o que vem de documento, etapa, aviso e história; `shared/leitura_unica.py` guarda leituras só enquanto a página abre, e **nenhum comando o usa** — função marcada com `uma_vez` recebe
+registro ou valor simples, e com instante ou conteúdo ela roda sempre —; e a história só mostra ato que a pessoa já vê no portal.
+
+**O e-mail que saiu da conta não a abre mais, e a recuperação de acesso (237) é a única porta sem ele.** A regra mora em
+`identidade/application/associacao.py`: o endereço gravado numa inscrição só alcança conta **sem** e-mail provado, ou com recuperação aprovada. Cinco armadilhas: **quem envia ao candidato pergunta a `endereco_da_inscricao`**, e nunca lê
+`inscricao.email`, que é o da época (`tests/unit/inscricoes/test_quem_le_o_email.py` reprova o leitor novo); o destino de um aviso na fila se relê a cada tentativa, e o que se mostra é `para_onde_foi`, e não `endereco`; **a sessão do portal guarda
+o instante da prova do e-mail**, e `abrir_sessao` o exige — com o de agora, um convite deixado aberto noutro computador entraria depois do corte; todo ato que muda credencial trava a conta **antes** delas; o requerimento assinado (240) é o único arquivo que a recuperação recebe, e a cópia de documento é recusada; e, nos testes,
+`identificar` volta a acrescentar o e-mail da fixture à conta que já o perdeu.
+
+**`nome` é como a pessoa é tratada, e `nome_civil` é a exceção (243).** Na conta e na inscrição, `nome` é coluna **calculada pelo banco**: o nome social, ou o civil de
+quem não tem. Tela, lista, e-mail e consulta novas leem `nome` e nascem certas; quem lê `nome_civil` declara por quê em `tests/unit/identidade/test_quem_le_o_nome_civil.py`. Cinco
+armadilhas: **gravar em `nome` é recusado** (o Django o ignoraria em silêncio), e cenário de teste grava `nome_civil=`; `nome_social` é a única coluna que muda na inscrição enviada, o
+gatilho só aceita o valor que a conta tem, e quem a grava é `identidade/application/nome_social.py`; **o que se publica guarda o nome com que saiu** — participante do sorteio, horário da
+agenda, conteúdo do ato —, e reler a inscrição para mostrar um publicado muda o publicado; comprovante que mostra o próprio resumo usa o nome que valia no ato (`valia_em`); e o Apoio não
+vê o civil, nem a linha do tempo dele diz que há nome social.
 
 **O vencimento não prova que a pessoa deixou de atender (211).** O lote do não atendimento só alcança
 quem devia algo **pelo GPS** nesta chamada e nada enviou; o registro um a um é recusado a quem respondeu,
@@ -337,6 +407,12 @@ alguém **no grupo**; com três empatados, ele pode não ser o que separou a pes
 armadilhas: `None` ali quer dizer que a ordem refeita não bateu com a mostrada, e a página avisa em vez de explicar; no ato antigo, tudo
 sai da versão e dos resultados que ele citou, e quem não chegou, dos registros até a data dele; e a faixa **prevista** só existe
 antes do corte — sobre um ato emitido, só se mostra a faixa que alguém definiu.
+
+**O aceite de quem já teve tudo conferido se registra em lote (251), e uma regra só diz quem entra.** Ela é `o_aceite_em_lote_alcanca`, em
+`convocacao/domain/atendimento.py`: o quadro, o índice, "Minhas atividades", a página e o comando perguntam ali. Quatro armadilhas: **"pronta" não
+basta**, e o que depende das vagas e das outras listas vem anotado por `leitura_do_recorte` em `impedimentoDoRecorte` — linha montada à mão não o tem —;
+a assinatura é por pessoa, e campo novo que a página mostre dela entra em `_resumo`; as caixas de quem está no prazo têm outro nome (`no_prazo`) e só
+valem com `incluir_no_prazo`; e, na suíte, semear mais convocadas do que vagas tira todas do lote.
 
 **Ninguém é chamado por duas listas do mesmo curso (223).** Quem tem convocação em aberto ou aceite por uma lista do Perfil não recebe
 convocação nova por outra, e o segundo aceite do par antigo é recusado. A regra mora em `convocacao/application/noutra_lista.py`, e o
@@ -422,6 +498,35 @@ ao "o gerador não concede papel" é uma só** (revisão de 12/11): o C16 e o C1
 — quem concede, `treino.acessos`, só existe em memória. A equipe entra com ela pelo campo livre da
 página de acesso, marcando Formalização. O roteiro está em `doc/cenarios-de-treinamento/`.
 
+**O serviço de IA (252) se configura na página "Assistente do Edital", e não no ambiente.** É o LiteLLM
+do Ifes: endereço, chave, modelo e conferência, no app `ia`, que nenhuma função importa de volta e que
+não importa quem o usa. A última configuração da interface vence as `ASSISTENTE_*`, que só existem fora
+de produção: num banco de desenvolvimento já configurado, mudar a variável não tem efeito. Sete
+armadilhas: **o nome do modelo na resposta não prova nada**, porque o LiteLLM o reescreve com o que se
+pediu — quem respondeu vem do cabeçalho, e outra instalação **suspende** o serviço até alguém conferir;
+trocar a chave ou um limite não tira a suspensão; **todo pedido passa por `ia/infrastructure/transporte.py`**,
+que recusa redirecionamento, e é `transporte.abrir` que o teste substitui, e não `urllib.request.urlopen`;
+a chave de API nunca entra em `repr`, log, trilha, contexto de template ou mensagem de erro
+(`tests/integration/ia/test_servico.py` a procura); a chave de cifra é um arquivo que a subida cria
+(`IA_CHAVE_DE_CIFRA_ARQUIVO`), e na suíte só existe com a fixture `cofre_do_caso`; cada pedido da
+conferência faz **no máximo uma** conversa com o modelo, por causa dos 120 s do gunicorn; e o tokenizer de
+um modelo novo entra em `ia/dados/tokenizers/` — sem ele, a contagem é estimada, e produção reprova o
+modelo. O serviço simulado da suíte é `tests/fixtures/servico_de_ia.py`.
+
+**As perguntas da página pública saem em 90 dias, e os números delas ficam (258).** A limpeza diária as apaga e soma em `UsoDoAssistente` e
+`ParteConsultada`, numa instrução só. Quatro armadilhas: **quem conta o uso lê `duvidas/application/uso.py`**, e nunca só a `TrocaDoPiloto`, que esquece o que já saiu; a conversa
+se conta pela troca de `ordem` 1, e por isso a sessão a encerra antes do corte; o prazo mora em `duvidas/domain/retencao.py` e **é proposta ao encarregado**, não prazo aprovado;
+e coluna nova na troca que valha como indicador precisa entrar na soma, ou some com ela.
+
+**"Experimentar" (253) usa o motor do candidato, e a conversa é do administrador que a começou.** As trocas
+ficam na `TrocaDoPiloto`, com origem `EXPERIMENTO`, e a chave do `Experimento` **é** a conversa. Cinco
+armadilhas: **leitor novo de `TrocaDoPiloto` filtra a origem**, ou mistura experimento com piloto e com
+visitante — a da página pública é `PAGINA` desde a `257` —; toda função de `duvidas/application/experimentar.py` começa pelo ator, e a conversa de outro é
+404; o corpo do painel é `_corpo_do_painel.html`, comum à página pública — mudou para uma, muda para as
+duas; outro modelo se experimenta pela **conferência** dele, e resposta estranha ali derruba só ela, nunca
+a configuração em uso; e a resposta que passou na conferência se chama "seria mostrada", em azul, porque o
+GPS não sabe se está certa: não troque a palavra nem a cor.
+
 **O piloto do assistente (071) pede três coisas de fora do repositório, e sem elas não chama o
 modelo.** O grupo opcional de dependências (`uv sync --extra dev --extra assistente`), que traz a
 `tokenizers`; o `tokenizer.json` do modelo, baixado para fora do repositório e apontado em
@@ -435,7 +540,7 @@ não manda a conversa sintética. O corpus da avaliação se publica por
 01/2026 do corpus. O roteiro inteiro está no quickstart da `071`.
 
 **Desde a `170`, ligar o assistente é ato na interface, e não variável.** O ambiente guarda só a
-configuração técnica — serviço, endereço, modelo, tokenizer, credencial —; quem decide é o
+configuração técnica do desenvolvimento — serviço, endereço, modelo, tokenizer, credencial —; quem decide é o
 Administrador institucional, na página "Assistente do Edital", ao lado de Unidades, com motivo e
 trilha: o piloto da gestão uma vez por implantação, a página pública Edital a Edital. **Fora de
 produção, o ato basta**, sem chave nenhuma. `ASSISTENTE_PILOTO` virou atalho de demonstração —
@@ -451,6 +556,18 @@ para todos os Editais, ou pelo ato, para um. Em produção, a regra lê `AMBIENT
 requisição, e a recusa nomeia os doze requisitos da abertura (`RA-1` a `RA-12`, na spec da `170`),
 cujo cadastro é de uma entrega futura. As sugestões não chamam o modelo; a pergunta livre chama, e
 custa.
+
+**O Edital exportado (255) é a quarta origem de `copiar_conteudo`, e o arquivo não fica guardado em instalação nenhuma.** Exporta-se a versão vigente
+de Edital publicado ou encerrado (`editais/application/exportacao.py`), e importa-se pela porta "Partir de um arquivo", que reconhece o `.gps` pelo
+conteúdo e entrega o `.json` à `183`, como sempre. Cinco armadilhas: **o arquivo é enviado duas vezes**, para conferir e para importar, porque nada
+fica no servidor entre os dois passos — a conferência é desenhada dentro do formulário do arquivo (`importar-arquivo.js`), e o teste de tela reenvia o
+arquivo na confirmação, com o `vinculo` —; **o rascunho recusa fonte de sorteio que a instalação não oferece** (046), de modo que o Edital ensaiado com
+a fonte de demonstração só importa em produção com a fonte escolhida na conferência (`fonte_do_sorteio`); **`editais` não lê agenda, convocação nem
+formalização**: o que existia depois da publicação é lido por `interface/edital_exportado.py::o_que_existia` e viaja só como nome de Etapa e de Perfil;
+**recurso novo que mude o comportamento de um Edital entra em `editais/exportacao/instalacao.py::RECURSOS`** e na tabela de
+`specs/255-exportacao-e-importacao-de-editais/contracts/arquivo.md`, no mesmo commit, ou a conferência cala a diferença entre as instalações; e
+**coleção nova do conteúdo entra em `retrato.py::itens`**, além de `mapa_de_identidades`, ou a Revisão não diz que ela mudou desde a importação. O
+arquivo de versão mais nova que a instalação é recusado na leitura: atualize a produção antes de importar o que a homologação exportou.
 
 **Os modelos do GPS (201) moram no código, e cada um entra com a revisão de domínio dele.**
 `editais/referencia/catalogo.py` traz os seis da primeira leva (1, 2, 3, 4, 6 e 8 do estudo de 16/12;
@@ -513,10 +630,28 @@ verde local e quebra no CI — já aconteceu com quatro checkpoints seguidos.
   brasileiro e o vocabulário do código é o do domínio.
 - **Comentário explica por quê, não o quê.** Os comentários deste repositório registram a decisão e
   o custo dela — o defeito que motivou a linha, a alternativa descartada. Siga o tom.
+- **O estado de um incremento se escreve em `specs/<pasta>/estado.md`**, e não no README: a tabela
+  que havia lá colidia em quase todo PR. Pela mesma razão, a revisão da Visão do Sistema ganha um
+  arquivo só dela, `docs/visao-sistema/CHANGELOG-AAAA-MM-DD-<assunto>.md`, em vez de mais uma seção
+  no arquivo do mês.
 - **Cada incremento é uma pasta em `specs/`**, com spec, plan, tasks e os demais artefatos. Não
   invente requisito fora dela: a rastreabilidade é verificada por teste.
 - **Governança é do usuário.** Achado encontrado no meio de uma feature vira registro, não escopo
   da seguinte.
+- **Apresente a informação necessária, à pessoa certa, no momento em que ela se torna relevante**
+  (decisão do usuário em 31/12/2026). Quem abre uma tela deve achar depressa a situação, o que pode
+  fazer, o que impede e o próximo passo. Ao acrescentar ou mudar o que uma tela mostra, confira:
+  1. A pessoa identifica rapidamente a situação dela e o próximo passo?
+  2. A informação serve ao papel e ao estado atuais?
+  3. Ela repete, sem necessidade, o que a página já diz?
+  4. Uma organização melhor da tela dispensaria a explicação?
+  5. O complemento pode ficar sob demanda?
+  6. A ausência dela pode causar erro ou insegurança?
+
+  Prazo, risco, consequência, impedimento e o que alguém precisa para exercer um direito ficam à
+  vista. E o silêncio não pode deixar dúvida: não haver pendência, ainda não se aplicar e o sistema
+  não saber são três coisas, e a tela não as confunde. São critérios de revisão, e não limites: não
+  há teto de palavras, repetir não é proibido, e bloco vazio não se esconde por obrigação.
 - **Nota das Novidades do GPS é anúncio, e não relatório** (decisão do usuário em 14/11, `168`).
   Quem escreve ou revisa uma nota em `backend/processo_seletivo/novidades/novidades.toml` segue
   [doc/curadoria-das-novidades.md](doc/curadoria-das-novidades.md): título que promete o ganho,

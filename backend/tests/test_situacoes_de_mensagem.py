@@ -47,8 +47,12 @@ comprovante da convocação, os únicos do despacho que ninguém da comissão pe
 
 **A `233` acrescentou a décima sétima, com módulo próprio**: o convite para acompanhar as
 inscrições de um Edital, a quem não é candidato nem tem conta no GPS.
+
+**A `237` acrescentou a décima oitava, sem módulo novo**: o pedido de recuperação de acesso, a toda
+credencial da conta. A conclusão dela é o aviso de mudança de credencial, que já existia.
 """
 
+import ast
 import io
 import tokenize
 from pathlib import Path
@@ -68,6 +72,7 @@ from processo_seletivo.captacao.mensagem import REVISAO_DA_FR_084_PELA_233
 from processo_seletivo.coincidencias.application.notificacoes import REVISAO_DA_FR_084_PELA_182
 from processo_seletivo.convocacao.application.comunicar import REVISAO_DA_FR_084
 from processo_seletivo.diagnostico.application.mensagem_de_teste import REVISAO_DA_FR_084_PELA_224
+from processo_seletivo.identidade.application.mensagem import REVISAO_DA_FR_084_PELA_237
 from processo_seletivo.inscricoes.application.mensagem import (
     REVISAO_DA_FR_084_PELA_187,
     REVISAO_DA_FR_084_PELA_208,
@@ -107,6 +112,7 @@ SITUACOES = (
         "a mensagem de teste do ambiente, à caixa de quem a pediu (224)",
     ),
     ("captacao/mensagem.py", "o convite para acompanhar as inscrições de um Edital (233)"),
+    ("identidade/application/mensagem.py", "o aviso de pedido de recuperação de acesso (237)"),
 )
 
 #: Os módulos que podem pôr mensagem na fila: os das situações, sem repetição.
@@ -153,6 +159,118 @@ def test_nenhum_modulo_envia_fora_das_situacoes_declaradas():
     )
 
 
+def test_todo_remetente_diz_a_quem_se_responde():
+    """FR-14034 da `238`: o `Reply-To` tem uma regra só, e remetente que não a use reprova aqui.
+
+    Errar isto também não dá erro em produção: a resposta do candidato cai na caixa que ninguém lê.
+    """
+    sem_a_regra = {
+        modulo
+        for modulo in modulos_que_enviam()
+        if "responder_a" not in _nomes_do_codigo(RAIZ / modulo)
+    }
+    assert sem_a_regra == set()
+
+
+# --- Todo envio deixa rastro (239) ----------------------------------------------------------------
+# Compor uma mensagem não basta para enviá-la: quem a entrega ao servidor é um destes três, e cada
+# um grava antes de entregar e depois da resposta. A lista de cima diz **o que** o GPS manda; esta,
+# que nada sai sem registro. O aviso de CPF coincidente (182) e o convite (233) estavam na primeira
+# e saíam sem deixar nada.
+
+ENTREGAM = {
+    "apoio/application/envios.py": "EnvioDeMensagem",
+    "avisos/application/despacho.py": "TentativaDeEnvio",
+    "diagnostico/application/mensagem_de_teste.py": "MensagemDeTeste",
+}
+#: Falam com o servidor e não mandam mensagem do GPS: a sonda abre e fecha, e o de homologação é o
+#: próprio mecanismo de envio, que recebe a mensagem de um dos três.
+SO_CONECTAM = {"diagnostico/sondas/correio.py", "shared/correio_de_homologacao.py"}
+#: Os atalhos do Django: compõem e entregam numa chamada, e não passam por registro nenhum.
+ATALHOS = {"send_mail", "send_mass_mail", "mail_admins", "mail_managers", "AdminEmailHandler"}
+#: O que entrega ou abre a conexão, como método ou função.
+ENTREGA = {
+    "send",
+    "send_messages",
+    "sendmail",
+    "send_message",
+    "get_connection",
+    "SMTP",
+    "SMTP_SSL",
+}
+
+
+def _entregas(arvore):
+    """As chamadas que entregam mensagem ou abrem conexão com o servidor de correio."""
+    achadas = set()
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.Call):
+            nome = getattr(no.func, "attr", getattr(no.func, "id", ""))
+            if nome in ENTREGA:
+                achadas.add(nome)
+    return achadas
+
+
+def _os_modulos():
+    for arquivo in RAIZ.rglob("*.py"):
+        if "migrations" not in arquivo.parts:
+            yield str(arquivo.relative_to(RAIZ)), arquivo
+
+
+def test_nenhuma_mensagem_vai_ao_servidor_sem_registro():
+    """O envio novo que falhar aqui passa por `apoio.application.envios.enviar`, com um tipo seu."""
+    fora = {
+        modulo: sorted(achadas)
+        for modulo, arquivo in _os_modulos()
+        if modulo not in ENTREGAM.keys() | SO_CONECTAM
+        and (achadas := _entregas(ast.parse(arquivo.read_text(encoding="utf-8"))))
+    }
+    assert fora == {}, "mensagem entregue ao servidor sem deixar registro (239, FR-14130)"
+
+
+def test_ninguem_usa_os_atalhos_do_django():
+    culpados = {
+        modulo: sorted(usados)
+        for modulo, arquivo in _os_modulos()
+        if (usados := _nomes_do_codigo(arquivo) & ATALHOS)
+    }
+    assert culpados == {}
+    ajustes = RAIZ.parent / "config" / "settings"
+    for arquivo in ajustes.rglob("*.py"):
+        assert not _nomes_do_codigo(arquivo) & (ATALHOS | {"ADMINS", "MANAGERS"}), arquivo.name
+
+
+@pytest.mark.parametrize("modulo, registro", ENTREGAM.items())
+def test_quem_entrega_grava_o_registro(modulo, registro):
+    assert registro in _nomes_do_codigo(RAIZ / modulo)
+
+
+@pytest.mark.parametrize(
+    "codigo",
+    [
+        "mensagem.send(fail_silently=False)",
+        "conexao.send_messages([mensagem])",
+        "get_connection().open()",
+        "smtplib.SMTP('servidor')",
+    ],
+)
+def test_a_guarda_ve_o_envio_direto(codigo):
+    assert _entregas(ast.parse(codigo))
+
+
+@pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
+def test_toda_mensagem_esta_na_matriz():
+    """A matriz é o que o usuário lê: tipo novo no código que não esteja nela falha (FR-14131)."""
+    from processo_seletivo.apoio.domain import nomes as dos_envios
+    from processo_seletivo.avisos.domain import nomes as dos_avisos
+
+    matriz = (
+        SPEC_DA_010.parents[1] / "239-rastro-de-todo-email" / "contracts" / "matriz.md"
+    ).read_text(encoding="utf-8")
+    faltam = {t for t in (*dos_envios.MENSAGENS, *dos_avisos.ORIGENS) if f"| `{t}` |" not in matriz}
+    assert faltam == set()
+
+
 def test_a_varredura_le_o_codigo_e_nao_a_prosa(tmp_path):
     """Comentário que **cita** `send_mail` não é um módulo que envia.
 
@@ -173,15 +291,15 @@ def test_a_varredura_le_o_codigo_e_nao_a_prosa(tmp_path):
     assert _nomes_do_codigo(envia) & REMETENTES
 
 
-def test_sao_dezessete_situacoes_no_codigo():
-    """Dezessete no código, como na norma: a última é o convite da `233` (FR-13503).
+def test_sao_dezoito_situacoes_no_codigo():
+    """Dezoito no código, como na norma: a última é o pedido de recuperação da `237` (FR-13940).
 
     A quarta (`066`, `FR-1280`), a quinta (`134`), a sexta (`156`), a da agenda (`167`), a da
     convocação publicada (`214`), a da programação (`179`) e as duas da `213` saem do mesmo
     despacho: são oito situações e um módulo. A confirmação do envio, o aviso de cancelamento e as
     duas da renúncia saem do mesmo módulo das inscrições. A mensagem de teste tem módulo próprio.
     """
-    assert len(SITUACOES) == 17
+    assert len(SITUACOES) == 18
     diagnostico = [s for m, s in SITUACOES if m == "diagnostico/application/mensagem_de_teste.py"]
     assert len(diagnostico) == 1 and "mensagem de teste" in diagnostico[0]
     assert "convocacao/application/comunicar.py" in MODULOS_DAS_SITUACOES
@@ -408,3 +526,15 @@ def test_a_revisao_da_233_esta_na_norma_escrita():
     assert "**convite\n  para acompanhar as inscrições** (`233`)" in trecho
     assert "Redação anterior, da revisão da `213`" in trecho
     assert "**dezesseis**" in trecho, "a redação da 213, preservada, dizia quantas admitia"
+
+
+@pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
+def test_a_revisao_da_237_esta_na_norma_escrita():
+    """A décima oitava só existe porque a FR-084 foi revisada (237, FR-13940)."""
+    texto = SPEC_DA_010.read_text(encoding="utf-8")
+    trecho = texto[texto.index("- **FR-084**") : texto.index("- **FR-084a**")]
+    assert f"pela `237` em {REVISAO_DA_FR_084_PELA_237}" in trecho
+    assert "**dezoito**" in trecho, "a regra vigente precisa dizer quantas situações admite"
+    assert "**aviso de pedido de recuperação\n  de acesso** (`237`)" in trecho
+    assert "Redação anterior, da revisão da `233`" in trecho
+    assert "**dezessete**" in trecho, "a redação da 233, preservada, dizia quantas admitia"

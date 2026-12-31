@@ -268,7 +268,12 @@ def destino(db, api_client, manager_headers, origem):
         {
             "institutionalCode": "PS-2027-001",
             "title": "Processo Seletivo 2027",
-            "firstEdital": {"number": "77", "year": 2027, "title": "Edital da nova oferta"},
+            "firstEdital": {
+                "number": "77",
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital da nova oferta",
+            },
         },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "destino-key-0001"},
@@ -431,7 +436,7 @@ def _dar_execucao_a(edital):
         versao_reconhecida=vigente,
         declaracoes_aceitas_em=agora,
         protocolo="INS-2025-0001",
-        nome="Maria",
+        nome_civil="Maria",
         cpf="123.456.789-09",
         cpf_normalizado="12345678909",
         email="maria@exemplo.test",
@@ -1197,7 +1202,12 @@ def test_a_troca_nao_toca_em_nenhuma_das_duas_origens(
         {
             "institutionalCode": "PS-2026-002",
             "title": "Outro Processo",
-            "firstEdital": {"number": "99", "year": 2026, "title": "Edital da outra origem"},
+            "firstEdital": {
+                "number": "99",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital da outra origem",
+            },
         },
         draft=complete_draft(seed=7),
     )

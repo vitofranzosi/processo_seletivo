@@ -1,6 +1,8 @@
 import re
 import uuid
 
+from processo_seletivo.shared import requisicao
+
 # Imprimível ASCII e no tamanho da coluna `RegistroAuditoria.correlation_id`. O valor é gravado
 # na auditoria e ecoado num cabeçalho de resposta: sem limite, o excesso estoura no PostgreSQL
 # como erro interno, e uma quebra de linha viraria `BadHeaderError` na resposta.
@@ -15,7 +17,8 @@ class CorrelationIdMiddleware:
 
     def __call__(self, request):
         request.correlation_id = self.identificador(request.META.get(self.header))
-        response = self.get_response(request)
+        with requisicao.em_curso(request.correlation_id):
+            response = self.get_response(request)
         response["X-Correlation-ID"] = request.correlation_id
         return response
 

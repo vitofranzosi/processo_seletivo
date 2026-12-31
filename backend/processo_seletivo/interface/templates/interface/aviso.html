@@ -51,6 +51,7 @@
     {% for item in contagens %}<li><strong>{{ item.quantos }}</strong> — {{ item.rotulo }}</li>{% endfor %}
   </ul>
   {% if interrompido %}<p class="aviso">Este aviso foi interrompido por {% if aviso.interrupcao.interrompido_por == "sistema:despacho-de-avisos" %}o próprio sistema{% else %}{% nome_de_pessoa aviso.interrupcao.interrompido_por %}{% endif %} em {{ aviso.interrupcao.interrompido_em|date:"d/m/Y" }} às {{ aviso.interrupcao.interrompido_em|date:"H:i" }}. Motivo: {{ aviso.interrupcao.motivo }}</p>{% endif %}
+  {% if sem_conexao_desde %}<p class="aviso">Em {{ sem_conexao_desde|date:"d/m/Y" }} às {{ sem_conexao_desde|date:"H:i" }}, o servidor de correio não respondeu, e o aviso ficou esperando na fila. O sistema tenta de novo a cada minuto, dentro do prazo de envio.</p>{% endif %}
   {% comment %} Interromper é o ato que protege, e não depende da chave: desligada, ele é o único freio do que sairia ao religá-la dentro da janela (FR-1282). {% endcomment %}
   {% if pode_agir %}
   <p class="acoes">
@@ -66,7 +67,7 @@
     <div class="tabela-rolavel">
     <table>
       <caption class="oculto">Destinatários do aviso e o resultado do envio</caption>
-      <thead><tr><th scope="col">Protocolo</th><th scope="col">Nome</th><th scope="col">Envio</th><th scope="col">Tentativas</th></tr></thead>
+      <thead><tr><th scope="col">Protocolo</th><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Envio</th><th scope="col">Tentativas</th></tr></thead>
       <tbody>
       {% for linha in estados %}
         <tr>
@@ -74,8 +75,9 @@
           <td>{% rotulo_ou_nome linha.destinatario.membro.display_label linha.destinatario.membro.identity_subject %}</td>
           {% else %}<td>{{ linha.destinatario.inscricao.protocolo }}</td>
           <td>{{ linha.destinatario.inscricao.nome }}</td>{% endif %}
-          <td>{{ linha.rotulo }}{% if linha.motivo %}: {{ linha.motivo }}{% endif %}</td>
-          <td>{{ linha.tentativas }}</td>
+          <td>{{ linha.endereco|default:"—" }}</td>
+          <td>{{ linha.rotulo }}{% if linha.motivo %}: {{ linha.motivo }}{% endif %}{% if linha.recusa %}<span class="ajuda">{{ linha.recusa }}</span>{% endif %}</td>
+          <td>{{ linha.tentativas }}{% if linha.ultima_em %}<span class="ajuda">a última em {{ linha.ultima_em|date:"d/m/Y H\hi" }}</span>{% endif %}</td>
         </tr>
       {% endfor %}
       </tbody>

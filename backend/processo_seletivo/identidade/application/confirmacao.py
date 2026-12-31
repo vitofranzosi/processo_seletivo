@@ -37,12 +37,14 @@ def principal_da_conta(conta):
     return conta.credenciais.filter(principal=True).first()
 
 
-def pedir_codigo(*, conta, finalidade, alvo, origem="") -> desafio.Recibo:
+def pedir_codigo(*, conta, finalidade, alvo, origem="", contato="") -> desafio.Recibo:
     """Gera e envia o código deste ato, sobre este alvo, para a credencial principal.
 
     Quem chama confere antes se o ato é admitido: não se manda código para o que não pode ser feito.
     Os limites são os do desafio de acesso — espera entre envios, teto por endereço e por origem —,
     e o recibo diz qual vale quando nenhum código saiu.
+
+    `contato` é o do Edital do ato: a resposta a este código é dúvida sobre ele (238, FR-14035).
     """
     principal = principal_da_conta(conta)
     if principal is None:
@@ -55,7 +57,13 @@ def pedir_codigo(*, conta, finalidade, alvo, origem="") -> desafio.Recibo:
     )
     desafio.registrar_envio(
         recibo,
-        enviar_codigo(para=principal.email_como_informado, codigo=codigo, finalidade=finalidade),
+        enviar_codigo(
+            para=principal.email_como_informado,
+            codigo=codigo,
+            finalidade=finalidade,
+            pedido_id=recibo.desafio_id,
+            contato=contato,
+        ),
     )
     return recibo
 

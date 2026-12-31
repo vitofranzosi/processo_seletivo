@@ -1,0 +1,57 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}{{ pessoa.nome }} — Apoio ao atendimento{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/apoio.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:apoio' %}">Apoio ao atendimento</a> › <span aria-current="page">{{ pessoa.nome }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %} Alguém da equipe (236): o que tem, o que depende dela e o que ela espera, pela derivação de Minhas atividades. {% endcomment %}
+<h1>{{ pessoa.nome }}</h1>
+<p class="sub">Pessoa da equipe{% if pessoa.email %} · {{ pessoa.email }}{% endif %} · {% if pessoa.ultima_entrada %}última entrada em {{ pessoa.ultima_entrada|date:"d/m/Y" }} às {{ pessoa.ultima_entrada|date:"H\hi" }}{% else %}sem registro de entrada{% endif %}</p>
+<p class="nota">Esta consulta fica registrada.</p>
+
+{% if pessoa.suspensa_desde %}<p class="erro" role="status"><strong>O acesso está suspenso desde {{ pessoa.suspensa_desde|date:"d/m/Y" }}.</strong> Enquanto isso, a pessoa não entra em página nenhuma da gestão, mesmo com os papéis abaixo.</p>{% endif %}
+
+<section aria-labelledby="titulo-agora">
+  <h2 id="titulo-agora">O que depende dela agora</h2>
+  {% if pessoa.nao_lidos %}<p class="aviso" role="status">Não foi possível ler agora: {{ pessoa.nao_lidos|join:", " }}. Pode haver o que fazer ali; tente de novo em instantes.</p>{% endif %}
+  {% if pessoa.requerem %}<ul class="atividades-da-equipe">{% for item in pessoa.requerem %}<li><strong>{{ item.ato }}</strong><span>{{ item.onde }}{% if item.data %} · até {{ item.data|date:"d/m/Y" }}{% endif %}</span></li>{% endfor %}</ul>
+  {% elif pessoa.suspensa_desde %}<p class="vazio">Nada, enquanto o acesso estiver suspenso.</p>
+  {% elif pessoa.nao_lidos %}<p class="vazio">Nada no que pôde ser lido.</p>
+  {% elif pessoa.se_preciso %}<p class="vazio">Nada que seja obrigação. O que ela pode fazer, se for preciso, está abaixo.</p>
+  {% else %}<p class="vazio">Nada. É o que a página “Minhas atividades” mostra a ela. Quando há Etapa sem inscrição distribuída, quem distribui é a presidência da comissão.</p>{% endif %}
+</section>
+
+{% if pessoa.se_preciso %}
+<section aria-labelledby="titulo-se-preciso">
+  <h2 id="titulo-se-preciso">O que ela pode fazer, se for preciso</h2>
+  <ul class="atividades-da-equipe">{% for item in pessoa.se_preciso %}<li><strong>{{ item.ato }}</strong><span>{{ item.onde }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if pessoa.impedidas or pessoa.aguardam or pessoa.com_outros %}
+<section aria-labelledby="titulo-espera">
+  <h2 id="titulo-espera">O que ainda não pode ser feito, e por quê</h2>
+  <ul class="atividades-da-equipe">
+    {% for item in pessoa.impedidas %}<li><strong>{{ item.ato }}</strong><span>{{ item.onde }}{% if item.razao %} · {{ item.razao }}{% endif %}{% if item.quem %} · resolve: {{ item.quem|lower }}{% endif %}</span></li>{% endfor %}
+    {% for item in pessoa.aguardam %}<li><strong>{{ item.ato }}</strong><span>{{ item.onde }}{% if item.razao %} · {{ item.razao }}{% endif %}{% if item.data %} · a partir de {{ item.data|date:"d/m/Y" }}{% endif %}</span></li>{% endfor %}
+    {% for item in pessoa.com_outros %}<li><strong>{{ item.ato }}</strong><span>{{ item.onde }}{% if item.com %} · está com: {{ item.com|lower }}{% endif %}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if pessoa.ha_nao_publicado %}<p class="nota">Há trabalho dela em Edital ainda não publicado, que você não tem permissão de ler. Quem conduz o Processo pode responder.</p>{% endif %}
+
+{% if pessoa.mensagens %}
+<section aria-labelledby="titulo-mensagens">
+  <h2 id="titulo-mensagens">Mensagens que o GPS enviou</h2>
+  {% include "interface/apoio/_mensagens.html" with mensagens=pessoa.mensagens %}
+</section>
+{% endif %}
+
+<section aria-labelledby="titulo-bases">
+  <h2 id="titulo-bases">O que ela tem, e desde quando</h2>
+  {% if pessoa.bases %}
+  <ul class="atividades-da-equipe">
+    {% for base in pessoa.bases %}<li><strong>{{ base.nome }}</strong><span>{{ base.onde }}{% if base.carga %} · {{ base.carga }}{% endif %}{% if base.desde %} · desde {{ base.desde|date:"d/m/Y" }}{% endif %}{% if base.por %} · por {% nome_de_pessoa base.por %}{% endif %}</span></li>{% endfor %}
+  </ul>
+  {% else %}<p class="vazio">Nada que se possa mostrar aqui.</p>{% endif %}
+  <p class="nota">Se falta uma página a ela, é por não ter o papel ou o vínculo dessa lista. Conceder papel é de quem administra os acessos da unidade; alocar a uma Etapa, de quem conduz a comissão.</p>
+</section>
+{% endblock %}

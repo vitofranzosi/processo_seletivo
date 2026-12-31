@@ -45,7 +45,7 @@ def _segunda(cenario):
         edital=primeira.edital,
         profile_id=PERFIL_DOCENTE,
         status=Inscricao.Status.SUBMETIDA,
-        nome="Segunda identidade",
+        nome_civil="Segunda identidade",
         cpf=primeira.cpf,
         cpf_normalizado=primeira.cpf_normalizado,
         data_nascimento=date(1990, 5, 20),

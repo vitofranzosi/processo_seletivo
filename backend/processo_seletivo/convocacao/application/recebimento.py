@@ -13,11 +13,14 @@ no caso.
 """
 
 from processo_seletivo.convocacao.application import documentos as documentos_app
-from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain import assinatura, nomes
 from processo_seletivo.convocacao.domain.documentos import motivo_tem_conteudo
 from processo_seletivo.convocacao.domain.forma_de_atender import forma_declarada
 from processo_seletivo.convocacao.models import ConferenciaDeDocumento, Convocacao
-from processo_seletivo.publicacoes.domain.vocabulario_da_regra import ATENDE_PESSOALMENTE
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    ATENDE_PESSOALMENTE,
+    ATENDE_POR_OUTRO_CANAL,
+)
 from processo_seletivo.shared.api.problems import DomainError
 
 ATO = "CONVOCACAO_RECEBER"
@@ -30,13 +33,15 @@ def registrar_recebimento(
     faltaram=None,
     condicionais_recebidos=(),
     motivo_da_substituicao="",
+    envio_conferido=None,
     idempotency_key,
     correlation_id,
 ):
     """Grava o recebimento de uma pessoa e devolve `{"recebidos", "faltaram"}`, em nomes.
 
     `faltaram` é `{id do item: motivo}`; `condicionais_recebidos`, os ids dos que só se devem em
-    certo caso — e dos facultativos — que a pessoa entregou.
+    certo caso — e dos facultativos — que a pessoa entregou. `envio_conferido` é o Requerimento que
+    a tela mostrou a quem comparou a assinatura (242, FR-14464); `None`, de quem não tem tela.
 
     **Trava o Processo e depois a Inscrição**, na ordem de `documentos.conferir`: o registro fica
     serializado com o desfecho e com a renúncia.
@@ -86,7 +91,12 @@ def registrar_recebimento(
         if reserva.response_status is not None:
             return reserva.result_payload
         raiz = documentos_app.raiz_da_chamada(convocacao)
-        if forma_declarada(raiz.versao.content, raiz.perfil_id) != ATENDE_PESSOALMENTE:
+        leitura = documentos_app.leitura_da_chamada(raiz)
+        forma = forma_declarada(raiz.versao.content, raiz.perfil_id)
+        # **Por outro canal, só a assinatura se registra** (242, FR-14462): é a única que segura o
+        # aceite, e sem este gesto ela ficaria sem ter como ser dada por recebida.
+        a_receber = itens_a_registrar(leitura, forma)
+        if forma != ATENDE_PESSOALMENTE and not a_receber:
             raise DomainError(
                 nomes.RECEBIMENTO_FORA_DA_ENTREGA_PESSOAL,
                 "O Edital desta convocação não manda entregar os documentos pessoalmente: não há "
@@ -105,8 +115,13 @@ def registrar_recebimento(
                 "Esta convocação já tem desfecho: o recebimento dela está encerrado.",
                 409,
             )
-        leitura = documentos_app.leitura_da_chamada(raiz)
-        a_gravar = _a_gravar(leitura, faltaram, condicionais, motivo_da_substituicao)
+        a_gravar = _a_gravar(
+            a_receber,
+            faltaram,
+            condicionais,
+            motivo_da_substituicao,
+            envio_conferido,
+        )
         gravadas = [
             ConferenciaDeDocumento.objects.create(
                 item=lido.item,
@@ -153,9 +168,27 @@ def registrar_recebimento(
         return desfecho
 
 
-def _a_gravar(leitura, faltaram, condicionais, motivo_da_substituicao):
-    """`[(item lido, motivo)]` do que muda, com as recusas. Motivo vazio é *recebido*."""
-    apresentaveis = {str(lido.item.id): lido for lido in leitura.a_receber}
+def itens_a_registrar(leitura, forma):
+    """O que o registro do recebimento lista, pela forma de atender (217; 242, FR-14462).
+
+    Uma função para a tela e para o comando: por outro canal, só a assinatura do responsável.
+    """
+    if leitura is None:
+        return []
+    if forma == ATENDE_PESSOALMENTE:
+        return leitura.a_receber
+    if forma == ATENDE_POR_OUTRO_CANAL and leitura.assinatura is not None:
+        return [leitura.assinatura]
+    return []
+
+
+def _a_gravar(a_receber, faltaram, condicionais, motivo_da_substituicao, envio_conferido=None):
+    """`[(item lido, motivo)]` do que muda, com as recusas. Motivo vazio é *recebido*.
+
+    **A assinatura do responsável só se grava marcada** (242, FR-14462), como o condicional: ela
+    segura o aceite, e entrar no "tudo recebido" a daria por conferida sem ninguém ter olhado.
+    """
+    apresentaveis = {str(lido.item.id): lido for lido in a_receber}
     if set(faltaram) - set(apresentaveis) or condicionais - set(apresentaveis):
         raise documentos_app.nao_encontrado()
     if not apresentaveis:
@@ -164,7 +197,23 @@ def _a_gravar(leitura, faltaram, condicionais, motivo_da_substituicao):
         )
     a_gravar = []
     for identidade, lido in apresentaveis.items():
-        incondicional = lido.obrigatorio and not lido.condicional
+        incondicional = lido.obrigatorio and not lido.condicional and not lido.e_a_assinatura
+        marcada = lido.e_a_assinatura and (identidade in condicionais or identidade in faltaram)
+        if marcada and lido.requerimento is None:
+            raise DomainError(
+                assinatura.SEM_REQUERIMENTO,
+                "Esta pessoa ainda não enviou o Requerimento de Matrícula, e é ele que o "
+                "responsável assina. Os demais documentos podem ser registrados.",
+                409,
+            )
+        if marcada and envio_conferido is not None and envio_conferido != str(lido.requerimento.id):
+            # Quem comparou viu outro envio, e talvez outro responsável.
+            raise DomainError(
+                nomes.VERSAO_SUPERADA,
+                "A pessoa atualizou o Requerimento de Matrícula depois que você abriu esta página. "
+                "Compare o documento assinado com os dados de agora antes de registrar.",
+                409,
+            )
         if identidade in faltaram:
             motivo = faltaram[identidade]
             if not motivo_tem_conteudo(motivo):
@@ -196,4 +245,4 @@ def _a_gravar(leitura, faltaram, condicionais, motivo_da_substituicao):
     return a_gravar
 
 
-__all__ = ["ATO", "registrar_recebimento"]
+__all__ = ["ATO", "itens_a_registrar", "registrar_recebimento"]

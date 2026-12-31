@@ -30,6 +30,7 @@ from processo_seletivo.resultados.application.selectors import resultados_visive
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.idempotency import finish, reserve
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 OPERACAO = "recurso:interpor"
 
@@ -189,6 +190,12 @@ FORA_DO_PRAZO = (
 
 
 def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
+    """As janelas que alcançam o objeto, e se todas negam. O instante não muda a resposta."""
+    return _janelas_do_objeto(inscricao, publicacao, resultado)
+
+
+@uma_vez
+def _janelas_do_objeto(inscricao, publicacao, resultado):
     """As janelas abertas ou fechadas que alcançam este objeto, na versão que o ato citou.
 
     **Vários marcos podem enumerar a mesma Etapa** (FR-027), e a interposição contra o
@@ -616,6 +623,7 @@ def objeto_atacado(inscricao, tipo, identificador):
     return achado
 
 
+@uma_vez
 def objetos_recorriveis(inscricao):
     """O que o titular pode contestar agora — e é daqui que a tela decide oferecer a ação.
 
@@ -623,6 +631,7 @@ def objetos_recorriveis(inscricao):
     chega por outro caminho, e não como comportamento normal da tela: oferecer um botão que sempre
     recusa é pior do que não oferecê-lo.
     """
+    from processo_seletivo.coincidencias.application.participacao import perdeu_o_efeito
     from processo_seletivo.divulgacao.application.selectors import situacoes_do_candidato
 
     # Uma consulta, e não duas: os dois campos vêm da mesma varredura das peças do titular. Duas
@@ -660,7 +669,9 @@ def objetos_recorriveis(inscricao):
         if item["id"] not in ja_recorridos
         and _no_prazo(inscricao, None, _resultado(inscricao, item["id"]), agora)
     ]
-    return publicacoes + resultados
+    achados = publicacoes + resultados
+    # A pergunta só se faz a quem teria o que contestar: nos demais, nenhuma consulta.
+    return [] if achados and perdeu_o_efeito(inscricao) else achados
 
 
 def _fecha_em(inscricao, publicacao, resultado, agora):
@@ -679,6 +690,7 @@ def _fecha_em(inscricao, publicacao, resultado, agora):
     return max(abertas) if abertas else None
 
 
+@uma_vez
 def _resultado(inscricao, identificador):
     from processo_seletivo.resultados.models import ResultadoEtapa
 
@@ -726,6 +738,15 @@ def situacao_do_prazo(inscricao, *, publicacao=None, resultado=None, agora=None)
     if not janelas or any(agora <= fecha for _abre, fecha in janelas):
         return PRAZO_ABERTO
     return PRAZO_ENCERRADO
+
+
+def prazo_da_publicacao(inscricao, publicacao, agora):
+    """Quando fecha, ou fechou, o prazo contra esta publicação; `None` se ela não admite recurso.
+
+    Para quem explica à pessoa por que não se recorre mais (247): a mesma conta da interposição.
+    """
+    janelas, so_negativas = _janelas_pertinentes(inscricao, publicacao, None, agora)
+    return None if so_negativas or not janelas else max(fecha for _abre, fecha in janelas)
 
 
 def _no_prazo(inscricao, publicacao, resultado, agora):

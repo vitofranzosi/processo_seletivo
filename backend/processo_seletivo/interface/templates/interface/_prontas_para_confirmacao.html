@@ -1,0 +1,20 @@
+{% load interface_extras %}{% comment %}
+Quem já teve tudo conferido, e o caminho para o registro em lote do aceite (251, FR-15530, UX-4400). O
+botão abre a página e não grava nada. Sem filtros nem matriz: ninguém aqui deve nada (UX-4401).
+{% endcomment %}
+{% if not quadro.linhas %}<p class="nota">Ninguém pronto para confirmação agora.</p>
+{% else %}
+<p><strong>{{ quadro.total }} {{ quadro.total|plural:"pessoa já teve,pessoas já tiveram" }} tudo conferido.</strong> Falta registrar o aceite, que confirma {{ quadro.total|plural:"a vaga dela,a vaga de cada uma" }}.</p>
+{% if pode_emitir %}<p class="acoes"><a class="acao" href="{% url 'interface:confirmar-vagas-em-lote' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Conferir confirmações</a> <span class="ajuda">Abre a conferência. Nada é gravado neste clique. Para outro resultado, abra a pessoa.</span></p>
+{% else %}<p class="nota">O registro do desfecho é ato de quem conduz a convocação.</p>{% endif %}
+<div class="moldura-do-quadro"><table class="relacao sem-envio">
+  <caption class="oculto">Prontas para confirmação</caption>
+  <thead><tr><th scope="col" class="numero">Nº</th><th scope="col">Candidato</th><th scope="col">Prazo de entrega</th></tr></thead>
+  <tbody>
+  {% for linha in quadro.linhas %}
+  <tr><td class="numero">{{ forloop.counter|add:quadro.inicio }}</td><th scope="row">{% include "interface/_quem_na_linha.html" %}</th>
+    <td>{% if linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %}Encerrado em {{ linha.convocacao.vencimento|date:"d/m/Y H:i" }}{% elif linha.convocacao.vencimento %}Corre até {{ linha.convocacao.vencimento|date:"d/m/Y H:i" }}{% else %}Sem vencimento{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}

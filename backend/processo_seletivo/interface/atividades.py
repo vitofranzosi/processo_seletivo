@@ -29,6 +29,7 @@ from dataclasses import dataclass, field, replace
 from functools import cached_property
 from urllib.parse import urlencode
 
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
@@ -124,8 +125,8 @@ FORA_DA_PAGINA = frozenset({a.AVALIAR, a.RECURSO})
 #: o cartão do Centro onde essas ações moram.
 COBERTURA = (
     "Aqui estão os atos que dependem de você — pela presidência, pelas alocações, pela designação "
-    "ou pelo seu papel na unidade. As ações que você decide fazer, sem que o certame as exija, "
-    "ficam em «Precisa fazer outra coisa?», no Centro de Controle de cada Edital."
+    "ou pelo seu papel. As ações que você decide fazer, sem que o certame as exija, ficam em "
+    "«Precisa fazer outra coisa?», no Centro de Controle de cada Edital."
 )
 #: "Onde encontro as outras operações?": `(o quê, preposição, destino, complemento, rota)`.
 ONDE_ENCONTRAR = (
@@ -294,6 +295,10 @@ class Grupo:
         return self.providencia.situacao
 
     @property
+    def advertencia(self):
+        return self.providencia.advertencia
+
+    @property
     def rotulo(self):
         return self.providencia.rotulo
 
@@ -414,6 +419,19 @@ class Atividades:
         return len(self._linhas(self.impedidas))
 
     @property
+    def quantas_com_atencao(self):
+        """Das `impedidas`, as que o sistema aceitaria, e dariam errado agora (`advertencia`)."""
+        return sum(1 for li in self._linhas(self.impedidas) if li.providencia.advertencia)
+
+    @property
+    def titulo_das_impedidas(self):
+        if not self.quantas_com_atencao:
+            return "Impedidas"
+        if self.quantas_com_atencao == self.quantas_impedidas:
+            return "Pedem atenção"
+        return "Impedidas ou que pedem atenção"
+
+    @property
     def quantas_esperas(self):
         return len(self._linhas(self.aguardando_prazo))
 
@@ -509,6 +527,17 @@ class Resumo:
     impedidas: int
     aguardando: int
     com_outros: int = 0
+    com_atencao: int = 0
+
+    @property
+    def palavra_das_impedidas(self):
+        """O que vem depois do número, no plural certo, e sem chamar de impedido o que é aceito."""
+        varias = self.impedidas != 1
+        if not self.com_atencao:
+            return "impedidas" if varias else "impedida"
+        if self.com_atencao == self.impedidas:
+            return "pedem atenção" if varias else "pede atenção"
+        return "impedidas ou que pedem atenção"
 
 
 @dataclass
@@ -649,6 +678,7 @@ def filtrar(atividades, edital_id=None, *, papel=None, situacao=None, mostrar=No
         atividades.quantas_impedidas,
         atividades.quantas_esperas,
         atividades.quantas_com_outros,
+        atividades.quantas_com_atencao,
     )
     opcoes_de_edital = _opcoes_de_edital(atividades)
     opcoes_de_papel = _opcoes_de_papel(atividades)
@@ -1032,10 +1062,11 @@ def linhas_de_comunicado(ator, escopo, presididos):
 
     if not escopo or not habilitado():
         return []
-    elabora = ator.can(nomes.ELABORAR)
+    elabora = ator.na_unidade(nomes.ELABORAR)
+    so_nestes = ator.processos_em_que(nomes.ELABORAR)
     presidida = {edital.id for edital in presididos}
     com_rascunho = [e.id for e in presididos if getattr(e, "com_rascunho", True)]
-    if not (elabora or com_rascunho):
+    if not (elabora or so_nestes or com_rascunho):
         return []
     rascunhos = RascunhoDeComunicado.objects.filter(
         edital__processo__institution_scope=escopo,
@@ -1043,7 +1074,9 @@ def linhas_de_comunicado(ator, escopo, presididos):
         publicado_como__isnull=True,
     )
     if not elabora:
-        rascunhos = rascunhos.filter(edital_id__in=com_rascunho)
+        rascunhos = rascunhos.filter(
+            Q(edital_id__in=com_rascunho) | Q(edital__processo__in=so_nestes)
+        )
     linhas = []
     for n, rascunho in enumerate(
         rascunhos.select_related("edital__processo", "alvo").order_by("alterado_em", "id")
@@ -1053,7 +1086,7 @@ def linhas_de_comunicado(ator, escopo, presididos):
         if estado.recusa(edital.processo, edital) is not None:
             continue
         bases = (PRESIDENCIA,) if edital.id in presidida else ()
-        if elabora:
+        if ator.no(edital.processo_id).can(nomes.ELABORAR):
             bases += (ELABORADOR,)
         titulo = rascunho.titulo.strip()
         lugar = f"“{titulo}”" if titulo else "sem título"
@@ -1417,9 +1450,10 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
         # FR-9806; 227, FR-12900).
         for edital in prefiltros.editais_sem_presidencia(escopo):
             incluir(edital, GESTAO)
-    if escopo and ator.can("resultado:publicar"):
+    if escopo and ator.em_algum("resultado:publicar"):
         for edital in prefiltros.resultados_a_publicar(escopo):
-            incluir(edital, PUBLICADOR)
+            if ator.no(edital.processo_id).can("resultado:publicar"):
+                incluir(edital, PUBLICADOR)
     if escopo and ator.can(GERIR):
         for edital in prefiltros.editais_com_definicao(escopo):
             incluir(edital, ACESSOS)
@@ -1489,7 +1523,7 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
     # **Os atos do documento e os recursos**, pela leitura da `104` (R-006): constante no número de
     # Editais, como na Lista. A avaliação não vem daqui: sai da carga, logo abaixo.
     if escopo and any(
-        ator.can(permissao)
+        ator.em_algum(permissao)
         for permissao in (
             "edital:elaborar",
             "edital:homologar",

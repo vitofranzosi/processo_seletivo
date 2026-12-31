@@ -53,6 +53,7 @@ from processo_seletivo.duvidas.domain.estruturas_do_piloto import (
     RESPONDIDA_E_CONFERIDA,
     RESPOSTA_DA_SUGESTAO,
     SEM_TOKENIZER,
+    Medidas,
 )
 from processo_seletivo.duvidas.domain.mascara import mascarar, mascarar_resposta, tem_padrao_pessoal
 from processo_seletivo.duvidas.infrastructure import inferencia, tokens
@@ -64,13 +65,18 @@ PERMISSAO = "assistente:piloto"
 logger = logging.getLogger("processo_seletivo.duvidas.piloto")
 
 
-def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="") -> TrocaDoPiloto:
-    """A troca gravada, em qualquer estado.
+def perguntar(
+    *, edital_id, conversa, pergunta, instante, origem, correlacao="", servico=None
+) -> TrocaDoPiloto:
+    """A troca gravada, em qualquer estado, com as `medidas` dela.
+
+    `servico` é quem responde; sem ele, o de agora. É por aí que se experimenta outro modelo (253).
 
     Levanta `SemVersaoVigente` da `070` quando o Edital não tinha publicação vigente no instante:
     aí não há conversa, e nada se grava (`FR-1469`).
     """
     inicio = time.monotonic()
+    servico = servico or inferencia.servico_atual()
     texto = mascarar((pergunta or "").strip())
     troca = TrocaDoPiloto(
         conversa=conversa,
@@ -78,9 +84,9 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
         instante=instante,
         origem=origem,
         pergunta=texto,
-        servico=settings.ASSISTENTE_SERVICO,
-        modelo_configurado=settings.ASSISTENTE_MODELO,
-        parametros=inferencia.parametros_configurados(),
+        servico=servico.nome,
+        modelo_configurado=servico.modelo,
+        parametros=servico.parametros(),
         versao_das_instrucoes=montagem.VERSAO_DAS_INSTRUCOES,
     )
     medidos = informados = None
@@ -90,11 +96,16 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
         return _gravar(troca, PERGUNTA_RECUSADA, inicio, correlacao)
     # No serviço externo, o padrão pessoal recusa em vez de mascarar: a pergunta não sai da rede
     # com o que quer que a máscara deixasse passar ao lado dele (`FR-1503`, `CB-11`).
-    if inferencia.externo() and tem_padrao_pessoal(pergunta or ""):
+    if servico.externo and tem_padrao_pessoal(pergunta or ""):
         return _gravar(troca, PERGUNTA_RECUSADA, inicio, correlacao)
     recusa = recusa_antes_da_chamada(conversa=conversa)
     if recusa is not None:
         return _gravar(troca, recusa, inicio, correlacao)
+
+    # Suspenso, nada chega ao modelo, e a pergunta termina como um serviço fora do ar (252,
+    # FR-15634).
+    if servico.suspenso:
+        return _gravar(troca, INDISPONIVEL, inicio, correlacao)
 
     lido = ler_contexto(edital_id=edital_id, instante=instante)
     troca.versao = lido.versao.id
@@ -102,7 +113,7 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
     fontes = derivacao.fontes_completas(lido)
     turnos = historico_permitido(conversa, edital_id, lido.versao.id)
     orcamento = montagem.orcamento_de_entrada(
-        settings.ASSISTENTE_CONTEXTO_TOKENS, settings.ASSISTENTE_SAIDA_MAXIMA_TOKENS
+        servico.contexto, settings.ASSISTENTE_SAIDA_MAXIMA_TOKENS
     )
     # O excesso, na ordem do `FR-1481`: sai o turno mais antigo, inteiro, até caber; nenhuma fonte é
     # cortada. Sem histórico e ainda sem caber, a pergunta não sai (`D-003`).
@@ -112,7 +123,7 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
             lido, fontes, [(p, r) for _, p, r in turnos], texto, da_conversa=da_conversa
         )
         try:
-            medidos = tokens.contar(montadas.mensagens)
+            medidos = servico.contar(montadas.mensagens)
         except tokens.SemTokenizer:
             return _gravar(troca, SEM_TOKENIZER, inicio, correlacao)
         if medidos <= orcamento or not turnos:
@@ -126,11 +137,11 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
     # Uma vaga do teto global durante a chamada, e só durante ela: a gravação vem depois, fora da
     # trava (`FR-1506`). Sem vaga, nenhuma chamada.
     devolucao = falha = None
-    with vaga_do_assistente() as vaga:
+    with vaga_do_assistente(servico.simultaneas) as vaga:
         if vaga:
             troca.chamou_o_servico = True
             try:
-                devolucao = inferencia.conversar(
+                devolucao = servico.conversar(
                     montadas.mensagens, montagem.ESQUEMA_DA_SAIDA, troca.parametros
                 )
             except inferencia.FalhaDoServico as recusada:
@@ -144,8 +155,15 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
     devolucao = replace(devolucao, raciocinio="")
     troca.modelo_que_respondeu = devolucao.modelo
     informados, custo = devolucao.tokens_de_entrada, devolucao.custo
-    medida = dict(medidos=medidos, informados=informados, custo=custo, provedor=devolucao.provedor)
-    if devolucao.modelo != settings.ASSISTENTE_MODELO:
+    medida = dict(
+        medidos=medidos,
+        informados=informados,
+        custo=custo,
+        provedor=devolucao.provedor,
+        escritos=devolucao.tokens_de_saida,
+        instalacao=devolucao.instalacao,
+    )
+    if not servico.reconhece(devolucao):
         # Outro modelo respondeu: a avaliação mediria o que não acredita medir (`FR-1499`).
         return _gravar(troca, MODELO_DIFERENTE, inicio, correlacao, **medida)
 
@@ -153,8 +171,7 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
         # Encerrada por limite de saída, ou sem término normal: o que veio está pela metade
         # (`FR-1483`), e o JSON pela metade nem chega à conferência.
         return _gravar(troca, INCOMPLETA, inicio, correlacao, **medida)
-    tolerancia = settings.ASSISTENTE_TOLERANCIA_DE_TOKENS
-    if informados is not None and informados < medidos * (1 - tolerancia):
+    if informados is not None and informados < medidos * (1 - servico.tolerancia):
         # O serviço leu menos do que se mandou: o padrão do Ollama descarta mensagens antigas em
         # silêncio quando o contexto estoura, e uma fonte cortada é uma condição omitida
         # (`FR-1482`).
@@ -179,7 +196,7 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
 
 
 def responder_sugestao(
-    *, edital_id, conversa, codigo, perfil, instante, origem, correlacao=""
+    *, edital_id, conversa, codigo, perfil, instante, origem, correlacao="", servico=None
 ) -> TrocaDoPiloto:
     """A pergunta sugerida, respondida pela `070`, gravada como turno da conversa (Fase C).
 
@@ -196,6 +213,7 @@ def responder_sugestao(
     """
     inicio = time.monotonic()
     lido = ler_contexto(edital_id=edital_id, instante=instante)
+    servico = servico or inferencia.servico_atual()
     texto, resposta = resposta_da_sugestao(lido, codigo, perfil)
     if catalogo.PERFIL not in catalogo.POR_CODIGO[codigo].parametros:
         perfil = None
@@ -205,8 +223,8 @@ def responder_sugestao(
         instante=instante,
         origem=origem,
         pergunta=texto,
-        servico=settings.ASSISTENTE_SERVICO,
-        modelo_configurado=settings.ASSISTENTE_MODELO,
+        servico=servico.nome,
+        modelo_configurado=servico.modelo,
         versao_das_instrucoes=montagem.VERSAO_DAS_INSTRUCOES,
         versao=lido.versao.id,
         versao_curta=lido.versao.identificador_curto,
@@ -323,7 +341,17 @@ def _chave_da_conversa(conversa) -> int:
 
 
 def _gravar(
-    troca, estado, inicio, correlacao, *, medidos=None, informados=None, custo=None, provedor=""
+    troca,
+    estado,
+    inicio,
+    correlacao,
+    *,
+    medidos=None,
+    informados=None,
+    custo=None,
+    provedor="",
+    escritos=None,
+    instalacao="",
 ):
     """A `ordem` alocada aqui, numa transação curta — a chamada já terminou (data-model §3).
 
@@ -343,6 +371,13 @@ def _gravar(
         troca.ordem = (ultima or 0) + 1
         troca.save()
     _registrar(troca, inicio, correlacao, medidos, informados, custo, provedor)
+    troca.medidas = Medidas(
+        segundos=round(time.monotonic() - inicio, 1),
+        tokens_medidos=medidos,
+        tokens_lidos=informados,
+        tokens_escritos=escritos,
+        instalacao=instalacao,
+    )
     return troca
 
 

@@ -1,0 +1,3 @@
+# Estado da 175
+
+**Implementada em 15/11, antes da spec, a pedido do usuário (#565); a spec veio depois, com a revisão de código. A validação com a equipe não aconteceu, e a aprovação depende do usuário.** Os padrões aprovados no piloto da `172` saem da classe `.piloto-ds` e vão para as folhas comuns da gestão: o texto sem a medida `--leitura`, os indicadores em partes iguais, o campo na largura do formulário, o rótulo e o valor na mesma linha (sem dois-pontos gerados), e o aviso, o cartão e o botão do piloto. Das 123 telas rastreadas, mudaram 110, todas da gestão, e a altura somada caiu 3,4%; o portal não muda. Contraria a FR-7702 da `172`, de propósito. Faixa: FR-7900 a 7911, SC-2700 a 2704, UX-900 e 901.

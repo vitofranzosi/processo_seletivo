@@ -43,12 +43,16 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.core.mail.message import sanitize_address
 from django.db import connection, transaction
+from django.db.models import Max
 from django.utils import timezone
 
 from processo_seletivo.avisos.application.comando import origens_em_espera
 from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import nomes, resposta
 from processo_seletivo.avisos.domain.mensagem import CABECALHOS, para_a_pessoa
+from processo_seletivo.identidade.application.endereco import endereco_vigente
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
+from processo_seletivo.shared.correio import novo_identificador, responder_a
 
 logger = logging.getLogger("processo_seletivo.avisos")
 
@@ -263,6 +267,47 @@ def _interromper_pelo_despacho(aviso, motivo, agora):
     )
 
 
+def _registrar_a_queda(avisos, erro):
+    """Cada aviso que esperava guarda na trilha que não houve conexão (239, FR-14111).
+
+    **Uma vez por queda, e nenhuma tentativa**: o despacho roda a cada minuto, e três minutos de
+    servidor fora do ar esgotariam as três tentativas. A queda seguinte é outra quando algo do
+    aviso saiu entre as duas. Leva a classe do erro, e nunca a resposta do servidor.
+    """
+    from processo_seletivo.auditoria.application import record_event
+    from processo_seletivo.avisos.application.selectors import quedas_dos_avisos
+    from processo_seletivo.avisos.models import TentativaDeEnvio
+
+    agora = timezone.now()
+    try:
+        ja_ditas = quedas_dos_avisos(list(avisos))
+        ultimas = dict(
+            TentativaDeEnvio.objects.filter(destinatario__aviso__in=list(avisos))
+            .values_list("destinatario__aviso")
+            .annotate(Max("iniciada_em"))
+        )
+        with transaction.atomic():
+            for aviso in avisos.values():
+                queda, saiu = ja_ditas.get(aviso.pk), ultimas.get(aviso.pk)
+                if queda is not None and (saiu is None or queda >= saiu):
+                    continue
+                record_event(
+                    actor=_Despacho(aviso.institution_scope),
+                    permission="",
+                    operation=nomes.OPERACAO_SEM_CONEXAO,
+                    aggregate=aviso,
+                    now=agora,
+                    correlation_id=aviso.correlation_id or str(aviso.id),
+                    reason="A conexão com o servidor de correio não se abriu. O aviso continua "
+                    "na fila.",
+                    new_state="",
+                    new_revision=None,
+                    detalhe={"erro": type(erro).__name__},
+                )
+    except Exception as falha:  # noqa: BLE001 — a queda já vai ao log e ao alerta do comando
+        logger.error("A falta de conexão não foi à trilha: %s.", type(falha).__name__)
+
+
 def _tentativas(destinatario):
     return [
         estado_.Tentativa(
@@ -382,12 +427,17 @@ def _iniciar(destinatario, numero, resumo):
                 _interromper_pelo_despacho(destinatario.aviso, motivo, agora)
                 resumo.interrompidos += 1
                 return None
+        # Relido a cada tentativa: o e-mail confirmado pode ter saído da conta (237, FR-13912).
+        endereco = endereco_vigente(destinatario.inscricao, destinatario.endereco)
         return TentativaDeEnvio.objects.create(
-            destinatario=destinatario, numero=numero, iniciada_em=agora
+            destinatario=destinatario,
+            numero=numero,
+            iniciada_em=agora,
+            endereco_usado=endereco if endereco != destinatario.endereco else "",
         )
 
 
-def _mensagem(destinatario, conexao):
+def _mensagem(destinatario, conexao, endereco):
     """A mensagem de uma pessoa, preparada e validada **antes** da rede (`R-004`, fase 1).
 
     Sanear o endereço e montar o MIME aqui faz o `ValueError` de endereço ou codificação acontecer
@@ -408,18 +458,22 @@ def _mensagem(destinatario, conexao):
         subject=assunto,
         body=corpo,
         from_email=remetente,
-        to=[destinatario.endereco],
-        headers=dict(CABECALHOS),
+        to=[endereco],
+        # O contato em vigor agora, e não o do dia da confirmação (238, FR-14033).
+        reply_to=responder_a(remetente, contato_vigente(aviso.edital_id).email),
+        headers={**CABECALHOS, "Message-ID": novo_identificador()},
         connection=conexao,
     )
     html = _html(assunto, corpo, origem=aviso.origem)
     if html:
         mensagem.attach_alternative(html, "text/html")
     codificacao = mensagem.encoding or settings.DEFAULT_CHARSET
-    sanitize_address(destinatario.endereco, codificacao)
+    sanitize_address(endereco, codificacao)
     # O remetente vazio só existe fora de produção, que recusa subir sem `DEFAULT_FROM_EMAIL`.
     if mensagem.from_email:
         sanitize_address(mensagem.from_email, codificacao)
+    for endereco in mensagem.reply_to:
+        sanitize_address(endereco, codificacao)
     mensagem.message()
     return mensagem
 
@@ -447,7 +501,7 @@ def _html(assunto, corpo, *, origem):
         return ""
 
 
-def _registrar(tentativa, classificacao, *, aviso):
+def _registrar(tentativa, classificacao, *, aviso, identificador=""):
     from processo_seletivo.avisos.models import ResultadoDaTentativa
 
     with transaction.atomic():
@@ -457,6 +511,7 @@ def _registrar(tentativa, classificacao, *, aviso):
             resultado=classificacao.resultado,
             registrado_em=agora,
             detalhe_tecnico=classificacao.detalhe,
+            identificador_da_mensagem=identificador,
         )
         _auditar_o_envio(aviso, tentativa, classificacao.resultado, agora)
 
@@ -506,6 +561,7 @@ def despachar(*, limite=None):
         except Exception as erro:
             # **Nenhuma tentativa registrada**: nada de mensagem foi ao servidor (`R-004`, fase 0).
             logger.exception("O despacho de avisos não abriu a conexão com o servidor de correio.")
+            _registrar_a_queda({d.aviso_id: d.aviso for d, _ in selecionados}, erro)
             raise ConexaoNaoAbriu(f"{type(erro).__name__}: a conexão não se abriu") from erro
         try:
             for destinatario, numero in selecionados:
@@ -528,18 +584,27 @@ def despachar(*, limite=None):
                     continue
                 resumo.tentadas += 1
                 resumo.avisos.add(destinatario.aviso_id)
+                identificador = ""
                 try:
-                    mensagem = _mensagem(destinatario, conexao)
+                    mensagem = _mensagem(
+                        destinatario, conexao, tentativa.endereco_usado or destinatario.endereco
+                    )
                 except (ValueError, UnicodeError) as erro:
                     classificacao = resposta.na_preparacao(erro)
                 else:
+                    identificador = mensagem.extra_headers["Message-ID"]
                     try:
                         enviadas = conexao.send_messages([mensagem])
                     except Exception as erro:  # noqa: BLE001 — toda falha vira resultado registrado
                         classificacao = resposta.do_envio(erro=erro)
                     else:
                         classificacao = resposta.do_envio(enviadas=enviadas)
-                _registrar(tentativa, classificacao, aviso=destinatario.aviso)
+                _registrar(
+                    tentativa,
+                    classificacao,
+                    aviso=destinatario.aviso,
+                    identificador=identificador,
+                )
                 resumo.resultados[classificacao.resultado] = (
                     resumo.resultados.get(classificacao.resultado, 0) + 1
                 )

@@ -208,6 +208,9 @@ formulário de ato; a frase de quem conduz.
 
 ### Functional Requirements
 
+> *Revistos pela `264` em 31/12/2026:* FR-4900, FR-4901, FR-4904, FR-4905, FR-4907, FR-4909, FR-4911,
+> FR-4912, FR-4914 e FR-4916. O que mudou em cada um está na tabela da spec dela.
+
 - **FR-4900**: A tela do sorteio MUST apresentar quatro passos, nesta ordem: "Fixar os
   participantes", "Obter a semente pública", "Realizar o sorteio" e "Consultar a ordem sorteada".
   Os três primeiros MUST usar o nome simples, o nome no GPS e a frase curta que o Centro já usa,
@@ -236,6 +239,8 @@ formulário de ato; a frase de quem conduz.
   passo seguinte. A conferência MUST NOT exigir clique a mais nem gravar coisa alguma.
 - **FR-4909**: A observação da semente MUST continuar com a regra, a disponibilidade e o texto de
   hoje: sem bloqueio, sem confirmação e sem frase nova sobre a ordem entre fixar e observar.
+  *Revista em 31/12/2026, por decisão do usuário:* a situação do passo passa a dizer "Depois — falta
+  congelar a relação". Continua sem bloqueio e sem confirmação.
 - **FR-4910**: O passo que tem algo a praticar por quem conduz, o primeiro na ordem, MUST ser
   marcado como a tarefa de agora. Os demais MUST NOT ter destaque maior que o dele; um botão de
   passo posterior disponível ao mesmo tempo MUST aparecer como ação secundária.

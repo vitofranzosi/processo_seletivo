@@ -18,6 +18,7 @@ from django.core import mail
 from django.db import connection, connections, transaction
 
 from processo_seletivo.auditoria.models import RegistroAuditoria
+from processo_seletivo.identidade.models import CandidateEmail
 from processo_seletivo.inscricoes.application import confirmacao
 from processo_seletivo.inscricoes.application.rascunho import (
     abrir_inscricao,
@@ -364,6 +365,8 @@ def test_sem_endereco_nao_tenta_nem_registra(caixa, selecao):
     """Uma falha que nenhuma nova tentativa resolve não vira botão na tela (FR-8362)."""
     enviada = _enviada(selecao)
     enviada.email = ""
+    # Nem na conta, que é por onde se pergunta desde a `237`.
+    CandidateEmail.objects.filter(identidade__subject=MARIA.subject).delete()
 
     assert _confirmar(enviada) is None
     assert caixa == []
@@ -387,3 +390,81 @@ def test_nenhuma_falha_do_caminho_escapa_de_confirmar(caixa, selecao, registro_t
     )
     assert caixa == []
     assert any("não foi tentada até o fim" in linha for linha in registro_tecnico)
+
+
+# --- 239: o registro do envio sobrevive ao que a transação não conclui ----------------------------
+
+
+def _envios(inscricao):
+    from processo_seletivo.apoio.models import EnvioDeMensagem
+
+    return list(EnvioDeMensagem.objects.filter(inscricao=inscricao.pk).order_by("iniciado_em"))
+
+
+def test_o_processo_que_cai_no_meio_deixa_que_nao_se_sabe(caixa, selecao, monkeypatch):
+    """A queda desfaz a transação da confirmação, e o envio que pode ter saído fica dito."""
+    from django.core.mail import EmailMultiAlternatives
+
+    class Derrubado(BaseException):
+        pass
+
+    def cai(*_a, **_k):
+        raise Derrubado
+
+    enviada = _enviada(selecao)
+    monkeypatch.setattr(EmailMultiAlternatives, "send", cai)
+    with pytest.raises(Derrubado):
+        _confirmar(enviada)
+
+    (registro,) = _envios(enviada)
+    assert registro.resultado == "INDETERMINADA"
+    assert _trilha(enviada) == []
+
+
+def test_quem_nao_chegou_a_enviar_nao_deixa_registro(caixa, selecao, monkeypatch):
+    """A outra requisição está com a trava: esta não mandou nada, e não conta como envio."""
+    enviada = _enviada(selecao)
+    monkeypatch.setattr(confirmacao, "travar_consultivamente", lambda *_a, **_k: False)
+    assert _confirmar(enviada) is None
+    assert _envios(enviada) == []
+
+    monkeypatch.undo()
+    _confirmar(enviada)
+    (registro,) = _envios(enviada)
+    assert registro.resultado == "ACEITA"
+    # O identificador guardado é o da mensagem que saiu, mesmo nascido antes dela.
+    assert caixa[0].extra_headers["Message-ID"] == registro.identificador
+    assert _confirmar(enviada) is None
+    assert len(_envios(enviada)) == 1
+
+
+def test_a_falha_depois_de_a_mensagem_sair_nao_diz_que_ela_nao_saiu(caixa, selecao, monkeypatch):
+    enviada = _enviada(selecao)
+
+    def quebra(**_k):
+        raise RuntimeError
+
+    monkeypatch.setattr(confirmacao, "Tentativa", quebra)
+    assert _confirmar(enviada) is None
+    assert len(caixa) == 1
+    (registro,) = _envios(enviada)
+    assert registro.resultado == "INDETERMINADA"
+
+
+def test_a_mensagem_que_nao_se_compoe_e_dita_assim(caixa, selecao):
+    enviada = _enviada(selecao)
+
+    def quebra():
+        raise KeyError("perfil")
+
+    assert (
+        confirmacao.confirmar(
+            inscricao=enviada,
+            ator=ator_do_candidato(MARIA, enviada.edital),
+            montar_dados=quebra,
+        )
+        is None
+    )
+    (registro,) = _envios(enviada)
+    assert registro.resultado == "FALHA_DEFINITIVA"
+    assert registro.detalhe_tecnico == "KeyError: a mensagem não se compôs"

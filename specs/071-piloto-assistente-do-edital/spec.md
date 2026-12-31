@@ -596,6 +596,8 @@ do Ollama, e depois contra o serviço real.
   os papéis fixos da gestão e a verificação de permissão no servidor —, explícita e separada das
   existentes: nenhum papel atual a recebe por efeito desta feature. Nenhuma tela MUST mostrar os
   registros do piloto (`FR-1509`).
+  *(Emenda de 30/12/2026, FR-15728 da `253`: o administrador vê, em "Experimentar", as próprias trocas de experimento. As do piloto e as
+  da página pública continuam sem tela.)*
 - **FR-1462**: O piloto MUST NOT ter rota pública, API pública nem entrada no portal.
   *Nota de 14/10:* a `074` abre o painel na página pública **só no desenvolvimento local**, por
   chave que produção recusa; este requisito continua valendo para o piloto e para a implantação.
@@ -683,6 +685,8 @@ do Ollama, e depois contra o serviço real.
   espaço da resposta, incluído o do raciocínio quando ele estiver ligado. MUST NOT estimar por
   palavras ou caracteres. Sem tokenizer para o modelo configurado, o piloto MUST NOT chamar o
   serviço.
+  *(Emenda de 30/12/2026, FR-15632 da `252`: sem o tokenizer do modelo, fora de produção, a contagem é estimada pela proporção medida na
+  conferência, com margem.)*
 - **FR-1480**: O orçamento MUST ser o **contexto efetivo** da configuração — o que o serviço local está
   configurado e medido para sustentar, com o paralelismo configurado —, e não o contexto nominal do
   modelo. A aplicação MUST enviar o contexto explicitamente, e MUST NOT depender do padrão do serviço.

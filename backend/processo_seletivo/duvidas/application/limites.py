@@ -31,8 +31,10 @@ def _chave_da_vaga(indice: int) -> int:
 
 
 @contextmanager
-def vaga_do_assistente():
-    """Uma das `ASSISTENTE_TETO_SIMULTANEO` vagas, ou `None` quando todas estão ocupadas.
+def vaga_do_assistente(vagas=None):
+    """Uma das vagas do serviço, ou `None` quando todas estão ocupadas.
+
+    Quantas são vem de quem configurou o serviço; sem isso, `ASSISTENTE_TETO_SIMULTANEO`.
 
     Fora do PostgreSQL não há teto, e é honesto que não haja: é o ambiente da suíte em SQLite, onde
     nada roda em paralelo.
@@ -40,9 +42,10 @@ def vaga_do_assistente():
     if connection.vendor != "postgresql":
         yield True
         return
+    vagas = settings.ASSISTENTE_TETO_SIMULTANEO if vagas is None else vagas
     obtida = None
     with connection.cursor() as cursor:
-        for indice in range(max(int(settings.ASSISTENTE_TETO_SIMULTANEO), 0)):
+        for indice in range(max(int(vagas), 0)):
             chave = _chave_da_vaga(indice)
             cursor.execute("SELECT pg_try_advisory_lock(%s)", [chave])
             if cursor.fetchone()[0]:

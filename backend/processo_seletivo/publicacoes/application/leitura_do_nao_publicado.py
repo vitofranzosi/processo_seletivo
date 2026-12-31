@@ -9,11 +9,16 @@ cair.
 
 Quem tem `rascunho:ler` não paga consulta nenhuma; para os demais a pergunta entra na própria
 consulta de quem lista, ou custa uma por requisição (FR-3526).
+
+**Quem entra só pela comissão conhece só os Processos dela** (249, FR-15203), publicados ou não. Os
+demais respondem como inexistentes: o que está publicado continua no portal, e a gestão mostraria
+mais do que ele. O recorte mora aqui porque é daqui que a lista, a visão e a porta de toda rota com
+Processo ou Edital já leem.
 """
 
 from enum import IntEnum
 
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Q
 
 from processo_seletivo.comissoes.models import MembroComissao
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
@@ -36,17 +41,39 @@ def le_o_conteudo(ator):
     return ator is not None and ator.can(LER)
 
 
-def _conhece_todos(ator):
-    return le_o_conteudo(ator) or ator.can(AUDITAR)
+def conhece_todos(ator):
+    """Quem sabe de todos os Processos da unidade, publicados ou não."""
+    return ator.na_unidade(LER) or ator.na_unidade(AUDITAR)
 
 
 def _da_comissao(ator, processo):
     """O vínculo vigente da pessoa com o Processo, em qualquer função (FR-3504, P-3)."""
-    return Exists(
-        MembroComissao.objects.filter(
-            processo=OuterRef(processo), identity_subject=ator.subject, ativo=True
+    return Q(
+        Exists(
+            MembroComissao.objects.filter(
+                processo=OuterRef(processo), identity_subject=ator.subject, ativo=True
+            )
         )
     )
+
+
+def _sabe_antes(ator, processo):
+    """Quem sabe do Edital antes da publicação: a comissão, ou o papel que o lê naquele Processo.
+
+    O papel que não lê rascunho na unidade também não o lê num Processo só (259): o Julgador sabe do
+    Edital quando ele sai, como sempre.
+    """
+    em = ator.processos_em_que(LER)
+    sabe = _da_comissao(ator, processo)
+    return sabe | Q(**{f"{processo}__in": em}) if em else sabe
+
+
+def _e_dela(ator, processo):
+    """Os Processos de quem não tem papel na unidade: a comissão, ou um papel que vale só neles."""
+    dela = _da_comissao(ator, processo)
+    if not ator.nos_processos:
+        return dela
+    return dela | Q(**{f"{processo}__in": list(ator.nos_processos)})
 
 
 def _publicado(edital="pk"):
@@ -63,9 +90,11 @@ def editais_conhecidos(ator, consulta):
 
     O escopo é de quem chama, como em toda consulta da gestão.
     """
-    if _conhece_todos(ator):
+    if conhece_todos(ator):
         return consulta
-    return consulta.filter(Q(_publicado()) | Q(_da_comissao(ator, "processo")))
+    if ator.so_pela_comissao:
+        consulta = consulta.filter(_e_dela(ator, "processo"))
+    return consulta.filter(Q(_publicado()) | _sabe_antes(ator, "processo"))
 
 
 def processos_conhecidos(ator, consulta):
@@ -74,10 +103,12 @@ def processos_conhecidos(ator, consulta):
     O Processo sem Edital nenhum só aparece a quem tem o vínculo ou conhece todos: a existência dele
     já anuncia um Edital que ainda não há.
     """
-    if _conhece_todos(ator):
+    if conhece_todos(ator):
         return consulta
+    if ator.so_pela_comissao:
+        consulta = consulta.filter(_e_dela(ator, "pk"))
     com_publicacao = Exists(Publicacao.objects.filter(edital__processo=OuterRef("pk")))
-    return consulta.filter(Q(com_publicacao) | Q(_da_comissao(ator, "pk")))
+    return consulta.filter(Q(com_publicacao) | _sabe_antes(ator, "pk"))
 
 
 def alcance_do_edital(ator, edital_id):
@@ -86,37 +117,53 @@ def alcance_do_edital(ator, edital_id):
     **Quem lê o conteúdo recebe `CONTEUDO` sem consulta**, e a busca pelo escopo continua sendo de
     quem abre o Edital.
     """
-    if le_o_conteudo(ator):
+    if ator.na_unidade(LER):
         return Alcance.CONTEUDO
     linha = (
         Edital.objects.filter(pk=edital_id, institution_scope=ator.institution_scope)
-        .annotate(tem_publicacao=_publicado(), da_comissao=_da_comissao(ator, "processo"))
-        .values_list("tem_publicacao", "da_comissao")
+        .annotate(
+            tem_publicacao=_publicado(),
+            sabe_antes=ExpressionWrapper(
+                _sabe_antes(ator, "processo"), output_field=BooleanField()
+            ),
+            e_dela=ExpressionWrapper(_e_dela(ator, "processo"), output_field=BooleanField()),
+        )
+        .values_list("tem_publicacao", "sabe_antes", "e_dela", "processo_id")
         .first()
     )
     if linha is None:
         return Alcance.NENHUM
-    tem_publicacao, da_comissao = linha
+    tem_publicacao, sabe_antes, e_dela, processo_id = linha
+    if ator.no(processo_id).can(LER):
+        return Alcance.CONTEUDO
+    if ator.so_pela_comissao and not e_dela:
+        return Alcance.NENHUM
     if tem_publicacao:
         return Alcance.CONTEUDO
-    return Alcance.EXISTENCIA if da_comissao or ator.can(AUDITAR) else Alcance.NENHUM
+    return Alcance.EXISTENCIA if sabe_antes or ator.can(AUDITAR) else Alcance.NENHUM
 
 
 def alcance_da_retificacao(ator, retificacao_id):
     """Publicada, é de todos do escopo; antes disso, só de quem lê o conteúdo (FR-3505, P-4)."""
-    if le_o_conteudo(ator):
+    if ator.na_unidade(LER):
         return Alcance.CONTEUDO
-    publicada = Retificacao.objects.filter(
+    dela = ator.processos_em_que(LER)
+    if dela and Retificacao.objects.filter(pk=retificacao_id, edital__processo__in=dela).exists():
+        return Alcance.CONTEUDO
+    consulta = Retificacao.objects.filter(
         pk=retificacao_id,
         edital__institution_scope=ator.institution_scope,
         publication__isnull=False,
-    ).exists()
+    )
+    if ator.so_pela_comissao:
+        consulta = consulta.filter(_e_dela(ator, "edital__processo"))
+    publicada = consulta.exists()
     return Alcance.CONTEUDO if publicada else Alcance.NENHUM
 
 
 def conhece_o_processo(ator, processo_id):
     """Se o Processo aparece a esta pessoa (FR-3513). A quem conhece todos, sem consulta."""
-    if _conhece_todos(ator):
+    if conhece_todos(ator):
         return True
     return processos_conhecidos(
         ator,

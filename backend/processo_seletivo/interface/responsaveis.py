@@ -47,6 +47,9 @@ _PERMISSAO_DO_PAPEL = {
 class Pessoa:
     subject: str
     nome: str
+    #: Está com o acesso suspenso, pela instituição ou pela unidade (249, FR-15213). Só marca o
+    #: nome nas alocações: a presidência suspensa já não conta como quem conduz.
+    suspensa: bool = False
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,10 @@ class Quem:
     @property
     def nome(self):
         return self.pessoa.nome
+
+    @property
+    def suspensa(self):
+        return self.pessoa.suspensa
 
     @property
     def texto_das_bases(self):
@@ -203,7 +210,7 @@ def ler(edital, *, memoria=None):
     from processo_seletivo.comissoes.models import AlocacaoAConferencia, AlocacaoEtapa, Funcao
     from processo_seletivo.formalizacao.domain import nomes as nomes_da_formalizacao
     from processo_seletivo.formalizacao.domain.autorizacao import designacoes_vigentes
-    from processo_seletivo.seguranca.application.acessos import nome_legivel, vigentes
+    from processo_seletivo.seguranca.application.acessos import em_vigor, nome_legivel, que_valem
 
     memoria = {} if memoria is None else memoria
     da_comissao = ("comissao", edital.processo_id)
@@ -237,28 +244,31 @@ def ler(edital, *, memoria=None):
     todos = set().union(formalizacao, *papeis.values())
     da_unidade = ("unidade", edital.processo.institution_scope)
     if da_unidade not in memoria:
+        # Os dois alcances juntos, e o de cada Processo separado em memória (259): uma leitura por
+        # unidade, e não por Processo.
         memoria[da_unidade] = list(
-            vigentes()
-            .filter(
-                escopo=edital.processo.institution_scope, papel__in=todos, pessoa__is_active=True
-            )
+            que_valem(em_vigor())
+            .filter(escopo=edital.processo.institution_scope, papel__in=todos)
             .select_related("pessoa")
-            .only("papel", "pessoa__username", "pessoa__first_name", "pessoa__email")
+            .only("papel", "processo", "pessoa__username", "pessoa__first_name", "pessoa__email")
             .order_by("pessoa__first_name", "pessoa__username")
         )
-    vinculos = memoria[da_unidade]
+    vinculos = [v for v in memoria[da_unidade] if v.processo_id in (None, edital.processo_id)]
 
-    def pessoa_de(subject, rotulo=""):
+    def pessoa_de(subject, rotulo="", suspensa=False):
+        conta = pessoas.get(subject)
         if rotulo:
-            return Pessoa(subject, rotulo)
-        if subject in pessoas:
-            return Pessoa(subject, nome_legivel(pessoas[subject]))
+            return Pessoa(subject, rotulo, suspensa)
+        if conta is not None:
+            return Pessoa(subject, nome_legivel(conta), suspensa)
         return Pessoa(subject, subject)
 
     # **A comissão como a derivação a lê** (code review do #660). A presidência suspensa não conduz,
     # nem aqui nem em `Alcance` (227, FR-12900): as duas leem `funcoes.com_o_acesso`, e por isso "O
     # que fazer agora" e este bloco não discordam. As alocações continuam pelo vínculo, nas duas.
-    por_membro = {m.id: pessoa_de(m.identity_subject, m.display_label) for m in membros}
+    por_membro = {
+        m.id: pessoa_de(m.identity_subject, m.display_label, m.acesso_suspenso) for m in membros
+    }
     presidencias = [m for m in membros if m.funcao == Funcao.PRESIDENTE]
     presidentes = [por_membro[m.id] for m in presidencias if not m.acesso_suspenso]
     alocados = {}

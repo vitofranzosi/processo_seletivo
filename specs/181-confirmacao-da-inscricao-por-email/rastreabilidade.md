@@ -27,8 +27,8 @@ navegador, com as capturas em `capturas/`, está descrita ao fim.
 | FR-8353 | `inscricoes/templates/inscricoes/mensagem/comprovante.txt` (primeira linha); `mensagem.compor_comprovante` (`edital`) | AE: `test_o_assunto_do_comprovante_diz_enviada_e_o_edital`; CI: `test_o_assunto_diz_enviada_e_nomeia_o_edital` |
 | FR-8354 | os dois modelos da mensagem | CI: `test_a_mensagem_nao_usa_as_palavras_de_outros_degraus` |
 | FR-8355 | os dois modelos ("O que acontece agora", sem "nada a fazer") | CI: `test_a_mensagem_traz_o_que_a_pessoa_precisa_guardar`; AE: `test_o_comprovante_nao_leva_cpf_nem_telefone_e_guarda_o_que_os_testes_guardam` |
-| FR-8356 | `portal/views.py` `_dados_da_confirmacao` (sem CPF, telefone e anexo) | CI: `test_a_mensagem_nao_carrega_CPF_nem_telefone`, `test_sem_anexo_e_sem_link_que_autentica` |
-| FR-8357 | `_dados_da_confirmacao` (`endereco`); `portal/views.py` `comprovante` (sem sessão, ao acesso) | CI: `test_o_link_leva_ao_comprovante_de_quem_esta_com_sessao`, `test_o_link_sem_sessao_leva_ao_acesso_e_volta_ao_comprovante`, `test_sem_sessao_o_identificador_inventado_recebe_o_mesmo_redirecionamento`; `tests/authorization/test_idor_area.py`: `test_sem_sessao_o_comprovante_leva_ao_acesso_e_nada_dele` |
+| FR-8356 | `portal/views.py` `dados_da_confirmacao` (sem CPF, telefone e anexo) | CI: `test_a_mensagem_nao_carrega_CPF_nem_telefone`, `test_sem_anexo_e_sem_link_que_autentica` |
+| FR-8357 | `dados_da_confirmacao` (`endereco`); `portal/views.py` `comprovante` (sem sessão, ao acesso) | CI: `test_o_link_leva_ao_comprovante_de_quem_esta_com_sessao`, `test_o_link_sem_sessao_leva_ao_acesso_e_volta_ao_comprovante`, `test_sem_sessao_o_identificador_inventado_recebe_o_mesmo_redirecionamento`; `tests/authorization/test_idor_area.py`: `test_sem_sessao_o_comprovante_leva_ao_acesso_e_nada_dele` |
 | FR-8358 | `confirmacao.confirmar` (`record_event`, `detalhe`) | CE: `test_a_enviada_recebe_e_a_tentativa_fica_na_trilha`, `test_a_trilha_nao_guarda_endereco_nome_nem_protocolo` |
 | FR-8359 | `confirmacao.ENVIADA`; `portal/templates/portal/comprovante.html` ("Enviamos", "caixa de spam") | CI: `test_o_comprovante_diz_inscricao_enviada_e_para_onde_foi_a_mensagem` |
 | FR-8360 | `mensagem.enviar_comprovante` (conta o retorno) | CE: `test_a_falha_e_registrada_como_nao_enviada[nao-aceita]` |
@@ -73,7 +73,7 @@ navegador, com as capturas em `capturas/`, está descrita ao fim.
 | Nova tentativa durante outra da mesma inscrição | CE: `test_com_outra_tentativa_em_curso_volta_sem_esperar_e_sem_enviar`, `test_duas_requisicoes_simultaneas_mandam_uma_mensagem` |
 | Dois cliques no envio, e a primeira tentativa falhou | CE: `test_dentro_do_intervalo_a_nova_tentativa_nao_sai` |
 | Inscrição sem endereço | CE: `test_sem_endereco_nao_tenta_nem_registra` |
-| Edital retificado depois do envio | `_dados_da_confirmacao` lê a versão aceita, como o comprovante; nenhuma Retificação chama `confirmar` |
+| Edital retificado depois do envio | `dados_da_confirmacao` lê a versão aceita, como o comprovante; nenhuma Retificação chama `confirmar` |
 | Cenários de treinamento da `134` | criam enviadas sem chamar `confirmar`; CI: `test_sem_tentativa_o_comprovante_nao_fala_da_mensagem` cobre a tela sem tentativa |
 | Chave dos avisos da `066` desligada | `confirmar` não a lê |
 

@@ -2,14 +2,18 @@
 
 import re
 from collections import Counter
+from datetime import timedelta
+from uuid import uuid4
 
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 
 from processo_seletivo.convocacao.domain import o_que_fazer
-from processo_seletivo.portal import atendimento, obrigacoes, situacao
+from processo_seletivo.portal import atendimento, obrigacoes, situacao, views
+from processo_seletivo.processos.models import Edital
 from tests.fixtures import jornada_do_convocado as jornada
 from tests.interface.test_portal_documentos_da_convocacao import entrar_como
 
@@ -39,23 +43,21 @@ def secao(pagina, marca):
     return pagina.split(marca, 1)[1].split("</section>", 1)[0]
 
 
-def test_vencida_sem_canal_nao_manda_falar_com_o_atendimento(client, fx, settings):
+def test_vencida_sem_canal_nao_manda_falar_com_o_atendimento(client, fx, sem_contato_declarado):
     """FR-6416 da `156`: sem dizer qual, a frase não ajuda; com o canal, ela o diz."""
     from processo_seletivo.portal.obrigacoes import frase_do_atendimento
 
     assert frase_do_atendimento("") == ""
     assert frase_do_atendimento("selecao@exemplo.test").endswith(": selecao@exemplo.test.")
-    settings.PORTAL_ATENDIMENTO = ""
     pagina = abrir(client, jornada.montar("G", fx), "convocacao")
     assert "fale com o atendimento" not in pagina.split('class="desistencia"')[0]
 
 
-def test_externo_diz_o_que_o_gps_sabe_e_mostra_o_edital(client, fx, settings):
+def test_externo_diz_o_que_o_gps_sabe_e_mostra_o_edital(client, fx, sem_contato_declarado):
     """M-01, FR-11801, FR-11803 e FR-11804: era "siga as instruções", e o único botão, desistir.
 
     Sem canal cadastrado, o caminho é o Edital (FR-11820).
     """
-    settings.PORTAL_ATENDIMENTO = ""
     pagina = abrir(client, jornada.montar("externo", fx), "convocacao")
     fazer = secao(pagina, 'class="o-que-fazer"')
 
@@ -90,11 +92,63 @@ def test_externo_vencido_nao_manda_atender(client, fx):
 
 
 def test_externo_aceito_diz_o_que_vem_depois(client, fx):
-    """M-03, FR-11809; FR-6410 e FR-6411 da `156`."""
+    """M-03, FR-11809; 241, FR-14300 a FR-14306."""
     cenario = jornada.montar("externo-aceito", fx)
-    passo = "O Edital explica o que vem depois em «Como será a matrícula?»"
     for tela in ("convocacao", "acompanhamento"):
-        assert passo in texto(abrir(client, cenario, tela)), tela
+        lido = texto(abrir(client, cenario, tela))
+        assert atendimento.NADA_MAIS_POR_AQUI in lido, tela
+        assert "Vaga confirmada" in lido and "Vaga aceita" not in lido, tela
+    pagina = abrir(client, cenario, "convocacao")
+    lido = texto(pagina)
+    assert "painel-da-convocacao" in pagina and pagina.count("<h1") == 1
+    assert "! Sua vaga está confirmada." in lido and "Parabéns, " in lido
+    assert atendimento.LEIA_O_EDITAL in lido and atendimento.FICOU_COM_DUVIDA in lido
+    # FR-14303: a ressalva fica com os dados do ato, longe dos próximos passos.
+    ressalva = "A confirmação da vaga não substitui a matrícula"
+    assert ressalva in texto(pagina.split('id="sobre-esta-convocacao"')[1])
+    assert ressalva not in texto(secao(pagina, 'class="o-que-fazer'))
+    assert cenario.pessoa.protocolo in lido
+    assert "Nada pendente" in lido and atendimento.SEM_REGISTRO not in lido
+
+
+def _com_evento(monkeypatch, dias):
+    """O Cronograma do Edital com um Evento a `dias` de hoje, sem outra Retificação."""
+    original = views.leitura.cronograma
+    quando = timezone.now() + timedelta(days=dias)
+    evento = {"id": str(uuid4()), "order": 99, "description": "Início das aulas"}
+    evento |= {"status": "PLANEJADO", "startAt": quando.isoformat(), "endAt": None}
+
+    def cronograma(conteudo, agora, **kwargs):
+        conteudo = {**conteudo, "schedule": [*(conteudo.get("schedule") or []), evento]}
+        return original(conteudo, agora, **kwargs)
+
+    monkeypatch.setattr(views.leitura, "cronograma", cronograma)
+    return quando
+
+
+@pytest.mark.parametrize(("dias", "aparece"), [(20, True), (-20, False)])
+def test_a_vaga_confirmada_mostra_so_as_datas_por_vir(client, fx, monkeypatch, dias, aparece):
+    """241, FR-14305."""
+    cenario = jornada.montar("externo-aceito", fx)
+    quando = _com_evento(monkeypatch, dias)
+    lido = texto(abrir(client, cenario, "convocacao"))
+    data = timezone.localtime(quando).strftime("%d/%m/%Y")
+    assert (f"Início das aulas {data}" in lido) is aparece
+
+
+def test_com_o_edital_encerrado_nenhuma_data_se_anuncia(client, fx, monkeypatch):
+    """241, FR-14305: como no Cronograma."""
+    cenario = jornada.montar("externo-aceito", fx)
+    _com_evento(monkeypatch, 20)
+    Edital.objects.filter(pk=cenario.edital.pk).update(status=Edital.Status.ENCERRADO)
+    lido = texto(abrir(client, cenario, "convocacao"))
+    assert "Sua vaga está confirmada" in lido and "Próximas datas" not in lido
+
+
+def test_antes_do_resultado_nenhuma_data_disputa_com_a_da_convocacao(client, fx, monkeypatch):
+    cenario = jornada.montar("externo", fx)
+    _com_evento(monkeypatch, 20)
+    assert "Próximas datas" not in texto(abrir(client, cenario, "convocacao"))
 
 
 def test_processo_encerrado_as_tres_telas_nao_chamam_a_atender(client, fx):
@@ -165,9 +219,8 @@ def test_em_toda_situacao_ha_o_que_fazer_e_os_passos(client, fx, letra):
     assert not re.search(r"\bGPS\b", texto(pagina)), "o candidato não sabe o que é (FR-11823)"
 
 
-def test_orientada_diz_onde_quando_e_o_que_levar(client, fx, settings):
+def test_orientada_diz_onde_quando_e_o_que_levar(client, fx):
     """M-04, FR-11876 e FR-11880: o texto da comissão, escapado, com o endereço em link."""
-    settings.PORTAL_ATENDIMENTO = "selecao@exemplo.test"
     cenario = jornada.montar("orientada", fx)
     pagina = abrir(client, cenario, "convocacao")
     fazer = secao(pagina, 'class="o-que-fazer"')
@@ -222,9 +275,8 @@ def test_nada_a_fazer_nao_pede_nem_adverte(client, fx, letra):
 FECHADOS = {"M", "M0", "externo-encerrado"}
 
 
-def test_o_contato_e_link_quando_ha_canal(client, fx, settings):
+def test_o_contato_e_link_quando_ha_canal(client, fx):
     """FR-6415 da `156`."""
-    settings.PORTAL_ATENDIMENTO = "selecao@exemplo.test"
     cenario = jornada.montar("externo", fx)
     acompanhamento = texto(abrir(client, cenario, "acompanhamento"))
     assert o_que_fazer.VER_NO_EDITAL in acompanhamento

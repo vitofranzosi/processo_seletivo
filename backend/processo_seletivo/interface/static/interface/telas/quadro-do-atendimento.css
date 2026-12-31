@@ -1,9 +1,11 @@
 /* O quadro do atendimento à convocação (216). Lida pela tela da convocação, pela página da pessoa e pela
    conferência do lote: os grupos, os passos, as relações e os sinais dos itens. */
 
-/* Os cinco grupos, em partes iguais, na largura da coluna. */
+/* Os grupos, em partes iguais, na largura da coluna: cinco no setor da formalização, seis na convocação
+   desde a 251. */
 .grupos-do-quadro{list-style:none;margin:.5rem 0 1rem;padding:0;display:grid;gap:.6rem;
   grid-template-columns:repeat(5,minmax(0,1fr))}
+.grupos-do-quadro.seis-grupos{grid-template-columns:repeat(auto-fit,minmax(11rem,16rem))}
 .grupos-do-quadro a{display:block;height:100%;padding:.6rem .85rem;border:1px solid var(--borda);
   border-radius:6px;background:var(--branco);color:var(--texto);text-decoration:none}
 .grupos-do-quadro a:hover{border-color:var(--verde)}
@@ -64,18 +66,21 @@
   font-size:.75rem;line-height:1}
 .sinal-conforme{color:var(--verde-texto)}
 .sinal-conforme i{background:var(--verde-texto);border-color:var(--verde-texto);color:var(--branco)}
-.sinal-enviado,.sinal-reenviado,.sinal-aproveitado{color:var(--azul)}
-.sinal-enviado i,.sinal-reenviado i,.sinal-aproveitado i{background:var(--azul-fundo)}
+.sinal-enviado,.sinal-formulario,.sinal-reenviado,.sinal-aproveitado{color:var(--azul)}
+.sinal-enviado i,.sinal-formulario i,.sinal-reenviado i,.sinal-aproveitado i{background:var(--azul-fundo)}
 .sinal-pendente{color:var(--amarelo);font-weight:600}
 .sinal-pendente i{border-radius:4px;background:var(--amarelo-fundo)}
 .sinal-comecado{color:var(--amarelo)}
 .sinal-comecado i,.sinal-nao_enviado i{border-style:dashed}
 .sinal-nao_enviado{color:var(--vermelho);font-weight:600}
 .sinal-facultativo i,.sinal-a_verificar i{border-color:var(--borda)}
-.sinal-nao_se_aplica i,.sinal-nao_exigido i,.sinal-sem_registro i,.sinal-fora_do_portal i{border-color:transparent}
+.sinal-nao_se_aplica i,.sinal-nao_exigido i,.sinal-sem_registro i,.sinal-fora_do_portal i,.sinal-a_registrar i{border-color:transparent}
 .legenda-dos-sinais{list-style:none;margin:0 0 .6rem;padding:0;display:flex;flex-wrap:wrap;
   gap:.35rem 1.1rem;font-size:.8125rem;color:var(--texto-fraco)}
 
+@media (max-width:80rem){
+  .grupos-do-quadro.seis-grupos{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (max-width:64rem){
   .grupos-do-quadro{grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
 }
@@ -97,7 +102,7 @@
   .sem-envio td:nth-child(n+4){grid-column:2/4}
 }
 @media (max-width:40rem){
-  .grupos-do-quadro{grid-template-columns:1fr}
+  .grupos-do-quadro,.grupos-do-quadro.seis-grupos{grid-template-columns:1fr}
   .grupos-do-quadro a{display:grid;grid-template-columns:3rem minmax(0,1fr);column-gap:.5rem;
     align-items:center}
   .grupos-do-quadro strong{grid-row:1/3}
@@ -105,5 +110,5 @@
 /* No alto contraste, o contorno transparente aparece: sem isto, "não se aplica" ganharia o círculo dos
    sinais que dizem alguma coisa (225, FR-12765). */
 @media (forced-colors:active){
-  .sinal-nao_se_aplica i,.sinal-nao_exigido i,.sinal-sem_registro i,.sinal-fora_do_portal i{border-color:Canvas}
+  .sinal-nao_se_aplica i,.sinal-nao_exigido i,.sinal-sem_registro i,.sinal-fora_do_portal i,.sinal-a_registrar i{border-color:Canvas}
 }

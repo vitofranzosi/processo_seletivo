@@ -1,9 +1,9 @@
 /* A página do Processo Seletivo (147). Carregada depois de grupos/terminais.css, grupos/serie.css,
    telas/lista.css e telas/centro.css, e sem alterar nenhuma delas: da Lista vêm a faixa de trabalho
-   (`itens-de-trabalho`, `item-de-trabalho`, `demais-acoes`) e a marca da Retificação; do Centro, o topo
-   (`cc-onde`, `cc-estados`), a grade (`cc-grade`), a administração (`cc-administracao`,
-   `cc-terminais`) e `cc-fraco`. Esta folha só acrescenta o que é do Processo: o ciclo em uma linha, a
-   grade de três seções, a lista dos Editais e as marcas. */
+   (`itens-de-trabalho`, `item-de-trabalho`, `demais-acoes`) e a marca da Retificação; do Centro, a
+   administração (`cc-administracao`, `cc-terminais`) e as marcas. Esta folha só acrescenta o que é do
+   Processo: a linha das inscrições, a grade do trabalho e dos marcos, a orientação de cada Edital até a
+   publicação e a lista dos Editais. */
 
 /* ---- o topo ---- */
 
@@ -30,40 +30,12 @@
   gap: .4rem;
 }
 
-/* O ciclo administrativo em uma linha (FR-5302): símbolo e texto, nunca só cor. */
-.ciclo-do-processo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .15rem .9rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  color: var(--texto-fraco);
-}
-
-.ciclo-do-processo li {
-  white-space: nowrap;
-}
-
-.ciclo-do-processo .e-concluida span {
-  color: var(--sucesso);
-}
-
-.ciclo-do-processo .e-atual {
-  color: var(--texto);
-  font-weight: 600;
-}
-
-.ciclo-do-processo .e-atual span {
-  color: var(--verde);
-}
-
-.ciclo-do-processo .e-fora span {
-  color: var(--vermelho);
+/* O que a página não diz noutro lugar: as inscrições, ou o que o cancelamento quer dizer (261). */
+.resumo-do-processo {
+  margin: 0 0 1rem;
 }
 
 .leitura-do-pulso {
-  display: block;
   font-size: .8125rem;
   color: var(--texto-fraco);
 }
@@ -86,44 +58,73 @@
   margin: 0;
 }
 
-/* ---- a grade: o trabalho e os marcos à esquerda, a atenção à direita (UX-440) ----
+/* ---- a grade: o trabalho e a atenção à esquerda, os marcos à direita (261, UX-5000) ----
 
-   Três seções na grade do Centro. Os marcos ficam sob o trabalho, e a atenção ocupa a coluna da
-   direita nas duas linhas. No estreito, a grade vira uma coluna e a ordem de leitura é a do HTML:
-   trabalho, atenção, marcos. Sem a atenção, o trabalho e os marcos dividem a largura. */
+   A coluna do trabalho empilha o que fazer e o que pede atenção; os marcos, que são consulta, ficam ao
+   lado. Sem marcos, uma coluna só. No estreito, a ordem é a do HTML: trabalho, atenção, marcos.
+   `margin: 0` porque `section[aria-labelledby]` da folha comum põe 2rem embaixo. */
 
-.cc-grade {
+.processo-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1rem;
+  align-items: start;
   margin-bottom: 1.25rem;
 }
 
-/* `margin: 0` aqui porque `section[aria-labelledby]` da folha comum põe 2rem embaixo e vence a regra
-   de uma classe só do Centro: entre o trabalho e os marcos sobrava um vão maior que o da grade. */
-.cc-grade > .cc-agora {
-  grid-column: 1;
-  grid-row: 1;
-  margin: 0;
+.processo-grade.uma-coluna {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.cc-grade > .processo-atencao {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  margin: 0;
+.processo-coluna {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
 }
 
-.cc-grade > .processo-marcos {
-  grid-column: 1;
-  grid-row: 2;
+.processo-grade .cartao {
   margin: 0;
   min-width: 0;
 }
 
-.cc-grade.sem-atencao > .processo-marcos {
-  grid-column: 2;
-  grid-row: 1;
-}
-
 .proximo-passo {
   margin: 0 0 .75rem;
+}
+
+/* O próximo passo do Edital até a publicação (261): só a falta que para o trabalho leva o traço. */
+.orientacao p {
+  margin: 0 0 .35rem;
+}
+
+.orientacao .orientacao-frase {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.orientacao.falta {
+  padding-left: .9rem;
+  border-left: 4px solid var(--amarelo);
+}
+
+.orientacao + .orientacao {
+  margin-top: 1rem;
+}
+
+.orientacao .orientacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: .75rem 0 0;
+}
+
+.cc-agora > :last-child,
+.cc-agora > .orientacao:last-child > :last-child {
+  margin-bottom: 0;
+}
+
+.sem-condicao {
+  margin: .6rem 0 0;
+  color: var(--texto-fraco);
 }
 
 .nada-no-processo {
@@ -289,8 +290,15 @@ div.grupo-de-editais .titulo-do-grupo {
   gap: 1rem 2rem;
 }
 
+/* A administração é um grupo recolhido só, e o título dela é o do grupo. */
+.cc-administracao summary h2 {
+  display: inline;
+  margin: 0;
+  font-size: 1rem;
+}
+
 .ativar-o-processo {
-  margin: 0 0 1rem;
+  margin: 1rem 0;
 }
 
 /* Notebook: o título fica na linha de cima com a situação e as marcas; os fatos, na de baixo. */
@@ -318,14 +326,9 @@ div.grupo-de-editais .titulo-do-grupo {
   }
 }
 
-/* A grade do Centro vira uma coluna em 60rem; aqui as três seções seguem a ordem do HTML. */
 @media (max-width: 60rem) {
-  .cc-grade > .cc-agora,
-  .cc-grade > .processo-atencao,
-  .cc-grade > .processo-marcos,
-  .cc-grade.sem-atencao > .processo-marcos {
-    grid-column: 1;
-    grid-row: auto;
+  .processo-grade {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

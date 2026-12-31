@@ -26,6 +26,7 @@ from processo_seletivo.identidade.application import associacao, mensagem
 from processo_seletivo.identidade.application import desafio as servico
 from processo_seletivo.identidade.models import DesafioDeAcesso
 from processo_seletivo.shared.observability import JsonFormatter
+from tests.fixtures.autoridades import declarar_canal
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
@@ -37,10 +38,10 @@ DESCONHECIDO = "ninguem@exemplo.test"
 
 
 @pytest.fixture
-def caixa(settings):
+def caixa(settings, db):
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     settings.DEFAULT_FROM_EMAIL = "nao-responda@exemplo.test"
-    settings.PORTAL_ATENDIMENTO = "selecao@exemplo.test"
+    declarar_canal("selecao@exemplo.test")
     mail.outbox.clear()
     return mail.outbox
 

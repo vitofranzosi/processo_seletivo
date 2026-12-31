@@ -64,7 +64,12 @@ def test_second_edital_has_independent_identity_and_state(
     headers = {**manager_headers, "HTTP_IDEMPOTENCY_KEY": "mvp-test-key-0003"}
     second = api_client.post(
         f"/api/v1/admin/processos/{processo_id}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo Edital"},
+        {
+            "number": "02",
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Segundo Edital",
+        },
         format="json",
         **headers,
     )

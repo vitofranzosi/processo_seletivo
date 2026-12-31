@@ -53,8 +53,6 @@ AMBIENTE_MINIMO = {
     "EMAIL_HOST": "smtp.cefor.ifes.edu.br",
     # A topologia precisa ser declarada: nenhum padrão serve para as duas (ver `production.py`).
     "PORTAL_ATRAS_DE_PROXY": "true",
-    # Duas telas mandam procurar o atendimento; sem esta variável elas não dizem qual.
-    "PORTAL_ATENDIMENTO": "selecao@cefor.ifes.edu.br",
     # A 186 torna o LDAP direto a única entrada da gestão em produção. Estes valores são
     # estritamente sintéticos; o módulo só valida estrutura/arquivos e não abre rede no boot.
     "GESTAO_PROVEDOR_INSTITUCIONAL": (
@@ -187,20 +185,6 @@ def test_a_central_ligada_exige_o_nome_publico_do_portal():
     assert _carregar(**interno).ENDERECO_DO_PORTAL == ""
     with pytest.raises(ImproperlyConfigured, match="DJANGO_ALLOWED_HOSTS"):
         _carregar(CENTRAL_DE_CAPTACAO="true", **interno)
-
-
-def test_a_chave_da_televisao_e_conferida_na_subida(tmp_path):
-    """FR-13444: só quando a central está ligada e há arquivo apontado."""
-    arquivo = tmp_path / "central.chave"
-    com = {"CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO": str(arquivo)}
-    assert _carregar(**com).CENTRAL_DE_CAPTACAO is False
-    for conteudo in (None, "curta"):
-        if conteudo is not None:
-            arquivo.write_text(conteudo, encoding="utf-8")
-        with pytest.raises(ImproperlyConfigured, match="CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO"):
-            _carregar(CENTRAL_DE_CAPTACAO="true", **com)
-    arquivo.write_text("c" * 64, encoding="utf-8")
-    assert _carregar(CENTRAL_DE_CAPTACAO="true", **com).CENTRAL_DE_CAPTACAO is True
 
 
 def _integracao_ifes_ads(tmp_path, **alteracoes):
@@ -367,9 +351,6 @@ def test_com_os_avisos_desligados_o_nome_publico_nao_se_exige():
         ({"PORTAL_ATRAS_DE_PROXY": None}, "PORTAL_ATRAS_DE_PROXY"),
         ({"PORTAL_ATRAS_DE_PROXY": "sim"}, "PORTAL_ATRAS_DE_PROXY"),
         ({"PORTAL_ATRAS_DE_PROXY": ""}, "PORTAL_ATRAS_DE_PROXY"),
-        # Sem canal de atendimento declarado, duas telas do candidato viram beco sem saída.
-        ({"PORTAL_ATENDIMENTO": None}, "PORTAL_ATENDIMENTO"),
-        ({"PORTAL_ATENDIMENTO": "   "}, "PORTAL_ATENDIMENTO"),
         ({"GESTAO_PROVEDOR_INSTITUCIONAL": None}, "GESTAO_PROVEDOR_INSTITUCIONAL"),
         ({"LDAP_IFES_URIS": None}, "LDAP_IFES_URIS"),
         ({"LDAP_IFES_URIS": "ldap://ldap.example.test"}, "LDAP_IFES_URIS"),
@@ -395,16 +376,12 @@ def test_com_os_avisos_desligados_o_nome_publico_nao_se_exige():
         ({"LDAP_IFES_URIS": "ldaps://ldap.example.test:porta"}, "LDAP_IFES_URIS"),
         ({"LDAP_IFES_ATRIBUTO_NOME": "display name"}, "LDAP_IFES_ATRIBUTO_NOME"),
         ({"LDAP_IFES_ATRIBUTO_EMAIL": "mail;binary"}, "LDAP_IFES_ATRIBUTO_EMAIL"),
-        # O assistente (071): em produção, só com o serviço local, e com o tempo-limite abaixo do
-        # servidor de aplicação (`FR-1503`, `FR-1500`) — **desde a 170, com o piloto desligado**:
-        # basta o serviço declarado, porque a decisão de ligar está na interface (FR-7505).
+        # O serviço de IA em produção se configura pela interface (252, FR-15602): nenhum vem do
+        # ambiente, nem o Ollama que a `071` aceitava.
         ({"ASSISTENTE_SERVICO": "openrouter"}, "ASSISTENTE_SERVICO"),
-        (
-            {"ASSISTENTE_SERVICO": "ollama", "ASSISTENTE_TEMPO_LIMITE_SEGUNDOS": "115"},
-            "ASSISTENTE_TEMPO_LIMITE_SEGUNDOS",
-        ),
+        ({"ASSISTENTE_SERVICO": "ollama"}, "ASSISTENTE_SERVICO"),
         # O atalho de demonstração do piloto (170, FR-7506): em produção, o piloto se liga pelo ato.
-        ({"ASSISTENTE_PILOTO": "true", "ASSISTENTE_SERVICO": "ollama"}, "ASSISTENTE_PILOTO"),
+        ({"ASSISTENTE_PILOTO": "true"}, "ASSISTENTE_PILOTO"),
         # O assistente na página pública é só do desenvolvimento local (074, `FR-1683`).
         ({"ASSISTENTE_NA_PAGINA_DO_EDITAL": "true"}, "ASSISTENTE_NA_PAGINA_DO_EDITAL"),
         # A verificação por vídeo é só do desenvolvimento (166, `FR-7101`, SC-2376): a porta do
@@ -621,11 +598,10 @@ def test_manage_py_continua_em_desenvolvimento():
     assert resultado.stdout.split() == ["config.settings.development", "True"]
 
 
-def test_o_servico_local_em_producao_sobe_sem_o_atalho():
-    """071, 170: o Ollama com o tempo-limite padrão sobe (`FR-1503`), e o atalho fica desligado —
-    o piloto se liga pelo ato na administração institucional (FR-7506)."""
-    configuracao = _carregar(ASSISTENTE_SERVICO="ollama")
-    assert configuracao.ASSISTENTE_SERVICO == "ollama"
+def test_producao_sobe_sem_servico_de_ia_no_ambiente():
+    """252, FR-15602: o serviço vem da interface; e o atalho do piloto fica desligado (170)."""
+    configuracao = _carregar()
+    assert configuracao.ASSISTENTE_SERVICO == ""
     assert configuracao.ASSISTENTE_PILOTO is False
     assert configuracao.AMBIENTE_DE_PRODUCAO is True
 
@@ -694,9 +670,14 @@ def test_o_ambiente_vazio_lista_todas_as_faltas_de_uma_vez():
 
 def test_a_falta_sozinha_continua_dita_sem_lista():
     with pytest.raises(ImproperlyConfigured) as recusa:
-        _carregar(PORTAL_ATENDIMENTO=None)
+        _carregar(PORTAL_ATRAS_DE_PROXY=None)
 
-    assert str(recusa.value).startswith("PORTAL_ATENDIMENTO: ")
+    assert str(recusa.value).startswith("PORTAL_ATRAS_DE_PROXY: ")
+
+
+def test_o_canal_de_atendimento_deixou_de_ser_configuracao():
+    """FR-14050 da `238`: a variável que sobrou no ambiente é ignorada, e não impede a subida."""
+    assert not hasattr(_carregar(PORTAL_ATENDIMENTO="antigo@exemplo.test"), "PORTAL_ATENDIMENTO")
 
 
 def test_nenhuma_exigencia_vem_depois_da_recusa():

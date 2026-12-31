@@ -25,6 +25,9 @@ DEFINITIVO_NAO_PUBLICADO = "DEFINITIVO_NAO_PUBLICADO"
 REAVALIACAO_PENDENTE = "REAVALIACAO_PENDENTE"
 PROVIDENCIA_PENDENTE = "PROVIDENCIA_PENDENTE"
 APURACAO_DESATUALIZADA = "APURACAO_DESATUALIZADA"
+# A apuração cuja atualidade não dá para conferir enquanto a comissão não decide um caso de CPF
+# coincidente do Perfil. Não é "desatualizada": pode continuar valendo, a depender da decisão.
+APURACAO_AGUARDA_CPF = "APURACAO_AGUARDA_CPF"
 CONVOCACAO_AGUARDANDO = "CONVOCACAO_AGUARDANDO"
 CONVOCACAO_VENCIDA = "CONVOCACAO_VENCIDA"
 # A convocação cuja comunicação não saiu (126, FR-4029). Ela não aguarda resposta — o prazo dela
@@ -52,13 +55,33 @@ RETIFICACAO_HOMOLOGADA = "RETIFICACAO_HOMOLOGADA"
 RETIFICACAO_EM_CURSO = "RETIFICACAO_EM_CURSO"
 RASCUNHOS_NAO_ENVIAVEIS = "RASCUNHOS_NAO_ENVIAVEIS"
 
+# Os que a `256` acrescenta: o recurso deferido cuja correção não chegou ao resultado publicado, e o
+# resultado cuja divulgação ainda abriria prazo de recurso.
+CORRECAO_POR_PUBLICAR = "CORRECAO_POR_PUBLICAR"
+RESULTADO_POR_DIVULGAR = "RESULTADO_POR_DIVULGAR"
+
+#: Os que continuam a correr num Edital já encerrado, e que o encerramento do **Processo** deixaria
+#: sem como cumprir: ele recusa redistribuir, consolidar, classificar e divulgar. Impedem os dois
+#: encerramentos (256, FR-16000; revê a D-003 da `130`).
+TIPOS_NO_PROCESSO = frozenset(
+    {
+        PRAZO_RECURSAL_EM_CURSO,
+        RECURSO_AGUARDANDO,
+        REAVALIACAO_PENDENTE,
+        PROVIDENCIA_PENDENTE,
+        CORRECAO_POR_PUBLICAR,
+        RESULTADO_POR_DIVULGAR,
+    }
+)
+
 
 @dataclass(frozen=True)
 class Situacao:
     especie: str
     tipo: str
     quantidade: int = 1
-    #: O nome publicado do marco, nas situações de prazo, resultado e recurso.
+    #: O nome publicado do marco — ou da Etapa, no que não é de marco nenhum (256) —, nas situações
+    #: de prazo, resultado e recurso.
     marco: str = ""
     #: O id do marco, para a tela levar até a condução dele (R-006).
     marco_id: str = ""
@@ -119,8 +142,12 @@ def situacoes(edital, *, agora, ato="encerrar", com_advertencias=False):
     achadas.extend(
         _do_periodo(conteudo, agora, suspensao=suspensao, com_advertencias=com_advertencias)
     )
+    etapas = {str(etapa["id"]): etapa for etapa in conteudo.get("stages") or []}
     achadas.extend(_dos_prazos_recursais(edital, marcos, agora))
-    achadas.extend(_dos_recursos(edital, marcos))
+    achadas.extend(_dos_prazos_das_etapas(edital, etapas, agora))
+    achadas.extend(_dos_recursos(edital, marcos, etapas))
+    achadas.extend(_das_correcoes(edital, marcos, etapas, agora))
+    achadas.extend(_do_que_falta_divulgar(edital, conteudo, marcos, etapas))
     achadas.extend(_das_retificacoes(edital, com_advertencias=com_advertencias))
     if ato == "cancelar":
         if com_advertencias:
@@ -132,6 +159,17 @@ def situacoes(edital, *, agora, ato="encerrar", com_advertencias=False):
 def impedimentos(edital, *, agora):
     """Só o que impede encerrar — a pergunta do comando (FR-3528)."""
     return situacoes(edital, agora=agora)
+
+
+def impedimentos_do_processo(edital, *, agora):
+    """O que este Edital encerrado deixa em aberto e o fim do Processo impediria de cumprir (256).
+
+    **Só do encerrado.** No cancelado, o certame foi interrompido: o que ficou aberto continua dito
+    como advertência, e não prende o Processo (FR-16004).
+    """
+    if edital.status != edital.Status.ENCERRADO:
+        return []
+    return [s for s in impedimentos(edital, agora=agora) if s.tipo in TIPOS_NO_PROCESSO]
 
 
 def _como_advertencia(situacao):
@@ -210,18 +248,178 @@ def _dos_prazos_recursais(edital, marcos, agora):
     ]
 
 
-def _dos_recursos(edital, marcos):
+def _dos_prazos_das_etapas(edital, etapas, agora):
+    """O prazo aberto pela análise das inscrições (148) e pelo resultado próprio da Etapa (185).
+
+    A `113` olhava só o dos marcos, e o Edital encerrava com a pessoa ainda no prazo (256,
+    FR-16001). A conta da análise é a da interposição, `prazos_da_analise`.
+    """
+    from processo_seletivo.divulgacao.models import PublicacaoDaEtapa, PublicacaoDasInscricoes
+    from processo_seletivo.recursos.application.interpor import prazos_da_analise
+    from processo_seletivo.resultados.models import ResultadoEtapa
+
+    fins = {}
+    da_analise = PublicacaoDasInscricoes.objects.filter(edital=edital, natureza="PRELIMINAR")
+    for etapa_id in set(da_analise.values_list("etapa_id", flat=True)):
+        resultados = ResultadoEtapa.vigentes.filter(edital=edital, etapa_id=etapa_id)
+        fins.setdefault(str(etapa_id), []).extend(
+            prazos_da_analise(edital, etapa_id, list(resultados.values_list("id", flat=True)))
+        )
+    for etapa_id, ate in PublicacaoDaEtapa.objects.filter(
+        edital=edital, natureza="PRELIMINAR"
+    ).values_list("etapa_id", "recurso_ate"):
+        fins.setdefault(str(etapa_id), []).append(ate)
+    return [
+        Situacao(
+            IMPEDIMENTO, PRAZO_RECURSAL_EM_CURSO, marco=_nome(etapas, etapa_id), ate=max(correm)
+        )
+        for etapa_id, datas in sorted(fins.items())
+        if (correm := [ate for ate in datas if ate is not None and agora <= ate])
+    ]
+
+
+def _nome(itens, identidade):
+    return (itens.get(str(identidade)) or {}).get("name") or ""
+
+
+def _das_correcoes(edital, marcos, etapas, agora):
+    """O recurso deferido cuja correção ainda não está no que foi publicado (256, FR-16002).
+
+    A correção direta e a reavaliação concluída terminam num Resultado sucessor, e ali o recurso
+    parece resolvido. O publicado continua o de antes até a ordem ser refeita **e** divulgada.
+
+    **Quem diz se a ordem precisa ser refeita é a classificação** (`estado_do_marco`), e não esta
+    regra: aqui só se pergunta se houve correção depois da ordem publicada.
+    """
+    from processo_seletivo.classificacao.application.selectors import estado_do_marco
+    from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le
+    from processo_seletivo.divulgacao.models import (
+        PublicacaoDaEtapa,
+        PublicacaoDasInscricoes,
+        PublicacaoResultado,
+    )
+    from processo_seletivo.resultados.models import ResultadoEtapa
+
+    corrigidos = ResultadoEtapa.vigentes.filter(edital=edital, decisao__isnull=False)
+    if not corrigidos.exists():
+        return []
+    achadas = {}
+    for publicacao in PublicacaoResultado.objects.filter(
+        edital=edital, sucessoras__isnull=True
+    ).select_related("ato"):
+        marco_id = str(publicacao.marco_id)
+        marco = marcos.get(marco_id)
+        if marco is None or marco_id in achadas:
+            continue
+        if not corrigidos.filter(
+            etapa_id__in=list(etapas_que_a_ordem_le(marco)),
+            inscricao__profile_id=publicacao.perfil_id,
+            consolidado_em__gt=publicacao.ato.emitido_em,
+        ).exists():
+            continue
+        estado = estado_do_marco(
+            edital=edital, marco_id=marco_id, at=agora, lista_id=publicacao.lista_id
+        )
+        if estado["obsoleto"] or estado["vigente"].pk != publicacao.ato_id:
+            achadas[marco_id] = Situacao(
+                IMPEDIMENTO, CORRECAO_POR_PUBLICAR, marco=marco.get("name") or "", marco_id=marco_id
+            )
+
+    # O que se publica por Etapa, sem marco: basta a linha publicada citar o Resultado superado.
+    por_etapa = [
+        (ato.etapa_id, ato.itens.exclude(resultado=None))
+        for ato in PublicacaoDasInscricoes.objects.filter(edital=edital).order_by("-publicado_em")[
+            :1
+        ]
+        if ato.etapa_id
+    ]
+    if edital.status == edital.Status.PUBLICADO:
+        # O resultado próprio da Etapa só se republica com o Edital em andamento: depois dele, a
+        # recusa não teria como ser resolvida.
+        por_etapa += [
+            (ato.etapa_id, ato.linhas)
+            for ato in PublicacaoDaEtapa.objects.filter(edital=edital, sucessora__isnull=True)
+        ]
+    for etapa_id, linhas in por_etapa:
+        if (
+            corrigidos.filter(etapa_id=etapa_id, inscricao__in=linhas.values("inscricao_id"))
+            .exclude(pk__in=linhas.values("resultado_id"))
+            .exists()
+        ):
+            achadas[str(etapa_id)] = Situacao(
+                IMPEDIMENTO, CORRECAO_POR_PUBLICAR, marco=_nome(etapas, etapa_id)
+            )
+    return list(achadas.values())
+
+
+def _do_que_falta_divulgar(edital, conteudo, marcos, etapas):
+    """O resultado pronto cuja divulgação ainda abriria prazo de recurso (256, FR-16003).
+
+    **Cada um no encerramento em que ainda se resolve.** O do marco se divulga com o Edital já
+    encerrado, e por isso só prende o Processo; o próprio da Etapa exige o Edital em andamento, e
+    prende o Edital.
+    """
+    from processo_seletivo.classificacao.models import AtoDeOrdenacao
+    from processo_seletivo.divulgacao.models import PublicacaoDaEtapa
+    from processo_seletivo.editais.domain.recortes import EXCEDENTE, papel_do_recorte
+    from processo_seletivo.recursos.domain.janela import janela_do_ato
+    from processo_seletivo.resultados.models import ResultadoEtapa
+
+    achadas = {}
+    if edital.status == edital.Status.PUBLICADO:
+        proprias = [i for i, etapa in etapas.items() if etapa.get("ownResultPublication") is True]
+        if not proprias:
+            return []
+        publicadas = PublicacaoDaEtapa.objects.filter(edital=edital).values("etapa_id")
+        for etapa_id in set(
+            ResultadoEtapa.vigentes.filter(edital=edital, etapa_id__in=proprias)
+            .exclude(etapa_id__in=publicadas)
+            .values_list("etapa_id", flat=True)
+        ):
+            achadas[str(etapa_id)] = Situacao(
+                IMPEDIMENTO, RESULTADO_POR_DIVULGAR, marco=_nome(etapas, etapa_id)
+            )
+        return list(achadas.values())
+    if edital.status != edital.Status.ENCERRADO:
+        return []
+    for ato in AtoDeOrdenacao.objects.filter(
+        edital=edital, sucessores__isnull=True, publicacoes_de_resultado__isnull=True
+    ).select_related("versao", "edital"):
+        marco_id = str(ato.marco_id)
+        if marco_id not in marcos or janela_do_ato(ato, marco_id, vigente=conteudo) is None:
+            continue
+        # O recorte que saiu da operação não se divulga mais (122): esperar por ele não teria fim.
+        if papel_do_recorte(conteudo, perfil_id=ato.perfil_id, lista_id=ato.lista_id) == EXCEDENTE:
+            continue
+        achadas[marco_id] = Situacao(
+            IMPEDIMENTO,
+            RESULTADO_POR_DIVULGAR,
+            marco=marcos[marco_id].get("name") or "",
+            marco_id=marco_id,
+        )
+    return list(achadas.values())
+
+
+def _dos_recursos(edital, marcos, etapas):
     """FR-3531 e FR-3532 — as peças sem decisão e as decisões sem cumprimento."""
-    from processo_seletivo.recursos.application.selectors import aguardando_decisao
+    from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le
+    from processo_seletivo.recursos.application.selectors import (
+        aguardando_decisao,
+        reavaliacoes_pendentes,
+    )
 
     achadas = []
     aguardando = aguardando_decisao().filter(inscricao__edital=edital).count()
     if aguardando:
         achadas.append(Situacao(IMPEDIMENTO, RECURSO_AGUARDANDO, quantidade=aguardando))
+    # A reavaliação da Etapa que nenhum marco publicado lê — a da análise das inscrições, ou a de
+    # resultado próprio — também é obrigação, e entra pelo nome da Etapa (256, FR-16001).
+    a_reavaliar = {str(decisao.etapa_id) for decisao in reavaliacoes_pendentes(edital).values()}
     for marco_id, marco in marcos.items():
         reavaliacao, providencia = recurso_pendente_do_marco(edital=edital, marco=marco)
         nome = marco.get("name") or ""
         if reavaliacao:
+            a_reavaliar -= {str(etapa) for etapa in etapas_que_a_ordem_le(marco)}
             achadas.append(
                 Situacao(IMPEDIMENTO, REAVALIACAO_PENDENTE, marco=nome, marco_id=marco_id)
             )
@@ -229,6 +427,10 @@ def _dos_recursos(edital, marcos):
             achadas.append(
                 Situacao(IMPEDIMENTO, PROVIDENCIA_PENDENTE, marco=nome, marco_id=marco_id)
             )
+    achadas.extend(
+        Situacao(IMPEDIMENTO, REAVALIACAO_PENDENTE, marco=_nome(etapas, etapa_id))
+        for etapa_id in sorted(a_reavaliar)
+    )
     return achadas
 
 
@@ -347,6 +549,13 @@ def frase(situacao, ato="encerrar"):
         return f"Reavaliação determinada em recurso ainda não concluída em “{situacao.marco}”"
     if tipo == PROVIDENCIA_PENDENTE:
         return f"Providência determinada em recurso ainda não cumprida em “{situacao.marco}”"
+    if tipo == CORRECAO_POR_PUBLICAR:
+        return f"Correção determinada em recurso ainda não publicada em “{situacao.marco}”"
+    if tipo == RESULTADO_POR_DIVULGAR:
+        return (
+            f"O resultado de “{situacao.marco}” ainda não foi divulgado, e a divulgação abre prazo "
+            "de recurso"
+        )
     if tipo == RETIFICACAO_HOMOLOGADA:
         return (
             f"A Retificação de {_dia(situacao.criada_em)} foi homologada e não publicada. "

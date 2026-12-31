@@ -13,7 +13,7 @@ export
 endif
 endif
 
-.PHONY: install check lint test test-pg test-navegador contract preparar provisionar migrate unidades runserver seed ceps ceps-situacao
+.PHONY: install check lint test test-pg test-navegador contract preparar provisionar migrate unidades chave-de-cifra runserver seed
 
 install:
 	uv sync --extra dev
@@ -89,6 +89,7 @@ preparar:
 	$(MAKE) migrate
 	$(MAKE) provisionar
 	$(MAKE) unidades
+	$(MAKE) chave-de-cifra
 
 provisionar:
 	DB_ROLE=runtime DB_RUNTIME_USER='$(POSTGRES_USER)' DB_RUNTIME_PASSWORD='$(POSTGRES_PASSWORD)' \
@@ -105,21 +106,10 @@ migrate:
 unidades:
 	uv run python manage.py semear_unidades
 
-# A carga inicial da base de referência de CEP (029). **Não entra no `preparar`**, e a ausência é
-# decisão: `preparar` roda em toda máquina de desenvolvimento e em cada banco de teste, e 379 MB de
-# CEPs não têm lugar ali. Quem instala pela primeira vez roda este alvo uma vez; a atualização é
-# job mensal externo. O caminho do arquivo vem de `CEPS_ZIP`.
-#
-# `--se-mudou` torna a repetição barata: o alvo pode entrar num roteiro de implantação sem
-# reimportar o que já está carregado.
-ceps:
-	@test -n "$(CEPS_ZIP)" || { echo "Defina CEPS_ZIP com o caminho do arquivo da base."; exit 1; }
-	DB_ROLE=migration uv run python manage.py carregar_ceps '$(CEPS_ZIP)' --se-mudou
-
-# O que o deploy comum roda: **confere e informa**, sem baixar nem reimportar nada. Sai com 1
-# quando alguém precisa olhar — base ausente, carga falhada, ou base velha demais.
-ceps-situacao:
-	uv run python manage.py situacao_dos_ceps
+# A chave que cifra, no banco, a chave de API do serviço de IA (252): criada uma vez, em
+# `backend/.secrets/`, que o Git ignora.
+chave-de-cifra:
+	uv run python manage.py criar_chave_de_cifra
 
 runserver:
 	uv run python manage.py runserver

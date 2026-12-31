@@ -216,3 +216,44 @@ def test_outro_envio_com_o_mesmo_cpf_devolve_o_caso(cenario):
     instrucao.registrar_consulta(
         ator=GESTOR, caso=caso, resultado=ConsultaCadastral.Resultado.values[0]
     )
+
+
+def test_a_decisao_de_um_caso_que_se_dissolveu_nao_tira_o_efeito(selecao, candidatos_registrados):
+    """Decidido e depois dissolvido: para o certame a inscrição voltou a valer, e o portal a dizia
+    substituída, sem oferecer o recurso que o comando aceitaria."""
+    from processo_seletivo.coincidencias.application import decisao
+    from processo_seletivo.coincidencias.application.participacao import (
+        aferir,
+        efeitos_para_identidade,
+        perdeu_o_efeito,
+    )
+    from processo_seletivo.coincidencias.models import ConclusaoDaIdentidade as Conclusao
+
+    cenario = caso_com_solicitacao(selecao, outra_identidade=None)
+    da_de_joao = acrescentar_inscricao(cenario, subject=JOAO.subject)
+    conclusoes = {
+        inscricao.identity_subject: {
+            "grupo_de_pessoa": 1,
+            "situacao_do_cpf": Conclusao.SituacaoDoCpf.CONFIRMADO,
+            "compatibilidade_da_identificacao": (
+                Conclusao.CompatibilidadeDaIdentificacao.COMPATIVEL
+            ),
+        }
+        for inscricao in (cenario.inscricao, da_de_joao)
+    }
+    decisao.confirmar(
+        ator=GESTOR,
+        caso=cenario.caso,
+        previa=decisao.preparar(ator=GESTOR, caso=cenario.caso, conclusoes=conclusoes),
+        fundamentacao="Documentos conferidos.",
+    )
+    assert perdeu_o_efeito(cenario.inscricao)
+
+    assert cancelar(da_de_joao, identidade=JOAO).cancelada
+
+    afericao = aferir(edital_id=selecao.id, instante=timezone.now())
+    assert cenario.inscricao.pk in afericao.inscricoes_efetivas
+    assert not perdeu_o_efeito(cenario.inscricao)
+    assert not efeitos_para_identidade(
+        inscricoes=[cenario.inscricao], identity_subject=cenario.inscricao.identity_subject
+    )

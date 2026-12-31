@@ -147,6 +147,9 @@ INSTALLED_APPS = [
     # os vizinhos porque as Fases B e C crescem dentro dela. O nome não é `consulta`, que já é a
     # consulta pública de `publicacoes`, nem `assistente`, que na gestão é o de composição
     # (`R-001`).
+    # A conexão institucional de IA (252): o serviço, a chave e a conversa com ele. Não importa quem
+    # o usa; o assistente do Edital é o primeiro consumidor.
+    "processo_seletivo.ia",
     "processo_seletivo.duvidas",
     # A entrega documental ao setor que formaliza (117): a definição dos documentos por Edital, a
     # designação do setor e o registro de cada pacote exportado. App próprio porque o ato é outro —
@@ -186,6 +189,10 @@ INSTALLED_APPS = [
     # A central de captação (232): a leitura agregada das inscrições em andamento e a página de
     # televisão. Ponta, como a de cima: lê os outros apps, nenhum a importa, e não tem modelo.
     "processo_seletivo.captacao",
+    # O apoio ao atendimento (235): o que aconteceu com uma pessoa no GPS — as tentativas que não se
+    # concluíram e as mensagens que saíram fora da fila dos avisos. **Só registro com prazo**, e
+    # nenhum domínio o lê para decidir nada (`tests/test_apoio_nao_decide.py`).
+    "processo_seletivo.apoio",
 ]
 
 # **Só o *acesso* à fonte da semente mora aqui**: quanto tempo esperar e quantas vezes tentar são
@@ -402,13 +409,12 @@ SUSPENSAO_DAS_INSCRICOES = os.getenv("SUSPENSAO_DAS_INSCRICOES", "true").lower()
 RENUNCIA_A_VAGA = os.getenv("RENUNCIA_A_VAGA", "true").lower() == "true"
 # A central de captação (232): a página de televisão com as inscrições em andamento, dentro da
 # gestão. Ligada aqui e **desligada em produção** até a resposta a P-3 da spec. A meta
-# é uma só para todos os Editais: quantas inscrições por vaga imediata se deseja. O arquivo guarda a
-# chave com que a televisão entra sem o login de ninguém; vazio, só entra quem tem a permissão.
+# é uma só para todos os Editais: quantas inscrições por vaga imediata se deseja. O link das TVs se
+# cria pela tela, e não aqui (234).
 CENTRAL_DE_CAPTACAO = os.getenv("CENTRAL_DE_CAPTACAO", "true").lower() == "true"
 CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA = int(
     os.getenv("CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA", "").strip() or "4"
 )
-CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO = os.getenv("CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO", "").strip()
 # O envio dos eventos de conversão ao ifes-ads (210, D-011). **Desligado por padrão em todo
 # ambiente** (FR-11421): ligar em produção espera o encarregado de dados e a menção na política de
 # privacidade institucional (FR-11427). Desligado, nada se envia e nada se perde: os atos desde o
@@ -433,6 +439,23 @@ INTEGRACAO_IFES_ADS_INTERVALOS = tuple(
     if item.strip()
 )
 INTEGRACAO_IFES_ADS_PRAZO_HORAS = int(os.getenv("INTEGRACAO_IFES_ADS_PRAZO_HORAS", "168"))
+
+
+# Por quantos dias se guardam as tentativas não concluídas, os pedidos de código e os envios de
+# mensagem (235, FR-13740). Dois prazos: o de quem tem conta, e o do endereço que pediu código e
+# nunca o usou, que pode ser de um terceiro por erro de digitação. **Vazio vale a referência, e zero
+# ou negativo recusa a subida**: um descarte desligado por engano guardaria dado pessoal sem fim.
+def _dias_de_guarda(nome, referencia):
+    informado = os.getenv(nome, "").strip()
+    if not informado:
+        return referencia
+    if not informado.isdigit() or int(informado) == 0:
+        raise ImproperlyConfigured(f"{nome}: informe um número de dias maior que zero.")
+    return int(informado)
+
+
+APOIO_RETENCAO_DIAS = _dias_de_guarda("APOIO_RETENCAO_DIAS", 365)
+APOIO_RETENCAO_SEM_CONTA_DIAS = _dias_de_guarda("APOIO_RETENCAO_SEM_CONTA_DIAS", 60)
 # Quanto tempo uma execução continua iniciando tentativas, para caber no minuto do timer (D-009).
 INTEGRACAO_IFES_ADS_DURACAO_MAXIMA_SEGUNDOS = 45
 # A peça visual do kit de divulgação (111, `D-010`). **Desligada por padrão**, e é produção quem
@@ -595,6 +618,23 @@ ASSISTENTE_PROVEDOR = os.getenv("ASSISTENTE_PROVEDOR", "").strip()
 # instalada os aceita: a API não o informa, e uma versão que não os conhece os ignora em silêncio
 # (`R-017`). A conferência da contagem vale de qualquer modo.
 ASSISTENTE_OLLAMA_SEM_CORTE = os.getenv("ASSISTENTE_OLLAMA_SEM_CORTE", "false").lower() == "true"
+# Endereços do serviço de IA fora de `ifes.edu.br` que a implantação autoriza (252, FR-15604),
+# separados por vírgula. Um nome autoriza `https` nele; uma origem por extenso
+# (`http://127.0.0.1:9100`) autoriza só ela, e `http` nunca vale em produção. Vazio é o normal.
+IA_DESTINOS_AUTORIZADOS = tuple(
+    item.strip().lower().rstrip("/")
+    for item in os.getenv("IA_DESTINOS_AUTORIZADOS", "").split(",")
+    if item.strip()
+)
+# O que a view declara sensível some do relatório de erro também com `DEBUG` (252).
+DEFAULT_EXCEPTION_REPORTER_FILTER = "processo_seletivo.shared.relatorio_de_erro.FiltroSempreAtivo"
+# O arquivo da chave que cifra a chave de API do serviço de IA no banco (252, FR-15611). Quem o cria
+# é a implantação, sozinha: a subida do contêiner, o `ps-ativar` na VM e o `make preparar` aqui.
+# Independente da `DJANGO_SECRET_KEY`: trocar uma não mexe na outra. Perdido, só se recadastra a
+# chave de API.
+IA_CHAVE_DE_CIFRA_ARQUIVO = os.getenv(
+    "IA_CHAVE_DE_CIFRA_ARQUIVO", str(BASE_DIR / ".secrets" / "ia.chave")
+)
 # A quantização que a avaliação mede, como o Ollama a escreve (`Q4_K_M`). Só a verificação de
 # conexão a lê, e vazia é divergência: sem ela, uma troca de quantização no servidor passaria por
 # outra configuração sem ninguém ver (US7, cenário 2; DP-7).
@@ -605,18 +645,6 @@ ASSISTENTE_QUANTIZACAO = os.getenv("ASSISTENTE_QUANTIZACAO", "").strip()
 # confiar nele sem um proxy que o sobrescreva torna o limite por origem contornável com um
 # cabeçalho aleatório por requisição. O padrão é não confiar.
 PORTAL_ATRAS_DE_PROXY = os.getenv("PORTAL_ATRAS_DE_PROXY", "false").lower() == "true"
-
-# Para onde mandar quem o sistema não consegue mais atender sozinho (010). Duas telas dizem
-# "procure o atendimento institucional" — o CPF congelado depois da primeira inscrição enviada, e a
-# participação anterior que a pessoa não conseguiu confirmar —, e ambas eram becos sem saída: nem
-# e-mail, nem telefone, nem link. São justamente os dois pontos em que ela já está travada.
-# Vazio em desenvolvimento; em produção a ausência impede subir.
-#
-# **É o canal da instituição, e não o de uma unidade** (109). A unidade pode declarar o seu no
-# `unidades.json` (`atendimento`), e então as comunicações de um Edital dela o usam; este fica como
-# a recaída delas e como o único canal da conta do candidato, que não é de unidade nenhuma. Não é
-# configuração de correio: servidor, remetente e credencial são os `EMAIL_*`, um só para todos.
-PORTAL_ATENDIMENTO = os.getenv("PORTAL_ATENDIMENTO", "").strip()
 
 # Documentos do candidato (009). A raiz é privada: fica fora da árvore estática e nunca é servida
 # pelo servidor web — todo acesso passa pela aplicação, que confere titularidade ou permissão
@@ -641,6 +669,21 @@ EDITAL_ANEXOS_LIMITE_BYTES = int(os.getenv("EDITAL_ANEXOS_LIMITE_BYTES", str(5 *
 EDITAL_IMPORTACAO_LIMITE_BYTES = int(os.getenv("EDITAL_IMPORTACAO_LIMITE_BYTES", str(1024 * 1024)))
 EDITAL_IMPORTACAO_PROFUNDIDADE = int(os.getenv("EDITAL_IMPORTACAO_PROFUNDIDADE", "32"))
 EDITAL_IMPORTACAO_VALIDADE_S = int(os.getenv("EDITAL_IMPORTACAO_VALIDADE_S", str(2 * 60 * 60)))
+# O arquivo de Edital exportado (255, D-011). **32 MiB**: cabe nos 60 MB que o proxy da gestão já
+# aceita (manual de implantação, §14) e em anexos de até `EDITAL_ANEXOS_LIMITE_BYTES` cada. O
+# arquivo é enviado duas vezes — para conferir e para importar —, e nada dele fica guardado entre
+# os dois envios. O total descomprimido é o dobro porque PDF quase não comprime: um zip que
+# declare mais do que isso é recusado sem ser lido inteiro. O conteúdo tem teto próprio: o maior
+# modelo do GPS tem 0,1 MiB.
+EDITAL_EXPORTADO_LIMITE_BYTES = int(
+    os.getenv("EDITAL_EXPORTADO_LIMITE_BYTES", str(32 * 1024 * 1024))
+)
+EDITAL_EXPORTADO_LIMITE_DESCOMPRIMIDO_BYTES = int(
+    os.getenv("EDITAL_EXPORTADO_LIMITE_DESCOMPRIMIDO_BYTES", str(64 * 1024 * 1024))
+)
+EDITAL_EXPORTADO_LIMITE_DO_CONTEUDO_BYTES = int(
+    os.getenv("EDITAL_EXPORTADO_LIMITE_DO_CONTEUDO_BYTES", str(4 * 1024 * 1024))
+)
 # O teto de uma exportação de documentos à formalização, em megabytes (117, FR-3691, D-019). **É o
 # limite inicial, e não a capacidade da VM**: 400 MB cobrem o maior cenário medido (~300 MB), e a
 # capacidade real só se mede na homologação. Se a medição não couber, a primeira resposta é baixar

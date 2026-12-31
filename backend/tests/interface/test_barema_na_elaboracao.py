@@ -300,7 +300,14 @@ def test_a_linha_nova_de_outro_edital_e_404(client, com_documentos):
 @pytest.mark.parametrize(
     ("etapa", "dados"),
     [
-        ("identificacao", {"title": "Outro título", "description": "Qualquer."}),
+        (
+            "identificacao",
+            {
+                "title": "Outro título",
+                "description": "Qualquer.",
+                "contato_email": "selecao@exemplo.test",
+            },
+        ),
         ("perfis", None),
         ("cronograma", None),
         ("inscricao", None),

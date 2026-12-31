@@ -124,7 +124,7 @@ def _conta(pessoa):
     identidade, _ = CandidateIdentity.objects.get_or_create(
         subject=f"cand:cancelamento-{pessoa['chave']}",
         defaults={
-            "nome": pessoa["nome"],
+            "nome_civil": pessoa["nome"],
             "cpf_normalizado": pessoa["cpf"],
             "data_nascimento": NASCIMENTO,
             "created_at": agora,
@@ -167,7 +167,7 @@ def _enviar(edital, conteudo, perfil, contrato, chave):
         identidade=contrato,
         inscricao=inscricao,
         dados={
-            "nome": contrato.nome,
+            "nome_civil": contrato.nome,
             "cpf": contrato.cpf,
             "email": contrato.email,
             # Exigido no envio desde a `206`; fictício.
@@ -232,7 +232,7 @@ def _requerimento_se_exigido(inscricao, contrato, chave):
             "secao_eleitoral": "128",
             "telefone_celular": "(27) 98888-7766",
             "necessidade_especifica": "NENHUMA",
-            "renda_familiar_faixa": requerimento.DE_UM_E_MEIO_A_DOIS_E_MEIO,
+            "renda_por_pessoa_faixa": requerimento.DE_UM_E_MEIO_A_DOIS_E_MEIO,
             "cep": "29040860",
             "logradouro": "Rua Barão de Mauá",
             "numero": "s/n",

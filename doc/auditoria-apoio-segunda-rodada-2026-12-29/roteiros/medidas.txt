@@ -1,0 +1,28 @@
+alice-c11-atual altura 1532 largura 1366 topo do conteúdo 626 fim do que dizer 0
+alice-c11 altura 1147 largura 1366 topo do conteúdo 440 fim do que dizer 687
+alice-c12-atual altura 2056 largura 1366 topo do conteúdo 626 fim do que dizer 0
+alice-c12 altura 1293 largura 1366 topo do conteúdo 458 fim do que dizer 705
+alice-c26-atual altura 1980 largura 1366 topo do conteúdo 626 fim do que dizer 0
+alice-c26 altura 1329 largura 1366 topo do conteúdo 410 fim do que dizer 609
+bernardo-c12-atual altura 2301 largura 1366 topo do conteúdo 626 fim do que dizer 0
+bernardo-c12 altura 1380 largura 1366 topo do conteúdo 458 fim do que dizer 705
+bernardo-c18-atual altura 1596 largura 1366 topo do conteúdo 598 fim do que dizer 0
+bernardo-c18 altura 1081 largura 1366 topo do conteúdo 481 fim do que dizer 752
+cecilia-c16-atual altura 2612 largura 1366 topo do conteúdo 654 fim do que dizer 0
+cecilia-c16 altura 1271 largura 1366 topo do conteúdo 458 fim do que dizer 681
+cecilia-c24-atual altura 1608 largura 1366 topo do conteúdo 678 fim do que dizer 0
+cecilia-c24 altura 1404 largura 1366 topo do conteúdo 565 fim do que dizer 836
+cecilia-c26-atual altura 1929 largura 1366 topo do conteúdo 846 fim do que dizer 0
+cecilia-c26 altura 1447 largura 1366 topo do conteúdo 692 fim do que dizer 987
+estela-c09-atual altura 1822 largura 1366 topo do conteúdo 598 fim do que dizer 0
+estela-c09 altura 1023 largura 1366 topo do conteúdo 406 fim do que dizer 628
+fernando-c08-atual altura 2056 largura 1366 topo do conteúdo 654 fim do que dizer 0
+fernando-c08 altura 1277 largura 1366 topo do conteúdo 482 fim do que dizer 729
+index altura 768 largura 1366 topo do conteúdo 0 fim do que dizer 0
+marina-atual altura 2913 largura 1366 topo do conteúdo 678 fim do que dizer 0
+marina altura 2010 largura 1366 topo do conteúdo 539 fim do que dizer 809
+nadia-atual altura 3403 largura 1366 topo do conteúdo 707 fim do que dizer 0
+nadia altura 1213 largura 1366 topo do conteúdo 334 fim do que dizer 580
+alice-c12 375px: largura 375
+marina 375px: largura 375
+erros no console: []

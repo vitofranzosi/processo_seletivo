@@ -59,7 +59,6 @@ INFRAESTRUTURA = {
     "GESTAO_PROVEDOR_": "o provedor da entrada institucional",
     "GESTAO_SESSAO_": "os prazos da sessão da gestão",
     "LDAP_IFES_": "o diretório institucional",
-    "PORTAL_ATENDIMENTO": "o contato de atendimento que duas telas citam",
     "PORTAL_ATRAS_DE_PROXY": "a topologia da rede",
 }
 

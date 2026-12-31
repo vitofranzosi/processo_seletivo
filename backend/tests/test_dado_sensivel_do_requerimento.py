@@ -41,6 +41,8 @@ SENSIVEIS = (
     "logradouro",
     "bairro",
     "renda_familiar_faixa",
+    "renda_por_pessoa_faixa",
+    "pais_da_nacionalidade",
 )
 
 

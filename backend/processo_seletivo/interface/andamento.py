@@ -69,6 +69,15 @@ ROTULOS = {
     DEPOIS: "Depois",
     NAO_SE_APLICA: "Não se aplica",
 }
+#: Os atos da vaga a ocupar, com um nome só no Centro, em Minhas atividades, na convocação e na
+#: ocupação (263, UX-5201). "Suplente" só quando a primeira da fila é suplente.
+PROXIMO_SUPLENTE = "Convocar o próximo suplente"
+PROXIMA_DA_FILA = "Convocar a próxima pessoa da fila"
+#: Quem está à frente foi chamado por outra lista do curso, e não pode ser chamado por esta (223).
+VAGA_COM_A_FILA_PARADA = "Preencher a vaga disponível"
+PROXIMA_FAIXA = "Solicitar a próxima faixa de classificação"
+#: O que se pode praticar e daria errado agora (`Celula.advertencia`).
+ATENCAO, SINAL_DA_ATENCAO = "Atenção", "!"
 SINAIS = {
     FEITO: "✓",
     OBSOLETO: "↺",
@@ -117,8 +126,9 @@ CONFERIR, RECURSO = "conferir", "recurso"
 #: nenhuma lista a cobrava — o Julgador decidia sem o contestado.
 INSTRUIR = "instruir"
 ETAPA = "etapa"
-#: Alocar membros à Etapa (196, FR-9821, linha 9 da matriz): há inscrição sem avaliador e ninguém
-#: da comissão está alocado à Etapa — a distribuição não teria a quem atribuir.
+#: Designar avaliadores (196, FR-9821, linha 9 da matriz; o nome é da 250): há
+#: inscrição sem avaliador e ninguém da comissão está alocado à Etapa — a distribuição não teria a
+#: quem atribuir.
 ALOCAR = "alocar"
 #: O aviso do passo de uma Etapa restrita (171, FR-7323): o único ato da orientação que não é
 #: distribuir, avaliar nem consolidar.
@@ -165,6 +175,20 @@ FRASES_DA_ORIGEM = {
     ORIGEM_VALIDADE: "validade do processo seletivo",
     ORIGEM_IMPEDIMENTO_DA_VAGA: "o que mantém a vaga impedida",
     ORIGEM_PRAZO_DA_ANALISE: "prazo da análise",
+}
+#: **O que acontece na data** (262, FR-16604): a frase de "Próxima data", que diz o acontecimento, e
+#: nunca o ato que espera por ele. O fim do prazo de recurso não é a publicação do definitivo, que
+#: ainda depende dos recursos e de alguém publicar.
+ACONTECIMENTOS = {
+    ORIGEM_FIM_DAS_INSCRICOES: "fim das inscrições",
+    ORIGEM_PERIODO_DA_ETAPA: "fim do período da Etapa",
+    ORIGEM_PUBLICACAO_PROPRIA: "data prevista no Cronograma para a publicação",
+    ORIGEM_EXTRACAO: "extração declarada para o sorteio",
+    ORIGEM_PRAZO_RECURSAL: "fim do prazo de recurso",
+    ORIGEM_PRAZO_DO_CANDIDATO: "fim do prazo dos convocados",
+    ORIGEM_VALIDADE: "fim da validade do processo seletivo",
+    ORIGEM_IMPEDIMENTO_DA_VAGA: "fim do prazo que segura a vaga",
+    ORIGEM_PRAZO_DA_ANALISE: "fim do prazo da análise",
 }
 #: **Só duas origens vencem** (196, D-011, FR-9849): as datas que o Edital publicado vincula ao
 #: ato por estrutura — o Evento ligado à Etapa e os papéis da publicação própria. O `type` de um
@@ -229,6 +253,10 @@ class Celula:
     #: A espera é recomendação, e não impedimento: o domínio aceita o ato, e a tela diz por que
     #: esperar (133, FR-4542). Só apresentação — nenhum comando a lê.
     recomendacao: bool = False
+    #: O domínio **aceita** o ato, e praticá-lo agora daria errado: a tela diz *Atenção*, e não
+    #: *Impedido*, que fica para o que o sistema recusa (127, revisão de 31/12/2026). A situação não
+    #: muda: o ato continua fora das ações de quem conduz, com quem resolve. Só apresentação.
+    advertencia: bool = False
     #: Na ordem por pontuação: nenhuma inscrição concorre por esta lista, pelo critério da tela da
     #: ordenação (135, FR-4670). Nunca muda a situação (FR-4676) — muda o que a providência diz.
     lista_vazia: bool = False
@@ -241,11 +269,16 @@ class Celula:
 
     @property
     def rotulo(self):
-        return ROTULOS[self.situacao]
+        return ATENCAO if self.advertencia else ROTULOS[self.situacao]
 
     @property
     def sinal(self):
-        return SINAIS[self.situacao]
+        return SINAL_DA_ATENCAO if self.advertencia else SINAIS[self.situacao]
+
+    @property
+    def classe(self):
+        """A classe da folha: a cor acompanha a palavra, e nunca é a única pista."""
+        return "atencao" if self.advertencia else self.situacao
 
     @property
     def em_aberto(self):
@@ -461,7 +494,7 @@ def situacoes_da_etapa(f):
             _c(
                 IMPEDIDO,
                 natureza=ALOCAR,
-                ato="Alocar membros à Etapa",
+                ato="Designar avaliadores",
                 responsavel=CONDUZ,
                 razao="a comissão não tem presidência ativa, e alocar exige presidente",
                 url=f.get("url_da_comissao") or "",
@@ -475,7 +508,7 @@ def situacoes_da_etapa(f):
             _c(
                 PENDENTE,
                 natureza=ALOCAR,
-                ato="Alocar membros à Etapa",
+                ato="Designar avaliadores",
                 responsavel=CONDUZ,
                 razao=_n(
                     carentes,
@@ -508,6 +541,24 @@ def situacoes_da_etapa(f):
     a_avaliar = min(
         max((f.get("sem_conclusao") or 0) - (f.get("carentes") or 0), 0), abertas - carentes
     )
+    # A que só espera quem saiu da Etapa não é de avaliador nenhum: é de quem conduz, redistribuir
+    # (248, FR-15101). Dizê-la "avaliar" mandava o Centro nomear quem não tinha nada a concluir.
+    a_avaliar = max(a_avaliar - (f.get("sem_quem_conclua") or 0), 0)
+    paradas = min(f.get("paradas") or 0, abertas)
+    if paradas:
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=DISTRIBUIR,
+                ato="Redistribuir "
+                + _n(paradas, "inscrição", "inscrições")
+                + " de quem saiu da Etapa",
+                responsavel=CONDUZ,
+                url=f"{url}#avaliacoes-paradas" if url else "",
+                contagem=paradas,
+                nota=nota,
+            )
+        )
     minhas = min(f.get("minhas") or 0, a_avaliar) if a_avaliar else 0
     if minhas:
         providencias.append(
@@ -1052,6 +1103,8 @@ def situacao_da_relacao(f):
             ),
             url=url,
             quem_resolve=RETIFICA,
+            # O congelamento é aceito (102, FR-2659): é aviso, e não recusa.
+            advertencia=True,
         )
     return _c(
         PENDENTE,
@@ -1066,8 +1119,10 @@ def situacao_da_relacao(f):
 def situacao_da_semente(f):
     """A semente do marco — comum às listas dele (FR-4066).
 
-    `f`: `alguma_congelada`, `observada`, `recusa` (`{"causa", "detalhe"}` da cadeia consumida ou da
-    declaração), `ocorre_em`, `agora`, `referencia`, `url`.
+    `f`: `alguma_congelada`, `a_congelar` (uma função que devolve quantas listas deste marco, e
+    quantas de outra vaga com a mesma extração, têm relação que quem conduz já pode congelar),
+    `observada`, `recusa` (`{"causa", "detalhe"}` da cadeia consumida ou da declaração),
+    `ocorre_em`, `agora`, `referencia`, `url`.
 
     **A falha de acesso à fonte não muda nada** (contrato §5): nada é gravado, e quem tentou
     continua diante da mesma providência, que se tenta de novo.
@@ -1110,6 +1165,23 @@ def situacao_da_semente(f):
             url=url,
             ate=ocorre_em,
             origem=ORIGEM_EXTRACAO,
+        )
+    aqui, noutra = f["a_congelar"]() if f.get("a_congelar") else (0, 0)
+    if aqui or noutra:
+        # **Congelar vem primeiro** (142, FR-4910). A relação congelada depois dos números não
+        # sorteia, e *Pendente* as duas mandava praticá-las "em qualquer ordem": obter a semente
+        # antes condenava a lista que faltava. É orientação, e não recusa: o comando e o botão da
+        # tela do sorteio continuam como estavam (a decisão de 10/11 sobre a observação).
+        return _c(
+            DEPOIS,
+            natureza=SEMENTE,
+            ato="Observar a extração",
+            razao=(
+                f"falta congelar a relação de {_n(aqui, 'lista', 'listas')}"
+                if aqui
+                else f"falta congelar a relação de {_n(noutra, 'lista', 'listas')} de outra vaga "
+                "com a mesma extração"
+            ),
         )
     return _c(
         PENDENTE,
@@ -1637,6 +1709,55 @@ def _vaga_impedida(f, *, ato, razao=None):
     )
 
 
+RETIFICAR_A_REVERSAO = "Retificar o Edital para declarar a reversão"
+
+
+def nome_na_convocacao(chave, quantas, *, por_publicacao=False, sem_vencimento=False):
+    """O nome de cada ato sobre pessoas convocadas (263, UX-5201).
+
+    **Uma fonte só**, para o Centro, Minhas atividades e a tela da convocação: a chave é a da linha
+    do índice (`conducao_da_convocacao.indice`). Com duas, a mesma ação teria dois nomes.
+    """
+    uma = quantas == 1
+    # A reaberta sem vencimento também se decide, e não venceu (212).
+    vencida, vencidas = ("", "") if sem_vencimento else (" vencida", " vencidas")
+    return {
+        "a_convocar": f"Convocar {_n(quantas, 'titular', 'titulares')}",
+        "sem_comunicacao": (
+            f"Registrar a publicação de {_n(quantas, 'convocação', 'convocações')}"
+            if por_publicacao
+            else f"Enviar {_n(quantas, 'mensagem de convocação', 'mensagens de convocação')}"
+        ),
+        "renuncias": (
+            "Registrar a renúncia à vaga" if uma else f"Registrar {quantas} renúncias à vaga"
+        ),
+        "a_rever": (
+            "Rever 1 não atendimento de quem enviou algo"
+            if uma
+            else f"Rever {quantas} não atendimentos de quem enviou algo"
+        ),
+        "avisos_que_nao_sairam": (
+            "Ver o aviso de convocação que não saiu"
+            if uma
+            else f"Ver {quantas} avisos de convocação que não saíram"
+        ),
+        "a_conferir": f"Conferir os documentos de {_n(quantas, 'convocação', 'convocações')}",
+        # Um ato para todas (251): a conferência do lote confirma as que a pessoa marcar.
+        "prontas": f"Confirmar {_n(quantas, 'vaga', 'vagas')}",
+        "vencidas_a_decidir": (
+            f"Decidir 1 convocação{vencida}"
+            if uma
+            else f"Decidir, uma a uma, {quantas} convocações{vencidas}"
+        ),
+        "vencidas": "Registrar o não atendimento de "
+        + _n(
+            quantas,
+            "convocação vencida sem nenhum envio",
+            "convocações vencidas sem nenhum envio",
+        ),
+    }[chave]
+
+
 def _providencias_da_vaga(f):
     """O caminho disponível da vaga sem quem a ocupe, e não "impedida" (155, UX-602).
 
@@ -1662,7 +1783,7 @@ def _providencias_da_vaga(f):
             _c(
                 PENDENTE,
                 natureza=APURACAO,
-                ato="Retificar o Edital para declarar a reversão",
+                ato=RETIFICAR_A_REVERSAO,
                 responsavel=RETIFICA,
                 razao="o Edital não declara o que acontece com a vaga reservada não preenchida",
                 url=f.get("url_da_retificacao") or "",
@@ -1690,7 +1811,6 @@ def situacoes_da_convocacao(f):
     """
     from processo_seletivo.convocacao.domain import nomes
     from processo_seletivo.ocupacao.domain import destinacao as conta
-    from processo_seletivo.ocupacao.domain.nomes import VOLTA_SEM_VAGA_NA_COTA
 
     url = f.get("url") or ""
     apuracao = f.get("apuracao")
@@ -1738,10 +1858,8 @@ def situacoes_da_convocacao(f):
     providencias = []
     pendentes = f.get("pendentes") or 0
     if pendentes:
-        texto = (
-            f"Registrar a publicação de {_n(pendentes, 'convocação', 'convocações')}"
-            if f.get("por_publicacao")
-            else f"Enviar {_n(pendentes, 'mensagem de convocação', 'mensagens de convocação')}"
+        texto = nome_na_convocacao(
+            "sem_comunicacao", pendentes, por_publicacao=f.get("por_publicacao")
         )
         providencias.append(
             _c(
@@ -1762,9 +1880,7 @@ def situacoes_da_convocacao(f):
             _c(
                 PENDENTE,
                 natureza=CONVOCACAO,
-                ato="Registrar a renúncia à vaga"
-                if renuncias == 1
-                else f"Registrar {renuncias} renúncias à vaga",
+                ato=nome_na_convocacao("renuncias", renuncias),
                 responsavel=CONDUZ,
                 razao=f"à espera desde {_data_e_hora(f['renuncia_desde'])}",
                 url=_relacao(f, "renuncias"),
@@ -1779,9 +1895,7 @@ def situacoes_da_convocacao(f):
             _c(
                 PENDENTE,
                 natureza=CONVOCACAO,
-                ato="Rever 1 não atendimento de quem enviou algo"
-                if a_rever == 1
-                else f"Rever {a_rever} não atendimentos de quem enviou algo",
+                ato=nome_na_convocacao("a_rever", a_rever),
                 responsavel=CONDUZ,
                 razao="antes do registro, o sistema já tinha recebido resposta",
                 url=_relacao(f, "a_rever"),
@@ -1795,9 +1909,7 @@ def situacoes_da_convocacao(f):
             _c(
                 PENDENTE,
                 natureza=CONVOCACAO,
-                ato="Ver o aviso de convocação que não saiu"
-                if avisos_que_nao_sairam == 1
-                else f"Ver {avisos_que_nao_sairam} avisos de convocação que não saíram",
+                ato=nome_na_convocacao("avisos_que_nao_sairam", avisos_que_nao_sairam),
                 responsavel=CONDUZ,
                 razao="o prazo já está correndo",
                 url=_relacao(f, "avisos_que_nao_sairam"),
@@ -1814,7 +1926,7 @@ def situacoes_da_convocacao(f):
             _c(
                 PENDENTE,
                 natureza=CONFERIR,
-                ato=f"Conferir os documentos de {_n(conferir, 'convocação', 'convocações')}",
+                ato=nome_na_convocacao("a_conferir", conferir),
                 responsavel=CONFERE,
                 url=_relacao(f, "conferir"),
                 contagem=conferir,
@@ -1826,8 +1938,7 @@ def situacoes_da_convocacao(f):
             _c(
                 PENDENTE,
                 natureza=CONVOCACAO,
-                ato="Registrar o desfecho de "
-                + _n(decidir, "convocação pronta", "convocações prontas"),
+                ato=nome_na_convocacao("prontas", decidir),
                 responsavel=CONDUZ,
                 razao="o que foi pedido pelo sistema está recebido e conferido",
                 url=_relacao(f, "decidir"),
@@ -1835,8 +1946,6 @@ def situacoes_da_convocacao(f):
             )
         )
     individuais = f.get("individuais") or 0
-    # A reaberta sem vencimento também se decide, e não venceu (212).
-    vencida, no_plural = ("", "") if f.get("sem_vencimento") else (" vencida", " vencidas")
     if individuais:
         # **Quem sai do lote não some da lista** (211, FR-11552, FR-11553): entrega em parte já
         # conferida, pendência não corrigida, ou nada exigido pelo sistema.
@@ -1844,14 +1953,14 @@ def situacoes_da_convocacao(f):
             _c(
                 PENDENTE,
                 natureza=CONVOCACAO,
-                ato=f"Decidir 1 convocação{vencida}"
-                if individuais == 1
-                else f"Decidir, uma a uma, {individuais} convocações{no_plural}",
+                ato=nome_na_convocacao(
+                    "vencidas_a_decidir", individuais, sem_vencimento=f.get("sem_vencimento")
+                ),
                 nota="a pessoa enviou parte do que foi pedido, ou o sistema não tem como saber se "
-                "ela atendeu, ou a comissão reabriu a convocação"
+                "ela atendeu, ou o registro em lote não a alcança"
                 if individuais == 1
                 else "enviaram parte do que foi pedido, ou o sistema não tem como saber se "
-                "atenderam, ou a comissão reabriu a convocação",
+                "atenderam, ou o registro em lote não as alcança",
                 responsavel=CONDUZ,
                 url=_relacao(f, "individuais"),
                 contagem=individuais,
@@ -1863,12 +1972,7 @@ def situacoes_da_convocacao(f):
             _c(
                 PENDENTE,
                 natureza=CONVOCACAO,
-                ato="Registrar o não atendimento de "
-                + _n(
-                    vencidos,
-                    "convocação vencida sem nenhum envio",
-                    "convocações vencidas sem nenhum envio",
-                ),
+                ato=nome_na_convocacao("vencidas", vencidos),
                 # **O que este ato faz**, e não o que a fase faz: sem a nota, o cartão dizia só
                 # "Chama, com prazo, quem a apuração indicou" (achado 25 do estudo de 11/11/2026).
                 nota="o prazo passou, e nada do que foi pedido chegou; registrar o não atendimento "
@@ -1882,14 +1986,15 @@ def situacoes_da_convocacao(f):
     if titulares:
         # Quem a banca ainda não ouviu não se chama: a convocação espera, com a frase da recusa.
         sem_banca = impedimento.get("codigo") == nomes.SEM_A_VERIFICACAO
-        sem_vaga = impedimento.get("codigo") == VOLTA_SEM_VAGA_NA_COTA
+        # Qualquer outro impedimento do gesto — a cota cuja vaga já foi destinada (155), a renúncia
+        # à espera de registro (208) — é recusa: "Convocar" levaria a uma tela sem o formulário.
         providencias.append(
             _c(
-                AGUARDA if sem_banca else IMPEDIDO if sem_vaga else PENDENTE,
+                AGUARDA if sem_banca else IMPEDIDO if impedimento else PENDENTE,
                 natureza=CONVOCACAO,
-                ato=f"Convocar {_n(titulares, 'titular', 'titulares')}",
+                ato=nome_na_convocacao("a_convocar", titulares),
                 responsavel=CONDUZ,
-                razao=_frase(impedimento.get("detalhe") or "") if sem_banca or sem_vaga else "",
+                razao=_frase(impedimento.get("detalhe") or ""),
                 url=com_ancora(url, "titulares"),
                 contagem=titulares,
             )
@@ -1902,7 +2007,7 @@ def situacoes_da_convocacao(f):
                 _c(
                     PENDENTE,
                     natureza=CONVOCACAO,
-                    ato="Chamar a próxima da fila",
+                    ato=f.get("proxima") or PROXIMA_DA_FILA,
                     responsavel=CONDUZ,
                     razao=_n(sem_chamada, "vaga a ocupar", "vagas a ocupar")
                     + " sem chamada em aberto",
@@ -1921,12 +2026,13 @@ def situacoes_da_convocacao(f):
             # declaração de não preenchida, o impedimento dela, ou a reversão que a apuração aplica
             # —, e um ato por caminho. Oferecer a faixa ali mandaria pedir uma faixa vazia.
             and not f.get("vaga")
+            and not f.get("faixa_vazia")
         ):
             providencias.append(
                 _c(
                     PENDENTE,
                     natureza=APURACAO,
-                    ato="Pedir a faixa seguinte",
+                    ato=PROXIMA_FAIXA,
                     responsavel=CONDUZ,
                     razao="não há mais quem chamar dentro da faixa, e há vaga a ocupar",
                     url=f.get("url_da_ocupacao") or "",
@@ -2053,6 +2159,12 @@ class Ponto:
 
     def celula(self, lista_id):
         return self.celulas.get(_chave(lista_id))
+
+
+def _a_congelar(relacoes):
+    """As relações que quem conduz já pode congelar ou refazer. A que espera uma Etapa ou uma
+    Retificação não segura ninguém."""
+    return [c for c in relacoes.values() if c.situacao in A_PRATICAR and not c.quem_resolve]
 
 
 def por_sorteio(marco):
@@ -2285,6 +2397,9 @@ class Andamento:
     #: faz o quê" lista cada Etapa, ainda sem trabalho, e conta a Mesa pelos participantes que o
     #: panorama já devolveu — reler o conteúdo ou o panorama custaria consultas por Etapa.
     etapas: list = field(default_factory=list)
+    #: `{marco: {"vagas", "a_congelar"}}`: quantas vagas usam a extração daquele marco, e quais
+    #: ainda têm relação a congelar enquanto ela não é obtida (264, FR-16808).
+    extracoes: dict = field(default_factory=dict)
 
     # A apresentação do nível 1 mora em `providencias.py`; estas propriedades só a expõem.
     @property
@@ -2331,6 +2446,8 @@ class Alcance:
         from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
         from processo_seletivo.recursos.application import admitir
 
+        # O que a pessoa pode só neste Processo (259): a página pode mostrar vários.
+        ator = ator.no(edital.processo_id)
         base = pode_gerir_comissao(ator, edital.processo)
         conduz = base is not None
         responde = conduz
@@ -2450,20 +2567,36 @@ def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False
             ]
             for pontos_ in (trecho, demais)
         )
-        abertas = do_marco + paralelas
         # Quem acabou de praticar um ato lê primeiro o que é dele nesta lista (`preferir`); sem
         # isso, o primeiro em aberto, que pode ser de outro papel.
         # Sem nada da pessoa, primeiro o que alguém pratica **no marco**, e só então o que espera
         # (133, FR-4543): depois da ordem, o que destrava a lista é divulgar, e não o corte em
         # espera. Só do trecho do marco: a Etapa paralela continua entrando só quando o marco não
-        # tem nada em aberto (FR-4090 da `127`; a revisão do PR #432 acusou o atalho).
-        desta = next(
-            (c for c in abertas if preferir and preferir(c, perfil.perfil)),
-            next(
-                (c for c in do_marco if c.situacao in A_PRATICAR),
-                abertas[0] if abertas else None,
-            ),
-        )
+        # tem nada em aberto (FR-4090 da `127`; a revisão do PR #432 acusou o atalho). **A da pessoa
+        # só passa à frente do que espera**, e nunca do que alguém pratica no marco: sorteada a
+        # última lista, a mensagem dizia "falta publicar a classificação" e, abaixo, "próximo:
+        # designar avaliadores", de uma Etapa que o sorteio não lê. E o passo desta lista que só
+        # espera as outras é dito como espera.
+        espera = [
+            c
+            for p in trecho
+            for lista in listas
+            for c in [p.celula(lista)]
+            if c is not None
+            and c.situacao == DEPOIS
+            and c.ato
+            # A lista já sorteada não espera a semente: a que falta é da sucessora de outra.
+            and not any(q.tipo == SORTEIO and feita(q.celula(lista)) for q in pontos)
+        ]
+        candidatas = [
+            *(c for c in do_marco if preferir and preferir(c, perfil.perfil)),
+            *(c for c in do_marco if c.situacao in A_PRATICAR),
+            *espera,
+            *(c for c in paralelas if preferir and preferir(c, perfil.perfil)),
+            *do_marco,
+            *paralelas,
+        ]
+        desta = candidatas[0] if candidatas else None
         outras = []
         for lista, rotulo in [] if todas_as_listas else perfil.listas:
             if _chave(lista) == alvo:
@@ -2500,6 +2633,14 @@ class _Leitor:
         self._recusa_da_participacao = None
         #: O caminho da fila de coincidências, lido só quando um caso pendente o pede.
         self._url_da_fila = None
+        #: `{marco: (a leitura da relação, {lista: Celula})}`: a semente de um marco pergunta pela
+        #: relação dos que usam a mesma extração, e cada um se lê uma vez.
+        self._relacoes = {}
+        #: `{marco: {"vagas", "a_congelar"}}`: o que a extração de cada marco alcança (264).
+        self.extracoes = {}
+        #: O que `_pode_faltar_congelar` compara, lido uma vez para o Edital, e só se perguntado.
+        self._congeladas = None
+        self._com_inscricao = None
 
     def _ler_participacao(self, ler):
         """`ler()`, ou `None` quando a porta da participação a recusa (182, sobre 127 e 138).
@@ -2610,6 +2751,7 @@ class _Leitor:
             alcance=self.alcance,
             formalizacao=formalizacao,
             etapas=self._etapas_do_edital(),
+            extracoes=self.extracoes,
             inscricoes={
                 "estado": self.periodo.estado,
                 "fim": self.periodo.fim,
@@ -2747,6 +2889,8 @@ class _Leitor:
                     participantes=resumo_da_tela.get("participantes", resumo_da_tela["inscricoes"]),
                     carentes=resumo_da_tela["carentes"],
                     sem_conclusao=resumo_da_tela["sem_conclusao"],
+                    paradas=resumo_da_tela["paradas"],
+                    sem_quem_conclua=resumo_da_tela["sem_quem_conclua"],
                     prontas=resumo_da_tela.get("prontas", 0),
                     consolidadas=resumo_da_tela.get("consolidadas", 0),
                     reavaliacoes=resumo_da_tela.get("reavaliacoes", 0),
@@ -2758,8 +2902,11 @@ class _Leitor:
                     fatos.update(
                         sem_alocacao=True,
                         sem_presidencia=not self._presidencia_ativa(),
+                        # Com o Edital: a página mostra um por vez, e as Etapas de dois Editais
+                        # do mesmo Processo costumam ter o mesmo nome (250).
                         url_das_alocacoes=(
-                            reverse("interface:alocacoes", args=[processo_id])
+                            reverse("interface:comissao", args=[processo_id])
+                            + f"?edital={self.edital.id}"
                             if self.alcance.conduz
                             else ""
                         ),
@@ -2772,7 +2919,12 @@ class _Leitor:
             fatos["fim"] = periodo_da_etapa(self.conteudo, etapa)[1]
             resumo, providencias = situacoes_da_etapa(fatos)
             for celula in providencias:
-                self._acrescentar(celula, onde=nome, chave=("etapa", eid))
+                # **Cada ato da Etapa tem a sua chave** (248, FR-15116). Com a da Etapa só, Minhas
+                # atividades fundia numa linha os atos diferentes dela, como se fossem o mesmo ato
+                # por duas bases, e o segundo sumia.
+                self._acrescentar(
+                    celula, onde=nome, chave=("etapa", eid, celula.natureza, celula.ato)
+                )
             publicacao = None
             if declara_publicacao_propria(etapa) and not em_curso:
                 publicacao = self._publicacao_propria(etapa)
@@ -3090,12 +3242,44 @@ class _Leitor:
             # **O Perfil sem inscrição é uma linha só** (FR-4102): nada dele é providência, e o que
             # já existe (a ordem vazia emitida) continua dito como feito.
             self.providencias = [p for p in self.providencias if p.perfil_id != pid]
+            self._sem_ato_no_perfil_vazio(pontos)
         # **Só as do Perfil** (item 3 do code review do B2): as das Etapas são do Edital inteiro e
         # entrariam na linha de cada Perfil que as vê; o andamento delas está em "Etapas X de Y".
         no_perfil.providencias = [p for p in self.providencias if p.perfil_id == pid]
         no_perfil.resumo = resumo_do_perfil(no_perfil)
         no_perfil.matricula_fora = matricula_fora(no_perfil)
         return no_perfil
+
+    def _sem_ato_no_perfil_vazio(self, pontos):
+        """As células do Perfil sem inscrição, na mesma leitura das providências dele (FR-4102).
+
+        As providências já saíam, e as células ficavam: o mapa do Centro dizia "nada a fazer agora"
+        e a tabela por lista, "ação: Classificar a lista" (auditoria de 31/12/2026). Encerrado o
+        período, o que não foi feito não se aplica. Enquanto ele pode receber, o ato só não é a vez.
+        A **lista** vazia de um Perfil com inscrição é outro caso, e continua pedindo o ato (135).
+        """
+        from processo_seletivo.inscricoes.domain.periodo import ABERTO, FUTURO, SUSPENSO
+
+        pode_receber = self.periodo.estado in (ABERTO, FUTURO, SUSPENSO)
+        for ponto in pontos:
+            for chave, celula in ponto.celulas.items():
+                no_ar = celula.divulgado in (PRELIMINAR, DEFINITIVO)
+                if celula.situacao == OBSOLETO or (celula.situacao == PENDENTE and no_ar):
+                    # **O que já existe continua dito como feito** (FR-4102): a ordem vazia emitida,
+                    # ou o preliminar publicado dela, com a nota e o link.
+                    ponto.celulas[chave] = replace(
+                        celula, situacao=FEITO, razao="", ate=None, origem=""
+                    )
+                elif no_ar or celula.vigente_para_tras:
+                    continue
+                elif pode_receber and celula.situacao in A_PRATICAR:
+                    ponto.celulas[chave] = _c(
+                        DEPOIS, natureza=celula.natureza, razao="ninguém se inscreveu neste Perfil"
+                    )
+                elif not pode_receber and celula.situacao != FEITO:
+                    ponto.celulas[chave] = _c(
+                        NAO_SE_APLICA, natureza=celula.natureza, nota="nenhuma inscrição enviada"
+                    )
 
     def _marco(self, no_perfil, marco, etapas_do_perfil, listas, expectativa):
         from processo_seletivo.classificacao.domain import faixa
@@ -3132,7 +3316,7 @@ class _Leitor:
             return
         por_lista = {_chave(linha["lista_id"]): linha["celulas"] for linha in indicador["linhas"]}
         sorteado = por_sorteio(marco)
-        sorteio_lido = self._sorteio(perfil, marco, expectativa) if sorteado else None
+        sorteio_lido = self._sorteio(perfil, marco) if sorteado else None
         governada_id = faixa.etapa_governada(marco.get("cutRule"))
         # **Sem a espera pela verificação** (225, FR-12768): ela segura a apuração da lista que
         # cederia a vaga, e não quem já foi analisado, apurado e chamado.
@@ -3308,47 +3492,35 @@ class _Leitor:
 
     # --- o sorteio -------------------------------------------------------------------------
 
-    def _sorteio(self, perfil, marco, expectativa):
+    def _url_no_sorteio(self, marco_id, lista, ancora):
+        """O endereço de uma lista na tela do sorteio — a ampla também, cuja chave é `None`."""
+        if not self.alcance.consulta:
+            return ""
+        base = reverse("interface:sorteio", args=[self.edital.id, marco_id])
+        return com_ancora(f"{base}?lista={lista}" if lista else base, ancora(lista))
+
+    def _relacoes_do_sorteio(self, perfil, marco):
+        """`(a leitura do marco, {lista: Celula} da relação)`, lida uma vez por marco.
+
+        A recusa também se guarda: a mesma vaga é perguntada por todas as que usam a extração dela.
+        """
         from processo_seletivo.shared.api.problems import DomainError
         from processo_seletivo.sorteios.application import previa
 
         marco_id = str(marco.get("id"))
-        base = reverse("interface:sorteio", args=[self.edital.id, marco_id])
-
-        def url(lista, ancora=ancora_do_recorte):
-            """O endereço do recorte de uma lista — a ampla também, cuja chave é `None`."""
-            if not self.alcance.consulta:
-                return ""
-            return com_ancora(f"{base}?lista={lista}" if lista else base, ancora(lista))
-
-        def url_do_sorteio(lista):
-            """O da execução da lista, que desde a `142` não mora no cartão dela."""
-            return url(lista, ancora_do_sorteio)
-
-        def da_tela(ancora):
-            """O endereço do que é do marco, e não de uma lista (D-002 da 139)."""
-            return com_ancora(base, ancora) if self.alcance.consulta else ""
-
+        guardada = self._relacoes.get(marco_id)
+        if isinstance(guardada, DomainError):
+            raise guardada
+        if guardada is not None:
+            return guardada
+        expectativa = expectativa_das_etapas(self.conteudo, [perfil])
         try:
             lido = previa.recortes_do_marco(
                 edital=self.edital, perfil_id=perfil.get("id"), marco_id=marco_id, at=self.agora
             )
         except DomainError as recusa:
-            # A leitura dos recortes recusou: a tela diz por quê no alto dos recortes.
-            impedida = _c(
-                IMPEDIDO,
-                natureza=SEMENTE,
-                razao=_frase(recusa.detail),
-                url=da_tela("titulo-recortes"),
-            )
-            return {
-                "semente": impedida,
-                "relacoes": {},
-                "url": url_do_sorteio,
-                "anulavel": {},
-                "presas_a_antiga": set(),
-                "chave_da_semente": None,
-            }
+            self._relacoes[marco_id] = recusa
+            raise
         metodo = lido.get("metodo") or {}
         habilitacao_id = str(metodo.get("qualifyingStageId") or "")
         habilitacao = (
@@ -3370,12 +3542,132 @@ class _Leitor:
                     "inscricoes_em_curso": _frase(em_curso.detail) if em_curso else "",
                     "fim_das_inscricoes": self.periodo.fim,
                     "congelar_inviavel": lido.get("congelar_agora_inviavel"),
-                    "url": url(lista),
+                    "url": self._url_no_sorteio(marco_id, lista, ancora_do_recorte),
                 }
             )
+        self._relacoes[marco_id] = lido, relacoes
+        return lido, relacoes
+
+    def _da_mesma_extracao(self, marco):
+        """`[(Perfil, marco)]` dos **outros** marcos do Edital que declaram a mesma extração.
+
+        A mesma extração semeia todos eles, e observá-la por uma vaga condena a relação de outra que
+        ainda não foi congelada, quando a fonte publica a hora.
+        """
+
+        def extracao(outro):
+            metodo = outro.get("drawMethod") or {}
+            return metodo.get("source"), str(metodo.get("occurrence") or "")
+
+        return [
+            (perfil, outro)
+            for perfil in self.conteudo.get("profiles") or []
+            for outro in perfil.get("classificationMilestones") or []
+            if outro.get("id") != marco.get("id")
+            and por_sorteio(outro)
+            and extracao(outro) == extracao(marco)
+        ]
+
+    def _pode_faltar_congelar(self, perfil, marco):
+        """Se vale ler a relação deste marco: `False` só quando ela certamente está em dia.
+
+        Ler cada vaga custa mais de dez consultas, e a tela do sorteio lia todas as que usam a
+        mesma extração: com 50, 700 consultas a cada abertura, para ouvir que nenhuma faltava. Duas
+        consultas para o Edital respondem o caso comum. Na dúvida — lista com inscrito e sem
+        relação, ou relação de outro método —, quem decide continua sendo a leitura da relação.
+        """
+        from processo_seletivo.editais.domain.recortes import recortes_do_perfil
+        from processo_seletivo.inscricoes.models import Inscricao
+        from processo_seletivo.sorteios.domain.metodo import resumo_do_metodo
+        from processo_seletivo.sorteios.models import RelacaoDeHabilitados
+
+        if self._congeladas is None:
+            self._congeladas = {
+                (str(marco_id), _chave(lista)): resumo
+                for marco_id, lista, resumo in RelacaoDeHabilitados.objects.filter(
+                    edital=self.edital, sucessoras__isnull=True
+                ).values_list("marco_id", "lista_id", "metodo_hash")
+            }
+            self._com_inscricao = {
+                (str(perfil_id), _chave(lista))
+                for perfil_id, lista in Inscricao.objects.filter(
+                    edital=self.edital, status=Inscricao.Status.SUBMETIDA
+                )
+                .values_list("profile_id", "modality_id")
+                .distinct()
+            }
+        pid, metodo = str(perfil.get("id")), resumo_do_metodo(marco.get("drawMethod") or {})
+        for lista, _ in recortes_do_perfil(self.conteudo, perfil_id=perfil.get("id")):
+            congelada = self._congeladas.get((str(marco.get("id")), _chave(lista)))
+            if congelada is None:
+                if lista is None and any(p == pid for p, _ in self._com_inscricao):
+                    return True
+                if lista is not None and (pid, _chave(lista)) in self._com_inscricao:
+                    return True
+            elif congelada != metodo:
+                return True
+        return False
+
+    def _vagas_a_congelar(self, marco):
+        """`[(nome da vaga, endereço, quantas listas)]` das outras vagas da mesma extração com
+        relação que quem conduz já pode congelar ou refazer."""
+        from processo_seletivo.shared.api.problems import DomainError
+
+        vagas = []
+        for perfil, outro in self._da_mesma_extracao(marco):
+            if str(outro.get("id")) not in self._relacoes and not self._pode_faltar_congelar(
+                perfil, outro
+            ):
+                continue
+            try:
+                _, celulas = self._relacoes_do_sorteio(perfil, outro)
+            except DomainError:
+                # A recusa é do outro marco, e a célula dele a diz.
+                continue
+            pendentes = _a_congelar(celulas)
+            if pendentes:
+                vagas.append((perfil.get("name") or "", pendentes[0].url, len(pendentes)))
+        return vagas
+
+    def _sorteio(self, perfil, marco):
+        from processo_seletivo.shared.api.problems import DomainError
+
+        marco_id = str(marco.get("id"))
+        base = reverse("interface:sorteio", args=[self.edital.id, marco_id])
+
+        def url_do_sorteio(lista):
+            """O da execução da lista, que desde a `142` não mora no cartão dela."""
+            return self._url_no_sorteio(marco_id, lista, ancora_do_sorteio)
+
+        def da_tela(ancora):
+            """O endereço do que é do marco, e não de uma lista (D-002 da 139)."""
+            return com_ancora(base, ancora) if self.alcance.consulta else ""
+
+        try:
+            lido, relacoes = self._relacoes_do_sorteio(perfil, marco)
+        except DomainError as recusa:
+            # A leitura dos recortes recusou: a tela diz por quê no alto dos recortes.
+            impedida = _c(
+                IMPEDIDO,
+                natureza=SEMENTE,
+                razao=_frase(recusa.detail),
+                url=da_tela("titulo-recortes"),
+            )
+            return {
+                "semente": impedida,
+                "relacoes": {},
+                "url": url_do_sorteio,
+                "anulavel": {},
+                "presas_a_antiga": set(),
+                "chave_da_semente": None,
+            }
         semente = situacao_da_semente(
             {
                 "alguma_congelada": any(r["congelada"] for r in lido["recortes"]),
+                "a_congelar": lambda: (
+                    len(_a_congelar(relacoes)),
+                    sum(quantas for *_, quantas in self._vagas_a_congelar(marco)),
+                ),
                 "observada": _ocorrencia_valida(lido.get("ocorrencia")),
                 "sem_instante": lido.get("ocorrencia") is not None
                 and not _ocorrencia_valida(lido.get("ocorrencia")),
@@ -3387,6 +3679,20 @@ class _Leitor:
                 "url": da_tela("titulo-ocorrencia"),
             }
         )
+        espera = semente.situacao in (AGUARDA, DEPOIS) and semente.ato
+        self.extracoes[marco_id] = {
+            "vagas": len(
+                {
+                    str(perfil.get("id")),
+                    *(str(p.get("id")) for p, _ in self._da_mesma_extracao(marco)),
+                }
+            ),
+            # Quais são custa ler a relação de cada uma: só enquanto a semente espera, que é quando
+            # ainda há tempo de congelar.
+            "a_congelar": (
+                [(nome, url) for nome, url, _ in self._vagas_a_congelar(marco)] if espera else []
+            ),
+        }
         anulavel = {
             _chave(r["lista_id"] or None): bool(
                 r.get("relacoes_sucessoras")
@@ -3478,7 +3784,11 @@ class _Leitor:
         from processo_seletivo.convocacao.application import fluxo, situacao_dos_avisos
         from processo_seletivo.convocacao.application import selectors as convocacao
         from processo_seletivo.convocacao.domain import atendimento, nomes
-        from processo_seletivo.interface import conducao_da_convocacao
+        from processo_seletivo.interface import (
+            agora_na_convocacao,
+            conducao_da_convocacao,
+            quadro_da_convocacao,
+        )
         from processo_seletivo.shared.api.problems import DomainError
 
         marco_id = str(marco.get("id"))
@@ -3554,10 +3864,11 @@ class _Leitor:
                 (lin["renuncia"].confirmada_em for lin in com_renuncia), default=None
             ),
             "em_curso": len(em_curso),
+            # A reaberta sem vencimento, e a pronta que o lote não alcança (251): decidem-se antes
+            # do prazo, e "vencida" seria falso.
             "sem_vencimento": any(
-                lin["convocacao"].vencimento is None
-                and atendimento.classificar(lin).passo == atendimento.DECIDIR
-                for lin in linhas
+                lin["estado"] != nomes.CONVOCADO_VENCIMENTO_DECORRIDO
+                for lin in quadro_da_convocacao.filtrar(linhas, quadro_da_convocacao.A_DECIDIR)
             ),
             "ate": min(
                 (lin["convocacao"].vencimento for lin in em_curso if lin["convocacao"].vencimento),
@@ -3570,6 +3881,7 @@ class _Leitor:
             "em_aberto": max(faltando - conducao_da_convocacao.vagas_sem_chamada(leitura), 0),
             "faltando": faltando,
             "fila": 0 if leitura.get("esgotou") else len(leitura.get("fila") or []),
+            "proxima": agora_na_convocacao.nome_da_proxima(leitura),
             "esgotou": leitura.get("esgotou"),
             "corte_vigente": corte is not None and corte.situacao == FEITO,
             # **O Edital que não admite continuação não tem faixa seguinte** (D-011 e FR-226 da
@@ -3596,6 +3908,7 @@ class _Leitor:
             **self._caminhos_da_vaga(marco_id),
         }
         fatos["vaga"] = self._vaga_sem_quem_a_ocupe(perfil, marco_id, lista, fatos)
+        fatos["faixa_vazia"] = self._faixa_vazia(perfil, marco_id, lista, fatos, leitura)
         return situacoes_da_convocacao(fatos)
 
     def _caminhos_da_vaga(self, marco_id):
@@ -3641,6 +3954,45 @@ class _Leitor:
             return None
         return self._situacao_da_vaga(perfil, marco_id, lista)
 
+    def _faixa_vazia(self, perfil, marco_id, lista, fatos, leitura):
+        """Se a próxima faixa não alcançaria ninguém, onde a situação da vaga não foi lida (263).
+
+        Com outra providência em aberto, `_vaga_sem_quem_a_ocupe` não pergunta, e o Centro mandava
+        pedir uma faixa vazia ao lado de chamadas ainda no prazo. A pergunta aqui é a da
+        continuação, em poucas consultas, e só quando a faixa seria oferecida.
+        """
+        from processo_seletivo.ocupacao.application.selectors import (
+            alem_da_faixa,
+            ocupantes_da_ampla,
+        )
+        from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
+        from processo_seletivo.publicacoes.application.selectors import effective_version
+
+        sem_chamada = max((fatos.get("faltando") or 0) - (fatos.get("em_aberto") or 0), 0)
+        ofereceria = (
+            sem_chamada
+            and not fatos.get("titulares")
+            and not fatos.get("fila")
+            and not fatos.get("vaga")
+            and all(
+                fatos.get(chave)
+                for chave in ("esgotou", "corte_vigente", "com_quadro", "continuacao_admitida")
+            )
+        )
+        if not ofereceria:
+            return False
+        recorte = {"edital": self.edital, "perfil_id": perfil.get("id"), "marco_id": marco_id}
+        # Quem desistiu do curso, ou já ocupa ou foi chamado por outra lista, não viria para esta.
+        fora = {*leitura["desistentes"], *leitura["encerrados"], *leitura["noutraLista"]}
+        if lista:
+            versao = effective_version(edital_id=self.edital.id, at=self.agora)
+            fora |= ocupantes_da_ampla(**recorte, versao=versao)
+        fora = {chave_da_inscricao(i) for i in fora}
+        return all(
+            chave_da_inscricao(i) in fora
+            for i in alem_da_faixa(**recorte, lista_id=lista, at=self.agora)
+        )
+
     def _situacao_da_vaga(self, perfil, marco_id, lista):
         from processo_seletivo.interface import destinacao_da_vaga
 
@@ -3670,8 +4022,9 @@ class _Leitor:
             "renuncias": quadro.Consulta(passos=(atendimento.RENUNCIA,)),
             "avisos_que_nao_sairam": quadro.Consulta(aviso=quadro.NAO_SAIU),
             "conferir": quadro.Consulta(passos=(atendimento.CONFERIR,)),
-            "decidir": quadro.Consulta(passos=(atendimento.PRONTA,)),
-            "individuais": quadro.Consulta(passos=(atendimento.DECIDIR,)),
+            # O grupo, e não o passo (251, FR-15503): a contagem é a de quem o lote alcança.
+            "decidir": quadro.Consulta(grupo=atendimento.PRONTAS),
+            "individuais": quadro.A_DECIDIR,
             "vencidos": quadro.Consulta(grupo=atendimento.SEM_ENVIO),
             "a_rever": quadro.Consulta(passos=(atendimento.REVER,)),
             "em_curso": quadro.Consulta(grupo=atendimento.EM_CURSO),
@@ -4239,6 +4592,11 @@ class _Leitor:
                 url_da_saida=(
                     reverse("interface:retificar", args=[self.edital.id])
                     if celula.quem_resolve == RETIFICA and self.alcance.retifica
+                    # Sem presidência, quem conduz a designa na comissão (248, FR-15113). A linha
+                    # trazia o endereço e a tela não o mostrava: dizia à gestora que quem resolve
+                    # é "quem conduz a seleção", que era ela.
+                    else celula.url
+                    if celula.natureza == ALOCAR and self.alcance.conduz
                     else ""
                 ),
                 chave=chave

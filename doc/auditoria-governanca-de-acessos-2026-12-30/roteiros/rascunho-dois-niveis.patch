@@ -1,0 +1,915 @@
+diff --git a/backend/processo_seletivo/avisos/application/comando.py b/backend/processo_seletivo/avisos/application/comando.py
+index 23b2a36b7..3f08b9548 100644
+--- a/backend/processo_seletivo/avisos/application/comando.py
++++ b/backend/processo_seletivo/avisos/application/comando.py
+@@ -88,7 +88,7 @@ def base_do_aviso(actor, processo, *, origem):
+         *nomes.AUTOMATICAS,
+     ):
+         return pode_gerir_comissao(actor, processo)
+-    if actor.can(nomes.PERMISSAO):
++    if actor.no(processo.pk).can(nomes.PERMISSAO):
+         return Base(nomes.PERMISSAO)
+     return pode_gerir_comissao(actor, processo)
+ 
+diff --git a/backend/processo_seletivo/comunicados/application/comando.py b/backend/processo_seletivo/comunicados/application/comando.py
+index feb19a934..1b96188df 100644
+--- a/backend/processo_seletivo/comunicados/application/comando.py
++++ b/backend/processo_seletivo/comunicados/application/comando.py
+@@ -101,6 +101,7 @@ def permissoes(ator, processo):
+     """As duas perguntas numa leitura: a presidência custa uma consulta, e só se for preciso."""
+     if ator is None or ator.institution_scope != processo.institution_scope:
+         return Permissoes(False, False)
++    ator = ator.no(processo.pk)
+     elabora, publica = ator.can(nomes.ELABORAR), ator.can(nomes.PUBLICAR)
+     if not (elabora and publica) and _preside(ator, processo):
+         return Permissoes(True, True)
+@@ -115,6 +116,7 @@ def base_do_comunicado(ator, processo, capacidade):
+     """
+     if ator is None or ator.institution_scope != processo.institution_scope:
+         return None
++    ator = ator.no(processo.pk)
+     pedidas = (nomes.ELABORAR, nomes.PUBLICAR) if capacidade == LER else (capacidade,)
+     for pedida in pedidas:
+         if ator.can(pedida):
+diff --git a/backend/processo_seletivo/divulgacao/application/etapas.py b/backend/processo_seletivo/divulgacao/application/etapas.py
+index a7157be9e..e362fb063 100644
+--- a/backend/processo_seletivo/divulgacao/application/etapas.py
++++ b/backend/processo_seletivo/divulgacao/application/etapas.py
+@@ -232,7 +232,7 @@ def preparar(edital, etapa_id, natureza, *, agora):
+ 
+ 
+ def publicar(*, actor, edital_id, etapa_id, natureza, autoridade, assinatura, chave, motivo=""):
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     motivo = motivo.strip()
+     with command_context() as agora:
+         edital = Edital.objects.filter(
+diff --git a/backend/processo_seletivo/divulgacao/application/inscricoes.py b/backend/processo_seletivo/divulgacao/application/inscricoes.py
+index f8ab8248d..f6dc6c996 100644
+--- a/backend/processo_seletivo/divulgacao/application/inscricoes.py
++++ b/backend/processo_seletivo/divulgacao/application/inscricoes.py
+@@ -608,7 +608,7 @@ def publicar_inscricoes(
+     motivo="",
+ ):
+     """Publica o ato, congelando o que publicou — ou recusa antes de gravar coisa alguma."""
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     motivo = (motivo or "").strip()
+     with command_context() as agora:
+         edital = (
+diff --git a/backend/processo_seletivo/divulgacao/application/publicar.py b/backend/processo_seletivo/divulgacao/application/publicar.py
+index c0c27acc3..2dcf82010 100644
+--- a/backend/processo_seletivo/divulgacao/application/publicar.py
++++ b/backend/processo_seletivo/divulgacao/application/publicar.py
+@@ -110,7 +110,7 @@ def publicar_resultado(
+     declaracao_de_encerramento="",
+ ):
+     """Divulga um ato de ordenação vigente, congelando o que foi divulgado."""
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as agora:
+         processo = (
+             ProcessoSeletivo.objects.select_for_update()
+diff --git a/backend/processo_seletivo/editais/application/anexos.py b/backend/processo_seletivo/editais/application/anexos.py
+index 09de4082e..cd4349e21 100644
+--- a/backend/processo_seletivo/editais/application/anexos.py
++++ b/backend/processo_seletivo/editais/application/anexos.py
+@@ -113,7 +113,7 @@ def _concluir(edital, *, actor, now, expected_revision, operation, reason, corre
+ 
+ def anexar(*, actor, edital_id, expected_revision, arquivo, rotulo="", correlation_id=""):
+     """Cria o Anexo a partir do arquivo. **Não existe Anexo sem artefato** (FR-015a)."""
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as now:
+         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
+         artefato = _guardar_artefato(arquivo, actor=actor, now=now)
+@@ -142,7 +142,7 @@ def substituir(*, actor, edital_id, expected_revision, anexo_id, arquivo, correl
+     histórico de nada, e guardá-lo encheria o acervo de bytes que ninguém alcança. O artefato já
+     congelado é outra história — a trigger o defende, e `_descartar` nem tenta.
+     """
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as now:
+         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
+         anexo = _anexo_do_edital(edital, anexo_id)
+@@ -164,7 +164,7 @@ def substituir(*, actor, edital_id, expected_revision, anexo_id, arquivo, correl
+ 
+ def rotular(*, actor, edital_id, expected_revision, anexo_id, rotulo, correlation_id=""):
+     """O rótulo é texto único, escrito inteiro pelo autor. O sistema não o interpreta (FR-005)."""
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as now:
+         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
+         anexo = _anexo_do_edital(edital, anexo_id)
+@@ -194,7 +194,7 @@ def reordenar(*, actor, edital_id, expected_revision, ordem, correlation_id=""):
+     dá para deslocar para baixo — `order` é positivo, e o banco tem a checagem —, então a primeira
+     passagem sobe todo mundo para fora do intervalo final, e a segunda desce cada um para o seu.
+     """
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as now:
+         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
+         anexos = {str(anexo.id): anexo for anexo in edital.anexos.all()}
+@@ -230,7 +230,7 @@ def mover(*, actor, edital_id, expected_revision, anexo_id, direcao, correlation
+     arrastar. Sem isto o comando de reordenação não tinha porta nenhuma, e a ordem ficava sendo a
+     ordem de envio.
+     """
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as now:
+         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
+         anexos = list(edital.anexos.order_by("order", "id"))
+@@ -270,7 +270,7 @@ def remover(*, actor, edital_id, expected_revision, anexo_id, correlation_id="")
+     O requisito que apontava o Anexo **sobrevive**, sem modelo: é `SET_NULL` no banco, e é a forma
+     da resposta que `EtapaAvaliacao.evento` já deu (FR-022).
+     """
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as now:
+         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
+         anexo = _anexo_do_edital(edital, anexo_id)
+diff --git a/backend/processo_seletivo/editais/application/draft.py b/backend/processo_seletivo/editais/application/draft.py
+index 313d1bc09..e31e406c9 100644
+--- a/backend/processo_seletivo/editais/application/draft.py
++++ b/backend/processo_seletivo/editais/application/draft.py
+@@ -237,7 +237,7 @@ def replace_draft(
+     contato=None,
+     area="",
+ ):
+-    require_permission(actor, "edital:elaborar")
++    require_permission(actor, "edital:elaborar", edital_id=edital_id)
+     stages = list(stages or [])
+     sections = list(sections or [])
+     document_requirements = list(document_requirements or [])
+diff --git a/backend/processo_seletivo/editais/application/exportacao.py b/backend/processo_seletivo/editais/application/exportacao.py
+index 48c1e34c9..51d963ba5 100644
+--- a/backend/processo_seletivo/editais/application/exportacao.py
++++ b/backend/processo_seletivo/editais/application/exportacao.py
+@@ -207,7 +207,7 @@ def _recusa_por_tamanho(anexos):
+ 
+ def previa_da_exportacao(*, actor, edital_id, agora=None) -> Previa:
+     """O que vai no arquivo, sem gravar nem montar nada (UX-4701)."""
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     agora = agora or timezone.now()
+     edital = _edital_exportavel(actor, edital_id)
+     versao = effective_version(edital_id=edital.pk, at=agora)
+@@ -253,7 +253,7 @@ def exportar_edital(*, actor, edital_id, depois_de_publicar=None, correlation_id
+     `depois_de_publicar` é o que a interface leu das configurações feitas depois da publicação
+     (D-007): só a existência, pelo nome da Etapa ou do Perfil. É conferido aqui, na forma.
+     """
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as now:
+         edital = _edital_exportavel(actor, edital_id)
+         # **`at=now`**, pela razão do reaproveitamento: o instante do registro é o da abertura do
+@@ -487,7 +487,7 @@ def importar_edital_exportado(
+     não passa na leitura, e `DomainError` pelas regras do rascunho. `aberto` é o arquivo já lido,
+     quando quem chama acabou de lê-lo.
+     """
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     aberto = aberto or abrir(dados)
+     leitura = _leitura_conferida(aberto, fonte_do_sorteio)
+     if leitura["falta_a_fonte"]:
+diff --git a/backend/processo_seletivo/editais/application/grupos.py b/backend/processo_seletivo/editais/application/grupos.py
+index 48f139acf..984641f5a 100644
+--- a/backend/processo_seletivo/editais/application/grupos.py
++++ b/backend/processo_seletivo/editais/application/grupos.py
+@@ -115,7 +115,7 @@ def atualizar_grupos(*, actor, edital_id, expected_revision, grupos, correlation
+     A etapa Classificação chama este comando a cada gravação, e um registro por gravação encheria a
+     trilha de atos que não aconteceram.
+     """
+-    require_permission(actor, "edital:elaborar")
++    require_permission(actor, "edital:elaborar", edital_id=edital_id)
+     declarados = grupos_declarados(grupos)
+     with command_context() as now:
+         try:
+diff --git a/backend/processo_seletivo/editais/application/identificacao.py b/backend/processo_seletivo/editais/application/identificacao.py
+index 00f398ddc..7e685d3c7 100644
+--- a/backend/processo_seletivo/editais/application/identificacao.py
++++ b/backend/processo_seletivo/editais/application/identificacao.py
+@@ -26,7 +26,7 @@ def update_edital_identification(
+ 
+     Quem grava o contato informa o e-mail: o Edital não volta a ficar sem ele (238, FR-14001).
+     """
+-    require_permission(actor, "edital:elaborar")
++    require_permission(actor, "edital:elaborar", edital_id=edital_id)
+     title = (title or "").strip()
+     if not title:
+         raise DomainError("field_required", "O título do Edital é obrigatório.", 422)
+diff --git a/backend/processo_seletivo/editais/application/importacao.py b/backend/processo_seletivo/editais/application/importacao.py
+index b750182d4..0b0cb823b 100644
+--- a/backend/processo_seletivo/editais/application/importacao.py
++++ b/backend/processo_seletivo/editais/application/importacao.py
+@@ -152,7 +152,7 @@ def importar_configuracao(
+     `provisorio` é só da conferência: completa as decisões em aberto com valores neutros, para o
+     domínio dizer o que diria do resto. A importação definitiva com decisão pendente é recusada.
+     """
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as now:
+         try:
+             edital = (
+@@ -379,7 +379,7 @@ def importacao_do_edital(edital) -> dict | None:
+ 
+ def marcar_conferido(*, actor, edital_id, item: str, correlation_id: str = ""):
+     """Registra que alguém conferiu um item da importação (FR-8550, D-010). Não se desfaz."""
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as now:
+         try:
+             # Com trava: dois cliques concorrentes leriam "sem marca" e gravariam dois eventos
+diff --git a/backend/processo_seletivo/editais/application/modelos.py b/backend/processo_seletivo/editais/application/modelos.py
+index d0a3cb0cd..c4cf5843e 100644
+--- a/backend/processo_seletivo/editais/application/modelos.py
++++ b/backend/processo_seletivo/editais/application/modelos.py
+@@ -493,7 +493,7 @@ def aplicar_modelo(
+     `edital:elaborar` no escopo **do destino** (FR-9026): o Edital-base pode ser de outra Unidade,
+     e nada do escopo dele é exigido nem concedido.
+     """
+-    require_permission(actor, ELABORAR)
++    require_permission(actor, ELABORAR, edital_id=edital_id)
+     with command_context() as now:
+         edital = _por_id(
+             Edital.objects.select_for_update()
+diff --git a/backend/processo_seletivo/editais/application/modelos_de_etapa.py b/backend/processo_seletivo/editais/application/modelos_de_etapa.py
+index d4a21cdff..6ad4712df 100644
+--- a/backend/processo_seletivo/editais/application/modelos_de_etapa.py
++++ b/backend/processo_seletivo/editais/application/modelos_de_etapa.py
+@@ -30,7 +30,7 @@ def achados(edital, etapas):
+ 
+ def regravar(*, actor, edital_id, registros):
+     """Substitui o contexto do Edital por `registros` (`{id: {"modelo", "confirmadas"}}`)."""
+-    require_permission(actor, "edital:elaborar")
++    require_permission(actor, "edital:elaborar", edital_id=edital_id)
+     edital = (
+         Edital.objects.select_for_update()
+         .select_related("processo")
+diff --git a/backend/processo_seletivo/editais/application/modelos_de_referencia.py b/backend/processo_seletivo/editais/application/modelos_de_referencia.py
+index cddf5fd89..530488e40 100644
+--- a/backend/processo_seletivo/editais/application/modelos_de_referencia.py
++++ b/backend/processo_seletivo/editais/application/modelos_de_referencia.py
+@@ -253,7 +253,7 @@ def aplicar_modelo_de_referencia(
+ 
+     `edital:elaborar` no escopo do destino, e nada mais (FR-10420). Uma transação (FR-10418).
+     """
+-    require_permission(actor, ELABORAR)
++    require_permission(actor, ELABORAR, edital_id=edital_id)
+     data = _data(data_ancora)
+     if data is None:
+         # Sem data não há o que pedir: a recusa vem antes de qualquer leitura, e não grava nada.
+diff --git a/backend/processo_seletivo/editais/application/reaproveitamento.py b/backend/processo_seletivo/editais/application/reaproveitamento.py
+index 7148b5026..c590d891b 100644
+--- a/backend/processo_seletivo/editais/application/reaproveitamento.py
++++ b/backend/processo_seletivo/editais/application/reaproveitamento.py
+@@ -414,7 +414,7 @@ def reaproveitar_edital(
+     anexo criado sem o requisito que o usa é conteúdo órfão, e requisito sem o anexo é referência
+     pendurada que só a publicação denuncia (FR-017).
+     """
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, edital_id=edital_id)
+     with command_context() as now:
+         try:
+             edital = (
+diff --git a/backend/processo_seletivo/editais/application/requerimento.py b/backend/processo_seletivo/editais/application/requerimento.py
+index bbaa65c5d..139680576 100644
+--- a/backend/processo_seletivo/editais/application/requerimento.py
++++ b/backend/processo_seletivo/editais/application/requerimento.py
+@@ -61,7 +61,7 @@ def atualizar_requerimento_de_matricula(
+     irreversível. Repetir a mesma alteração escreve o mesmo valor, e quem a protege de gravação
+     concorrente é o `compare_and_swap` de sempre.
+     """
+-    require_permission(actor, "edital:elaborar")
++    require_permission(actor, "edital:elaborar", edital_id=edital_id)
+     momento, declaracao = requerimento_declarado(momento, declaracao)
+     with command_context() as now:
+         try:
+diff --git a/backend/processo_seletivo/editais/application/residencia.py b/backend/processo_seletivo/editais/application/residencia.py
+index f98d48f6c..a730d2695 100644
+--- a/backend/processo_seletivo/editais/application/residencia.py
++++ b/backend/processo_seletivo/editais/application/residencia.py
+@@ -27,7 +27,7 @@ def atualizar_municipio_do_candidato(
+     **O mesmo valor não grava nem audita.** A etapa Inscrição chama este comando a cada gravação, e
+     um registro por gravação encheria a trilha de atos que não aconteceram.
+     """
+-    require_permission(actor, "edital:elaborar")
++    require_permission(actor, "edital:elaborar", edital_id=edital_id)
+     if not isinstance(solicita, bool):
+         raise DomainError(
+             "invalid_payload",
+diff --git a/backend/processo_seletivo/editais/application/teto.py b/backend/processo_seletivo/editais/application/teto.py
+index 1ac8f5b18..3d0307045 100644
+--- a/backend/processo_seletivo/editais/application/teto.py
++++ b/backend/processo_seletivo/editais/application/teto.py
+@@ -42,7 +42,7 @@ def atualizar_teto_de_inscricoes(*, actor, edital_id, expected_revision, teto, c
+     a trilha de atos que não aconteceram, e quem pergunta *"quando o Edital passou a limitar?"*
+     teria de procurar a resposta entre eles.
+     """
+-    require_permission(actor, "edital:elaborar")
++    require_permission(actor, "edital:elaborar", edital_id=edital_id)
+     # Antes da trava: valor recusado não chega a abrir transação.
+     teto = teto_declarado(teto)
+     with command_context() as now:
+diff --git a/backend/processo_seletivo/editais/application/validade.py b/backend/processo_seletivo/editais/application/validade.py
+index ab6a33c69..9b0d8239b 100644
+--- a/backend/processo_seletivo/editais/application/validade.py
++++ b/backend/processo_seletivo/editais/application/validade.py
+@@ -40,7 +40,7 @@ def atualizar_validade(*, actor, edital_id, expected_revision, regra, correlatio
+     não grava nem audita — a etapa Conteúdo chama este comando a cada gravação, também quando só o
+     texto de uma seção mudou.
+     """
+-    require_permission(actor, "edital:elaborar")
++    require_permission(actor, "edital:elaborar", edital_id=edital_id)
+     regra = regra_da_validade.normalizada(regra) if regra is not None else None
+     achados = regra_da_validade.problemas(regra)
+     if achados:
+diff --git a/backend/processo_seletivo/interface/atividades.py b/backend/processo_seletivo/interface/atividades.py
+index ed217703e..7f8e0d486 100644
+--- a/backend/processo_seletivo/interface/atividades.py
++++ b/backend/processo_seletivo/interface/atividades.py
+@@ -1489,7 +1489,7 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
+     # **Os atos do documento e os recursos**, pela leitura da `104` (R-006): constante no número de
+     # Editais, como na Lista. A avaliação não vem daqui: sai da carga, logo abaixo.
+     if escopo and any(
+-        ator.can(permissao)
++        ator.em_algum(permissao)
+         for permissao in (
+             "edital:elaborar",
+             "edital:homologar",
+diff --git a/backend/processo_seletivo/interface/identidade.py b/backend/processo_seletivo/interface/identidade.py
+index d777309a7..23df677e6 100644
+--- a/backend/processo_seletivo/interface/identidade.py
++++ b/backend/processo_seletivo/interface/identidade.py
+@@ -285,6 +285,29 @@ def ator_da_sessao(request):
+     return Actor(dados["subject"], dados["escopo"], permissoes_de(dados["papeis"]))
+ 
+ 
++PROCESSO_DE = {
++    "edital_id": ("processos.Edital", "processo_id"),
++    "retificacao_id": ("publicacoes.Retificacao", "edital__processo_id"),
++    "recurso_id": ("recursos.Recurso", "inscricao__edital__processo_id"),
++    "inscricao_id": ("inscricoes.Inscricao", "edital__processo_id"),
++    "aviso_id": ("avisos.Aviso", "processo_id"),
++}
++
++
++def _processo_da_rota(request, ator):
++    """O Processo do objeto que a rota nomeia. Sem papel em Processo nenhum, nada se consulta."""
++    from django.apps import apps
++
++    rota = getattr(request, "resolver_match", None)
++    if not ator.nos_processos or rota is None:
++        return None
++    for parametro, (modelo, caminho) in PROCESSO_DE.items():
++        if valor := rota.kwargs.get(parametro):
++            linhas = apps.get_model(modelo).objects.filter(pk=valor)
++            return linhas.values_list(caminho, flat=True).first()
++    return rota.kwargs.get("processo_id")
++
++
+ def _resolucao_institucional(request, dados):
+     """O ator institucional, os papéis dele, a pessoa e os escopos, recalculados (106, `D-006`).
+ 
+@@ -340,7 +363,9 @@ def _resolucao_institucional(request, dados):
+                     unidade,
+                     acessos.permissoes_dos_papeis(papeis),
+                     so_pela_comissao=acesso.so_pela_comissao(unidade),
++                    nos_processos=acesso.dos_processos(unidade),
+                 )
++                ator = ator.no(_processo_da_rota(request, ator))
+             resultado = Resolucao(ator, papeis, pessoa, escopos)
+     setattr(request, _ATOR_DA_REQUISICAO, resultado)
+     return resultado
+diff --git a/backend/processo_seletivo/interface/trabalho.py b/backend/processo_seletivo/interface/trabalho.py
+index 30d4dfa6f..f916bf2ae 100644
+--- a/backend/processo_seletivo/interface/trabalho.py
++++ b/backend/processo_seletivo/interface/trabalho.py
+@@ -104,6 +104,7 @@ def _do_edital(editais, ator):
+     em_fluxo = [edital for edital in editais if edital.status in ("EM_REVISAO", "HOMOLOGADO")]
+     participantes = participantes_em_lote(em_fluxo) if em_fluxo else {}
+     for edital in editais:
++        ator = ator.no(edital.processo_id)
+         detalhe = reverse("interface:detalhe", args=[edital.id])
+         if edital.status == Edital.Status.EM_ELABORACAO and ator.can("edital:elaborar"):
+             yield ObjetoDeTrabalho(
+diff --git a/backend/processo_seletivo/interface/views.py b/backend/processo_seletivo/interface/views.py
+index 3898e7856..aa2f2b83b 100644
+--- a/backend/processo_seletivo/interface/views.py
++++ b/backend/processo_seletivo/interface/views.py
+@@ -15632,7 +15632,7 @@ def recursos_do_edital(request, edital_id):
+     edital = obter_edital(actor=ator, edital_id=edital_id)
+     if edital is None:
+         raise Http404
+-    require_permission(ator, recursos_admitir.PERMISSAO)
++    require_permission(ator, recursos_admitir.PERMISSAO, edital_id=edital_id)
+ 
+     situacao = request.GET.get("situacao", "")
+     return render(
+@@ -15679,7 +15679,7 @@ def _peca_para_julgar(request, recurso_id):
+     )
+     if peca is None or peca.inscricao.edital.institution_scope != ator.institution_scope:
+         raise Http404
+-    require_permission(ator, recursos_admitir.PERMISSAO)
++    require_permission(ator, recursos_admitir.PERMISSAO, recurso_id=recurso_id)
+     return ator, peca
+ 
+ 
+diff --git a/backend/processo_seletivo/publicacoes/application/leitura_do_nao_publicado.py b/backend/processo_seletivo/publicacoes/application/leitura_do_nao_publicado.py
+index 2a16d6d6d..cecbddae4 100644
+--- a/backend/processo_seletivo/publicacoes/application/leitura_do_nao_publicado.py
++++ b/backend/processo_seletivo/publicacoes/application/leitura_do_nao_publicado.py
+@@ -18,7 +18,7 @@ Processo ou Edital já leem.
+ 
+ from enum import IntEnum
+ 
+-from django.db.models import Exists, OuterRef, Q
++from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Q
+ 
+ from processo_seletivo.comissoes.models import MembroComissao
+ from processo_seletivo.processos.models import Edital, ProcessoSeletivo
+@@ -42,11 +42,17 @@ def le_o_conteudo(ator):
+ 
+ 
+ def _conhece_todos(ator):
+-    return le_o_conteudo(ator) or ator.can(AUDITAR)
++    return ator.na_unidade(LER) or ator.na_unidade(AUDITAR)
+ 
+ 
+ def _da_comissao(ator, processo):
+     """O vínculo vigente da pessoa com o Processo, em qualquer função (FR-3504, P-3)."""
++    if ator.nos_processos:
++        return _membro(ator, processo) | Q(**{f"{processo}__in": list(ator.nos_processos)})
++    return _membro(ator, processo)
++
++
++def _membro(ator, processo):
+     return Exists(
+         MembroComissao.objects.filter(
+             processo=OuterRef(processo), identity_subject=ator.subject, ativo=True
+@@ -95,17 +101,24 @@ def alcance_do_edital(ator, edital_id):
+     **Quem lê o conteúdo recebe `CONTEUDO` sem consulta**, e a busca pelo escopo continua sendo de
+     quem abre o Edital.
+     """
+-    if le_o_conteudo(ator):
++    if ator.na_unidade(LER):
+         return Alcance.CONTEUDO
+     linha = (
+         Edital.objects.filter(pk=edital_id, institution_scope=ator.institution_scope)
+-        .annotate(tem_publicacao=_publicado(), da_comissao=_da_comissao(ator, "processo"))
+-        .values_list("tem_publicacao", "da_comissao")
++        .annotate(
++            tem_publicacao=_publicado(),
++            da_comissao=ExpressionWrapper(
++                Q(_da_comissao(ator, "processo")), output_field=BooleanField()
++            ),
++        )
++        .values_list("tem_publicacao", "da_comissao", "processo_id")
+         .first()
+     )
+     if linha is None:
+         return Alcance.NENHUM
+-    tem_publicacao, da_comissao = linha
++    tem_publicacao, da_comissao, processo_id = linha
++    if LER in ator.nos_processos.get(str(processo_id), ()):
++        return Alcance.CONTEUDO
+     if ator.so_pela_comissao and not da_comissao:
+         return Alcance.NENHUM
+     if tem_publicacao:
+@@ -115,7 +128,10 @@ def alcance_do_edital(ator, edital_id):
+ 
+ def alcance_da_retificacao(ator, retificacao_id):
+     """Publicada, é de todos do escopo; antes disso, só de quem lê o conteúdo (FR-3505, P-4)."""
+-    if le_o_conteudo(ator):
++    if ator.na_unidade(LER):
++        return Alcance.CONTEUDO
++    dela = [pid for pid, tem in ator.nos_processos.items() if LER in tem]
++    if dela and Retificacao.objects.filter(pk=retificacao_id, edital__processo__in=dela).exists():
+         return Alcance.CONTEUDO
+     consulta = Retificacao.objects.filter(
+         pk=retificacao_id,
+diff --git a/backend/processo_seletivo/publicacoes/application/publish_edital.py b/backend/processo_seletivo/publicacoes/application/publish_edital.py
+index cd74047cb..4aa6af0e8 100644
+--- a/backend/processo_seletivo/publicacoes/application/publish_edital.py
++++ b/backend/processo_seletivo/publicacoes/application/publish_edital.py
+@@ -643,7 +643,7 @@ def _consultar_antes_do_ato(actor, edital_id, *, estado, operation, idempotency_
+ 
+ 
+ def submit_edital(*, actor, edital_id, expected_revision, idempotency_key, correlation_id):
+-    require_permission(actor, "edital:submeter")
++    require_permission(actor, "edital:submeter", edital_id=edital_id)
+     situacoes = _consultar_antes_do_ato(
+         actor,
+         edital_id,
+@@ -732,7 +732,7 @@ def submit_edital(*, actor, edital_id, expected_revision, idempotency_key, corre
+ def homologate_edital(
+     *, actor, edital_id, expected_revision, reason, idempotency_key, correlation_id
+ ):
+-    require_permission(actor, "edital:homologar")
++    require_permission(actor, "edital:homologar", edital_id=edital_id)
+     with command_context() as now:
+         idem = reserve(
+             actor=actor,
+@@ -793,7 +793,7 @@ def return_edital_to_drafting(
+     transição acabou de incrementar; a única unicidade em jogo, `(edital, edital_revision)`,
+     nunca colide por isso.
+     """
+-    require_permission(actor, "edital:homologar")
++    require_permission(actor, "edital:homologar", edital_id=edital_id)
+     with command_context() as now:
+         idem = reserve(
+             actor=actor,
+@@ -834,7 +834,7 @@ def return_edital_to_drafting(
+ def revoke_homologation(
+     *, actor, edital_id, expected_revision, reason, idempotency_key, correlation_id
+ ):
+-    require_permission(actor, "edital:homologar")
++    require_permission(actor, "edital:homologar", edital_id=edital_id)
+     with command_context() as now:
+         idem = reserve(
+             actor=actor,
+@@ -884,7 +884,7 @@ def revoke_homologation(
+ def publish_edital(
+     *, actor, edital_id, expected_revision, autoridade_id, reason, idempotency_key, correlation_id
+ ):
+-    require_permission(actor, "edital:publicar")
++    require_permission(actor, "edital:publicar", edital_id=edital_id)
+     # O identificador, e não o dicionário de antes: nome, cargo e ato de nomeação saem do registro
+     # de autoridades, e não de quem publica (060, FR-1125).
+     payload = {"autoridade": str(autoridade_id or ""), "reason": reason}
+diff --git a/backend/processo_seletivo/publicacoes/application/retificacoes.py b/backend/processo_seletivo/publicacoes/application/retificacoes.py
+index bbf07ab61..edc6f6619 100644
+--- a/backend/processo_seletivo/publicacoes/application/retificacoes.py
++++ b/backend/processo_seletivo/publicacoes/application/retificacoes.py
+@@ -1034,7 +1034,7 @@ def _replace_changes(retificacao, changes, base_content):
+ 
+ 
+ def create_retification(*, actor, edital_id, data, idempotency_key, correlation_id):
+-    require_permission(actor, "retificacao:elaborar")
++    require_permission(actor, "retificacao:elaborar", edital_id=edital_id)
+     with command_context() as now:
+         idem = reserve(
+             actor=actor,
+@@ -1085,7 +1085,7 @@ def alteracoes_declaradas(retificacao):
+ 
+ 
+ def edit_retification(*, actor, retificacao_id, expected_revision, data, correlation_id=""):
+-    require_permission(actor, "retificacao:elaborar")
++    require_permission(actor, "retificacao:elaborar", retificacao_id=retificacao_id)
+     with command_context() as now:
+         item = _retificacao(actor, retificacao_id)
+         if item.status != Retificacao.Status.EM_ELABORACAO:
+@@ -1173,7 +1173,7 @@ def transition_retification(
+     *, actor, retificacao_id, expected_revision, action, reason="", idempotency_key, correlation_id
+ ):
+     permission = TRANSITION_PERMISSIONS.get(action, f"retificacao:{action}")
+-    require_permission(actor, permission)
++    require_permission(actor, permission, retificacao_id=retificacao_id)
+     with command_context() as now:
+         idem = reserve(
+             actor=actor,
+@@ -1660,7 +1660,7 @@ def _consultar_antes_da_retificacao(actor, retificacao_id, *, idempotency_key):
+ def publish_retification(
+     *, actor, retificacao_id, expected_revision, autoridade_id, idempotency_key, correlation_id
+ ):
+-    require_permission(actor, "retificacao:publicar")
++    require_permission(actor, "retificacao:publicar", retificacao_id=retificacao_id)
+     # **Só a referência que esta Retificação introduz é conferida** (116, FR-3635, D-006): a que
+     # corrige uma data de um Edital cujo concurso consolidado já foi realizado não é bloqueada por
+     # ele, e não consulta a Caixa. O congelamento é que pega o concurso antigo (FR-3636).
+diff --git a/backend/processo_seletivo/recursos/application/admitir.py b/backend/processo_seletivo/recursos/application/admitir.py
+index ba4ff84a7..8ada882d2 100644
+--- a/backend/processo_seletivo/recursos/application/admitir.py
++++ b/backend/processo_seletivo/recursos/application/admitir.py
+@@ -45,7 +45,7 @@ def admitir(
+     correlation_id="",
+ ):
+     """Grava o juízo, ou recusa antes de gravar."""
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, recurso_id=recurso_id)
+     if not (motivo or "").strip():
+         raise DomainError("appeal_reason_required", SEM_MOTIVO, 422)
+ 
+diff --git a/backend/processo_seletivo/recursos/application/julgar.py b/backend/processo_seletivo/recursos/application/julgar.py
+index 84769441a..aa9e7eec0 100644
+--- a/backend/processo_seletivo/recursos/application/julgar.py
++++ b/backend/processo_seletivo/recursos/application/julgar.py
+@@ -109,7 +109,7 @@ def julgar(
+     `criterios` é o detalhamento da correção fixada numa Etapa com barema (146, FR-5227): o total
+     sai dele, pela função da Mesa, e não de `pontuacao`.
+     """
+-    require_permission(actor, PERMISSAO)
++    require_permission(actor, PERMISSAO, recurso_id=recurso_id)
+     if not (motivacao or "").strip():
+         raise DomainError("appeal_reason_required", SEM_MOTIVACAO, 422)
+     especie = _especie(especie)
+diff --git a/backend/processo_seletivo/seguranca/application/acessos.py b/backend/processo_seletivo/seguranca/application/acessos.py
+index b3bc82b39..2bd5530d4 100644
+--- a/backend/processo_seletivo/seguranca/application/acessos.py
++++ b/backend/processo_seletivo/seguranca/application/acessos.py
+@@ -16,7 +16,7 @@ from dataclasses import dataclass
+ from django.contrib.auth import get_user_model
+ from django.db import IntegrityError, connection, transaction
+ from django.db.models import CharField, Exists, F, OuterRef, Q, Value
+-from django.db.models.functions import Lower
++from django.db.models.functions import Cast, Concat, Lower
+ 
+ from processo_seletivo.auditoria.application import record_event
+ from processo_seletivo.seguranca.acessos import (
+@@ -99,7 +99,16 @@ def permissoes_dos_papeis(papeis):
+ 
+ 
+ def vigentes():
+-    return Vinculo.objects.filter(revogacao__isnull=True)
++    """Os papéis da unidade. Os de um Processo só saem de `nos_processos()`."""
++    return Vinculo.objects.filter(revogacao__isnull=True, processo__isnull=True)
++
++
++def nos_processos():
++    from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
++
++    return Vinculo.objects.filter(revogacao__isnull=True, processo__isnull=False).exclude(
++        processo__status__in=PROCESSO_FINAL
++    )
+ 
+ 
+ def suspensas_na_unidade(pessoa, escopo):
+@@ -131,11 +140,26 @@ class AcessoDaPessoa:
+     #: As unidades dos Processos ativos cuja comissão ela integra.
+     pela_comissao: frozenset = frozenset()
+     suspensa_em: frozenset = frozenset()
++    #: `(escopo, "processo|papel")`
++    nos_processos: tuple = ()
++
++    def dos_processos(self, escopo):
++        if escopo in self.suspensa_em:
++            return {}
++        por = {}
++        for e, chave in self.nos_processos:
++            if e == escopo:
++                pid, papel = chave.split("|")
++                por.setdefault(pid, set()).add(papel)
++        return {pid: permissoes_dos_papeis(papeis) for pid, papeis in por.items()}
+ 
+     @property
+     def escopos(self):
+         """As unidades em que ela atua, sem as que a suspenderam."""
+-        return sorted(({e for e, _ in self.papeis} | self.pela_comissao) - self.suspensa_em)
++        return sorted(
++            ({e for e, _ in self.papeis} | self.pela_comissao | {e for e, _ in self.nos_processos})
++            - self.suspensa_em
++        )
+ 
+     def papeis_em(self, escopo):
+         if escopo in self.suspensa_em:
+@@ -176,15 +200,28 @@ def acesso_da_pessoa(pessoa):
+             SuspensaoNaUnidade.objects.filter(pessoa=pessoa, reversao__isnull=True)
+             .annotate(tipo=marca("suspensao"), nada=marca(""))
+             .values_list("tipo", "escopo", "nada"),
++            nos_processos()
++            .filter(pessoa=pessoa)
++            .annotate(
++                tipo=marca("processo"),
++                qual=Concat(
++                    Cast("processo_id", CharField(max_length=100)),
++                    Value("|"),
++                    "papel",
++                    output_field=CharField(max_length=200),
++                ),
++            )
++            .values_list("tipo", "escopo", "qual"),
+         )
+     )
+-    por_tipo = {"papel": [], "comissao": [], "suspensao": []}
++    por_tipo = {"papel": [], "comissao": [], "suspensao": [], "processo": []}
+     for tipo, escopo, papel in linhas:
+         por_tipo[tipo].append((escopo, papel))
+     return AcessoDaPessoa(
+         tuple(sorted(por_tipo["papel"])),
+         frozenset(escopo for escopo, _ in por_tipo["comissao"]),
+         frozenset(escopo for escopo, _ in por_tipo["suspensao"]),
++        tuple(sorted(por_tipo["processo"])),
+     )
+ 
+ 
+diff --git a/backend/processo_seletivo/seguranca/application/authorization.py b/backend/processo_seletivo/seguranca/application/authorization.py
+index 804eccf76..84d638c66 100644
+--- a/backend/processo_seletivo/seguranca/application/authorization.py
++++ b/backend/processo_seletivo/seguranca/application/authorization.py
+@@ -120,8 +120,28 @@ def frase_do_aviso(bases, *, acao: str, que: str) -> str:
+     return f"{acao} {_depende(bases)}. {_peca_a(bases, que=que)}."
+ 
+ 
+-def require_permission(actor, permission: str, *, institution_scope: str | None = None) -> None:
+-    if not actor or not actor.is_authenticated or not actor.can(permission):
++def _no_processo_do(actor, permission, alvo):
++    """O papel que vale só num Processo, conferido contra o Processo **deste** objeto."""
++    if not alvo or not getattr(actor, "nos_processos", None):
++        return False
++    from django.apps import apps
++
++    from processo_seletivo.interface.identidade import PROCESSO_DE
++
++    ((parametro, valor),) = alvo.items()
++    modelo, caminho = PROCESSO_DE[parametro]
++    pid = apps.get_model(modelo).objects.filter(pk=valor).values_list(caminho, flat=True).first()
++    return permission in actor.nos_processos.get(str(pid), ())
++
++
++def require_permission(
++    actor, permission: str, *, institution_scope: str | None = None, **alvo
++) -> None:
++    if (
++        not actor
++        or not actor.is_authenticated
++        or not (actor.na_unidade(permission) or _no_processo_do(actor, permission, alvo))
++    ):
+         raise DomainError("forbidden", "A operação não é permitida.", 403)
+     if institution_scope is not None and actor.institution_scope != institution_scope:
+         raise DomainError("not_found", "Recurso não encontrado.", 404)
+diff --git a/backend/processo_seletivo/seguranca/domain.py b/backend/processo_seletivo/seguranca/domain.py
+index 10da66bd0..98042b639 100644
+--- a/backend/processo_seletivo/seguranca/domain.py
++++ b/backend/processo_seletivo/seguranca/domain.py
+@@ -1,4 +1,4 @@
+-from dataclasses import dataclass, field
++from dataclasses import dataclass, field, replace
+ 
+ 
+ @dataclass(frozen=True)
+@@ -10,9 +10,26 @@ class Actor:
+     #: tira permissão: recorta a **leitura** aos Processos da pessoa, em `leitura_do_nao_publicado`.
+     so_pela_comissao: bool = False
+ 
++    #: `{processo: permissões}` dos papéis que valem só naquele Processo.
++    nos_processos: dict = field(default_factory=dict, hash=False)
++    #: As do Processo desta requisição. Servem às telas; o comando confere o objeto dele.
++    aqui: frozenset[str] = field(default_factory=frozenset)
++
++    def no(self, processo_id):
++        """O mesmo ator, diante deste Processo."""
++        if not self.nos_processos:
++            return self
++        return replace(self, aqui=self.nos_processos.get(str(processo_id), frozenset()))
++
+     @property
+     def is_authenticated(self) -> bool:
+         return True
+ 
+     def can(self, permission: str) -> bool:
++        return permission in self.permissions or permission in self.aqui
++
++    def em_algum(self, permission: str) -> bool:
++        return self.can(permission) or any(permission in p for p in self.nos_processos.values())
++
++    def na_unidade(self, permission: str) -> bool:
+         return permission in self.permissions
+diff --git a/backend/processo_seletivo/seguranca/migrations/0005_alcance.py b/backend/processo_seletivo/seguranca/migrations/0005_alcance.py
+new file mode 100644
+index 000000000..3344b2e97
+--- /dev/null
++++ b/backend/processo_seletivo/seguranca/migrations/0005_alcance.py
+@@ -0,0 +1,25 @@
++# Generated by Django 5.2.17 on 2026-12-30 23:35
++
++import django.db.models.deletion
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++    dependencies = [
++        ("processos", "0010_horario_do_contato"),
++        ("seguranca", "0004_suspensao_na_unidade"),
++    ]
++
++    operations = [
++        migrations.AddField(
++            model_name="vinculo",
++            name="processo",
++            field=models.ForeignKey(
++                blank=True,
++                null=True,
++                on_delete=django.db.models.deletion.PROTECT,
++                related_name="papeis",
++                to="processos.processoseletivo",
++            ),
++        ),
++    ]
+diff --git a/backend/processo_seletivo/seguranca/models.py b/backend/processo_seletivo/seguranca/models.py
+index 17fcb038a..3bf79847b 100644
+--- a/backend/processo_seletivo/seguranca/models.py
++++ b/backend/processo_seletivo/seguranca/models.py
+@@ -71,6 +71,14 @@ class Vinculo(_SoInclui):
+     )
+     escopo = models.CharField(max_length=100)
+     papel = models.CharField(max_length=64)
++    # Vazio, o papel vale na unidade inteira; preenchido, só neste Processo.
++    processo = models.ForeignKey(
++        "processos.ProcessoSeletivo",
++        null=True,
++        blank=True,
++        on_delete=models.PROTECT,
++        related_name="papeis",
++    )
+     concedido_em = models.DateTimeField()
+     concedido_por = models.CharField(max_length=255)
+     motivo = models.TextField()
+diff --git a/backend/tests/authorization/test_niveis.py b/backend/tests/authorization/test_niveis.py
+new file mode 100644
+index 000000000..23d46a606
+--- /dev/null
++++ b/backend/tests/authorization/test_niveis.py
+@@ -0,0 +1,93 @@
++import importlib, inspect, pathlib, uuid
++import pytest
++from django.urls import reverse
++from django.utils import timezone
++from processo_seletivo.processos.models import Edital, ProcessoSeletivo
++from processo_seletivo.publicacoes.models_retificacao import Retificacao
++from processo_seletivo.seguranca.application import acessos
++from processo_seletivo.seguranca.models import Vinculo
++from processo_seletivo.shared.api.problems import DomainError
++from tests.authorization.test_leitura_do_nao_publicado import _com, _endereco, cenario, seletor_ligado  # noqa
++from tests.seguranca.apoio import ator_do_cliente, entrar, pessoa, vincular
++from tests.seguranca.conftest import provedor  # noqa
++pytestmark = pytest.mark.django_db(transaction=True)
++OS_QUATRO = ("elaborador", "homologador", "publicador", "julgador")
++
++def no_processo(alguem, processo, *papeis):
++    for p in papeis:
++        Vinculo.objects.create(pessoa=alguem, escopo="cefor", papel=p, processo=processo, concedido_em=timezone.now(), concedido_por="x", motivo="m")
++
++@pytest.fixture
++def ana(client, provedor, cenario):
++    a = pessoa("ana", nome="Ana"); no_processo(a, cenario.alfa.processo, *OS_QUATRO)
++    entrar(client, "ana", nome="Ana")
++    return a
++
++def comandos():
++    fs = []
++    for d in ("editais", "publicacoes", "divulgacao", "recursos"):
++        for f in pathlib.Path(f"processo_seletivo/{d}/application").glob("*.py"):
++            m = importlib.import_module(".".join(f.with_suffix("").parts))
++            for _, fn in inspect.getmembers(m, inspect.isfunction):
++                if fn.__module__ == m.__name__ and any(f"{o}={o})" in inspect.getsource(fn) and "require_permission(actor" in inspect.getsource(fn) for o in ("edital_id", "retificacao_id", "recurso_id")):
++                    fs.append(fn)
++    return fs
++
++def test_os_36_comandos_recusam_no_outro_processo(client, cenario, ana):
++    ator = ator_do_cliente(client); fns = comandos(); print("COMANDOS", len(fns)); assert len(fns) == 36
++    foto = lambda: (list(Edital.objects.order_by("id").values()), list(Retificacao.objects.order_by("id").values()))
++    antes = foto()
++    for diante in (ator, ator.no(cenario.alfa.processo_id)):  # e com a tela do seu Processo aberta
++        for fn in fns:
++            ps = inspect.signature(fn).parameters
++            args = {k: None for k, p in ps.items() if p.default is p.empty and k != "actor"}
++            args |= {k: v for k, v in {"edital_id": cenario.beta.pk, "retificacao_id": cenario.retificacao.pk, "recurso_id": uuid.uuid4()}.items() if k in ps}
++            if "action" in ps: args["action"] = "homologar"
++            with pytest.raises(DomainError) as e: fn(actor=diante, **args)
++            assert e.value.status == 403, fn.__name__
++    assert foto() == antes
++
++def test_as_rotas_do_outro_processo_sao_inexistentes(client, cenario, ana):
++    fora, n = [], 0
++    for par, alvo in (("edital_id", cenario.beta), ("edital_id", cenario.publicado), ("retificacao_id", cenario.retificacao), ("processo_id", cenario.beta.processo)):
++        for nome in _com(par):
++            n += 1; e = _endereco(nome, **{par: alvo.id}, **({"processo_id": alvo.processo_id} if par == "edital_id" else {}))
++            r = (client.get(e).status_code, client.post(e).status_code)
++            if r != (404, 404): fora.append((par, nome, r))
++    print("ROTAS", n, "FORA", len(fora), fora[:12]); assert fora == []
++
++def test_as_telas_do_seu_processo_nao_contam_do_outro(client, cenario, ana):
++    vazou, abertas = [], 0
++    for par, alvo in (("edital_id", cenario.alfa), ("processo_id", cenario.alfa.processo)):
++        for nome in _com(par):
++            r = client.get(_endereco(nome, **{par: alvo.id}, **({"processo_id": alvo.processo_id} if par == "edital_id" else {})))
++            abertas += r.status_code == 200
++            t = b"" if getattr(r, "streaming", False) else r.content
++            if b"Sigiloso Beta" in t or b"Motivo sigiloso" in t: vazou.append(nome)
++    for rota in ("lista", "minhas-etapas", "agenda", "acessos"):
++        for q in ({}, {"busca": "Sigiloso"}, {"edital": cenario.beta.id}):
++            if b"Sigiloso Beta" in client.get(reverse(f"interface:{rota}"), q).content: vazou.append(rota)
++    print("ABERTAS", abertas, "VAZOU", vazou); assert vazou == []
++
++def test_cada_papel_so_faz_o_seu(client, cenario, provedor):
++    for papel, pode in (("elaborador", True), ("homologador", False), ("publicador", False), ("julgador", False)):
++        p = pessoa(papel, nome=papel.title()); no_processo(p, cenario.alfa.processo, papel); entrar(client, papel, nome=papel.title())
++        r = client.get(reverse("interface:compor", args=[cenario.alfa.id]), follow=True)
++        det = client.get(reverse("interface:detalhe", args=[cenario.alfa.id])).content.decode()
++        print("PAPEL", papel, r.status_code, "Elaborar o Edital" in det, "minhas:", "Continuar a elaboração" in client.get(reverse("interface:minhas-etapas")).content.decode())
++        assert ("Elaborar o Edital" in det) is pode
++
++def test_soma_com_o_papel_da_unidade(client, cenario, provedor):
++    c = pessoa("caio", nome="Caio"); vincular(c, "cefor", "homologador"); no_processo(c, cenario.alfa.processo, "elaborador"); entrar(client, "caio", nome="Caio")
++    a = ator_do_cliente(client)
++    assert not a.so_pela_comissao and a.no(cenario.beta.processo_id).can("edital:homologar") and not a.no(cenario.beta.processo_id).can("edital:elaborar")
++    assert a.no(cenario.alfa.processo_id).can("edital:elaborar")
++    from processo_seletivo.editais.application.teto import atualizar_teto_de_inscricoes as f
++    with pytest.raises(DomainError) as e: f(actor=a, edital_id=cenario.beta.pk, **{k: None for k, p in inspect.signature(f).parameters.items() if p.default is p.empty and k not in ("actor", "edital_id")})
++    assert e.value.status == 403
++
++def test_nao_vira_papel_da_unidade_e_termina_com_o_processo(client, cenario, ana):
++    assert acessos.papeis_vigentes(ana.pk, "cefor") == [] and acessos.vigentes_da_pessoa(ana.pk) == []
++    assert ator_do_cliente(client).nos_processos
++    ProcessoSeletivo.objects.filter(pk=cenario.alfa.processo_id).update(status="ENCERRADO")
++    assert ator_do_cliente(client) is None

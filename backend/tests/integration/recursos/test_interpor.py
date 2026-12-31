@@ -303,6 +303,56 @@ def test_o_que_ja_foi_recorrido_sai_da_lista(cenario):
     assert alvo.id not in oferecidos
 
 
+def test_a_inscricao_sem_efeito_nao_recebe_oferta_que_o_comando_recusa(cenario):
+    """A decisão sobre o CPF tirou o efeito da inscrição (182): o portal oferecia o recurso, com o
+    prazo e o botão, e a interposição respondia 409. Sem decisão, a oferta continua."""
+    from processo_seletivo.coincidencias.application import decisao
+    from processo_seletivo.coincidencias.models import CasoDeCpfCoincidente, ConclusaoDaIdentidade
+    from tests.builders.coincidencias import CenarioDeCoincidencia, acrescentar_inscricao
+    from tests.conftest import ator_institucional
+
+    inscricao = cenario["inscricoes"][1]
+    alvo = resultado_de(cenario, inscricao)
+    caso = CasoDeCpfCoincidente.objects.create(
+        edital=inscricao.edital,
+        cpf_normalizado=inscricao.cpf_normalizado,
+        detectado_em=now(),
+        alterado_em=now(),
+    )
+    outra = acrescentar_inscricao(CenarioDeCoincidencia(inscricao, caso, None), segundos=60)
+    assert objetos_recorriveis(inscricao)
+
+    ator = ator_institucional("presidente", "comissao:gerir")
+    do_cpf = ConclusaoDaIdentidade.SituacaoDoCpf
+    identificacao = ConclusaoDaIdentidade.CompatibilidadeDaIdentificacao
+    # As fixtures do marco repetem o CPF, e a decisão cobre todas as identidades do caso.
+    conclusoes = {
+        uma.identity_subject: {
+            "grupo_de_pessoa": numero,
+            "situacao_do_cpf": (
+                do_cpf.CONFIRMADO if uma == outra else do_cpf.INFORMADO_INCORRETAMENTE
+            ),
+            "compatibilidade_da_identificacao": (
+                identificacao.COMPATIVEL if uma == outra else identificacao.INCOMPATIVEL
+            ),
+        }
+        for numero, uma in enumerate(
+            inscricao.__class__.objects.filter(cpf_normalizado=inscricao.cpf_normalizado), 1
+        )
+    }
+    decisao.confirmar(
+        ator=ator,
+        caso=caso,
+        previa=decisao.preparar(ator=ator, caso=caso, conclusoes=conclusoes),
+        fundamentacao="Documentos conferidos.",
+    )
+
+    assert objetos_recorriveis(inscricao) == []
+    with pytest.raises(DomainError) as recusa:
+        interponha(cenario, inscricao, alvo=alvo)
+    assert recusa.value.status == 409
+
+
 # ---------------------------------------------------------------------------
 # T044 — os dois objetos, o mesmo fluxo
 # ---------------------------------------------------------------------------

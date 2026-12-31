@@ -60,11 +60,11 @@ _FRASES = {
     ),
     nomes.DISPONIVEL: (
         "O que falta você informar",
-        "Você pode guardar o que preencher e voltar depois.",
+        "Você pode salvar o que preencher e voltar depois.",
     ),
     nomes.EM_PREENCHIMENTO: (
         "O que falta você informar",
-        "Você pode guardar o que preencher e voltar depois.",
+        "Você pode salvar o que preencher e voltar depois.",
     ),
     nomes.ESTADO_ENVIADO: (
         "Enviado",
@@ -241,7 +241,7 @@ def para_o_dossie(inscricao):
                     for campo in campos
                 ],
             }
-            for titulo, campos in rotulos.GRUPOS
+            for titulo, campos in rotulos.grupos_de(requerimento)
         ],
         # **O endereço foi conferido contra a base, ou é o que a pessoa digitou?** Quem lê um
         # endereço para expedir documento precisa saber de qual dos dois se trata.

@@ -42,6 +42,7 @@ ASSUNTOS = {
     "avisos": "Avisos",
     "acessos": "Acessos",
     "assistente": "Assistente do Edital",
+    "apoio": "Apoio ao atendimento",
 }
 ASSUNTO_DO_TIPO = {
     tipo: chave
@@ -66,6 +67,9 @@ SITUACOES = {
     "revogado": "Revogado",
     # A designação para a formalização (117), no feminino do objeto.
     "revogada": "Revogada",
+    # A recuperação de acesso de um candidato (237); "Encerrada" já está acima.
+    "A_ESPERA": "À espera de aprovação",
+    "APROVADA": "Aprovada",
     # O assistente na página pública, habilitado ou desabilitado (170).
     "HABILITADO": "Habilitado",
     "DESABILITADO": "Desabilitado",
@@ -92,6 +96,14 @@ CAMPOS_LEGIVEIS = {
         "inicio_vigencia": "Início da vigência",
         "fim_vigencia": "Fim da vigência",
     },
+}
+
+CONSULTADO_NO_APOIO = {
+    "CandidateIdentity": "Um candidato",
+    "EnderecoSemConta": "Um endereço sem conta",
+    "PessoaDaEquipe": "Alguém da equipe",
+    "CodigoDeReferencia": "Um código de referência",
+    "RecuperacaoDeAcesso": "O acesso de um candidato",
 }
 
 ORIGENS_DO_AVISO = {"RESULTADO": "aviso de resultado", "CHAMADA": "aviso de chamada"}
@@ -188,6 +200,15 @@ def _editais_dos_avisos(registros):
             pk__in=por_tipo["DesignacaoParaFormalizacao"]
         ).select_related("edital"):
             rotulos[designacao.pk] = f"Edital {designacao.edital.number}/{designacao.edital.year}"
+    if por_tipo.get("CandidateIdentity"):
+        # De quem foi a página consultada no Apoio ao atendimento (236), numa consulta.
+        from processo_seletivo.identidade.models import CandidateIdentity
+
+        rotulos.update(
+            CandidateIdentity.objects.filter(pk__in=por_tipo["CandidateIdentity"]).values_list(
+                "pk", "nome"
+            )
+        )
     return rotulos
 
 
@@ -231,10 +252,18 @@ def _linha(registro, editais, papeis, nome_da_unidade):
     elif tipo == "HabilitacaoDoAssistente":
         # O Edital cuja página pública abriu ou fechou, pelo rótulo gravado no ato (170, R-8).
         linha["sobre"] = detalhe.get("rotulo", "")
+    elif tipo == "Televisao":
+        # O nome do aparelho, gravado no ato (234, FR-13612).
+        linha["sobre"] = detalhe.get("nome", "")
+    elif tipo in CONSULTADO_NO_APOIO:
+        # O endereço e o código não se gravam (236, FR-13802): a linha diz de que foi a consulta.
+        linha["sobre"] = editais.get(registro.aggregate_id) or CONSULTADO_NO_APOIO[tipo]
     elif tipo == "Vinculo":
         linha["pessoa"] = detalhe.get("pessoa", "")
         papel = detalhe.get("papel", "")
         linha["papel"] = papeis.get(papel, (papel,))[0]
+        if codigo := detalhe.get("processo_codigo"):
+            linha["papel"] = f"{linha['papel']}, só em {codigo}"
     return linha
 
 

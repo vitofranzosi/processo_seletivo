@@ -7,12 +7,18 @@ autorizar, conferir o estado do Processo, reservar. O que fica aqui é só a reg
 from uuid import UUID
 
 from django.db import IntegrityError
+from django.db.models import Exists, OuterRef
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.comissoes.application import comando_de_comissao, nao_encontrado
 from processo_seletivo.comissoes.domain import funcoes
 from processo_seletivo.comissoes.domain.etapas import nome_da_etapa, nomes_das_etapas
-from processo_seletivo.comissoes.models import AlocacaoEtapa, Funcao, MembroComissao
+from processo_seletivo.comissoes.models import (
+    AlocacaoAConferencia,
+    AlocacaoEtapa,
+    Funcao,
+    MembroComissao,
+)
 from processo_seletivo.shared.api.problems import DomainError
 
 
@@ -64,6 +70,23 @@ def auditar(*, ctx, actor, operation, aggregate, reason, correlation_id, idempot
     )
 
 
+def _exigir_que_possa_atuar(subjects, processo):
+    """Quem a unidade suspendeu não recebe função nela enquanto durar (249, FR-15210)."""
+    from django.contrib.auth import get_user_model
+
+    from processo_seletivo.seguranca.application.acessos import (
+        exigir_sem_suspensao_na_unidade,
+        suspensas_na_unidade,
+    )
+
+    suspensas = get_user_model().objects.filter(
+        Exists(suspensas_na_unidade(OuterRef("pk"), processo.institution_scope)),
+        username__in=list(subjects),
+    )
+    for pessoa in suspensas.order_by("first_name", "username")[:1]:
+        exigir_sem_suspensao_na_unidade(pessoa, processo.institution_scope)
+
+
 def adicionar_membro(
     *,
     actor,
@@ -93,6 +116,7 @@ def adicionar_membro(
     ) as ctx:
         if ctx.repetido:
             return MembroComissao.objects.get(pk=ctx.reserva.result_id), 201
+        _exigir_que_possa_atuar([identity_subject], ctx.processo)
         try:
             membro = MembroComissao.objects.create(
                 processo=ctx.processo,
@@ -169,6 +193,7 @@ def adicionar_varios(*, actor, processo_id, entradas, funcao, idempotency_key, c
                 processo=ctx.processo, ativo=True, identity_subject__in=list(vistos)
             ).values_list("identity_subject", flat=True)
         )
+        _exigir_que_possa_atuar(set(vistos) - ja, ctx.processo)
         criados = []
         for subject, rotulo in vistos.items():
             if subject in ja:
@@ -214,6 +239,8 @@ def alterar_funcao(*, actor, processo_id, membro_id, funcao, idempotency_key, co
             return membro, 200
         anterior = membro.funcao
         if anterior != funcao:
+            if funcao == Funcao.PRESIDENTE:
+                _exigir_que_possa_atuar([membro.identity_subject], ctx.processo)
             # As alocações dela **sobrevivem** ao rebaixamento — ao contrário da remoção, onde
             # são inativadas na mesma transação. Por isso elas contam aqui.
             _exigir_presidencia_apos(
@@ -265,6 +292,27 @@ def remover_membro(*, actor, processo_id, membro_id, idempotency_key, correlatio
                 reason=(
                     f"{membro.identity_subject} — Etapa “{nome_da_etapa(alocacao, nomes)}” do "
                     f"Edital {alocacao.edital.number}/{alocacao.edital.year}; "
+                    f"causa: saída da comissão"
+                ),
+                correlation_id=correlation_id,
+            )
+        # **A conferência sai junto** (248, FR-15111). Sem isto a pessoa perdia o acesso, que se
+        # confere pelo membro ativo, e a tela continuava a listá-la como conferente.
+        for conferencia in AlocacaoAConferencia.objects.filter(
+            membro=membro, ativo=True
+        ).select_related("edital"):
+            conferencia.ativo = False
+            conferencia.inativado_em = ctx.now
+            conferencia.inativado_por = actor.subject
+            conferencia.save(update_fields=["ativo", "inativado_em", "inativado_por"])
+            auditar(
+                ctx=ctx,
+                actor=actor,
+                operation="CONVOCACAO_REVOGAR_ALOCACAO",
+                aggregate=conferencia,
+                reason=(
+                    f"{membro.identity_subject} — conferência dos documentos do Edital "
+                    f"{conferencia.edital.number}/{conferencia.edital.year}; "
                     f"causa: saída da comissão"
                 ),
                 correlation_id=correlation_id,

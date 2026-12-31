@@ -10,7 +10,10 @@ from processo_seletivo.interface import (
     diagnostico_do_ambiente,
     documentacao,
     duvidas,
+    duvidas_dos_visitantes,
+    edital_exportado,
     entrada_institucional,
+    experimentar,
     guia_do_gps,
     habilitacao_do_assistente,
     importacao,
@@ -21,14 +24,19 @@ from processo_seletivo.interface import (
     novidades_do_gps,
     prototipo_do_assistente,
     relatorio,
+    reprogramacao,
     resultados_da_etapa,
+    servico_de_ia,
     suspensao,
     trilha_da_unidade,
     unidades,
     verificacao,
     views,
+    views_confirmar_vagas,
+    views_da_equipe,
     views_da_nao_preenchida,
     views_da_sequencia,
+    views_depois_da_vaga,
     views_formalizacao,
 )
 
@@ -106,12 +114,24 @@ urlpatterns = [
         name="formalizacao-exportar-pessoa",
     ),
     path("acessos", acessos.lista, {"nivel": "unidade"}, name="acessos"),
-    path("acessos/conceder", acessos.conceder, {"nivel": "unidade"}, name="acessos-conceder"),
+    # Por que a pessoa entra, e a suspensão só nesta unidade (249).
+    path("acessos/pessoas/<str:identificador>", acessos.pessoa_na_unidade, name="acessos-pessoa"),
     path(
-        "acessos/vinculos/<uuid:vinculo_id>/revogar",
-        acessos.revogar,
-        {"nivel": "unidade"},
-        name="acessos-revogar",
+        "acessos/pessoas/<str:identificador>/suspender",
+        acessos.suspender_na_unidade,
+        name="acessos-pessoa-suspender",
+    ),
+    path(
+        "acessos/pessoas/<str:identificador>/reverter",
+        acessos.reverter_na_unidade,
+        name="acessos-pessoa-reverter",
+    ),
+    path("acessos/conceder", acessos.conceder, {"nivel": "unidade"}, name="acessos-conceder"),
+    # Todos os papéis de uma pessoa na unidade, de uma vez: marcar concede, desmarcar revoga (254).
+    path(
+        "acessos/pessoas/<str:identificador>/papeis",
+        acessos.papeis_da_pessoa,
+        name="acessos-pessoa-papeis",
     ),
     path(
         "administracao-de-acessos",
@@ -184,6 +204,86 @@ urlpatterns = [
         habilitacao_do_assistente.pagina_publica,
         name="administracao-do-assistente-edital",
     ),
+    # O serviço de IA (252): os três passos da configuração e os dois gestos sobre o que está em
+    # uso. Dentro da administração do assistente, sem item novo na barra.
+    path(
+        "administracao-do-assistente/servico/conexao",
+        servico_de_ia.conexao,
+        name="servico-de-ia-conexao",
+    ),
+    path(
+        "administracao-do-assistente/servico/conexao/<uuid:chave_id>/modelo",
+        servico_de_ia.modelo,
+        name="servico-de-ia-modelo",
+    ),
+    path(
+        "administracao-do-assistente/servico/conferencias/<uuid:conferencia_id>",
+        servico_de_ia.conferencia,
+        name="servico-de-ia-conferencia",
+    ),
+    path(
+        "administracao-do-assistente/servico/conferencias/<uuid:conferencia_id>/avancar",
+        servico_de_ia.avancar,
+        name="servico-de-ia-avancar",
+    ),
+    path(
+        "administracao-do-assistente/servico/conferir",
+        servico_de_ia.conferir_de_novo,
+        name="servico-de-ia-conferir",
+    ),
+    path(
+        "administracao-do-assistente/servico/abandonar",
+        servico_de_ia.abandonar,
+        name="servico-de-ia-abandonar",
+    ),
+    path(
+        "administracao-do-assistente/servico/chave",
+        servico_de_ia.chave,
+        name="servico-de-ia-chave",
+    ),
+    path(
+        "administracao-do-assistente/servico/limites",
+        servico_de_ia.limites,
+        name="servico-de-ia-limites",
+    ),
+    # Experimentar o assistente (253): a conversa do administrador consigo mesmo. O endereço de uma
+    # conversa só responde ao dono dela.
+    path("administracao-do-assistente/experimentar", experimentar.inicio, name="experimentar"),
+    path(
+        "administracao-do-assistente/experimentar/compatibilidade",
+        experimentar.compatibilidade_dos_editais,
+        name="experimentar-compatibilidade",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>",
+        experimentar.conversa,
+        name="experimento",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/perguntar",
+        experimentar.perguntar,
+        name="experimento-perguntar",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/sugestao",
+        experimentar.sugestao,
+        name="experimento-sugestao",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/nova",
+        experimentar.nova,
+        name="experimento-nova",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/apagar",
+        experimentar.apagar,
+        name="experimento-apagar",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/trocas/<int:ordem>/repetir",
+        experimentar.repetir,
+        name="experimento-repetir",
+    ),
     # O diagnóstico do ambiente (224), do Administrador institucional, ao lado de Unidades e do
     # Assistente do Edital. A página só lê; os três gestos são POST, e cada um grava na trilha.
     path(
@@ -211,6 +311,8 @@ urlpatterns = [
     path("visao-geral", views.visao_geral, name="visao-geral"),
     # A central de captação (232). Por `include`, e não por import: a app é ponta.
     path("central-de-captacao/", include("processo_seletivo.captacao.urls")),
+    # O Apoio ao atendimento (236): a consulta de quem responde ao e-mail do Edital.
+    path("apoio-ao-atendimento/", include("processo_seletivo.apoio.urls")),
     # A Agenda dos Editais (101): só leitura, as duas visualizações na mesma rota.
     path("agenda", views.agenda, name="agenda"),
     # As Novidades do GPS (168): o que mudou no produto, e o que a identidade ainda não viu.
@@ -297,6 +399,12 @@ urlpatterns = [
         duvidas.respostas_do_assistente,
         name="duvidas",
     ),
+    # O que os visitantes perguntaram na página pública, para quem gere a comissão (258).
+    path(
+        "editais/<uuid:edital_id>/duvidas-dos-visitantes",
+        duvidas_dos_visitantes.duvidas_dos_visitantes,
+        name="duvidas-dos-visitantes",
+    ),
     # O piloto interno do assistente do Edital (071): a pergunta livre, com a permissão própria
     # além do alcance da página do Edital (`FR-1460`). Nenhuma rota pública (`FR-1462`).
     path(
@@ -336,9 +444,26 @@ urlpatterns = [
     # Partir de um Edital anterior (023). Fora do POST da etapa porque não é gravação de etapa:
     # é um ato só, sobre um rascunho que precisa estar vazio.
     path("editais/<uuid:edital_id>/reaproveitar", views.reaproveitar, name="reaproveitar"),
+    # Reprogramar o Cronograma do rascunho (244): ver, calcular e gravar, numa rota só. Fora do POST
+    # da etapa porque é opcional: quem não a abre não encontra diferença nenhuma no passo.
+    path(
+        "editais/<uuid:edital_id>/reprogramar-cronograma",
+        reprogramacao.reprogramar,
+        name="reprogramar-cronograma",
+    ),
     # Partir de um arquivo de configuração (183): escolher e conferir, confirmar, e marcar um item
     # da importação como conferido. Fora do POST da etapa pela razão do reaproveitamento.
     path("editais/<uuid:edital_id>/importar", importacao.importar, name="importar"),
+    # O Edital exportado de outra instalação (255): a mesma porta de entrada, que reconhece o tipo
+    # do arquivo; a confirmação tem endereço próprio porque recebe o arquivo de novo (D-004).
+    path(
+        "editais/<uuid:edital_id>/importar/exportado",
+        edital_exportado.confirmar,
+        name="importar-exportado",
+    ),
+    # Exportar a configuração do Edital publicado ou encerrado (255): a página e, por POST, o
+    # arquivo. Fora da porta do não publicado: só existe para Edital já publicado.
+    path("editais/<uuid:edital_id>/exportar", edital_exportado.exportar, name="exportar-edital"),
     path(
         "editais/<uuid:edital_id>/importar/confirmar",
         importacao.importar_confirmar,
@@ -606,15 +731,18 @@ urlpatterns = [
     path("fragmentos/remover", views.fragmento_remover, name="fragmento-remover"),
     # A organização do trabalho (011). Nenhuma rota usa `etapas/` como segmento: a palavra já
     # significa "passo do compositor" em `editais/<uuid>/compor/<slug:etapa>` (D-009, D-015).
+    # Equipe do Processo (250): uma página no lugar de Comissão e Alocação por Etapa. O nome da rota
+    # continua `comissao`, que as outras telas citam; os endereços antigos levam a ela.
+    path("processos/<uuid:processo_id>/equipe", views_da_equipe.pagina, name="comissao"),
     path(
         "processos/<uuid:processo_id>/comissao",
-        views.comissao,
-        name="comissao",
+        views_da_equipe.endereco_antigo,
+        name="comissao-antiga",
     ),
     path(
         "processos/<uuid:processo_id>/alocacoes",
-        views.alocacoes,
-        name="alocacoes",
+        views_da_equipe.endereco_antigo,
+        name="alocacoes-antiga",
     ),
     path(
         "processos/<uuid:processo_id>/auditoria",
@@ -921,9 +1049,26 @@ urlpatterns = [
         name="registrar-recebimento",
     ),
     path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/<uuid:convocacao_id>/"
+        "requerimento-para-assinar",
+        views.requerimento_para_assinar,
+        name="requerimento-para-assinar",
+    ),
+    path(
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/<uuid:convocacao_id>",
         views.convocacao_da_pessoa,
         name="convocacao-da-pessoa",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/confirmar-vagas",
+        views_confirmar_vagas.confirmar_vagas_em_lote,
+        name="confirmar-vagas-em-lote",
+    ),
+    # O que a comissão diz a quem teve a vaga confirmada (241): do Perfil, a partir da convocação.
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/depois-da-vaga",
+        views_depois_da_vaga.depois_da_vaga,
+        name="depois-da-vaga",
     ),
     path(
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/historico",

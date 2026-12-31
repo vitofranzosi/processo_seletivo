@@ -33,6 +33,7 @@ from uuid import UUID
 from processo_seletivo.editais.domain import (
     cadastro_de_reserva,
     concurso_no_texto,
+    contato,
     grupos,
     marcos,
     nomes_do_sorteio,
@@ -45,10 +46,13 @@ from processo_seletivo.editais.domain.calendario import (
     vencido,
 )
 from processo_seletivo.editais.domain.documentos import (
+    ASSINATURA_DO_RESPONSAVEL,
     documentos_da_convocacao_do_perfil,
     perfis_que_o_documento_publicado_alcanca,
+    problemas_da_assinatura,
     problemas_da_condicao,
     problemas_do_momento,
+    requerimentos_em_documento,
     rotulo_da_modalidade,
 )
 from processo_seletivo.editais.domain.etapas import (
@@ -64,11 +68,13 @@ from processo_seletivo.editais.domain.perfis import (
 from processo_seletivo.editais.domain.secoes import CATALOGO, GERADA, TEXTUAL, Secao
 from processo_seletivo.editais.domain.teto import teto_declarado
 from processo_seletivo.editais.domain.validade import problemas as problemas_da_validade
+from processo_seletivo.identidade.domain.enderecos import endereco_aceitavel
 from processo_seletivo.inscricoes.domain.periodo import (
     ENCERRADO,
     evento_designado,
     periodo_de_inscricoes,
 )
+from processo_seletivo.inscricoes.domain.pessoais import formatar_telefone, telefone_valido
 from processo_seletivo.publicacoes.domain import grafia
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.tempo import ZONA
@@ -271,7 +277,7 @@ DOCUMENTO_EXIGIDO_PUBLICADO = (
         "identityEvidenceKind",
         str,
         admite_nulo=True,
-        valores=("PHOTO_ID", "PHOTO_ID_WITH_CPF", "CPF_PROOF", None),
+        valores=("PHOTO_ID", "PHOTO_ID_WITH_CPF", "CPF_PROOF", ASSINATURA_DO_RESPONSAVEL, None),
     ),
 )
 
@@ -2725,6 +2731,8 @@ def validate_for_publication(
     findings.extend(_perfil_sem_corte(snapshot, ato=ato))
     findings.extend(_perfil_que_corta_sem_forma_de_convocacao(snapshot, ato=ato))
     findings.extend(_onde_a_convocacao_e_publicada(snapshot, ato=ato))
+    findings.extend(_contato_do_edital(snapshot, ato=ato))
+    findings.extend(_contato_escrito_no_texto(snapshot))
     findings.extend(_como_a_pessoa_convocada_atende(snapshot, ato=ato))
     findings.extend(_etapa_sem_resultado(snapshot, ato=ato))
     findings.extend(_marco_sem_regra_de_corte(snapshot, ato=ato))
@@ -2743,6 +2751,8 @@ def validate_for_publication(
     findings.extend(_periodo_de_inscricoes_cancelado(snapshot, ato=ato, agora=agora))
     findings.extend(_coerencia_dos_documentos_exigidos(snapshot))
     findings.extend(_momento_dos_documentos_exigidos(snapshot))
+    findings.extend(_assinatura_do_responsavel(snapshot))
+    findings.extend(_requerimento_pedido_duas_vezes(snapshot, ato=ato))
     findings.extend(_condicao_dos_documentos_exigidos(snapshot))
     findings.extend(_coerencia_dos_anexos(snapshot))
     findings.extend(_anexo_citado_sem_rotulo(snapshot, ato=ato))
@@ -3455,6 +3465,124 @@ def _perfil_que_corta_sem_forma_de_convocacao(snapshot, *, ato):
             )
         )
     return findings
+
+
+def _contato_do_edital(snapshot, *, ato):
+    """O contato que o Edital publica (238, FR-14002 a FR-14004, FR-14023, FR-14024).
+
+    **A falta só impede a publicação**, pela regra da forma de comunicar: o acervo que não o declara
+    continua retificável. A forma errada impede as duas, e a conferência é a da criação — a
+    Retificação pela API não passa por tela nenhuma.
+    """
+    email, telefone = snapshot.get(contato.EMAIL), snapshot.get(contato.TELEFONE)
+    whatsapp, horario = snapshot.get(contato.WHATSAPP), snapshot.get(contato.HORARIO)
+    achados = []
+    if not str(email or "").strip():
+        if ato == ATO_DE_PUBLICACAO:
+            achados.append(
+                _impeditivo(
+                    "contact_email_missing",
+                    "Este Edital não informa o e-mail de contato, que atende os candidatos. "
+                    "Informe-o na etapa Identificação; se o Edital já saiu da elaboração, "
+                    "devolva-o para elaboração antes.",
+                    f"/{contato.EMAIL}",
+                )
+            )
+        elif telefone:
+            achados.append(
+                _impeditivo(
+                    "contact_phone_without_email",
+                    "O telefone de contato acompanha um e-mail, e este Edital não informa nenhum. "
+                    "Informe o e-mail de contato.",
+                    f"/{contato.EMAIL}",
+                )
+            )
+        elif horario:
+            achados.append(
+                _impeditivo(
+                    "contact_hours_without_email",
+                    "O horário de atendimento acompanha um e-mail de contato, e este Edital não "
+                    "informa nenhum. Informe o e-mail de contato.",
+                    f"/{contato.EMAIL}",
+                )
+            )
+    elif not isinstance(email, str) or email != email.strip() or not endereco_aceitavel(email):
+        achados.append(
+            _impeditivo(
+                contato.EMAIL_INVALIDO, contato.FRASE_DO_EMAIL_INVALIDO, f"/{contato.EMAIL}"
+            )
+        )
+    if telefone and (
+        not isinstance(telefone, str)
+        or not telefone_valido(telefone)
+        or formatar_telefone(telefone) != telefone
+    ):
+        achados.append(
+            _impeditivo(
+                contato.TELEFONE_INVALIDO,
+                contato.FRASE_DO_TELEFONE_INVALIDO,
+                f"/{contato.TELEFONE}",
+            )
+        )
+    if whatsapp not in (None, True, False):
+        achados.append(
+            _impeditivo(
+                "contact_whatsapp_invalid",
+                "A indicação de que o telefone de contato é WhatsApp é sim ou não.",
+                f"/{contato.WHATSAPP}",
+            )
+        )
+    elif whatsapp and not telefone:
+        achados.append(
+            _impeditivo(
+                "contact_whatsapp_without_phone",
+                "A indicação de WhatsApp precisa de um telefone de contato. Informe o número, ou "
+                "diga que não é WhatsApp.",
+                f"/{contato.WHATSAPP}",
+            )
+        )
+    if horario and not contato.horario_aceitavel(horario):
+        achados.append(
+            _impeditivo(
+                contato.HORARIO_INVALIDO, contato.FRASE_DO_HORARIO_INVALIDO, f"/{contato.HORARIO}"
+            )
+        )
+    return achados
+
+
+def _contato_escrito_no_texto(snapshot):
+    """O canal de dúvidas que alguém também escreveu à mão (238, FR-14017).
+
+    **Aviso, e nunca impeditivo**: o texto pode trazer o canal de outro assunto, e o sistema não
+    sabe distinguir. O que ele sabe é que, na próxima Retificação do contato, a cópia escrita fica
+    para trás — e que duas respostas diferentes à mesma pergunta já estão no papel.
+
+    Quem acha o canal no texto é a leitura do assistente de dúvidas, que tropeçaria nele depois.
+    """
+    declarado = contato.do_conteudo(snapshot)
+    if not declarado.declarado:
+        return []
+    from processo_seletivo.duvidas.domain import canal
+
+    achados = []
+    for escrito in canal.escritos_no_texto(snapshot):
+        titulo = _nome(escrito.secao, "title", "key")
+        diferentes = canal.diferentes_do_declarado(escrito.contatos, declarado)
+        como = (
+            f"com um canal que não é o contato declarado ({contato.no_resumo(declarado)})"
+            if diferentes
+            else "e repete o contato, que já sai no item «Dúvidas e contato»"
+        )
+        achados.append(
+            ValidationFinding(
+                Severity.WARNING,
+                "contact_written_in_text",
+                f"O texto da seção «{titulo}» diz a quem perguntar, {como}. "
+                f"Lá está escrito: «{escrito.paragrafo}» Confira se o trecho deve ficar.",
+                f"/sections/id={escrito.secao.get('id', '')}/content",
+            )
+        )
+    return achados
 
 
 def _onde_a_convocacao_e_publicada(snapshot, *, ato):
@@ -4605,6 +4733,60 @@ def _condicao_dos_documentos_exigidos(snapshot: dict) -> list[ValidationFinding]
     ]
 
 
+def _assinatura_do_responsavel(snapshot: dict) -> list[ValidationFinding]:
+    """O requerimento assinado que o GPS não teria como cobrar (242, FR-14458).
+
+    Só na conferência, e não no rascunho: a comissão liga o Requerimento e edita os documentos em
+    etapas diferentes, e recusar a gravação no meio travaria quem ainda vai fazer a outra.
+    """
+    requisitos = snapshot.get("documentRequirements")
+    if not isinstance(requisitos, list):
+        return []
+    posicao = {str(r.get("id")): i for i, r in enumerate(requisitos) if isinstance(r, dict)}
+    pede = bool((snapshot.get("matriculationRequest") or {}).get("moment"))
+    return [
+        _impeditivo(
+            "guardian_signature_incoherent",
+            mensagem,
+            f"/documentRequirements/{posicao.get(identidade, 0)}/{campo}",
+        )
+        for identidade, campo, mensagem in problemas_da_assinatura(
+            requisitos, pede_requerimento=pede
+        )
+    ]
+
+
+REQUERIMENTO_PEDIDO_DUAS_VEZES = "matriculation_request_asked_twice"
+
+
+def _requerimento_pedido_duas_vezes(snapshot: dict, *, ato: str) -> list[ValidationFinding]:
+    """O Requerimento pelo GPS e também como documento exigido (029, FR-395a).
+
+    Três modelos do GPS o trazem como documento, e ligar o formulário sem retirá-lo faz a pessoa
+    responder duas vezes. Conferido o arquivo, só o formulário ainda muda, e os dois divergem.
+
+    **Aviso, e nunca impeditivo**: quem decide se os dois convivem é o Edital (FR-395), e o arquivo
+    pode ser outro papel. **Só na publicação**: a tela da Retificação não muda o momento do
+    formulário nem retira documento, e o aviso mandaria fazer o que ela não oferece.
+    """
+    if ato != ATO_DE_PUBLICACAO:
+        return []
+    if not (snapshot.get("matriculationRequest") or {}).get("moment"):
+        return []
+    return [
+        ValidationFinding(
+            Severity.WARNING,
+            REQUERIMENTO_PEDIDO_DUAS_VEZES,
+            "Este Edital pede o Requerimento de Matrícula pelo GPS e também como documento exigido "
+            f"(«{str(requisito.get('name')).strip()}»). A pessoa responderia a mesma coisa duas "
+            "vezes, e os dois podem divergir. Se o documento não for outro papel, retire-o em "
+            "Documentos exigidos antes de publicar.",
+            f"/documentRequirements/{posicao}/name",
+        )
+        for posicao, requisito in requerimentos_em_documento(snapshot.get("documentRequirements"))
+    ]
+
+
 def _momento_dos_documentos_exigidos(snapshot: dict) -> list[ValidationFinding]:
     """Aproveitamento que aponta o que não é da inscrição deste Edital (115, FR-3566).
 
@@ -5412,6 +5594,9 @@ def _textos_impressos(snapshot: dict):
     """
     for campo, lugar in (
         ("title", "no título do Edital"),
+        # Um endereço pode trazer letra acentuada, e o documento o imprime (238).
+        ("contactEmail", "no e-mail de contato"),
+        ("contactHours", "no horário de atendimento do contato"),
         # O documento o imprime na frase da convocação (217).
         ("callVenueAddress", "no endereço em que a convocação é publicada"),
         ("number", "no número do Edital"),

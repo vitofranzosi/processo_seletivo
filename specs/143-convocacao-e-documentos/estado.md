@@ -1,0 +1,3 @@
+# Estado da 143
+
+**Especificada e implementada, mergeada em 10/11 (#453).** A G5 do estudo de continuidade operacional (`doc/estudo-continuidade-operacional-2026-11-10/`, jornadas D e E): a convocação de um recorte passa a responder, no alto, o que há a fazer — um índice "Neste recorte, agora" com o número de cada pergunta e o link para a chamada —; as vagas da apuração e as chamadas praticadas ficam em grupos distintos; as seções se agrupam em áreas, sem abas; cada chamada começa pelo próximo passo dela e diz, da pendência, se houve aviso e em que situação ele está; a página dos documentos ganha o contexto do recorte, a situação, o caminho ao desfecho no cartão da pessoa e a navegação entre pessoas. Nenhuma regra muda; sem migration.
