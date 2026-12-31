@@ -197,8 +197,10 @@ def _da_retificacao(em_curso, editais):
 
 
 def _dos_recursos(editais, ator):
-    if not ator.can(recursos_admitir.PERMISSAO):
+    if not ator.em_algum(recursos_admitir.PERMISSAO):
         return
+    # Só os dos Processos em que ela julga (259).
+    editais = [e for e in editais if ator.no(e.processo_id).can(recursos_admitir.PERMISSAO)]
     ids = [edital.id for edital in editais if edital.status in acoes.ESTADOS_COM_INSCRICOES]
     por_edital = acoes.recursos_por_edital(ids) if ids else {}
     for edital in editais:

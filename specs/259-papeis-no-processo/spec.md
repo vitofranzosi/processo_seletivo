@@ -61,6 +61,7 @@ A unidade tem 120 Processos em andamento. Dora encontra o certo pelo código ou 
 - **FR-16302**: Os dois alcances MUST somar, e revogar um vínculo MUST NOT tocar os outros.
 - **FR-16303**: Quem só tem papel em Processo MUST entrar na unidade e trabalhar sem comissão e sem outro papel.
 - **FR-16304**: O papel num Processo MUST NOT dar acesso a outro: os demais MUST responder como inexistentes, nas rotas e nas listas.
+- **FR-16317**: O papel num Processo MUST NOT dar mais leitura do que dá na unidade: quem não lê rascunho só sabe do Edital depois da publicação.
 - **FR-16305**: Cada comando MUST conferir o Processo do objeto que altera, e não o da tela aberta. O comando que não disser o objeto MUST recusar.
 - **FR-16306**: Quem pergunta pelos papéis da unidade MUST NOT receber o de um Processo.
 - **FR-16307**: Um vínculo MUST NOT juntar unidade e Processo de unidades diferentes. O servidor recusa, e o banco também.
@@ -87,8 +88,7 @@ A unidade tem 120 Processos em andamento. Dora encontra o certo pelo código ou 
 
 | Papel | No Processo | Razão |
 |---|---|---|
-| Elaborador, Homologador, Publicador | Sim | |
-| Julgador de recursos | Na entrega seguinte | FR-16309 |
+| Elaborador, Homologador, Publicador, Julgador de recursos | Sim | |
 | Exportador de matrículas, Comunicação | Podem vir pelo mesmo caminho | Ninguém pediu ainda |
 | Gestor | Não | Cria e encerra Processos; dentro de um, isso é a presidência |
 | Formalização, Captação | Não | Já têm designação e convite por Edital |

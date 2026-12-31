@@ -129,7 +129,9 @@ def _elabora(client, edital):
     except DomainError as recusa:
         assert recusa.status in (403, 404)
         grava = False
-    assert abre == grava, (edital, abre, grava)
+    # Quem homologa ou publica também abre a composição, e só para ler.
+    so_le = ator_do_cliente(client).no(edital.processo_id).can("rascunho:ler")
+    assert abre == grava or (abre and so_le), (edital, abre, grava)
     return grava
 
 

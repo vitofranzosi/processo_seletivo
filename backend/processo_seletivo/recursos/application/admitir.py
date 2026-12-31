@@ -45,7 +45,7 @@ def admitir(
     correlation_id="",
 ):
     """Grava o juízo, ou recusa antes de gravar."""
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, recurso_id=recurso_id)
     if not (motivo or "").strip():
         raise DomainError("appeal_reason_required", SEM_MOTIVO, 422)
 

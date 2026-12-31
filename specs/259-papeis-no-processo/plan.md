@@ -18,7 +18,7 @@ Uma coluna, um gatilho, nenhuma tabela e nenhuma permissão nova.
 
 1. O mecanismo e o Elaborador.
 2. Homologador e Publicador.
-3. Julgador de recursos, depois da `256`.
+3. Julgador de recursos.
 
 Ligar um papel é convertê-lo comando a comando e pô-lo em `PAPEIS_NO_PROCESSO`. O teste acha os comandos do papel no código, e reprova enquanto um não disser o objeto.
 
