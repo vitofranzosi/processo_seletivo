@@ -222,16 +222,16 @@ contar os gráficos.
   situação, e, para quem alcança, o grupo "Comissão e supervisão" com Supervisão, Comissão, Alocação
   por Etapa e Auditoria da comissão, nas mesmas condições de hoje (`FR-1776` da `078`, `FR-476` da
   `033`). Quem não alcança nenhum MUST NOT ver o grupo, nem vazio.
-- **FR-5301**: O topo MUST dizer "Onde estamos" numa frase, composta só de contagens que a página já
+- **FR-5301**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* O topo MUST dizer "Onde estamos" numa frase, composta só de contagens que a página já
   lê: o número de Editais por situação, em quantos há inscrições abertas e em quantos há condição
   de atenção visível à pessoa. No Processo encerrado e no cancelado a frase MUST dizer a situação
   final; no cancelado, MUST dizer que os Editais mantêm as próprias situações e que o histórico está
   preservado.
-- **FR-5302**: O ciclo administrativo (Em elaboração, Ativo, Encerrado) MUST aparecer numa linha,
+- **FR-5302**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* O ciclo administrativo (Em elaboração, Ativo, Encerrado) MUST aparecer numa linha,
   com a situação atual marcada em texto e símbolo e anunciada como atual a quem ouve a tela. No
   cancelado, MUST marcar os três como fora do ciclo. A faixa de etapas em cartão de largura total
   sai.
-- **FR-5303**: "O que fazer agora" MUST mostrar, nesta ordem: o próximo passo de elaboração
+- **FR-5303**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* "O que fazer agora" MUST mostrar, nesta ordem: o próximo passo de elaboração
   ("Elaborar o Edital N", para quem elabora); as ações da pessoa nos Editais do Processo, lidas da
   faixa da `104` (`FR-2801` e `FR-2806` da `104`) e recortadas aos Editais deste Processo, cinco à
   vista e as demais recolhidas; e a frase de cobertura da faixa, a mesma da Lista (`FR-4324` da
@@ -239,14 +239,14 @@ contar os gráficos.
 - **FR-5304**: "Aguardando quem elabora para compor o Edital N" MUST aparecer só para quem não
   elabora e gere o Processo — pode criar Edital ou gerir a comissão dele. Substitui a regra de hoje,
   que mostra a frase a todo papel sem elaboração.
-- **FR-5305**: Sem próximo passo, sem ação e sem espera a nomear, "O que fazer agora" MUST dizer que
+- **FR-5305**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* Sem próximo passo, sem ação e sem espera a nomear, "O que fazer agora" MUST dizer que
   não há ação da pessoa no nível do Processo e onde o trabalho está, conforme a situação: no ativo,
   em cada Edital; em elaboração, compor e publicar o Edital; no final, só consulta.
-- **FR-5306**: Os atos do Processo MUST sair de "O que fazer agora" e ir para "Administração do
+- **FR-5306**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* Os atos do Processo MUST sair de "O que fazer agora" e ir para "Administração do
   Processo", a última região da página. "Ativar Processo" MUST aparecer ali, secundário, com a ajuda
   de hoje. Encerrar e Cancelar MUST ficar recolhidos num grupo "Encerrar ou cancelar o Processo", com
   o marcador "irreversível" descrevendo cada um (`FR-2060` da `090`).
-- **FR-5307**: Quando Encerrar ou Cancelar dependem dos Editais e há Edital não final, o resumo do
+- **FR-5307**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* Quando Encerrar ou Cancelar dependem dos Editais e há Edital não final, o resumo do
   grupo MUST dizer que estão impedidos, o corpo MUST nomear os Editais pendentes com link, e os dois
   MUST aparecer **desabilitados**, sem link, anunciados como indisponíveis. Sem impedimento, MUST
   levar às telas de confirmação de hoje.
@@ -290,16 +290,16 @@ contar os gráficos.
   contagem e o título no resumo, e os sinais de sempre dentro, com a mesma forma, medida e destino. O
   título da região MUST dizer o total e o número de Editais. Com um Edital, o grupo MUST vir aberto;
   com mais, recolhido.
-- **FR-5318**: Sem sinal, a região MUST mostrar a linha de ausência de hoje, global ou relativa
+- **FR-5318**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* Sem sinal, a região MUST mostrar a linha de ausência de hoje, global ou relativa
   (`FR-559` da `038`, `FR-730` da `045`). Quem não alcança espécie alguma MUST NOT receber a região.
-- **FR-5319**: Os próximos marcos de todos os Editais MUST aparecer numa lista única em "O que fazer
+- **FR-5319**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* Os próximos marcos de todos os Editais MUST aparecer numa lista única em "O que fazer
   agora", ordenada por data, cada um com o Edital que o sustenta, a data com ano e, quando houver, o
   término; o marco em curso diz até quando vai. Seis à vista, os demais em
   "Ver os outros N". Sem marco, uma linha diz que não há marco por vir.
 - **FR-5320**: A série diária de submissões MUST aparecer só para os Editais com período de
   inscrições em curso, numa seção "Submissões por dia", com o parcial de sempre. Sem período em
   curso, a seção MUST NOT aparecer.
-- **FR-5321**: As inscrições no Processo — recebidas, em preenchimento e, com período em curso, nas
+- **FR-5321**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* As inscrições no Processo — recebidas, em preenchimento e, com período em curso, nas
   últimas 24 horas — MUST aparecer no topo, como estado, com o instante da leitura.
 - **FR-5322**: Nenhum número da página MUST ser calculado por ela: tudo sai do pulso, dos sinais,
   dos atos e Editais pendentes, da faixa da `104` e das Retificações em curso, já lidos hoje.
@@ -315,11 +315,11 @@ contar os gráficos.
 
 ### Requisitos de experiência
 
-- **UX-440**: A ordem da página é: topo (título; código, situação e acessos; "Onde estamos"; ciclo e
+- **UX-440**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* A ordem da página é: topo (título; código, situação e acessos; "Onde estamos"; ciclo e
   inscrições); a grade "O que fazer agora" (com os marcos) ao lado de "Precisa de atenção"; os
   Editais; "Submissões por dia"; "Administração do Processo". No estreito, "Precisa de atenção" vem
   antes dos marcos.
-- **UX-441**: O vocabulário é o da página do Edital: "Onde estamos", "O que fazer agora",
+- **UX-441**: *(Revisto pela [`261`](../261-pagina-do-processo-enxuta/spec.md).)* O vocabulário é o da página do Edital: "Onde estamos", "O que fazer agora",
   "Administração". As regiões que existem nas duas têm o mesmo desenho.
 - **UX-442**: A linha do Edital com atenção tem um traço âmbar à esquerda **e** a marca em texto; o
   traço nunca sozinho.

@@ -61,14 +61,14 @@ def ato(client, processo, acao, motivo="Ato motivado"):
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
-def test_detalhe_mostra_a_trilha_e_os_editais(client, seletor_ligado, cenario):
+def test_detalhe_mostra_a_situacao_e_os_editais(client, seletor_ligado, cenario):
     processo, edital = cenario
     identificar(client, "marcia.gestora", GESTOR)
     corpo = client.get(reverse("interface:processo-detalhe", args=[processo.id])).content.decode()
 
     assert processo.institutional_code in corpo
     assert f"{edital.number}/{edital.year}" in corpo
-    assert 'class="e-atual"' in corpo
+    assert '<span class="situacao s-ATIVO">' in corpo
     # Publicar o primeiro Edital já abriu o certame (E2E-005): o que resta é encerrá-lo.
     assert "Encerrar Processo" in corpo
     assert "Ativar Processo" not in corpo
@@ -82,10 +82,9 @@ def test_impedimento_do_cancelamento_e_mostrado_antes_da_tentativa(client, selet
     identificar(client, "marcia.gestora", GESTOR)
 
     detalhe = client.get(reverse("interface:processo-detalhe", args=[processo.id])).content.decode()
-    # Ativo, o Processo tem os dois desfechos impedidos pelo mesmo Edital (RC-118, 28/09). Desde a
-    # 147 o resumo do grupo diz o impedimento antes de abri-lo, e o corpo nomeia o Edital (FR-5307).
-    assert "Encerrar ou cancelar o Processo" in detalhe
-    assert "impedidos enquanto houver Edital em andamento" in detalhe
+    # Ativo, o Processo tem os dois desfechos impedidos pelo mesmo Edital (RC-118, 28/09), nomeado
+    # antes deles, no grupo da administração (FR-5307; 261, FR-16504).
+    assert "encerrar ou cancelar</span></summary>" in detalhe
     assert "1 Edital precisa ser encerrado ou cancelado antes" in detalhe
     assert f"{edital.number}/{edital.year}" in detalhe
     assert reverse("interface:detalhe", args=[edital.id]) in detalhe, "link para a pendência"

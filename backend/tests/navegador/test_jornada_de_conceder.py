@@ -62,7 +62,7 @@ def test_do_processo_recem_criado_ao_papel_concedido(jornada, processo, largura)
     pagina.goto(f"{jornada.servidor.url}/gestao/processos/{processo.pk}/")
 
     # O Processo diz o que falta agora e leva direto à concessão nele.
-    expect(pagina.get_by_text("Ninguém pode elaborar o Edital")).to_be_visible()
+    expect(pagina.get_by_text("Falta definir quem vai elaborar o Edital")).to_be_visible()
     assert not rola_de_lado(pagina)
     pagina.get_by_role("link", name="Conceder acesso neste Processo").click()
     expect(pagina.locator(".onde-vale")).to_contain_text("PS-2027-061")
@@ -84,7 +84,7 @@ def test_do_processo_recem_criado_ao_papel_concedido(jornada, processo, largura)
 
     # Num Processo só, os mais novos aparecem sem digitar.
     pagina.get_by_role("link", name="Mudar onde vale").click()
-    pagina.get_by_role("link", name="Num Processo Seletivo só").click()
+    pagina.get_by_role("link", name="Em um Processo Seletivo específico").click()
     pagina.get_by_role("link", name="PS-2027-061 Tutores a distância").click()
     pagina.get_by_label("Elaborador").check()
     assert not rola_de_lado(pagina)
@@ -181,7 +181,7 @@ def _com_a_ana_escolhida(jornada):
 def test_o_foco_vai_a_pergunta_que_falta(jornada, processo):
     pagina, _ = _com_a_ana_escolhida(jornada)
     expect(pagina.get_by_role("heading", name="Onde pode atuar?")).to_be_focused()
-    pagina.get_by_role("link", name="Num Processo Seletivo só").press("Enter")
+    pagina.get_by_role("link", name="Em um Processo Seletivo específico").press("Enter")
     expect(pagina.get_by_label("Código ou título do Processo")).to_be_focused()
     # Quem troca a pessoa volta à busca de pessoa, ainda que a de Processo esteja na tela.
     pagina.get_by_role("link", name="Trocar a pessoa").press("Enter")
@@ -220,7 +220,7 @@ def test_a_escolha_recusada_mostra_o_motivo(jornada, processo, escolha):
     pagina, bia = _com_a_ana_escolhida(jornada)
     vincular(bia, "cefor", "gestor")
     if escolha == "busca":
-        pagina.get_by_role("link", name="Num Processo Seletivo só").click()
+        pagina.get_by_role("link", name="Em um Processo Seletivo específico").click()
         expect(pagina.locator("#sugeridos")).to_be_visible()
     RevogacaoDeVinculo.objects.create(
         vinculo=Vinculo.objects.get(pessoa=bia, papel=catalogo.ADMINISTRADOR_DE_ACESSOS),
