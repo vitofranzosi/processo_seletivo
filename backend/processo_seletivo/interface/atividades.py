@@ -125,8 +125,8 @@ FORA_DA_PAGINA = frozenset({a.AVALIAR, a.RECURSO})
 #: o cartão do Centro onde essas ações moram.
 COBERTURA = (
     "Aqui estão os atos que dependem de você — pela presidência, pelas alocações, pela designação "
-    "ou pelo seu papel na unidade. As ações que você decide fazer, sem que o certame as exija, "
-    "ficam em «Precisa fazer outra coisa?», no Centro de Controle de cada Edital."
+    "ou pelo seu papel. As ações que você decide fazer, sem que o certame as exija, ficam em "
+    "«Precisa fazer outra coisa?», no Centro de Controle de cada Edital."
 )
 #: "Onde encontro as outras operações?": `(o quê, preposição, destino, complemento, rota)`.
 ONDE_ENCONTRAR = (

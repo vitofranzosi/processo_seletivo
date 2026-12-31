@@ -15642,7 +15642,7 @@ def recursos_do_edital(request, edital_id):
     edital = obter_edital(actor=ator, edital_id=edital_id)
     if edital is None:
         raise Http404
-    require_permission(ator, recursos_admitir.PERMISSAO)
+    require_permission(ator, recursos_admitir.PERMISSAO, edital_id=edital_id)
 
     situacao = request.GET.get("situacao", "")
     return render(
@@ -15689,7 +15689,7 @@ def _peca_para_julgar(request, recurso_id):
     )
     if peca is None or peca.inscricao.edital.institution_scope != ator.institution_scope:
         raise Http404
-    require_permission(ator, recursos_admitir.PERMISSAO)
+    require_permission(ator, recursos_admitir.PERMISSAO, recurso_id=recurso_id)
     return ator, peca
 
 

@@ -46,18 +46,33 @@ def _conhece_todos(ator):
 
 
 def _da_comissao(ator, processo):
-    """O vínculo vigente da pessoa com o Processo: a comissão, em qualquer função (FR-3504, P-3), ou
-    o papel que vale só nele (259)."""
-    na_comissao = Q(
+    """O vínculo vigente da pessoa com o Processo, em qualquer função (FR-3504, P-3)."""
+    return Q(
         Exists(
             MembroComissao.objects.filter(
                 processo=OuterRef(processo), identity_subject=ator.subject, ativo=True
             )
         )
     )
+
+
+def _sabe_antes(ator, processo):
+    """Quem sabe do Edital antes da publicação: a comissão, ou o papel que o lê naquele Processo.
+
+    O papel que não lê rascunho na unidade também não o lê num Processo só (259): o Julgador sabe do
+    Edital quando ele sai, como sempre.
+    """
+    em = ator.processos_em_que(LER)
+    sabe = _da_comissao(ator, processo)
+    return sabe | Q(**{f"{processo}__in": em}) if em else sabe
+
+
+def _e_dela(ator, processo):
+    """Os Processos de quem não tem papel na unidade: a comissão, ou um papel que vale só neles."""
+    dela = _da_comissao(ator, processo)
     if not ator.nos_processos:
-        return na_comissao
-    return na_comissao | Q(**{f"{processo}__in": list(ator.nos_processos)})
+        return dela
+    return dela | Q(**{f"{processo}__in": list(ator.nos_processos)})
 
 
 def _publicado(edital="pk"):
@@ -77,8 +92,8 @@ def editais_conhecidos(ator, consulta):
     if _conhece_todos(ator):
         return consulta
     if ator.so_pela_comissao:
-        return consulta.filter(_da_comissao(ator, "processo"))
-    return consulta.filter(Q(_publicado()) | Q(_da_comissao(ator, "processo")))
+        consulta = consulta.filter(_e_dela(ator, "processo"))
+    return consulta.filter(Q(_publicado()) | _sabe_antes(ator, "processo"))
 
 
 def processos_conhecidos(ator, consulta):
@@ -90,9 +105,9 @@ def processos_conhecidos(ator, consulta):
     if _conhece_todos(ator):
         return consulta
     if ator.so_pela_comissao:
-        return consulta.filter(_da_comissao(ator, "pk"))
+        consulta = consulta.filter(_e_dela(ator, "pk"))
     com_publicacao = Exists(Publicacao.objects.filter(edital__processo=OuterRef("pk")))
-    return consulta.filter(Q(com_publicacao) | Q(_da_comissao(ator, "pk")))
+    return consulta.filter(Q(com_publicacao) | _sabe_antes(ator, "pk"))
 
 
 def alcance_do_edital(ator, edital_id):
@@ -107,23 +122,24 @@ def alcance_do_edital(ator, edital_id):
         Edital.objects.filter(pk=edital_id, institution_scope=ator.institution_scope)
         .annotate(
             tem_publicacao=_publicado(),
-            da_comissao=ExpressionWrapper(
-                _da_comissao(ator, "processo"), output_field=BooleanField()
+            sabe_antes=ExpressionWrapper(
+                _sabe_antes(ator, "processo"), output_field=BooleanField()
             ),
+            e_dela=ExpressionWrapper(_e_dela(ator, "processo"), output_field=BooleanField()),
         )
-        .values_list("tem_publicacao", "da_comissao", "processo_id")
+        .values_list("tem_publicacao", "sabe_antes", "e_dela", "processo_id")
         .first()
     )
     if linha is None:
         return Alcance.NENHUM
-    tem_publicacao, da_comissao, processo_id = linha
+    tem_publicacao, sabe_antes, e_dela, processo_id = linha
     if ator.no(processo_id).can(LER):
         return Alcance.CONTEUDO
-    if ator.so_pela_comissao and not da_comissao:
+    if ator.so_pela_comissao and not e_dela:
         return Alcance.NENHUM
     if tem_publicacao:
         return Alcance.CONTEUDO
-    return Alcance.EXISTENCIA if da_comissao or ator.can(AUDITAR) else Alcance.NENHUM
+    return Alcance.EXISTENCIA if sabe_antes or ator.can(AUDITAR) else Alcance.NENHUM
 
 
 def alcance_da_retificacao(ator, retificacao_id):
@@ -139,7 +155,7 @@ def alcance_da_retificacao(ator, retificacao_id):
         publication__isnull=False,
     )
     if ator.so_pela_comissao:
-        consulta = consulta.filter(_da_comissao(ator, "edital__processo"))
+        consulta = consulta.filter(_e_dela(ator, "edital__processo"))
     publicada = consulta.exists()
     return Alcance.CONTEUDO if publicada else Alcance.NENHUM
 

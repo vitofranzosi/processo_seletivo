@@ -14,5 +14,5 @@
 ## Seguintes
 
 - [x] T009 Homologador e Publicador (FR-16316)
-- [ ] T010 Julgador de recursos, depois da `256`
+- [x] T010 Julgador de recursos (FR-16317)
 - [ ] T011 Novidades e Visão do Sistema, depois do merge
