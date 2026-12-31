@@ -398,7 +398,7 @@ def test_o_sorteio_concluido_diz_com_quem_esta_o_proximo_passo(certame, client):
     assert not any("passo-agora" in classes for classes, _ in passos)
     agora = _texto(_agora(corpo))
     assert "Nada depende de você neste sorteio agora." in agora
-    assert "Com quem publica resultado: publicar o resultado." in agora
+    assert "Aguardando a publicação do resultado pelo Publicador." in agora
     assert "avaliadores" not in corpo, "a Etapa paralela é assunto do Centro"
     assert "Ver a ordem sorteada — 6 posições" in corpo
     assert "Ver a ordem sorteada — 1 posição" in corpo
@@ -421,7 +421,8 @@ def test_com_o_resultado_ja_divulgado_a_tela_diz_o_que_o_publico_le(certame, cli
     _sortear(client, certame, LISTA_PPI)
     _publicar_pela_tela(client, certame, Sorteio.objects.get(relacao__lista_id=None))
     corpo = _abrir(client, certame)
-    assert "Veja, em cada lista, o que já foi divulgado." in _situacao(corpo)
+    assert "O resultado foi divulgado em 1 das 2 listas." in _situacao(corpo)
+    assert _passos(corpo)[3][1].endswith("1 de 2")
     assert "Divulgado como <strong>resultado" in _bloco(corpo, "recorte-ampla")
     assert "Ainda não divulgado." in _bloco(corpo, f"recorte-{LISTA_PPI}")
     _publicar_pela_tela(client, certame, Sorteio.objects.get(relacao__lista_id=LISTA_PPI))
@@ -429,6 +430,9 @@ def test_com_o_resultado_ja_divulgado_a_tela_diz_o_que_o_publico_le(certame, cli
     assert "está divulgado." in _situacao(corpo)
     assert 'class="botao"' not in corpo
     assert corpo.count("prazo recursal") <= 1, "o prazo é do marco, e se diz uma vez"
+    assert re.fullmatch(
+        r"4 Resultado (preliminar|definitivo) divulgado ✓ Feito", _passos(corpo)[3][1]
+    )
 
 
 # --- 8 · a operação recusada --------------------------------------------------------------------
@@ -460,7 +464,7 @@ def test_a_auditoria_le_a_situacao_e_com_quem_esta_sem_controle(certame, client)
     assert not any("passo-agora" in classes for classes, _ in passos)
     assert _formularios(corpo) == []
     agora = _agora(corpo)
-    assert "Com quem conduz a seleção: congelar a relação." in _texto(agora)
+    assert "Aguardando o congelamento da relação por quem conduz a seleção." in _texto(agora)
     # A origem da permissão, a um clique (045, FR-740; 264, FR-16806).
     assert "<summary>Quem pode conduzir este sorteio</summary>" in agora
     assert "Conduzir o sorteio deste marco" in agora

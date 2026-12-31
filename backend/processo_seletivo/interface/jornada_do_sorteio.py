@@ -83,13 +83,49 @@ class Passo:
         return any(c.situacao in a.A_PRATICAR and not c.quem_resolve for c in self.celulas)
 
     @property
+    def _aplicaveis(self):
+        return [c for c in self.celulas if c.situacao != a.NAO_SE_APLICA]
+
+    @property
     def contagem(self):
         """ "1 de 2" — sobre as listas em que o passo se aplica. A semente é do marco: não conta."""
-        if self.do_marco:
+        if self.do_marco or not self._aplicaveis or self.divulgado:
             return ""
-        aplicaveis = [c for c in self.celulas if c.situacao != a.NAO_SE_APLICA]
-        feitas = sum(1 for c in aplicaveis if c.situacao == a.FEITO)
-        return f"{feitas} de {len(aplicaveis)}" if aplicaveis else ""
+        feitas = sum(
+            1
+            for c in self._aplicaveis
+            if (_divulgada(c) if self.chave == a.RESULTADO else c.situacao == a.FEITO)
+        )
+        return f"{feitas} de {len(self._aplicaveis)}"
+
+    @property
+    def divulgado(self):
+        """O que o público já lê em **todas** as listas, ou `""` (264, FR-16802).
+
+        A célula do resultado só é *Feita* com o definitivo, e é ela que cobra o que falta. O passo
+        diz outra coisa: o preliminar divulgado aparecia como "0 de 3" ao lado de "o resultado
+        preliminar está divulgado".
+        """
+        if self.chave != a.RESULTADO or not self._aplicaveis:
+            return ""
+        tipos = {_divulgada(c) for c in self._aplicaveis}
+        if None in tipos:
+            return ""
+        if len(tipos) > 1:
+            return "Resultado divulgado"
+        return {
+            AFIRMADA_PRELIMINAR: "Resultado preliminar divulgado",
+            AFIRMADA_DEFINITIVA: "Resultado definitivo divulgado",
+        }[tipos.pop()]
+
+    @property
+    def nome(self):
+        return self.divulgado or self.simples
+
+    @property
+    def visto(self):
+        """A célula que dá o sinal ao passo na linha: *Feito* quando o público já lê o resultado."""
+        return a.Celula(a.FEITO) if self.divulgado else self.situacao
 
 
 def _passo(numero, chave, conceito, **campos):
@@ -189,6 +225,12 @@ def divulgacao(celula):
         a.NADA: NAO_DIVULGADA,
     }.get(celula.divulgado)
     return {"tipo": tipo, "celula": celula} if tipo else None
+
+
+def _divulgada(celula):
+    """O tipo do que o público lê desta lista, ou `None` se nada vigente foi divulgado."""
+    tipo = (divulgacao(celula) or {}).get("tipo")
+    return tipo if tipo in (AFIRMADA_PRELIMINAR, AFIRMADA_DEFINITIVA) else None
 
 
 def ordem_gravada(sorteio):

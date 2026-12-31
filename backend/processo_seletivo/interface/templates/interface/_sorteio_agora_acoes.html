@@ -85,7 +85,7 @@ vez, antes do botão. Os outros formulários continuam no cartão da lista; nenh
   <p>A mesma extração vale para {{ vagas_a_congelar|length|plural:"outra vaga,outras vagas" }} ainda sem a relação congelada{% if pode_emitir %}. Congele antes de obter a semente{% endif %}:</p>
   <ul>{% for nome, url in vagas_a_congelar %}<li>{% if url %}<a href="{{ url }}">{{ nome }}</a>{% else %}{{ nome }}{% endif %}</li>{% endfor %}</ul>
 {% endif %}
-  {% for quem, atos in agora.com_outros %}<p class="cc-onde-da-acao">Com {{ quem|inicial_minuscula }}: {{ atos|join:"; " }}.</p>{% endfor %}
+  {% for espera in agora.com_outros %}<p>{{ espera }}</p>{% endfor %}
   {% if conducao_para_emitir %}
   {% comment %} **Quem lê e não pratica o ato sabe a quem pedir** (045, FR-740), a um clique (264): a linha acima já diz com quem está. {% endcomment %}
   <details class="sobre-o-passo"><summary>Quem pode conduzir este sorteio</summary>

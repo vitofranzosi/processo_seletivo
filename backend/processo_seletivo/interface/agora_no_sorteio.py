@@ -42,7 +42,7 @@ class Agora:
     listas: list = field(default_factory=list)
     #: Sem ação agora, o que vem depois, e quando.
     depois: str = ""
-    #: `[(quem, [o que])]`: o que está com outra pessoa.
+    #: O que está com outra pessoa, uma frase por papel.
     com_outros: list = field(default_factory=list)
     #: Sem ação agora, porque anular espera o Edital declarar outra extração.
     falta_outra_extracao: bool = False
@@ -299,18 +299,32 @@ def _sorteado(ativos):
         if len(ativos) == 1
         else f"As {len(ativos)} listas foram sorteadas."
     )
-    tipos = {(r.get("divulgacao") or {}).get("tipo") for r in ativos}
-    complemento = {
-        frozenset({jornada.AFIRMADA_DEFINITIVA}): "O resultado definitivo está divulgado.",
-        frozenset({jornada.AFIRMADA_PRELIMINAR}): "O resultado preliminar está divulgado.",
-        frozenset({jornada.NAO_DIVULGADA}): "O resultado ainda não foi divulgado.",
-        # Sem a derivação, a tela não sabe o que o público lê, e não diz nada.
-        frozenset({None}): "",
-    }
+    tipos = [(r.get("divulgacao") or {}).get("tipo") for r in ativos]
+    preliminares = tipos.count(jornada.AFIRMADA_PRELIMINAR)
+    definitivos = tipos.count(jornada.AFIRMADA_DEFINITIVA)
+    total = len(ativos)
+    if definitivos == total:
+        return Situacao(frase, "O resultado definitivo está divulgado.")
+    if preliminares == total:
+        return Situacao(frase, "O resultado preliminar está divulgado.")
+    if preliminares + definitivos == total:
+        return Situacao(
+            frase,
+            f"O resultado está divulgado: preliminar em {_n_listas(preliminares)} e definitivo em "
+            f"{_n_listas(definitivos)}.",
+        )
+    if preliminares + definitivos:
+        return Situacao(
+            frase, f"O resultado foi divulgado em {preliminares + definitivos} das {total} listas."
+        )
+    # Sem a derivação, a tela não sabe o que o público lê, e não diz nada.
     return Situacao(
-        frase,
-        complemento.get(frozenset(tipos), "Veja, em cada lista, o que já foi divulgado."),
+        frase, "O resultado ainda não foi divulgado." if jornada.NAO_DIVULGADA in tipos else ""
     )
+
+
+def _n_listas(quantas):
+    return f"{quantas} lista{'' if quantas == 1 else 's'}"
 
 
 # --- O que vem depois, e com quem está ----------------------------------------------------------
@@ -332,22 +346,35 @@ def _depois(recortes, estado, semente, *, conduz):
     return _frase(esperas.pop()) if len(esperas) == 1 else ""
 
 
+#: O que se espera de quem conduz, por passo: o de praxe, e o de quando o ato anterior caducou.
+_DE_QUEM_CONDUZ = {
+    a.RELACAO: ("o congelamento da relação", "a publicação da relação nova"),
+    a.SEMENTE: ("a obtenção da semente pública", "a obtenção da semente pública"),
+    a.SORTEIO: ("a realização do sorteio", "a anulação do sorteio"),
+}
+
+
 def _com_outros(recortes, passos, *, conduz, pode_publicar):
     """O que está com outra pessoa: o ato de quem conduz, para quem lê; o de divulgar, para quem não
     publica resultado."""
-
-    def minuscula(ato):
-        return f"{ato[:1].lower()}{ato[1:]}"
-
     linhas = []
     proximo = next((p for p in passos[:3] if p.a_praticar), None)
     if not conduz and proximo is not None:
-        linhas.append((a.PAPEIS[a.CONDUZ], [minuscula(proximo.simples)]))
+        espera = _DE_QUEM_CONDUZ[proximo.chave][proximo.situacao.situacao == a.OBSOLETO]
+        linhas.append(f"Aguardando {espera} por quem conduz a seleção.")
     if not pode_publicar:
-        celulas = (_celula(r, "celula_do_resultado", *a.A_PRATICAR) for r in recortes)
-        atos = list(dict.fromkeys(minuscula(c.ato) for c in celulas if c is not None))
-        if atos:
-            linhas.append((a.PAPEIS[a.PUBLICA], atos))
+        total = sum(1 for r in recortes if r["sorteio"])
+        por_ato = {}
+        for recorte in recortes:
+            if celula := _celula(recorte, "celula_do_resultado", *a.A_PRATICAR):
+                por_ato.setdefault(celula.ato, []).append(recorte)
+        for ato, listas in por_ato.items():
+            resultado = ato.removeprefix("Publicar o ")
+            linhas.append(
+                f"Aguardando a publicação do {resultado}{_das(listas, total)} pelo Publicador."
+                if len(listas) < total
+                else f"Aguardando a publicação do {resultado} pelo Publicador."
+            )
     return linhas
 
 

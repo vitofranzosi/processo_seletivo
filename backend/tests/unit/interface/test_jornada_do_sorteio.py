@@ -233,3 +233,30 @@ def test_a_ordem_tem_ancora_propria_lida_pela_tela_da_mesma_funcao():
     assert a.ancora_da_ordem(PPI) == f"ordem-{PPI}"
     for lista in (None, "", PPI):
         assert ancora_da_ordem(lista) == a.ancora_da_ordem(lista)
+
+
+def _divulgar(ampla, ppi):
+    pontos = _pontos(
+        {"ampla": FEITO, "ppi": FEITO, "pcd": NSA},
+        FEITO,
+        {"ampla": FEITO, "ppi": FEITO, "pcd": NSA},
+        {"ampla": ampla, "ppi": ppi, "pcd": NSA},
+    )
+    passo = j.da_tela(pontos, RECORTES, conduz=True)[3]
+    return passo.nome, passo.visto.situacao, passo.contagem
+
+
+def test_o_preliminar_divulgado_nao_aparece_como_nada_divulgado():
+    """264: a célula só é *Feita* com o definitivo, e o passo dizia "Divulgar o resultado, 0 de 3"
+    ao lado de "o resultado preliminar está divulgado"."""
+    preliminar = C(a.AGUARDA, divulgado=a.PRELIMINAR)
+    definitivo = C(a.FEITO, divulgado=a.DEFINITIVO)
+    nada = C(a.PENDENTE, divulgado=a.NADA)
+    assert _divulgar(preliminar, preliminar) == ("Resultado preliminar divulgado", a.FEITO, "")
+    assert _divulgar(definitivo, definitivo) == ("Resultado definitivo divulgado", a.FEITO, "")
+    assert _divulgar(preliminar, definitivo) == ("Resultado divulgado", a.FEITO, "")
+    assert _divulgar(preliminar, nada) == ("Divulgar o resultado", a.PENDENTE, "1 de 2")
+    assert _divulgar(nada, nada) == ("Divulgar o resultado", a.PENDENTE, "0 de 2")
+    # O que o público lê é de um ato anterior: não conta como divulgado.
+    superado = C(a.OBSOLETO, divulgado=a.PRELIMINAR)
+    assert _divulgar(preliminar, superado) == ("Divulgar o resultado", a.OBSOLETO, "1 de 2")

@@ -223,7 +223,7 @@ def test_a_anulacao_so_e_a_vez_com_os_dois_insumos():
 def test_quem_nao_pratica_le_com_quem_esta():
     lido = ler(lista(relacao=PENDENTE), conduz=False)
     assert lido.acao == "" and not lido.admite_observar
-    assert lido.com_outros == [("Quem conduz a seleção", ["congelar a relação"])]
+    assert lido.com_outros == ["Aguardando o congelamento da relação por quem conduz a seleção."]
 
 
 def test_divulgar_e_a_acao_de_quem_publica_resultado():
@@ -231,7 +231,7 @@ def test_divulgar_e_a_acao_de_quem_publica_resultado():
     sorteada = lista(**SORTEADA, resultado=a_publicar)
     conduz = ler(dict(sorteada), semente=FEITO, ocorrencia=EXTRACAO)
     assert conduz.acao == ""
-    assert conduz.com_outros == [("Quem publica resultado", ["publicar o resultado"])]
+    assert conduz.com_outros == ["Aguardando a publicação do resultado pelo Publicador."]
     publica = ler(dict(sorteada), semente=FEITO, ocorrencia=EXTRACAO, conduz=False, publica=True)
     assert publica.acao == g.DIVULGAR and publica.com_outros == []
 
@@ -405,3 +405,27 @@ def test_sem_derivacao_a_tela_nao_manda_fazer_o_que_o_aviso_desaconselha():
     passos = j.da_tela({}, recortes, conduz=True)
     lido = g.ler(recortes, passos, estado, semente=None, conduz=True, pode_publicar=False)
     assert lido.acao != g.CONGELAR and lido.retificar_antes is INVIAVEL
+
+
+@pytest.mark.parametrize(
+    ("primeira", "segunda", "complemento"),
+    [
+        (a.PRELIMINAR, a.NADA, "O resultado foi divulgado em 1 das 2 listas."),
+        (
+            a.PRELIMINAR,
+            a.DEFINITIVO,
+            "O resultado está divulgado: preliminar em 1 lista e definitivo em 1 lista.",
+        ),
+    ],
+)
+def test_com_listas_em_situacoes_diferentes_a_frase_diz_quantas(primeira, segunda, complemento):
+    lido = ler(
+        lista(**SORTEADA, resultado=C(a.AGUARDA, divulgado=primeira)),
+        lista(
+            PPI, **SORTEADA, resultado=C(a.PENDENTE, ato="Publicar o resultado", divulgado=segunda)
+        ),
+        semente=FEITO,
+        ocorrencia=EXTRACAO,
+    )
+    assert lido.situacao.complemento == complemento
+    assert lido.com_outros == ["Aguardando a publicação do resultado da lista PPI pelo Publicador."]

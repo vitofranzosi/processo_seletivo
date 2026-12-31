@@ -88,7 +88,7 @@ a cor (UX-350); a palavra, onde a contagem basta, é lida por quem usa leitor de
 {% endcomment %}
 <ol class="passos-em-linha" aria-label="Os passos do sorteio">
   {% for passo in passos %}
-  <li class="passo{% if passo.agora %} passo-agora{% endif %}"{% if passo.agora %} aria-current="step"{% endif %}><span class="passo-numero">{{ passo.numero }}</span> <span class="passo-nome">{{ passo.simples }}</span>{% with s=passo.situacao %}{% if s %} <span class="situacao-do-andamento s-{{ s.classe }}"><span aria-hidden="true">{{ s.sinal }}</span> {% if passo.contagem %}<span class="oculto">{{ s.rotulo }}, </span>{{ passo.contagem }}{% else %}{{ s.rotulo }}{% endif %}</span>{% endif %}{% endwith %}</li>
+  <li class="passo{% if passo.agora %} passo-agora{% endif %}"{% if passo.agora %} aria-current="step"{% endif %}><span class="passo-numero">{{ passo.numero }}</span> <span class="passo-nome">{{ passo.nome }}</span>{% with s=passo.visto %}{% if s %} <span class="situacao-do-andamento s-{{ s.classe }}"><span aria-hidden="true">{{ s.sinal }}</span> {% if passo.contagem %}<span class="oculto">{{ s.rotulo }}, </span>{{ passo.contagem }}{% else %}{{ s.rotulo }}{% endif %}</span>{% endif %}{% endwith %}</li>
   {% endfor %}
 </ol>
 

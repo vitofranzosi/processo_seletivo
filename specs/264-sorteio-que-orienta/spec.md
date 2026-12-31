@@ -62,11 +62,11 @@ A tela é projetada durante o sorteio. Quem assiste vê quem participa e com que
 
 - **FR-16800**: A tela MUST começar pela situação do sorteio, em uma frase, que conta só as listas com participantes.
 - **FR-16801**: A situação e a ação da vez MUST sair da derivação do andamento, a mesma do Centro e de Minhas atividades. As condições dos formulários MUST continuar as mesmas.
-- **FR-16802**: Os quatro passos MUST aparecer em uma linha, com nome, sinal e contagem. O quarto é "Divulgar o resultado", que é o que falta depois do sorteio.
+- **FR-16802**: Os quatro passos MUST aparecer em uma linha, com nome, sinal e contagem. O quarto é "Divulgar o resultado", que é o que falta depois do sorteio, e conta a lista cujo resultado vigente o público já lê, preliminar ou definitivo. Divulgadas todas, o passo MUST dizer qual: "Resultado preliminar divulgado" ou "Resultado definitivo divulgado".
 - **FR-16803**: O formulário da vez MUST ocupar o lugar principal, com a consequência dita uma vez, antes do botão. Ao congelar, a relação inteira MUST vir antes do botão.
 - **FR-16804**: Cada lista MUST ter um cartão só, com a relação, o sorteio, o resultado e o corte. A ordem sorteada, os participantes e o registro para conferência (o resumo, a semente, o manifesto e quem praticou) MUST ficar nele, a um clique, com os links do canal público à vista.
 - **FR-16805**: O que não é a vez MUST NOT aparecer como ação do momento. Obter a semente antes da hora continua disponível, a pedido, sem bloqueio nem confirmação. Corrigir a relação e anular o sorteio ficam no cartão da lista, recolhidos.
-- **FR-16806**: Quem não pratica o ato MUST ler com quem ele está. A origem da permissão fica a um clique.
+- **FR-16806**: Quem não pratica o ato MUST ler o que se espera, e de quem. A origem da permissão fica a um clique.
 - **FR-16807**: Sem ação agora, a tela MUST dizer o que vem depois e, havendo data, quando.
 - **FR-16808**: Enquanto os números não são obtidos, quando outra vaga do Edital usa a mesma extração e ainda tem relação a congelar, a tela MUST dizer qual, com o caminho. Com a Loteria Federal, no dia da extração já é tarde. Ao obter a semente, MUST dizer para quantas vagas ela vale.
 - **FR-16809**: O aviso sobre relação que não pode ser sorteada MUST aparecer uma vez por causa.
