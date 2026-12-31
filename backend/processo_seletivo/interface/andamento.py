@@ -3456,7 +3456,10 @@ class _Leitor:
                 }
             )
             if derivadas[APURACAO].situacao in (PENDENTE, OBSOLETO) and (
-                (lista and self._cede_pelo_saldo(perfil)) or self._ha_empate(marco)
+                (lista and self._cede_pelo_saldo(perfil))
+                or self.ha_caso_de_cpf
+                or self._ha_empate(marco)
+                or self._ha_vaga_destinada()
             ):
                 derivadas[APURACAO] = self._apuracao_que_o_comando_aceita(
                     perfil, marco, lista, derivadas[APURACAO]
@@ -3514,7 +3517,8 @@ class _Leitor:
 
     def _ha_empate(self, marco):
         """Se alguma classificação vigente do marco tem empate sem solução — uma consulta por
-        Edital: sem empate e sem cessão, a emissão não recusaria o que a célula já oferece."""
+        Edital. Sem empate, sem cessão, sem caso de CPF e sem vaga destinada, a emissão não
+        recusaria o que a célula já oferece, e a conta dela não se refaz."""
         from processo_seletivo.classificacao.models import PosicaoNaOrdem
 
         if not hasattr(self, "_com_empate"):
@@ -3528,6 +3532,15 @@ class _Leitor:
                 .distinct()
             }
         return str(marco.get("id")) in self._com_empate
+
+    def _ha_vaga_destinada(self):
+        """Se uma cota deste Edital já destinou vaga: a emissão recusa a que ficou com gente a mais
+        (155). Uma consulta por Edital."""
+        from processo_seletivo.ocupacao.models import MovimentoDeVaga
+
+        if not hasattr(self, "_com_vaga_destinada"):
+            self._com_vaga_destinada = MovimentoDeVaga.objects.filter(edital=self.edital).exists()
+        return self._com_vaga_destinada
 
     def _apuracao_que_o_comando_aceita(self, perfil, marco, lista, celula):
         """A célula como está, ou a recusa que a emissão daria agora.
@@ -4093,7 +4106,7 @@ class _Leitor:
         """
         from processo_seletivo.ocupacao.application.selectors import (
             alem_da_faixa,
-            ocupantes_da_ampla,
+            quem_ocupa_a_ampla,
         )
         from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
         from processo_seletivo.publicacoes.application.selectors import effective_version
@@ -4118,7 +4131,9 @@ class _Leitor:
         fora = {*leitura["desistentes"], *leitura["encerrados"], *leitura["noutraLista"]}
         if lista:
             versao = effective_version(edital_id=self.edital.id, at=self.agora)
-            fora |= ocupantes_da_ampla(**recorte, versao=versao)
+            # O empate da ampla que não alcança esta lista deixa `leitura["empate"]` vazio, e
+            # `ocupantes_da_ampla` estouraria aqui: o Edital inteiro perdia a orientação.
+            fora |= quem_ocupa_a_ampla(disputam=(), **recorte, versao=versao)[0]
         fora = {chave_da_inscricao(i) for i in fora}
         return all(
             chave_da_inscricao(i) in fora

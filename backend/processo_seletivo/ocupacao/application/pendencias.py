@@ -86,6 +86,13 @@ def da_cessao(
 def _da_classificacao(edital, conteudo, perfil_id, marco, marco_id, lista_id, ato):
     """Quem a ordem ainda não traz, ou traz sem posição por falta de resultado."""
     sorteada = (ato.universo or {}).get("origem") == ORIGEM_SORTEIO
+    # **O sorteio que ficou para trás vem antes de quem está fora dele**: com a relação nova já
+    # congelada, falta sortear, e não registrar resultado.
+    if sorteada and _ficou_para_tras(edital, marco_id, lista_id):
+        return (
+            f"O sorteio desta lista está desatualizado. {CONSEQUENCIA} Sorteie de novo, com a "
+            "relação nova, e, depois, defina até onde se chama."
+        )
     if sorteada:
         fora = _fora_do_sorteio(edital, conteudo, perfil_id, marco, lista_id, ato)
         if fora:
@@ -111,16 +118,16 @@ def _da_classificacao(edital, conteudo, perfil_id, marco, marco_id, lista_id, at
                 f"{quem} sem posição, à espera de resultado. {CONSEQUENCIA} Registre o resultado "
                 "que falta, ou a ausência, e refaça a classificação."
             )
-    if estado_do_marco(edital=edital, marco_id=marco_id, lista_id=lista_id)["obsoleto"]:
-        # **No sorteio também** (revisão de 31/12/2026): a relação sucedida deixa a ordem para trás,
-        # e a vaga passava com o cotista habilitado por recurso ainda fora do sorteio.
-        o_que, refazer = (
-            ("O sorteio desta lista está desatualizado", "Sorteie de novo, com a relação nova,")
-            if sorteada
-            else ("A classificação desta lista está desatualizada", "Refaça a classificação")
-        )
-        return f"{o_que}. {CONSEQUENCIA} {refazer} e, depois, defina até onde se chama."
+        if _ficou_para_tras(edital, marco_id, lista_id):
+            return (
+                f"A classificação desta lista está desatualizada. {CONSEQUENCIA} Refaça a "
+                "classificação e, depois, defina até onde se chama."
+            )
     return None
+
+
+def _ficou_para_tras(edital, marco_id, lista_id):
+    return estado_do_marco(edital=edital, marco_id=marco_id, lista_id=lista_id)["obsoleto"]
 
 
 def _fora_do_sorteio(edital, conteudo, perfil_id, marco, lista_id, ato):

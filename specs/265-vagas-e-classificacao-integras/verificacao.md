@@ -20,6 +20,8 @@ Edital fictício de 120 inscrições, quatro listas e 40 vagas, pela tela, com o
 
 Uma passada, com testes descartáveis, achou nove problemas comprovados na primeira versão, todos corrigidos e com teste: o recurso contra Etapa que o marco não lê (a verificação depois da classificação) não segurava a vaga; o sorteio desatualizado e o habilitado por recurso fora dele, também não; a reavaliação determinada não segurava a lista vazia; corrigir uma convocação já feita passou a ser recusado com o empate; o empate da ampla dava respostas erradas na reservada, e a travava sem razão; o lote cedia duas vagas anunciando uma; e o inventário não via o recurso pendente.
 
+A segunda passada, só sobre as correções, achou mais quatro, também corrigidos e com teste: o Centro voltava a cair quando o empate era só entre pessoas sem reserva; a destinação da vaga, no mesmo empate, mandava apurar de novo sem que isso resolvesse; o Centro oferecia a ocupação que o caso de CPF pendente recusa; e, com a relação nova congelada, a recusa pedia resultado quando faltava sortear.
+
 ## O Centro, antes e depois
 
 Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação ou de razão.

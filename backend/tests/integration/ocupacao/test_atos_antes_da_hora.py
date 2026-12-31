@@ -240,7 +240,9 @@ def test_o_habilitado_por_recurso_fora_do_sorteio_segura_a_vaga(montar):
     )
 
     c._ato(publicar_relacao, **c._recorte(PPI), motivo="Recurso deferido")
-    assert "não está no sorteio" in _recusa(lambda: c.apurar(PPI)).detail
+    assert _recusa(lambda: c.apurar(PPI)).detail.startswith(
+        "O sorteio desta lista está desatualizado"
+    )
     assert not MovimentoDeVaga.objects.exists()
 
 
@@ -544,6 +546,77 @@ def test_o_empate_de_quem_nao_concorre_pela_reserva_nao_trava_a_reserva(empate_s
     # E a ocupação dela se define de novo, com o empate da ampla ainda por resolver.
     refeita = c._ato(emitir_apuracao, **c._recorte(PPI), motivo="Etapa concluída")
     assert (refeita["efetivas"], refeita["ocupadas"]) == (1, 1)
+
+
+def test_a_faixa_vazia_se_le_com_o_empate_so_na_ampla(montar):
+    """Com a fila esgotada e uma chamada em aberto, o Centro pergunta se a próxima faixa alcança
+    alguém. O empate de quem não concorre por esta lista não chega à leitura dela, e estourava."""
+    c = montar(
+        [_de_nota("P", 1), _de_nota("G", 2)],
+        notas=("90", "90", "85", "80", "75"),
+        reversao="ON_EXHAUSTION",
+        vagas_da_ppi=2,
+    )
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("G", {c.ppi[0]: "90", c.ppi[1]: "10"})
+    c.apurar(None)
+    c.apurar(PPI)
+    convocar(c.edital, c.gestor, c.ppi[0], lista_id=PPI, idempotency_key="265-faixa")
+    c.avaliar("G", dict.fromkeys(c.ampla, "90"))
+
+    assert andamento.do_edital(c.edital, ator_institucional("maria")) is not None
+    assert c.celula(andamento.CONVOCACAO, PPI).situacao != andamento.IMPEDIDO
+
+
+def test_a_destinacao_conta_quem_ocupa_a_ampla_com_certeza(montar):
+    """A cotista em primeiro ocupa a ampla, e a reserva tem uma vaga ocupada de duas. Com o empate
+    dado por ampla vazia, a prévia via duas, e mandava apurar de novo sem que isso resolvesse."""
+    from processo_seletivo.ocupacao.application.destinacao import previa_da_destinacao
+    from tests.integration.ocupacao.test_condicao_do_esgotamento import DEFINITIVO
+
+    c = montar(
+        [_de_nota("P", 1), _de_nota("G", 2)],
+        notas=("90", "90", "95", "85", "75"),
+        vagas_da_ampla=2,
+        vagas_da_ppi=2,
+        alvo=3,
+        reversao="ON_EXHAUSTION",
+    )
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("G", {**dict.fromkeys([*c.ampla, *c.ppi[:2]], "90"), c.ppi[2]: "10"})
+    assert c.apurar(PPI).ocupadas == 1
+
+    previa = previa_da_destinacao(edital=c.edital, **c._recorte(PPI), fatos_externos=DEFINITIVO)
+
+    # A razão verdadeira, e não "a apuração está obsoleta".
+    codigos = [impedimento.codigo for impedimento in previa["situacao"]["impedimentos"]]
+    assert codigos == ["ocupacao_pela_ampla_pode_mudar"]
+
+
+@pytest.mark.parametrize("reversao", ["ON_EXHAUSTION", "ON_BALANCE"])
+def test_o_caso_de_cpf_pendente_impede_a_ocupacao_tambem_no_centro(montar, reversao):
+    from django.utils import timezone
+
+    from processo_seletivo.coincidencias.models import CasoDeCpfCoincidente
+
+    c = montar([_de_nota("P", 1)], alimenta=None, reversao=reversao)
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    agora = timezone.now()
+    CasoDeCpfCoincidente.objects.create(
+        edital=c.edital,
+        cpf_normalizado=c.ppi[0].cpf_normalizado,
+        detectado_em=agora,
+        alterado_em=agora,
+    )
+
+    conferencia = _conferencia_da_ocupacao(c)
+    for lista in (None, PPI):
+        assert _recusa(lambda lista=lista: c.apurar(lista)).code == "coincidencia_de_cpf_pendente"
+        assert conferencia[lista]["situacao"] == conducao_do_marco.IMPEDIDO
+        assert c.celula(andamento.APURACAO, lista).situacao == andamento.IMPEDIDO
 
 
 def test_a_chamada_ja_feita_se_corrige_com_o_empate_por_resolver(empate_sem_cotista):
