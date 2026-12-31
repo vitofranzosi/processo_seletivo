@@ -111,7 +111,7 @@ Arquivos de teste, abreviados:
 | Perfil sem inscrito | `ed::test_o_perfil_sem_inscricao_nao_e_providencia` |
 | Lista não constituída | `sit::test_a_relacao_sem_ninguem_nao_se_aplica`, `sit::test_o_sorteio_em_cada_situacao` |
 | Dependência futura | `sit::test_a_semente_em_cada_situacao` (extração futura), `sit::test_a_etapa_governada_sem_corte_e_depois`, `sit::test_a_ordem_espera_as_etapas_que_le` |
-| Operação bloqueada | `sit::test_a_relacao_que_condenaria_o_sorteio_e_impedida`, `sit::test_a_etapa_com_regra_insuficiente_*`, `sit::test_a_convocacao_sem_forma_declarada_e_impedida` |
+| Operação bloqueada | `sit::test_a_relacao_que_condenaria_o_sorteio_pede_atencao_e_nao_se_diz_impedida`, `sit::test_a_etapa_com_regra_insuficiente_*`, `sit::test_a_convocacao_sem_forma_declarada_e_impedida` |
 | Concurso indisponível | `situacao_da_semente` não lê falha de acesso (nada gravado); `sit::test_a_semente_em_cada_situacao` |
 | Ato obsoleto | `sit::test_o_sorteio_em_cada_situacao`, `sit::test_a_ordem_em_cada_situacao`, `sit::test_o_definitivo_e_feito_e_o_defasado_e_obsoleto` |
 | Retificação | frases da `104` mantidas (D-017); `test_acoes_disponiveis.py` (suíte) |

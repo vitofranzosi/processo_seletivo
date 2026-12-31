@@ -25,7 +25,7 @@ verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
     <ul class="qf-linhas">
       {% for linha in frente.linhas %}{% with p=linha.item.p %}
       <li class="qf-linha">
-        <p class="cc-ato"><span class="situacao-do-andamento s-{{ p.situacao }}"><span aria-hidden="true">{{ p.sinal }}</span> {{ p.rotulo }}{% if p.situacao == 'aguarda' and p.ate %} até {{ p.ate|date:"d/m/Y" }}{% endif %}</span>{% if p.situacao == 'aguarda' and p.ate and linha.origem_da_data %} <span class="cc-fraco">({{ linha.origem_da_data }})</span>{% endif %} {{ linha.item.titulo }} <span class="cc-onde-da-acao">— {{ p.onde_por_extenso }}</span></p>
+        <p class="cc-ato"><span class="situacao-do-andamento s-{{ p.classe }}"><span aria-hidden="true">{{ p.sinal }}</span> {{ p.rotulo }}{% if p.situacao == 'aguarda' and p.ate %} até {{ p.ate|date:"d/m/Y" }}{% endif %}</span>{% if p.situacao == 'aguarda' and p.ate and linha.origem_da_data %} <span class="cc-fraco">({{ linha.origem_da_data }})</span>{% endif %} {{ linha.item.titulo }} <span class="cc-onde-da-acao">— {{ p.onde_por_extenso }}</span></p>
         {% if p.situacao == 'aguarda' %}
         {% if p.razao %}<p class="qf-quem">{{ p.razao|capfirst }}.</p>{% endif %}
         {% elif p.situacao == 'impedido' %}

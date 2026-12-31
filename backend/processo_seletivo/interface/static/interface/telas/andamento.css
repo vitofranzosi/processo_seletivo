@@ -84,6 +84,11 @@
   color: var(--vermelho);
 }
 
+/* O que se pode praticar e daria errado agora: aviso, e não recusa. */
+.situacao-do-andamento.s-atencao {
+  color: var(--amarelo);
+}
+
 .situacao-do-andamento.s-pendente {
   color: var(--verde-texto);
 }

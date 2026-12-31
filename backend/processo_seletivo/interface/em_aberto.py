@@ -16,7 +16,7 @@ from dataclasses import dataclass
 class ProvidenciaAberta:
     titulo: str
     onde: str
-    #: "sua", o papel de quem pratica, "impedida" ou "aguarda até dd/mm/aaaa".
+    #: "sua", o papel de quem pratica, "impedida", "pede atenção" ou "aguarda até dd/mm/aaaa".
     quem: str
     url: str = ""
     natureza: str = ""
@@ -40,7 +40,7 @@ def do_edital(edital, ator, *, agora=None, naturezas=None):
         if naturezas is not None and item.p.natureza not in naturezas:
             continue
         if item.p.situacao == a.IMPEDIDO:
-            quem = "impedida"
+            quem = "pede atenção" if item.p.advertencia else "impedida"
         elif item.p.situacao == a.AGUARDA:
             quem = f"aguarda até {item.p.ate:%d/%m/%Y}" if item.p.ate else "aguarda"
         elif item.p.grupo == prov.SUA:

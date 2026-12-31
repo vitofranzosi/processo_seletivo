@@ -52,6 +52,8 @@ class Providencia:
     url_do_marco: str = ""
     #: A espera é recomendação: o ato é aceito, e a tela diz por que esperar (133, FR-4542).
     recomendacao: bool = False
+    #: O ato é aceito, e daria errado agora: *Atenção*, e não *Impedida* (`Celula.advertencia`).
+    advertencia: bool = False
     #: A ordem de lista em que ninguém concorre (135, FR-4673): o dado, para a apresentação tratá-la
     #: sem ler a frase do ato.
     lista_vazia: bool = False
@@ -106,6 +108,7 @@ class Providencia:
             lugar=lugar,
             url_do_marco=url_do_marco if sua else "",
             recomendacao=celula.recomendacao,
+            advertencia=celula.advertencia,
             lista_vazia=celula.lista_vazia,
         )
 
@@ -167,11 +170,15 @@ class Providencia:
 
     @property
     def rotulo(self):
-        return a.ROTULOS[self.situacao]
+        return a.ATENCAO if self.advertencia else a.ROTULOS[self.situacao]
+
+    @property
+    def classe(self):
+        return "atencao" if self.advertencia else self.situacao
 
     @property
     def sinal(self):
-        return a.SINAIS[self.situacao]
+        return a.SINAL_DA_ATENCAO if self.advertencia else a.SINAIS[self.situacao]
 
 
 def agrupar(providencias):
