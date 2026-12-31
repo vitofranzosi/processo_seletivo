@@ -1,0 +1,44 @@
+{% load interface_extras %}{% comment %}
+A convocação para **regularizar** tem fila própria: a dos indeferidos (019, US3). Eles não estão na
+fila de chamada porque não ocupam nem podem ocupar vaga enquanto o indeferimento valer: esta chamada
+lhes dá a chance de corrigir o que faltou, na ordem de classificação. O item 8.2 do 77/2026 é o
+fundamento dela, e chamar o terceiro antes do primeiro é a mesma quebra de ordem.
+{% endcomment %}
+  <p class="nota">Inscrições que a faixa alcançou e cujo Resultado está indeferido. Convocar para regularizar não ocupa vaga: o que ocupa é a regularização, quando ela acontece.</p>
+  <ol class="consequencias">
+    {% for inscricao in leitura.regularizaveis %}
+    <li>{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if inscricao.noutra_lista %} · <strong>{{ inscricao.noutra_lista.situacao }}</strong>{% elif forloop.first %} · próxima na ordem{% endif %}</li>
+    {% endfor %}
+  </ol>
+
+  {% if pode_convocar and regularizaveis_chamaveis %}
+  <form method="post" action="{% url 'interface:convocar' edital.id marco_id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-regularizar">
+    <input type="hidden" name="especie" value="PARA_REGULARIZAR">
+    <p><strong>Esta convocação é irreversível.</strong> Corrigir exige uma nova convocação, com motivo, e a anterior permanece no histórico.</p>
+    <p class="campo">
+      <label for="inscricao-regularizar">Inscrição a convocar para regularizar</label>
+      <select id="inscricao-regularizar" name="inscricao" required>
+        {% for inscricao in regularizaveis_chamaveis %}
+        <option value="{{ inscricao.id }}">{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if forloop.first and not leitura.regularizaveis.0.noutra_lista %} (próxima na ordem){% endif %}</option>
+        {% endfor %}
+      </select>
+    </p>
+    {% include "interface/_vencimento_da_convocacao.html" with prefixo="regularizar" eventos=titulares.eventos %}
+    {% comment %}
+    O fundamento é derivado (050, FR-870): a faixa alcançou a pessoa, o Resultado dela está
+    indeferido, e a apuração registra vaga faltante. O item do Edital que autoriza a regularização,
+    quando a pessoa quiser citá-lo, vai no complemento.
+    {% endcomment %}
+    <dl class="ficha-do-ato empilhada"><dt>O candidato lerá este fundamento</dt><dd>{{ fundamentos.PARA_REGULARIZAR }} <span class="ajuda">(derivado do Edital e dos atos desta lista)</span>{% if convoca_por_grupo %} <span class="ajuda">E, no fim, a frase do grupo de prioridade da pessoa, que você lê na conferência.</span>{% endif %}</dd></dl>
+    <p class="campo">
+      <label for="complemento-regularizar">Complemento do fundamento <span class="opcional">(opcional)</span></label>
+      <textarea id="complemento-regularizar" name="complemento" rows="2" aria-describedby="ajuda-complemento-regularizar"></textarea>
+      <span class="ajuda" id="ajuda-complemento-regularizar"><strong>Este texto será mostrado ao candidato.</strong> Entra depois do fundamento derivado, e você o relê na conferência, antes de convocar.</span>
+    </p>
+    <p class="acoes"><button type="submit" class="botao">Conferir antes de convocar</button></p>
+    <p class="ajuda">Abre a conferência: a pessoa, o Resultado que ela regulariza, o texto que ela lerá e o prazo. Nada é praticado nem enviado antes de você confirmar nela.</p>
+  </form>
+  {% endif %}

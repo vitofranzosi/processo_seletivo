@@ -260,6 +260,8 @@ formulário de chamar uma pessoa da fila continua o mesmo.
 
 - **FR-5000**: A tela da convocação MUST dizer, logo abaixo do título, o número do Edital, o Perfil,
   o marco e a lista do recorte.
+- *Revistas pela `263` em 31/12/2026:* FR-5001, FR-5004 a FR-5008, UX-370, UX-372 e a decisão de não
+  recolher seções. Ver *Requisitos revistos* nela.
 - **FR-5001**: A tela da convocação MUST ter, antes das seções, um índice "Neste recorte, agora" que
   responde, com números lidos da mesma leitura do recorte que a tela já faz: titulares a convocar
   (para quem pode convocar), convocações sem comunicação, aguardando resposta (com o primeiro

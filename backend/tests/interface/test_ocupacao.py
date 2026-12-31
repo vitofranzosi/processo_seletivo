@@ -193,12 +193,12 @@ def test_a_acao_da_faixa_seguinte_aparece_so_onde_ha_deficit(
     identificar(client, "carlos", ["gestor"])
 
     antes = abrir(client, edital).content.decode()
-    assert "Pedir a faixa seguinte" not in antes
+    assert "Solicitar a próxima faixa de classificação" not in antes
 
     apurar(edital, gestor)
     depois = abrir(client, edital).content.decode()
 
-    assert "Pedir a faixa seguinte" in depois
+    assert "Solicitar a próxima faixa de classificação" in depois
     # **Acentuado**, e a asserção anterior dizia `"O deficit apurado"`: ela prendia na tela a
     # grafia sem acento que o percurso conduzido encontrou. A varredura de
     # `tests/test_vocabulario_da_ocupacao.py` é quem guarda a regra; aqui fica o caso concreto.
@@ -474,7 +474,7 @@ def test_as_duas_acoes_da_tela_confirmam_coisas_diferentes(
 # --- A ação que sempre falha deixa de ser oferecida (032, FR-463, SC-163) ----------------------
 #
 # **A auditoria de 16/09/2026 encontrou três botões idênticos, e dois deles sempre falhavam.** Este
-# bloco trata do primeiro: "Pedir a faixa seguinte com este déficit" num marco que **não declara
+# bloco trata do primeiro: "Solicitar a próxima faixa" num marco que **não declara
 # regra de corte**. Sem corte não há geração; sem geração não há faixa; e não há faixa seguinte a
 # pedir. A ação existe na tela, o clique alcança o servidor, e a recusa chega quando o cronograma
 # já está correndo.
@@ -501,7 +501,7 @@ def test_sem_regra_de_corte_a_faixa_seguinte_nao_e_oferecida(
     pagina = abrir(client, edital).content.decode()
 
     assert "A ocupar" in pagina, "a premissa: o recorte foi apurado e tem déficit"
-    assert "Pedir a faixa seguinte" not in pagina
+    assert "Solicitar a próxima faixa de classificação" not in pagina
 
 
 def test_no_lugar_da_faixa_a_tela_diz_por_que_a_acao_nao_existe_ali(
@@ -526,7 +526,7 @@ def test_com_regra_de_corte_e_continuacao_a_faixa_continua_sendo_oferecida(
     apurar(edital, gestor, chave="ocupacao-032-com-corte")
     identificar(client, "carlos", ["gestor"])
 
-    assert "Pedir a faixa seguinte" in abrir(client, edital).content.decode()
+    assert "Solicitar a próxima faixa de classificação" in abrir(client, edital).content.decode()
 
 
 def test_sem_continuacao_publicada_a_faixa_seguinte_da_lugar_a_razao(
@@ -544,7 +544,7 @@ def test_sem_continuacao_publicada_a_faixa_seguinte_da_lugar_a_razao(
     pagina = abrir(client, edital).content.decode()
 
     assert "A ocupar" in pagina, "a premissa: o recorte foi apurado e tem déficit"
-    assert "Pedir a faixa seguinte" not in pagina
+    assert "Solicitar a próxima faixa de classificação" not in pagina
     assert "não publicou que admite chamar além da faixa" in pagina
 
 

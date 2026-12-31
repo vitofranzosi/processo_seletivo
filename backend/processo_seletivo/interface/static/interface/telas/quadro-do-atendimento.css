@@ -5,7 +5,7 @@
    desde a 251. */
 .grupos-do-quadro{list-style:none;margin:.5rem 0 1rem;padding:0;display:grid;gap:.6rem;
   grid-template-columns:repeat(5,minmax(0,1fr))}
-.grupos-do-quadro.seis-grupos{grid-template-columns:repeat(6,minmax(0,1fr))}
+.grupos-do-quadro.seis-grupos{grid-template-columns:repeat(auto-fit,minmax(11rem,16rem))}
 .grupos-do-quadro a{display:block;height:100%;padding:.6rem .85rem;border:1px solid var(--borda);
   border-radius:6px;background:var(--branco);color:var(--texto);text-decoration:none}
 .grupos-do-quadro a:hover{border-color:var(--verde)}

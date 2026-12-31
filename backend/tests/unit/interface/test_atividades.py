@@ -354,7 +354,7 @@ def test_a_decisao_condicional_fica_fora_da_contagem_e_o_impedido_fora_das_esper
     atividades = at.Atividades(
         requerem=at.agrupar_entre_editais([linha(prov("Emitir a ordem"), um)]),
         se_preciso=at.agrupar_entre_editais(
-            [linha(prov("Chamar a próxima da fila", condicional=True), um)]
+            [linha(prov("Convocar a próxima pessoa da fila", condicional=True), um)]
         ),
         impedidas=at.agrupar_entre_editais(
             [linha(prov("Congelar", situacao=a.IMPEDIDO, sua=False), um)], espera=True

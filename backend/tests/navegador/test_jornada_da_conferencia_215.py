@@ -64,7 +64,7 @@ def montar(gestor, api_client, manager_headers, process_payload):
 
 def abrir_a_conferencia(tela, pagina, edital):  # noqa: F811
     pagina.goto(tela.servidor.url + reverse("interface:convocacao", args=[edital.id, MARCO]))
-    pagina.locator("summary", has_text="Chamar uma pessoa da fila").click()
+    pagina.locator("#fila > summary").click()
     formulario = pagina.locator("form", has=pagina.locator("select[name=inscricao]")).first
     formulario.locator("select[name=inscricao]").select_option(index=0)
     formulario.locator("input[name=vencimento]").fill(

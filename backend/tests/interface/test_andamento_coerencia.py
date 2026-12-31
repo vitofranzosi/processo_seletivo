@@ -49,18 +49,20 @@ MARCADORES = {
     a.AVISAR: 'value="confirmar"',
 }
 MARCADORES_DA_CONVOCACAO = {
+    a.PROXIMO_SUPLENTE: "/convocacao/convocar",
+    a.PROXIMA_DA_FILA: "/convocacao/convocar",
+    "Confirmar": "/confirmar-vagas",
     "Convocar": "/convocacao/titulares",
     "Emitir": "/convocacao/pendentes",
     "Registrar a publicação": "/convocacao/pendentes",
     "Registrar o não atendimento": "/convocacao/vencidos",
-    "Chamar a próxima": "/convocacao/convocar",
     "Registrar o desfecho": "/desfecho",
-    "Pedir a faixa seguinte": "/ocupacao/faixa-seguinte",
+    a.PROXIMA_FAIXA: "/ocupacao/faixa-seguinte",
 }
 
 
 def marcador(item):
-    if item.natureza == a.CONVOCACAO or item.ato == "Pedir a faixa seguinte":
+    if item.natureza == a.CONVOCACAO or item.ato == a.PROXIMA_FAIXA:
         return next(
             m for prefixo, m in MARCADORES_DA_CONVOCACAO.items() if item.ato.startswith(prefixo)
         )

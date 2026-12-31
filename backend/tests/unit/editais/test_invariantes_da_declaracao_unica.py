@@ -171,7 +171,9 @@ def test_invariante_5_a_advertencia_do_acervo_tambem_nao_bloqueia():
 def test_invariante_6_toda_constatacao_de_ausencia_nomeia_o_ato():
     """As três telas que dizem "não há quantidade" dizem também por qual ato ela passa a haver."""
     ocupacao = (CODIGO / "interface/templates/interface/ocupacao.html").read_text("utf-8")
-    convocacao = (CODIGO / "interface/templates/interface/convocacao.html").read_text("utf-8")
+    convocacao = (CODIGO / "interface/templates/interface/_agora_na_convocacao.html").read_text(
+        "utf-8"
+    )
     emissao = (CODIGO / "ocupacao/application/emissao.py").read_text("utf-8")
 
     for origem, texto in (("ocupacao", ocupacao), ("convocacao", convocacao), ("ato", emissao)):

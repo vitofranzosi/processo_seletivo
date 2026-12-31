@@ -86,12 +86,12 @@ def test_a_convocacao_da_gestao_diz_se_ha_texto_e_leva_a_ele(carlos, aceito):
     convocacao = reverse("interface:convocacao", args=[aceito.edital.id, MARCO])
     with aceito.relogio():
         antes = carlos.get(convocacao).content.decode()
-    assert rota(aceito) in antes and "Escrever o próximo passo" in antes
+    assert rota(aceito) in antes and "Escrever o que fazer depois da vaga confirmada" in antes
     escrever(carlos, aceito, PASSO)
     with aceito.relogio():
         depois = texto(carlos.get(convocacao).content.decode())
     assert "Texto para depois da vaga confirmada publicado." in depois
-    assert "Ver ou mudar o texto" in depois and "Escrever o próximo passo" not in depois
+    assert "Ver ou mudar o texto" in depois and "Escrever o que fazer" not in depois
 
 
 def test_atualizar_grava_outro_e_apagar_retira(carlos, aceito):
@@ -277,7 +277,7 @@ def test_encerrado_o_processo_nada_se_oferece_escrever(carlos, aceito, com_texto
             reverse("interface:convocacao", args=[aceito.edital.id, MARCO])
         ).content.decode()
         pagina = carlos.get(rota(aceito)).content.decode()
-    assert "Escrever o próximo passo" not in convocacao
+    assert "Escrever o que fazer depois" not in convocacao
     assert (rota(aceito) in convocacao) is com_texto
     assert "<textarea" not in pagina and (OUTRO in pagina) is com_texto
 

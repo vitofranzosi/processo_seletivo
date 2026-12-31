@@ -41,7 +41,8 @@ def abrir(client, curso, lista=None):
 
 
 def secao_da_fila(pagina):
-    return pagina.split('<section aria-labelledby="fila">')[1].split("</section>")[0]
+    """Do título da fila ao fim dela, no lugar principal ou na seção sob demanda (263)."""
+    return re.split(r"</section>|</form>\s*</details>", pagina.split('id="fila"')[1])[0]
 
 
 def protocolo(curso):
@@ -89,7 +90,8 @@ def test_a_frente_a_secao_ensina_a_chamar_a_seguinte(carlos, curso):
         assert "Não há outra pessoa a chamar nesta fila." in secao
         assert "<select" not in secao
     # O índice não manda chamar quem não pode ser chamado (UX-3803).
-    assert f"à frente na fila, {protocolo(curso)}" in pagina
+    assert "Preencher a vaga disponível" in pagina
+    assert "Convocar o próximo suplente" not in pagina
     assert f"a próxima da fila é {protocolo(curso)}" not in pagina
 
 
@@ -102,7 +104,7 @@ def test_o_gesto_dos_titulares_nao_a_oferece(
 
     pagina = abrir(carlos, curso, LISTA_PPI)
 
-    assert "Convocar os titulares num ato só" not in pagina
+    assert "Convocar os titulares" not in pagina and "Convocar o titular" not in pagina
     assert "Nenhum titular a convocar num ato só." in pagina
     assert "tem convocação em aberto pela lista Ampla concorrência" in secao_da_fila(pagina)
 

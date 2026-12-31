@@ -35,7 +35,7 @@ def test_do_quadro_a_confirmacao_em_tres_cliques(tela, turma):  # noqa: F811
     pagina = tela.gestao("carlos", ["gestor"], viewport=LARGA)
     pagina.goto(endereco(tela, turma, "convocacao"))
     tela.capturar(pagina, "quadro")
-    pagina.get_by_role("link", name="Registrar desfechos em lote").click()
+    pagina.locator(".cc-agora").get_by_role("link", name="Conferir confirmações").click()
     botao = pagina.get_by_role("button", name="Confirmar 5 vagas")
     expect(botao).to_be_visible()
     tela.capturar(pagina, "conferencia")
@@ -73,7 +73,7 @@ def test_a_contagem_acompanha_a_escolha_e_o_teclado_basta(tela, turma):  # noqa:
     botao.focus()
     pagina.keyboard.press("Enter")
 
-    expect(pagina.get_by_text("4 vagas confirmadas.")).to_be_visible()
+    expect(pagina.get_by_text("4 vagas confirmadas.", exact=True)).to_be_visible()
     assert not DesfechoDaConvocacao.objects.filter(convocacao=turma.chamadas[0]).exists()
 
 
@@ -107,4 +107,4 @@ def test_sem_script_o_ato_e_o_mesmo(tela, turma):  # noqa: F811
     pagina.locator("#incluir-no-prazo").check()
     botao.click()
 
-    expect(pagina.get_by_text("4 vagas confirmadas.")).to_be_visible()
+    expect(pagina.get_by_text("4 vagas confirmadas.", exact=True)).to_be_visible()

@@ -289,7 +289,7 @@ def test_o_botao_da_tela_leva_a_conferencia(client, seletor_ligado, cenario_da_t
     identificar(client, "carlos", ["gestor"])
 
     pagina = client.get(reverse("interface:convocacao", args=[edital.id, MARCO])).content.decode()
-    chamada = pagina.split("<summary>Chamar uma pessoa da fila</summary>", 1)[1].split("</form>")[0]
+    chamada = pagina.split('id="fila"', 1)[1].split("</form>")[0]
 
     assert '<button type="submit" class="botao">Conferir antes de convocar</button>' in chamada
     assert "Nada é praticado nem enviado antes de você confirmar nela." in chamada
@@ -320,7 +320,7 @@ def test_a_chamada_para_regularizar_passa_pela_mesma_conferencia(
     pagina_da_tela = client.get(
         reverse("interface:convocacao", args=[edital.id, MARCO])
     ).content.decode()
-    assert "Chamar para regularizar" in pagina_da_tela
+    assert "Convocar para regularizar" in pagina_da_tela
 
     conferencia = _pedir(client, edital, primeiro, especie=nomes.PARA_REGULARIZAR)
     pagina = conferencia.content.decode()

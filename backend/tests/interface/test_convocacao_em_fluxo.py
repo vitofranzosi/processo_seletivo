@@ -144,9 +144,9 @@ def test_a_previa_declara_o_alcance_antes_do_botao_e_nao_pratica_nada(
 
     assert "2 pessoas serão convocadas" in pagina
     assert "Conferir antes de convocar as 2" in pagina
-    assert "da posição na fila" in pagina
-    assert "é suplente. O gesto convoca só titulares" in pagina
-    assert "derivado do Edital e dos atos deste recorte" in pagina
+    assert "na ordem da fila" in pagina
+    assert "é suplente, e a convocação dela é individual." in pagina
+    assert "derivado do Edital e dos atos desta lista" in pagina
     assert Convocacao.objects.count() == 0
 
 
@@ -233,7 +233,7 @@ def test_o_gesto_dos_vencidos_aparece_e_registra_um_por_pessoa(
     with mock.patch("django.utils.timezone.now", return_value=adiante):
         pagina = abrir(client, edital)
         url = reverse("interface:nao-atendimento-dos-vencidos", args=[edital.id, MARCO])
-        assert f'<a class="botao" href="{url}">Conferir o não atendimento das 2</a>' in pagina
+        assert f'<a class="acao" href="{url}">Conferir o não atendimento das 2</a>' in pagina
         # O link abre a conferência, e só o botão dela registra (211, FR-11518; 216, FR-12140).
         conferencia = client.get(url).content.decode()
         assert not DesfechoDaConvocacao.objects.exists()
@@ -268,7 +268,7 @@ def test_as_comunicacoes_que_falharam_sao_reemitidas_num_gesto(
     identificar(client, "carlos", ["gestor"])
 
     pagina = abrir(client, edital)
-    assert "Enviar 2 mensagens de convocação" in pagina
+    assert "Enviar agora 2 mensagens de convocação" in pagina
     assinatura = fluxo.previa_das_pendentes(edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO)[
         "assinatura"
     ]
@@ -286,7 +286,7 @@ def test_as_comunicacoes_que_falharam_sao_reemitidas_num_gesto(
 def test_o_suplente_so_e_chamado_pela_chamada_individual_com_especie_derivada(
     client, seletor_ligado, cenario_da_tela, gestor
 ):
-    """US5: a vaga que vagou é chamada um a um, com a espécie que a posição determina."""
+    """US5: a vaga disponível é chamada uma a uma, com a espécie que a posição determina."""
     edital, _, _ = cenario_da_tela
     fluxo.convocar_titulares(
         actor=gestor,
@@ -313,8 +313,10 @@ def test_o_suplente_so_e_chamado_pela_chamada_individual_com_especie_derivada(
 
     pagina = abrir(client, edital)
 
-    assert "Nenhum titular ainda não chamado neste recorte" in pagina
-    assert "para vaga que vagou (próxima da fila)" in pagina
+    assert "Há 1 vaga disponível após desistência." in pagina and "Há suplente na fila." in pagina
+    assert "Convocar o próximo suplente" in pagina
+    assert "para vaga disponível (próxima da fila)" in pagina
+    assert "vaga que vagou" not in pagina
 
 
 def test_a_confirmacao_do_desfecho_anuncia_a_apuracao_seguinte(

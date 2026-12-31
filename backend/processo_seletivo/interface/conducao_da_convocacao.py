@@ -573,6 +573,9 @@ class Pergunta:
     #: pessoa, quando é uma só (216, FR-12151).
     url: str = ""
     detalhe_url: str = ""
+    #: A situação da vaga sem ninguém a chamar (155), quando ela diz algo: o ato que a vaga pede na
+    #: ocupação, ou por que nenhum cabe (263). `None` se a próxima faixa ainda pode trazer alguém.
+    vaga: dict | None = None
 
 
 #: As relações das linhas do índice. **O número da linha é o da relação** (216, FR-12151): sai da
@@ -844,15 +847,17 @@ def _vaga_sem_chamada(leitura, quantas, *, pode_convocar):
         if quantas == 1
         else "vagas a ocupar sem chamada em aberto"
     )
-    fila = leitura.get("fila") or []
+    # Esgotada, a fila só tem quem aceitou por outra lista: ninguém a chamar (225), como no Centro.
+    fila = [] if leitura.get("esgotou") else leitura.get("fila") or []
     if not fila:
-        frase, quadro = _situacao_da_vaga(leitura)
+        frase, quadro, vaga = _situacao_da_vaga(leitura)
         return Pergunta(
             "vaga_sem_chamada",
             quantas,
             texto,
             detalhe="não há mais quem chamar na fila" + frase,
             detalhe_url=quadro,
+            vaga=vaga,
         )
     proxima = fila[0]
     detalhe = f"a próxima da fila é {proxima['protocolo']} — {proxima['nome']}"
@@ -877,8 +882,8 @@ def _vaga_sem_chamada(leitura, quantas, *, pode_convocar):
 
 
 def _situacao_da_vaga(leitura):
-    """`(frase, endereço do quadro)`: com a fila vazia, a situação da vaga, na frase do Centro e da
-    ocupação (155, R-008).
+    """`(frase, endereço do quadro, a situação)`: com a fila vazia, na frase do
+    Centro e da ocupação (155, R-008).
 
     **A mesma conta das três telas** (155, D-004): o índice só a cita, e o ato mora na ocupação.
     Vazia onde a situação não diz nada novo. Na reversão por saldo, a frase diz por que a vaga ainda
@@ -888,7 +893,7 @@ def _situacao_da_vaga(leitura):
 
     apuracao = (leitura.get("ocupacao") or {}).get("apuracao")
     if apuracao is None:
-        return "", ""
+        return "", "", None
     vaga = destinacao_da_vaga.situacao_do_recorte(
         edital=apuracao.edital,
         perfil_id=apuracao.perfil_id,
@@ -899,7 +904,7 @@ def _situacao_da_vaga(leitura):
         ),
     )
     if vaga is None:
-        return "", ""
+        return "", "", None
     # O ato pelo nome que a ocupação lhe dá: a destinação, ou a declaração de vaga não preenchida.
     ato = (
         "a destinação à ampla concorrência"
@@ -908,14 +913,64 @@ def _situacao_da_vaga(leitura):
     )
     if vaga["disponivel"]:
         frase = f"; {vaga['frase']} {ato[0].upper()}{ato[1:]} é ato da ocupação"
-        return frase, vaga["quadro"]
+        return frase, vaga["quadro"], vaga
     if vaga.get("reversao"):
-        return f"; {vaga['frase']}", vaga["quadro"]
+        return f"; {vaga['frase']}", vaga["quadro"], vaga
     if vaga["impedimentos"]:
         motivos = "; ".join(i["frase"] for i in vaga["impedimentos"])
         frase = f"; {ato} ainda não cabe: {motivos}"
-        return frase, vaga["quadro"]
-    return "", ""
+        return frase, vaga["quadro"], vaga
+    return "", "", vaga
+
+
+def vaga_sem_concorrente(edital, perfil_id, marco_id, lista_id):
+    """A situação da vaga da lista por que ninguém concorre, quando ela tem destino (155, FR-6332).
+
+    Nunca haverá apuração desta lista, e a vaga pode ir à ampla ou ser declarada não preenchida. O
+    Centro já o cobrava, e esta tela dizia que não havia nada a fazer (263). `None` onde nada cabe
+    nem espera — as mesmas três situações do andamento.
+    """
+    from processo_seletivo.interface import destinacao_da_vaga
+    from processo_seletivo.ocupacao.domain import destinacao as conta
+    from processo_seletivo.publicacoes.application.selectors import effective_version
+
+    if not lista_id:
+        return None
+    vaga = destinacao_da_vaga.situacao_do_recorte(
+        edital=edital,
+        perfil_id=perfil_id,
+        marco_id=marco_id,
+        lista_id=lista_id,
+        rotulo=destinacao_da_vaga.rotulo_do_recorte(
+            effective_version(edital_id=edital.id).content, perfil_id, lista_id
+        ),
+    )
+    if vaga is None:
+        return None
+    espera = vaga.get("estado") in (conta.IMPEDIDA, conta.REVERSAO_PELA_APURACAO)
+    return vaga if vaga.get("disponivel") or espera else None
+
+
+def espera_da_convocacao(edital, ator, perfil_id, marco_id, lista_id):
+    """Por que a convocação desta lista ainda depende de outro passo, na razão do Centro, ou `""`.
+
+    **A mesma derivação, e não uma segunda conta** (263, FR-16707). Com a Etapa que o corte governa
+    em aberto, a fila não tem ninguém e "esgotou" mandaria solicitar outra faixa (o beco `J-06`). E
+    "em aberto" tem casos que só o andamento sabe: quem saiu por outra Etapa não falta, a
+    reavaliação determinada falta, e a Etapa que publica o próprio resultado só termina com o
+    definitivo. Perguntada só quando a próxima faixa seria oferecida.
+    """
+    from processo_seletivo.interface import andamento as a
+
+    lido = a.do_edital(edital, ator, perfis=[perfil_id])
+    for perfil in lido.perfis if lido is not None else ():
+        for ponto in perfil.pontos:
+            if ponto.tipo != a.CONVOCACAO or str(ponto.marco.get("id")) != str(marco_id):
+                continue
+            celula = ponto.celula(lista_id)
+            if celula is not None and celula.situacao == a.DEPOIS:
+                return celula.razao
+    return ""
 
 
 def sem_providencia(perguntas):

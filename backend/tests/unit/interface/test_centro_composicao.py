@@ -480,7 +480,7 @@ def test_o_ato_da_vaga_sem_ocupante_mantem_o_proprio_nome_e_a_propria_frase(ato)
     [
         ("Registrar a renúncia à vaga", "Registrar a renúncia à vaga"),
         ("Registrar 3 renúncias à vaga", "Registrar a renúncia à vaga"),
-        ("Registrar o desfecho de 2 convocações prontas", "Registrar o desfecho"),
+        ("Confirmar 2 vagas", "Confirmar vagas"),
         ("Decidir 1 convocação vencida", "Registrar o desfecho"),
         ("Decidir, uma a uma, 4 convocações vencidas", "Registrar o desfecho"),
         (
@@ -504,7 +504,7 @@ def test_decidir_recursos_nao_se_explica_como_desfecho_de_convocacao(ato):
     assert c.conceito_da_providencia(a.RECURSO, ato) is c.CONCEITOS[a.RECURSO]
 
 
-@pytest.mark.parametrize("ato", ["Convocar 3 titulares", "Chamar a próxima da fila"])
+@pytest.mark.parametrize("ato", ["Convocar 3 titulares", "Convocar a próxima pessoa da fila"])
 def test_o_ato_que_chama_continua_com_o_conceito_da_convocacao(ato):
     assert c.conceito_da_providencia(a.CONVOCACAO, ato) is c.CONCEITOS[a.CONVOCACAO]
 

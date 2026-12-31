@@ -44,6 +44,12 @@ TELAS = (
 )
 #: Onde moram, desde a 216, os botões que a tela da convocação tinha.
 DO_ATENDIMENTO = (
+    # As partes de `convocacao.html` desde a 263, uma por formulário.
+    "_convocar_titulares.html",
+    "_convocacoes_pendentes.html",
+    "_aviso_de_pendencia_na_convocacao.html",
+    "_fila_da_convocacao.html",
+    "_regularizar_na_convocacao.html",
     "_quadro_do_atendimento.html",
     "_atos_da_convocacao.html",
     "nao_atendimento_conferir.html",
@@ -151,7 +157,7 @@ BOTOES = {
     "ocupacao.html": [
         ("botao", '{% nome_do_ato "apuracao" %} desta lista'),
         ("botao", '{% nome_do_ato "apuracao" %} de novo'),
-        ("botao", "Pedir a faixa seguinte com este déficit"),
+        ("botao", "Solicitar a próxima faixa de classificação com este déficit"),
         # A vaga acrescida e o desfazimento dela (097). `botao`, e não `botao perigoso`: os dois
         # abrem uma conferência, e o acréscimo se desfaz por outro ato.
         ("botao", "Conferir o desfazimento"),
@@ -162,7 +168,9 @@ BOTOES = {
     # convocar; acompanhar e conferir; fila, suplentes e regularização —, e nenhum botão mudou de
     # rótulo nem de desenho. As comunicações a emitir vieram para "Convocar", logo depois dos
     # titulares; a chamada individual e a regularização foram para depois das chamadas.
-    "convocacao.html": [
+    # Desde a `263` a página só ordena as partes, e cada formulário mora no parcial dele.
+    "convocacao.html": [],
+    "_convocar_titulares.html": [
         # O gesto dos titulares abre a conferência, e o rótulo o diz (140, FR-4816): no C10 da
         # `134`, "Convocar as 3" praticou e enviou três mensagens num clique.
         (
@@ -170,25 +178,31 @@ BOTOES = {
             "Conferir antes de convocar "
             '{{ titulares.pessoas|length|plural:"a,as" }} {{ titulares.pessoas|length }}',
         ),
+    ],
+    # Os dois agem no clique, sem conferência: desde a `263`, o rótulo diz "agora" (UX-5202).
+    "_convocacoes_pendentes.html": [
         # **Convocar e publicar num gesto só** (159, FR-6801, FR-6803): o registro da publicação
         # externa e o reenvio também publicam, e o rótulo o diz.
         (
             "botao",
-            'Registrar a publicação {{ pendentes.linhas|length|plural:"da,das" }} '
+            'Registrar agora a publicação {{ pendentes.linhas|length|plural:"da,das" }} '
             "{{ pendentes.linhas|length }} e divulgar no GPS",
         ),
         (
             "botao",
-            "Enviar {{ pendentes.linhas|length }} "
+            "Enviar agora {{ pendentes.linhas|length }} "
             '{{ pendentes.linhas|length|plural:"mensagem de convocação,mensagens de convocação" }} '
             "e publicar a relação",
         ),
-        # O aviso de pendência documental (134, FR-4603): grava avisos, e não muda a convocação.
-        ("botao", "Avisar as pessoas com pendência nesta chamada"),
-        # A chamada individual e a para regularizar abrem a conferência (152, FR-5822, UX-530).
-        ("botao", "Conferir antes de convocar"),
-        ("botao", "Conferir antes de convocar"),
     ],
+    # O aviso de pendência documental (134, FR-4603): grava avisos, e não muda a convocação. Cheio
+    # só quando é a única ação (263, FR-16704); o verbo vem de `agora_na_convocacao`.
+    "_aviso_de_pendencia_na_convocacao.html": [
+        ("{% if unica %}botao{% else %}acao{% endif %}", "{{ acao.verbo }}"),
+    ],
+    # A chamada individual e a para regularizar abrem a conferência (152, FR-5822, UX-530).
+    "_fila_da_convocacao.html": [("botao", "Conferir antes de convocar")],
+    "_regularizar_na_convocacao.html": [("botao", "Conferir antes de convocar")],
     # O quadro do atendimento (216): a tela só filtra. O registro do não atendimento em lote saiu
     # dela, e mora na conferência.
     "_quadro_do_atendimento.html": [("acao", "Filtrar")],
@@ -265,7 +279,9 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     # que faz o certame avançar, passou ao desenho comum.
     # O da `251` confirma vagas em lote: o mesmo desenho do aceite de um só, que ele é.
     assert desenhos == {
-        "botao": 23,
+        # O aviso de pendência deixou o desenho fixo na `263`: secundário ao lado de outra ação.
+        "botao": 22,
+        "{% if unica %}botao{% else %}acao{% endif %}": 1,
         "botao{% if fixar_por_fazer %} secundario{% endif %}": 1,
         "botao{% if fixar_e_a_vez %} secundario{% endif %}": 1,
         "botao perigoso": 2,

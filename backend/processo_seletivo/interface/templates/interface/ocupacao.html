@@ -264,7 +264,7 @@ ao lado do título. Os números vão para o `ul.resumo`, que é onde a classe de
     <input type="hidden" name="lista" value="{{ recorte.listaId|default_if_none:'' }}">
     <input type="hidden" name="chave" value="{{ chave_idempotencia }}-faixa-{{ forloop.counter }}">
     <p class="ajuda">O déficit apurado de {{ recorte.faltando }} vaga(s) será a causa do ato, e a faixa anterior não é revogada.</p>
-    <button type="submit" class="botao">Pedir a faixa seguinte com este déficit</button>
+    <button type="submit" class="botao">Solicitar a próxima faixa de classificação com este déficit</button>
   </form>
   {% elif recorte.faixaDisponivel %}
   <p class="nota">Este Edital não publicou que admite chamar além da faixa: a faixa é o que ele publicou, e por isso não há faixa seguinte a pedir. A vaga fica a ocupar; o que fazer com ela é o que o Edital disser.</p>

@@ -1,0 +1,38 @@
+{% load interface_extras %}{% comment %}
+**Os números da apuração e os das chamadas, em grupos distintos** (143, FR-5005 a FR-5007), sob
+demanda desde a `263`: a frase da situação já separa vagas, convocadas e confirmadas. Os da apuração
+são da `016`, e esta tela não os recalcula (UX-035, SC-092).
+{% endcomment %}
+<div class="vagas-e-chamadas">
+  <p class="nota leitura-dos-numeros">Abrir esta tela <strong>não convoca ninguém e não apura nada</strong>: os números vêm de atos já emitidos.</p>
+  {% if leitura.ocupacao.apuracao %}
+  <div class="grupo-de-numeros calculado">
+    <h3>Pela apuração da ocupação <span class="selo">calculado</span></h3>
+    <p class="fonte">Conta vagas, e não pessoas chamadas.{% if leitura.ocupacao.apuracao %} Apuração vigente emitida em {{ leitura.ocupacao.apuracao.emitida_em|date:"d/m/Y H:i" }}.{% endif %}</p>
+    <ul class="resumo" aria-label="Vagas, pela apuração vigente">
+      <li><strong>{{ leitura.ocupacao.publicadas }}</strong>Publicadas no Edital</li>
+      <li><strong>{{ leitura.ocupacao.efetivas }}</strong>Efetivas</li>
+      <li><strong>{{ leitura.ocupacao.ocupadas }}</strong>Consideradas ocupadas na apuração</li>
+      <li><strong>{{ leitura.ocupacao.faltando }}</strong>A ocupar na apuração</li>
+      {% if leitura.ocupacao.alemDasVagas %}<li><strong>{{ leitura.ocupacao.alemDasVagas }}</strong>Além das vagas</li>{% endif %}
+    </ul>
+    <details class="explicacao-do-termo">
+      <summary>O que é a ocupação?</summary>
+      <p>A apuração conta como ocupante cada titular habilitado — quem a ordem põe dentro das vagas e não foi eliminado — desde que ela é emitida, antes de qualquer chamada. Por isso esta lista tem {{ leitura.ocupacao.ocupadas }} consideradas ocupadas e {{ leitura.convocadas }} {{ leitura.convocadas|plural:"pessoa convocada,pessoas convocadas" }}.</p>
+      <p>O número só muda por ato: um desfecho que tira alguém de quem ocupa vaga faz a apuração seguinte devolver a vaga à fila, e quem for chamado para ela passa a contar depois do aceite.</p>
+    </details>
+  </div>
+  {% endif %}
+  <div class="grupo-de-numeros praticado">
+    <h3>Pelas chamadas praticadas</h3>
+    <p class="fonte">Conta pessoas convocadas, pelos atos desta lista.</p>
+    <ul class="resumo" aria-label="Chamadas desta lista">
+      <li><strong>{{ leitura.convocadas }}</strong>Pessoas convocadas</li>
+      <li><strong>{{ leitura.porEstado.CONVOCADO_PRAZO_EM_CURSO }}</strong>Com o prazo em curso</li>
+      {% if leitura.comRenuncia %}<li><strong>{{ leitura.comRenuncia }}</strong>Com renúncia a registrar</li>{% endif %}
+      <li><strong>{{ leitura.respondidas }}</strong>Com desfecho registrado</li>
+      <li><strong>{{ aptas }}</strong>Aptas para formalização</li>
+    </ul>
+  </div>
+  {% if leitura.ocupacao.apuracao %}<p class="nota distincao"><strong>Ocupada na apuração não quer dizer convocada.</strong> A apuração conta vagas, desde que é emitida; as chamadas contam pessoas, ato a ato. Por isso <em>Consideradas ocupadas na apuração</em> e <em>Pessoas convocadas</em> não precisam coincidir, e nenhum dos dois números diz quem está apta para formalização.</p>{% endif %}
+</div>
