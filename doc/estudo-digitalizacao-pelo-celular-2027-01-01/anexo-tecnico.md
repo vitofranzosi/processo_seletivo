@@ -172,7 +172,7 @@ No produto, a lista de páginas pode anexar direto, e cada alternativa perde um 
 
 ## 6. Os limites destas medidas
 
-1. **Nenhum aparelho físico.** WebKit no computador não é Safari no iPhone.
+1. **Um só aparelho físico.** O usuário testou num iPhone, com duas páginas de um documento impresso, e aprovou o resultado. Não tenho os tempos nem a alternativa usada. Nenhum Android foi testado, e WebKit no computador não é Safari no iPhone.
 2. **Fotos simuladas** não têm dedo, dobra, plástico, papel amassado, distorção de lente nem o foco do celular errando. A realidade será pior.
 3. **Ninguém do público usou.** A facilidade de uso é avaliação minha.
 4. **Nenhum analista avaliou** os PDFs. O que digo sobre a comissão vem de olhar as páginas e de medir o quanto é documento.
@@ -187,6 +187,10 @@ Um revisor sem acesso às minhas conclusões apontou quinze problemas. Os dois g
 - **Letra branca apagada pelo clareamento** em cartão escuro.
 
 Também corrigi: a tela que voltava depois de cancelar, a câmera que podia ficar ligada em aberturas seguidas, as páginas que sumiam da vista depois de um erro, os avisos que escondiam o mais grave, o foco do teclado atrás da câmera, o certificado do servidor de teste e a conferência dos pacotes baixados. Os pontos de método viraram o conjunto final separado, a medida com A em 3000 pontos e a seção 6.
+
+### Depois do primeiro uso
+
+A tela final mostrava a foto original ao lado de cada página, para este estudo. O usuário achou que isso confunde o candidato, e ela saiu. A comparação fica em [exemplos](exemplos/).
 
 ## 8. Riscos
 

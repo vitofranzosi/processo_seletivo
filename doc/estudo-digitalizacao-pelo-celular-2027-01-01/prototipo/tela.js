@@ -448,34 +448,16 @@ async function listar() {
 }
 async function concluir() {
   const minha = esperar("Montando o PDF…"); // antes de tudo: a lista não muda enquanto o PDF se monta
-  const pdf = montarPdf(paginas.map((p) => p.pagina)),
-    fotos = paginas.reduce((s, p) => s + p.foto.size, 0);
+  const pdf = montarPdf(paginas.map((p) => p.pagina));
   if (endereco) URL.revokeObjectURL(endereco);
   endereco = URL.createObjectURL(new File([pdf], "documento.pdf", { type: "application/pdf" }));
   em("abrir").href = endereco;
   em("resumo").textContent =
-    `${paginas.length === 1 ? "1 página" : paginas.length + " páginas"}, ${mb(pdf.size)}. ${paginas.length === 1 ? "A foto tinha" : "As fotos tinham"} ${mb(fotos)}.`;
+    `${paginas.length === 1 ? "1 página" : paginas.length + " páginas"}, ${mb(pdf.size)}.`;
   em("previa").replaceChildren(
     ...(await Promise.all(
       paginas.map((p) => pintarPagina(document.createElement("canvas"), p.pagina, 1400)),
     )),
-  );
-  const par = async (fonte, texto, giro) => {
-    const f = document.createElement("figure"),
-      l = document.createElement("figcaption");
-    l.textContent = texto;
-    f.append(l, await pintar(document.createElement("canvas"), fonte, 900, giro));
-    return f;
-  };
-  em("comparar").replaceChildren(
-    ...(
-      await Promise.all(
-        paginas.map(async (p, i) => [
-          await par(p.foto, `Foto ${i + 1}`),
-          await par(p.pagina.jpeg, `Página ${i + 1}`, p.pagina.giro),
-        ]),
-      )
-    ).flat(),
   );
   medidas.pdfMB = +(pdf.size / 1e6).toFixed(2);
   em("medidas").textContent = JSON.stringify(medidas, null, 1);
@@ -490,7 +472,7 @@ function recomecar() {
   if (endereco) URL.revokeObjectURL(endereco);
   endereco = null;
   medidas.fotos = [];
-  ["previa", "comparar", "lista"].forEach((i) => em(i).replaceChildren());
+  ["previa", "lista"].forEach((i) => em(i).replaceChildren());
   voltar();
 }
 

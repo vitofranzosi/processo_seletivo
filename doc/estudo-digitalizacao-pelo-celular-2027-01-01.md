@@ -6,7 +6,7 @@
 
 **Dá para digitalizar com qualidade dentro do navegador, sem aplicativo e sem enviar a foto a ninguém.** A pessoa fotografa, e o próprio celular acha a folha, recorta, endireita, clareia e monta o PDF. O servidor do GPS continua a receber só PDF.
 
-**Falta a prova que importa: nenhum celular de verdade foi usado.** Tudo aqui foi medido num computador, com documentos fictícios e fotos simuladas.
+**Funcionou no primeiro celular de verdade.** Você testou num iPhone, com um documento de duas páginas de cabeçalho cinza: as duas saíram inteiras, retas e legíveis, mesmo com o papel amassado e outra folha por perto. É um aparelho e um documento. Os números abaixo são de computador, com documentos fictícios e fotos simuladas, e **falta um Android simples**.
 
 ![Foto original e os PDFs das alternativas A, B e C](estudo-digitalizacao-pelo-celular-2027-01-01/comparacao.jpg)
 
@@ -64,7 +64,7 @@ O clareamento preservou carimbo, marca d'água e cor nas fotos medidas. Cartão 
 
 | Pergunta | Resposta |
 |---|---|
-| Conseguimos digitalização automática de qualidade no navegador? | Sim, no que pude medir. Falta o celular de verdade. |
+| Conseguimos digitalização automática de qualidade no navegador? | Sim. As medidas dizem, e o teste no iPhone confirmou. |
 | Qual o melhor equilíbrio? | A B, com a foto inteira como saída na dúvida. |
 | Qual o ganho sobre a foto em PDF? | Página limpa e reta para a comissão. Leitura igual de perto e muito melhor de longe. |
 | Atende celular simples? | **Não sei ainda.** A memória usada é de 4% a 28% maior que a da foto simples, e o processamento leva menos de um segundo num processador reduzido de computador. Isso não representa um Android de entrada. |
@@ -74,7 +74,7 @@ O clareamento preservou carimbo, marca d'água e cor nas fotos medidas. Cartão 
 
 ## O que precisa fechar antes de ir ao produto
 
-1. **Teste em celular** (você): um iPhone e um Android simples, dez minutos cada. Roteiro abaixo.
+1. **Teste num Android simples** (você), dez minutos. O iPhone já passou. Roteiro abaixo.
 2. **Origem do modelo** (instituição): o programa é livre (licença MIT), e o modelo que acha a folha também se declara MIT. Mas ele foi treinado, entre outras, com imagens liberadas só para pesquisa. Se o uso institucional é permitido, é pergunta jurídica, que eu não respondo. O passo 1 não depende disso.
 3. **Edital que exija "digitalizado"** num sentido que a foto não cumpra (instituição).
 
@@ -88,7 +88,7 @@ O protótipo roda no seu computador, e o celular o abre pelo Wi-Fi. Nada vai par
 4. Use só papel sem dados pessoais. Teste as três alternativas, com boa luz, com sombra e de longe.
 5. No fim, abra "Medidas deste aparelho", copie e cole na conversa. Vão o tempo e a definição da câmera, sem imagem nenhuma.
 
-Se a página não abrir, a rede pode isolar os aparelhos: use o roteador do próprio celular. Se só a câmera ao vivo não abrir no iPhone, A e B continuam testáveis. **Não verifiquei se o iPhone libera a câmera com esse certificado.** Se não liberar, será preciso um endereço HTTPS privado, e isso depende da sua autorização.
+O iPhone abriu o protótipo com esse certificado. Se a página não abrir em outro aparelho, a rede pode isolar os aparelhos: use o roteador do próprio celular. Se só a câmera ao vivo não abrir, A e B continuam testáveis.
 
 ## Custo
 

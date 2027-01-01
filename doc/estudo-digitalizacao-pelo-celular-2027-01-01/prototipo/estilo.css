@@ -190,7 +190,6 @@ legend {
 }
 .folha canvas,
 #previa canvas,
-#comparar canvas,
 .paginas canvas {
   display: block;
   max-width: 100%;
@@ -289,14 +288,6 @@ progress {
   display: grid;
   gap: 0.75rem;
   margin: 0.75rem 0;
-}
-#comparar {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-#comparar figure {
-  margin: 0;
 }
 figcaption {
   font-size: 0.875rem;
