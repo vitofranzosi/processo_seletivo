@@ -58,6 +58,7 @@ from processo_seletivo.inscricoes.domain.periodo import ABERTO, SUSPENSO, period
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import (
     distribuicao_geografica,
+    jornada_de_inscricao,
     relatorio_trilha,
     supervisao,
     visao_geral,
@@ -333,6 +334,8 @@ class Relatorio:
     validade: SecaoDaValidade | None = None
     #: De onde vêm os inscritos (205). `None` no Edital que não pergunta o município.
     geografia: distribuicao_geografica.SecaoGeografica | None = None
+    #: Do clique ao envio (266). `None` no PDF, e onde não há medição nem inscrição.
+    jornada: jornada_de_inscricao.Secao | None = None
 
     @property
     def titulo(self):
@@ -388,7 +391,10 @@ def leitura_consistente():
 def ler(edital, *, agora, enderecos):
     """O relatório do Edital no instante `agora`, numa leitura só."""
     with leitura_consistente():
-        return montar(edital, agora=agora, enderecos=enderecos)
+        relatorio = montar(edital, agora=agora, enderecos=enderecos)
+        # Aqui, e não em `montar`: o PDF não a traz (266, FR-17035), e não paga a leitura dela.
+        relatorio.jornada = jornada_de_inscricao.montar(relatorio)
+        return relatorio
 
 
 def proxima_emissao(edital):

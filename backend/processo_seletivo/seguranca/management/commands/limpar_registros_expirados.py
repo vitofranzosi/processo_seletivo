@@ -14,6 +14,7 @@ outras, e o registro de execução diz qual falhou.
 | mensagens de teste | as mensagens de teste do diagnóstico com mais de 90 dias (224) |
 | tentativas | as tentativas não concluídas vencidas (235) |
 | envios | os registros de envio de mensagem vencidos (235) |
+| jornadas de inscrição | a ligação com a pessoa, das paradas há mais de 30 dias (266) |
 
 **Nada daqui é dado do certame.** O que se apaga é registro operacional com prazo declarado; os
 atos, as publicações e a trilha não são tocados por este comando.
@@ -93,6 +94,12 @@ def _perguntas_dos_visitantes():
     return f"{apagar_vencidas()} perguntas de visitantes"
 
 
+def _jornadas_de_inscricao():
+    from processo_seletivo.jornada_de_inscricao.fechamento import fechar_as_paradas
+
+    return f"{fechar_as_paradas()} ligações entre pessoa e jornada de inscrição"
+
+
 PARTES = (
     ("sessões", _sessoes),
     ("pedidos de código", _pedidos_de_codigo),
@@ -104,6 +111,7 @@ PARTES = (
     ("conferências de IA", _conferencias_de_ia),
     ("experimentos", _experimentos),
     ("perguntas de visitantes", _perguntas_dos_visitantes),
+    ("jornadas de inscrição", _jornadas_de_inscricao),
 )
 
 

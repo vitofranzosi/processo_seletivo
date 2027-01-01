@@ -565,6 +565,18 @@ _exigir(
     "institucionais (PN-1 a PN-4 e PN-6 da spec 208).",
 )
 
+# A jornada de inscrição (266, FR-17018): **desligada em produção** até o encarregado de dados
+# responder. Ela liga, por até trinta dias sem movimento, uma vaga a quem clicou e não se inscreveu;
+# por isso ligá-la exige citar onde está a resposta.
+JORNADA_DE_INSCRICAO = _booleano("JORNADA_DE_INSCRICAO", "false")
+JORNADA_DE_INSCRICAO_VALIDACAO = os.getenv("JORNADA_DE_INSCRICAO_VALIDACAO", "").strip()
+_exigir(
+    not JORNADA_DE_INSCRICAO or bool(JORNADA_DE_INSCRICAO_VALIDACAO),
+    "JORNADA_DE_INSCRICAO_VALIDACAO",
+    "medir a jornada de inscrição em produção exige a referência da resposta do encarregado de "
+    "dados (specs/266-jornada-de-inscricao/dados-pessoais.md).",
+)
+
 # A central de captação (232, FR-13413): **desligada em produção** até o Ifes responder se a meta é
 # oficial, se a procura pode ficar à vista durante as inscrições e se os municípios podem ir à
 # televisão. A meta de uma por vaga se confundiria com o marco anterior a ela.

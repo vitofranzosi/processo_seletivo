@@ -1,0 +1,72 @@
+{
+  "etapas": [
+    "clicou",
+    "informou o e-mail",
+    "confirmou o código",
+    "completou os dados",
+    "abriu a inscrição",
+    "enviou"
+  ],
+  "verdade": [
+    26,
+    23,
+    21,
+    18,
+    17,
+    10
+  ],
+  "medido": [
+    27,
+    23,
+    21,
+    18,
+    17,
+    10
+  ],
+  "dispensadas": [
+    0,
+    3,
+    3,
+    2,
+    0,
+    0
+  ],
+  "canceladas": 2,
+  "refeitas": 1,
+  "ativas": 9,
+  "medidas": [
+    17,
+    17
+  ],
+  "por_comeco": {
+    "não se identificou": [
+      6,
+      0
+    ],
+    "PRIMEIRO_ACESSO": [
+      19,
+      9
+    ],
+    "INCOMPLETO": [
+      0,
+      0
+    ],
+    "COMPLETO": [
+      2,
+      1
+    ]
+  },
+  "retomadas": [
+    1,
+    1
+  ],
+  "linhas_fechadas": 28,
+  "depois_de_fechar": [
+    27,
+    23,
+    21,
+    18,
+    17,
+    10
+  ]
+}
