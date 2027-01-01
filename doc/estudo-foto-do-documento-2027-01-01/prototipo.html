@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foto que vira PDF</title>
+<meta name="claude:search" content="Protótipo para testar no celular: a pessoa fotografa um documento, confere se está legível, junta frente e verso, e o aparelho monta um PDF. Mostra o tamanho e o tempo. Nada é enviado.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f4;color:#1b1b1b;font:16px/1.5 system-ui,sans-serif}
+main{max-width:32rem;margin:0 auto;padding:1.25rem 1rem 3rem}
+h1{font-size:1.35rem;margin:0 0 .25rem}
+h2{font-size:1.05rem;margin:0}
+.cartao{background:#fff;border:1px solid #c9cfcb;border-radius:8px;padding:1rem;margin-top:1rem}
+.fraco{color:#4d5751;font-size:.9375rem;margin:.25rem 0 .75rem}
+.botao{display:block;width:100%;min-height:48px;margin:.5rem 0 0;padding:.7rem 1rem;border:1px solid #15803d;border-radius:6px;background:#fff;color:#14532d;font:600 1rem/1.3 system-ui,sans-serif;text-align:center;cursor:pointer}
+.botao.cheio{background:#15803d;color:#fff}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+input[type=file]:focus-visible+label,.botao:focus-visible{outline:3px solid #15803d;outline-offset:2px}
+.paginas{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.75rem;list-style:none;padding:0;margin:.75rem 0 0}
+.paginas canvas{width:100%;height:auto;display:block;border:1px solid #c9cfcb;border-radius:4px}
+.paginas button{margin-top:.25rem;min-height:44px;width:100%;border:0;background:none;color:#9f1d1d;font:inherit;text-decoration:underline;cursor:pointer}
+.grande canvas{width:100%;height:auto;border:1px solid #c9cfcb}
+.feito{border-left:4px solid #15803d;background:#ecf6ef;padding:.6rem .75rem;margin:.75rem 0 0}
+.erro{border-left:4px solid #b91c1c;background:#fdecec;padding:.6rem .75rem;margin:.75rem 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Diploma de graduação</h1>
+  <p class="fraco">Protótipo. As fotos ficam neste aparelho: nada é enviado.</p>
+  <section class="cartao" aria-labelledby="passo">
+    <h2 id="passo">Fotografe ou escolha o documento</h2>
+    <p class="fraco">Sobre uma mesa, com luz, e a folha inteira na foto. Frente e verso vão juntos.</p>
+    <input type="file" id="foto" accept="image/*" capture="environment"><label class="botao cheio" for="foto">Tirar foto</label>
+    <input type="file" id="galeria" accept="image/*,application/pdf" multiple><label class="botao" for="galeria">Escolher foto ou PDF</label>
+    <div id="recado" role="status"></div>
+    <ol class="paginas" id="paginas" aria-label="Páginas"></ol>
+    <div id="conferir" hidden>
+      <p><strong>Dá para ler tudo, até a letra pequena?</strong></p>
+      <button class="botao" id="ampliar" type="button">Ampliar a última página</button>
+      <div class="grande" id="grande"></div>
+      <button class="botao cheio" id="usar" type="button">Está legível. Usar estas páginas</button>
+    </div>
+    <div id="resultado"></div>
+  </section>
+</main>
+<script>
+/* Protótipo do estudo: fotos viram um PDF no próprio aparelho, sem biblioteca e sem servidor.
+
+   Cada foto é desenhada num canvas — o que endireita a orientação da câmera e reduz o tamanho —, sai
+   como JPEG, e o JPEG entra inteiro numa página A4. Nada passa por endereço `blob:`, e a política de
+   conteúdo do portal não muda. */
+(function () {
+  "use strict";
+  var A4 = [595.28, 841.89];
+  var MARGEM = 18;
+
+  async function reduzir(arquivo, maior, qualidade) {
+    var foto = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
+    var escala = Math.min(1, maior / Math.max(foto.width, foto.height));
+    var tela = document.createElement("canvas");
+    tela.width = Math.round(foto.width * escala);
+    tela.height = Math.round(foto.height * escala);
+    var pincel = tela.getContext("2d");
+    pincel.fillStyle = "#fff";
+    pincel.fillRect(0, 0, tela.width, tela.height);
+    pincel.imageSmoothingQuality = "high";
+    pincel.drawImage(foto, 0, 0, tela.width, tela.height);
+    foto.close();
+    var jpeg = await new Promise(function (pronto) {
+      tela.toBlob(pronto, "image/jpeg", qualidade);
+    });
+    return { largura: tela.width, altura: tela.height, bytes: new Uint8Array(await jpeg.arrayBuffer()) };
+  }
+
+  function montar(paginas) {
+    var texto = new TextEncoder();
+    var partes = [];
+    var tamanho = 0;
+    var posicoes = [];
+    function escrever(p) {
+      var b = typeof p === "string" ? texto.encode(p) : p;
+      partes.push(b);
+      tamanho += b.length;
+    }
+    function objeto(n, corpo) {
+      posicoes[n] = tamanho;
+      escrever(n + " 0 obj\n");
+      corpo.forEach(escrever);
+      escrever("\nendobj\n");
+    }
+    escrever("%PDF-1.4\n");
+    escrever(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+    var filhos = paginas.map(function (_, i) {
+      return 3 + i * 3 + " 0 R";
+    });
+    objeto(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
+    objeto(2, ["<< /Type /Pages /Count " + paginas.length + " /Kids [" + filhos.join(" ") + "] >>"]);
+    paginas.forEach(function (p, i) {
+      var n = 3 + i * 3;
+      var folha = p.largura > p.altura ? [A4[1], A4[0]] : A4;
+      var cabe = Math.min((folha[0] - 2 * MARGEM) / p.largura, (folha[1] - 2 * MARGEM) / p.altura);
+      var l = p.largura * cabe;
+      var a = p.altura * cabe;
+      var desenho =
+        "q " + [l, 0, 0, a, (folha[0] - l) / 2, (folha[1] - a) / 2].map((v) => v.toFixed(2)).join(" ") + " cm /F Do Q";
+      objeto(n, [
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + folha[0] + " " + folha[1] + "] /Contents " + (n + 1) +
+          " 0 R /Resources << /XObject << /F " + (n + 2) + " 0 R >> >> >>",
+      ]);
+      objeto(n + 1, ["<< /Length " + desenho.length + " >>\nstream\n" + desenho + "\nendstream"]);
+      objeto(n + 2, [
+        "<< /Type /XObject /Subtype /Image /Width " + p.largura + " /Height " + p.altura +
+          " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + p.bytes.length + " >>\nstream\n",
+        p.bytes,
+        "\nendstream",
+      ]);
+    });
+    var inicio = tamanho;
+    var total = 3 + paginas.length * 3;
+    escrever("xref\n0 " + total + "\n0000000000 65535 f \n");
+    for (var n = 1; n < total; n += 1) escrever(String(posicoes[n]).padStart(10, "0") + " 00000 n \n");
+    escrever("trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + inicio + "\n%%EOF\n");
+    return partes;
+  }
+
+  window.fotosEmPdf = async function (arquivos, nome, maior, qualidade) {
+    var paginas = [];
+    for (var i = 0; i < arquivos.length; i += 1) {
+      paginas.push(await reduzir(arquivos[i], maior || 2200, qualidade || 0.8));
+    }
+    return new File(montar(paginas), nome || "documento.pdf", { type: "application/pdf" });
+  };
+})();
+
+</script>
+<script>
+const MB = (n) => (n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " MB";
+let fotos = [];
+const em = (id) => document.getElementById(id);
+function dizer(onde, classe, texto) {
+  const p = document.createElement("p"); p.className = classe; p.textContent = texto; em(onde).replaceChildren(p); return p;
+}
+async function miniatura(arquivo, largura) {
+  const bmp = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
+  const c = document.createElement("canvas"); const e = Math.min(1, largura / bmp.width);
+  c.width = Math.round(bmp.width * e); c.height = Math.round(bmp.height * e);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); bmp.close(); return c;
+}
+async function desenhar() {
+  const itens = [];
+  for (const [n, foto] of fotos.entries()) {
+    const li = document.createElement("li"); const c = await miniatura(foto, 320);
+    c.setAttribute("role", "img"); c.setAttribute("aria-label", "Página " + (n + 1));
+    const tirar = document.createElement("button"); tirar.type = "button"; tirar.textContent = "Tirar a página " + (n + 1);
+    tirar.onclick = () => { fotos.splice(n, 1); desenhar(); };
+    li.append(c, tirar); itens.push(li);
+  }
+  em("paginas").replaceChildren(...itens); em("conferir").hidden = !fotos.length; em("grande").replaceChildren(); em("resultado").replaceChildren();
+}
+async function receber(campo) {
+  const arquivos = [...campo.files]; campo.value = ""; em("recado").replaceChildren();
+  const pdf = arquivos.find((a) => a.type === "application/pdf");
+  if (pdf) { fotos = []; await desenhar(); return dizer("recado", "feito", "“" + pdf.name + "” já é PDF, e iria como está (" + MB(pdf.size) + ")."); }
+  for (const a of arquivos) {
+    try { (await createImageBitmap(a)).close(); fotos.push(a); }
+    catch (_) { dizer("recado", "erro", "Este aparelho não conseguiu abrir “" + a.name + "” (" + (a.type || "tipo desconhecido") + ")."); }
+  }
+  await desenhar();
+}
+em("foto").onchange = (e) => receber(e.target);
+em("galeria").onchange = (e) => receber(e.target);
+em("ampliar").onclick = async () => em("grande").replaceChildren(await miniatura(fotos[fotos.length - 1], 2200));
+em("usar").onclick = async () => {
+  dizer("resultado", "fraco", "Montando o PDF…");
+  const antes = performance.now(); const total = fotos.reduce((s, f) => s + f.size, 0);
+  try {
+    const pdf = await window.fotosEmPdf(fotos, "diploma.pdf");
+    const ms = Math.round(performance.now() - antes);
+    dizer("resultado", "feito", fotos.length + (fotos.length === 1 ? " página" : " páginas") + " num PDF de " + MB(pdf.size) + ", feito de " + MB(total) + " de fotos em " + (ms / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " s. No GPS, ele já estaria sendo anexado.");
+  } catch (erro) { dizer("resultado", "erro", "Não deu certo neste aparelho: " + erro.message); }
+};
+</script>
+</body>
+</html>
