@@ -1,5 +1,5 @@
 # Estado da 283
 
-**Implementada em 01/01/2027, em PR próprio, sem merge.** Vale em todo ambiente, sem migration. Não depende de outro PR.
+**Na `main` desde 01/01/2027 (#876).** Vale em todo ambiente, sem migration.
 
-Faltam conferir num iPhone de verdade e, depois do merge, Novidades e Visão do Sistema.
+Novidades e Visão do Sistema escritas. Falta conferir num iPhone de verdade.

@@ -22,6 +22,7 @@ from processo_seletivo.identidade.models import (  # noqa: E402
 )
 from tests.fixtures import documentos_da_convocacao as cenarios  # noqa: E402
 from tests.fixtures import jornada_do_convocado as jornada  # noqa: E402
+from tests.fixtures.arquivo_pdf import pdf_de  # noqa: E402
 from tests.fixtures.autoridades import declarar_canal  # noqa: E402
 from tests.fixtures.recuperacao import codigo_da_caixa  # noqa: E402
 from tests.fixtures.tela_do_navegador import CELULAR, DESKTOP, Tela  # noqa: E402
@@ -109,7 +110,7 @@ def test_ana_volta_e_envia_o_documento(tela, convocada, tmp_path):
 
     lucia = tela.gestao("lucia.apoio", ["apoio"])
     requerimento = tmp_path / "requerimento-de-ana.pdf"
-    requerimento.write_bytes(b"%PDF-1.4\nrequerimento assinado por Ana")
+    requerimento.write_bytes(pdf_de(b"requerimento assinado por Ana"))
     registrar_o_pedido(tela, lucia, requerimento)
     expect(lucia.get_by_role("button", name="Aprovar o e-mail novo")).to_have_count(0)
     tela.capturar(lucia, "a-espera-para-quem-pediu")
@@ -140,7 +141,7 @@ def test_ana_volta_e_envia_o_documento(tela, convocada, tmp_path):
 
     # O documento da convocação de antes, com o prazo de antes.
     arquivo = tmp_path / "certidao.pdf"
-    arquivo.write_bytes(b"%PDF-1.4\ncertidao")
+    arquivo.write_bytes(pdf_de(b"certidao"))
     item = cenarios.item(convocada.convocacao, cenarios.CERTIDAO)
     ana.locator(f"#item-{item.id} input[type=file]").set_input_files(str(arquivo))
     ana.locator("[data-enviar-os-escolhidos]").click()

@@ -7,6 +7,7 @@ seja demonstrável, e de um segundo Processo para que "Etapa de outro Processo" 
 
 import contextlib
 
+from tests.fixtures.arquivo_pdf import pdf_de
 from tests.fixtures.edital import PROFILE_ID, complete_draft, identificador
 from tests.fixtures.publicacao import publish_original
 
@@ -306,7 +307,7 @@ def anexar(inscricao, requirement_id, *, corpo=b"conteudo do documento"):
 
     from processo_seletivo.inscricoes.models import DocumentoSubmetido
 
-    bytes_do_arquivo = b"%PDF-1.4\n" + corpo
+    bytes_do_arquivo = pdf_de(corpo)
     return DocumentoSubmetido.objects.create(
         inscricao=inscricao,
         requirement_id=requirement_id,

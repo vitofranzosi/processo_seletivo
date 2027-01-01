@@ -1,4 +1,4 @@
-{% extends "portal/base.html" %}
+{% extends "portal/base.html" %}{% load arquivos_do_candidato %}
 {% block titulo %}Revisar e enviar{% endblock %}
 {% block conteudo %}
 {% include "portal/_etapas.html" %}
@@ -145,6 +145,7 @@ vigorar: a classificação precisa do valor do momento da inscrição (015, D-2)
       {% if linha.enviado %}
       <p class="arquivo"><a href="{% url 'portal:documento-do-candidato' inscricao.id linha.id %}"
         target="_blank" rel="noopener">{{ linha.enviado.nome_original }}</a></p>
+      {% if not fechada %}{% url 'portal:documento-do-candidato' inscricao.id linha.id as endereco %}{% aviso_do_arquivo linha.enviado endereco %}{% endif %}
       {% elif linha.obrigatorio %}
       <p class="recusa">Ainda não anexado.</p>
       {% else %}

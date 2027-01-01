@@ -32,6 +32,7 @@ from processo_seletivo.ocupacao.application.selectors import apuracao_vigente
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.seguranca.domain import Actor
 from tests.fixtures import documentos_da_convocacao as cenarios
+from tests.fixtures.arquivo_pdf import pdf_de
 from tests.fixtures.corte import MARCO
 from tests.fixtures.documentos_da_convocacao import (
     CERTIDAO,
@@ -95,7 +96,7 @@ def corpo(rotulo, tamanho=None):
 
 
 def anexar(inscricao, requirement_id, conteudo):
-    bytes_do_arquivo = b"%PDF-1.4\n" + conteudo
+    bytes_do_arquivo = pdf_de(conteudo)
     return DocumentoSubmetido.objects.create(
         inscricao=inscricao,
         requirement_id=requirement_id,

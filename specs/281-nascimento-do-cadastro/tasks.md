@@ -6,4 +6,4 @@
 - [x] T004 Congelar a mesma data, em `backend/processo_seletivo/inscricoes/application/submissao.py`
 - [x] T005 Oferecer e avisar na elaboração
 - [x] T006 Provar em `backend/tests/integration/portal/test_nascimento_do_cadastro.py`, `backend/tests/unit/editais/test_nascimento_do_cadastro.py` e `backend/tests/interface/test_nascimento_na_composicao.py`
-- [ ] T007 Novidades e Visão do Sistema, depois do merge
+- [ ] T007 Novidades e Visão do Sistema, depois do merge: a Visão está escrita, e a nota espera a correção da data congelada
