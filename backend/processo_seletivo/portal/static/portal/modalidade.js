@@ -13,16 +13,24 @@
   "use strict";
   var campo = document.querySelector("select[data-guardar]");
   if (!campo || !campo.form) return;
+  var guardada = campo.value;
 
   campo.addEventListener("change", function () {
     // O vazio só é resposta quando é a ampla concorrência, e aí o campo não é `required`; nos
     // demais é o convite a escolher, e guardá-lo seria pedir ao servidor uma recusa.
     if (!campo.value && campo.required) return;
-    var acao = document.createElement("input");
-    acao.type = "hidden";
-    acao.name = "acao";
-    acao.value = "guardar";
-    campo.form.appendChild(acao);
-    campo.form.submit();
+    function guardar() {
+      var acao = document.createElement("input");
+      acao.type = "hidden";
+      acao.name = "acao";
+      acao.value = "guardar";
+      campo.form.appendChild(acao);
+      campo.form.submit();
+    }
+    // A página vai recarregar, e interromperia o arquivo que ainda está subindo (275).
+    if (!window.anexosDaInscricao) return guardar();
+    window.anexosDaInscricao.antesDeRecarregar(guardar, function () {
+      campo.value = guardada;
+    });
   });
 })();

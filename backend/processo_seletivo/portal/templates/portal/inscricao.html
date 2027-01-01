@@ -27,7 +27,7 @@ A recusa do telefone não sobe para cá quando é a única (206, FR-11003): ela 
 o foco vai para ele. Quem esqueceu o telefone precisa cair onde ele se digita.
 {% endcomment %}
 
-<form method="post" id="dados-da-inscricao">
+<form method="post" id="dados-da-inscricao" data-campos="{% url 'portal:guardar-campos' inscricao.id %}">
   {% csrf_token %}
   <section class="painel" aria-labelledby="seus-dados">
     <h2 id="seus-dados">Seus dados</h2>
@@ -155,10 +155,13 @@ de enviar arquivo nenhum — quem obedecia à página era recusado por ela.
 <div class="barra-de-acao">
   <button type="submit" form="dados-da-inscricao" class="principal">Revisar inscrição</button>
   {% include "portal/_ajuda_da_acao.html" %}
+  <p class="ajuda" id="espera-do-anexo" role="status"></p>
 </div>
 {% endif %}
 {% load static %}<script src="{% static 'interface/htmx.min.js' %}" defer></script>
 <script src="{% static 'portal/envio.js' %}" defer></script>
+{% if not fechada %}<script src="{% static 'portal/anexar.js' %}" defer></script>
+<script src="{% static 'portal/guardar.js' %}" defer></script>{% endif %}
 <script src="{% static 'portal/modalidade.js' %}" defer></script>
 <script src="{% static 'portal/recusa.js' %}" defer></script>
 <script src="{% static 'portal/arquivo.js' %}" defer></script>
