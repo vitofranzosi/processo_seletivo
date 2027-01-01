@@ -188,3 +188,22 @@ def test_abrir_a_tela_do_corte_com_mil_participantes_fica_abaixo_do_teto(
     assert resposta.status_code == 200
     print(f"\n[escala] corte: {ESCALA} participantes, tela em {duracao:.3f}s")
     assert duracao < TETO_SEGUNDOS, f"a tela levou {duracao:.3f}s com {ESCALA} participantes"
+
+
+def test_as_consultas_da_tela_nao_crescem_com_os_participantes(
+    edital_com_corte, client, seletor_ligado, gestor
+):
+    """A página mostra todas as pessoas (273, SC-10705), e as lê de uma vez."""
+    identificar(client, "gestora", ["gestor"])
+    endereco = reverse("interface:corte", args=[edital_com_corte.id, MARCO])
+    client.get(endereco)  # a primeira visita grava na sessão
+    with CaptureQueriesContext(connection) as antes:
+        client.get(endereco)
+    _acrescentar_inscricoes(edital_com_corte, quantidade=ESCALA, inicio=2 * ESCALA + 1)
+    _suceder_a_ordem(edital_com_corte, gestor)
+    with CaptureQueriesContext(connection) as depois:
+        resposta = client.get(endereco)
+
+    lista = resposta.context["lista"]
+    assert lista["tamanho"] == 2 * ESCALA
+    assert len(depois) == len(antes)

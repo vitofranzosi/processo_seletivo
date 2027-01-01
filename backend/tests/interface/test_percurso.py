@@ -253,7 +253,7 @@ def test_o_nome_na_lista_e_no_ato_leva_ao_percurso(presidencia, intermediaria, g
 
 
 def test_o_corte_diz_por_qual_lista_segue_quem_ficou_fora(presidencia, com_cotas):
-    """O achado A4: "Fora da faixa" se lia como o fim para quem seguia pela outra lista."""
+    """O achado A4: "não avança" se lia como o fim para quem seguia pela outra lista."""
     edital, _, _ = com_cotas
     corpo = presidencia.get(reverse("interface:corte", args=[edital.id, MARCO])).content.decode()
     linhas = {
@@ -262,10 +262,7 @@ def test_o_corte_diz_por_qual_lista_segue_quem_ficou_fora(presidencia, com_cotas
         if "Candidata" in linha
     }
 
-    assert (
-        "Fora da faixa; segue pela lista Pretos, pardos e indígenas (PPI)"
-        in (linhas["Candidata 603"])
-    )
+    assert "segue pela lista Pretos, pardos e indígenas (PPI)" in (linhas["Candidata 603"])
     assert "segue pela lista" not in linhas["Candidata 604"]
 
 

@@ -711,7 +711,7 @@ def test_o_ato_que_se_repete_em_muitas_telas_e_uma_linha_com_os_lugares():
 
 
 def test_fazer_e_refazer_nao_se_juntam_ainda_que_tenham_o_mesmo_nome():
-    """O corte e a geração sucessora dele são "Definir até onde se chama": o termo os separa."""
+    """O corte e a sucessora dele têm um nome só, "Definir até quem pode ser convocado"."""
     atos = ["Emitir o corte"] * 4 + ["Emitir a geração sucessora do corte"] * 4
     itens = _itens(
         *(replace(prov(a.CORTE, chave=(i,), ato=ato), url=f"/{i}/") for i, ato in enumerate(atos))

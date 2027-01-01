@@ -18,10 +18,10 @@
   {% endcomment %}
   {% if teto %}<p class="sub aviso-do-envio">{{ teto }} Se o prazo estiver terminando, fale com {% include "portal/_atendimento.html" %}.</p>
   {% else %}<p class="sub aviso-do-envio">Não enviamos código no último pedido, porque o limite de pedidos tinha sido atingido. Veja abaixo quando é possível pedir de novo.</p>{% endif %}
-  <p class="destinatario">E-mail informado: <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}">Usar outro e-mail</a></p>
+  <p class="destinatario">E-mail informado: <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}{% if destino_da_tela %}?destino={{ destino_da_tela|urlencode }}{% endif %}">Usar outro e-mail</a></p>
   {% else %}
   <p class="sub">{{ aviso }}</p>
-  <p class="destinatario">Enviado para <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}">Usar outro e-mail</a></p>
+  <p class="destinatario">Enviado para <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}{% if destino_da_tela %}?destino={{ destino_da_tela|urlencode }}{% endif %}">Usar outro e-mail</a></p>
   {% comment %}
   O que aconteceu com o último pedido — inclusive quando não aconteceu nada. Clicar em "Reenviar"
   dentro da janela de espera recarregava a página idêntica, sem enviar e sem avisar, e o clique
@@ -30,7 +30,7 @@
   {% if noticia %}<p class="sub aviso-do-envio">{{ noticia }}</p>{% endif %}
   {% endif %}
 
-  <form method="post" action="{% url 'portal:acesso-codigo' %}" novalidate>
+  <form method="post" action="{% url 'portal:acesso-codigo' %}" novalidate data-uma-vez>
     {% csrf_token %}
     <div class="campo campo-do-codigo">
       <label for="codigo">Código de seis dígitos</label>
@@ -41,7 +41,21 @@
              {% if erro %}aria-invalid="true" aria-describedby="erro-codigo"{% endif %}>
       {% if erro %}<span class="recusa" id="erro-codigo">{{ erro }}</span>{% endif %}
     </div>
+    {% if destino_da_tela %}<input type="hidden" name="vaga" value="{{ destino_da_tela }}">{% endif %}
+    {% comment %}
+    **O botão diz o que faz, e por isso pode fazer** (274). Quem já tinha cadastro confirmava o código e
+    voltava à página da vaga, onde precisava tocar de novo em "Inscrever-se". A frase é a mesma para quem
+    tem conta e para quem não tem: sai da vaga, e nunca do e-mail (010, FR-020, FR-021).
+    {% endcomment %}
+    {% if continua %}
+    <input type="hidden" name="abrir" value="1">
+    <p class="ajuda" id="o-que-abre">Ao continuar, você segue para a inscrição em <strong>{{ vaga.perfil }}</strong>.
+      Ela ainda não será enviada.</p>
+    <button type="submit" class="principal" aria-describedby="o-que-abre">Confirmar código e continuar a inscrição</button>
+    <p class="ajuda">Não é esta a vaga? <a href="{{ outra_vaga }}">Ver as vagas do Edital</a>.</p>
+    {% else %}
     <button type="submit" class="principal">Entrar</button>
+    {% endif %}
   </form>
 
   <div class="reenvio-do-codigo">
@@ -54,6 +68,7 @@
         id="reenvio" data-espera="{{ espera }}">
     {% csrf_token %}
     <input type="hidden" name="email" value="{{ email }}">
+    {% if destino_da_tela %}<input type="hidden" name="destino" value="{{ destino_da_tela }}">{% endif %}
     {% comment %}
     Quando a próxima tentativa é possível — e a espera é a mesma para todo mundo (UX-006).
 
@@ -88,4 +103,5 @@
 </section>
 </div>
 <script src="{% static 'portal/reenvio.js' %}" defer></script>
+<script src="{% static 'portal/uma-vez.js' %}" defer></script>
 {% endblock %}

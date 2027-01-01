@@ -44,9 +44,38 @@ PREVISTA, DEFINIDA, RECUSADA, SEM_LINHA, NINGUEM = (
     "sem_linha",
     "ninguem",
 )
-#: A avaliação pendente, que a conferência de uma lista já dizia num bloco próprio (126).
-SEM_RESULTADO = "sem_resultado"
-NAO_E_VAGA = "Estar na faixa não é ter vaga."
+#: O que a faixa é, na língua de quem conduz (273, D-002). Com Etapa seguinte, avançar; sem ela,
+#: poder ser convocado. `limite` nomeia o último lugar dela no meio da frase.
+AVANCAR = {
+    "definida": "Avançam até aqui",
+    "prevista": "Avançariam até aqui",
+    "regra": "Quem avança",
+    "ato": "quem avança se define",
+    "nao_e_vaga": "Avançar não é ter vaga.",
+    "numero": {DEFINIDA: "avançam", PREVISTA: "avançariam"},
+    "limite": "último lugar que avançaria",
+    "entra": "passa a avançar",
+    "sai": "deixa de avançar",
+    "pelas_duas": "pode avançar pelas duas listas",
+    "verbo": "Avançam",
+    "verbo_um": "Avança",
+    "ninguem": "Ninguém avança",
+}
+CONVOCAR = {
+    "definida": "Podem ser convocadas até aqui",
+    "prevista": "Poderiam ser convocadas até aqui",
+    "regra": "Quem pode ser convocado",
+    "ato": "até quem pode ser convocado se define",
+    "nao_e_vaga": "Poder ser convocado não é ter vaga.",
+    "numero": {DEFINIDA: "podem ser convocadas", PREVISTA: "poderiam ser convocadas"},
+    "limite": "último lugar que poderia ser convocado",
+    "entra": "passa a poder ser convocada",
+    "sai": "deixa de poder ser convocada",
+    "pelas_duas": "pode estar dentro do limite nas duas listas",
+    "verbo": "Podem ser convocadas",
+    "verbo_um": "Pode ser convocada",
+    "ninguem": "Ninguém pode ser convocado",
+}
 
 # "informado na inscrição" diz ao candidato de onde veio o valor; aqui, repetido em cada linha, ele
 # empurra para longe a única coisa que a linha existe para dizer.
@@ -76,7 +105,8 @@ def _curto(textos, criterio):
     return _ORIGEM_DO_FATO.sub("", textos.get(str(criterio.get("id")), ""))
 
 
-def _valor(valor):
+def escrever_valor(valor):
+    """Um valor como a tela o escreve: a nota, a data, ou que não foi informado."""
     if valor is None:
         return "não informado"
     if isinstance(valor, date):
@@ -96,7 +126,7 @@ def _os_dois(criterio, frente, atras):
         return " (o desta pessoa não foi informado)"
     if isinstance(a, date):
         return ""
-    return f": {_valor(a)}, contra {_valor(b)}"
+    return f": {escrever_valor(a)}, contra {escrever_valor(b)}"
 
 
 def _nomear(pessoas, nomes, limite=3):
@@ -127,7 +157,7 @@ def _frase(item, razao, textos, nomes, grupos):
         antes = f"{mesma} {quem}; está à frente por "
         destaque = _curto(textos, criterio)
         valor = dominio._valor_do_criterio(criterio, item)
-        depois = "" if isinstance(valor, date) else f": {_valor(valor)}"
+        depois = "" if isinstance(valor, date) else f": {escrever_valor(valor)}"
     elif especie == dominio.DIVIDIDA:
         antes = f"{mesma} {_nomear(razao['dividem'], nomes)}: "
         destaque = "dividem a posição"
@@ -164,7 +194,7 @@ def _comparacao(lida, textos, nomes):
                 "nome": nomes.get(str(linha["pessoa"]["inscricao_id"]), ""),
                 "esta": linha["esta"],
                 "valores": [
-                    _valor(v["valor"]) if v["aplicado"] else None for v in linha["valores"]
+                    escrever_valor(v["valor"]) if v["aplicado"] else None for v in linha["valores"]
                 ],
             }
             for linha in lida["linhas"]
@@ -224,7 +254,7 @@ def _destino(regra, etapas):
     """O que se pode fazer com quem está na faixa: ir à Etapa seguinte, ou ser chamado."""
     governada = faixa.etapa_governada(regra)
     nome = (etapas.get(str(governada)) or {}).get("name") if governada else None
-    return f"poder seguir para a Etapa {nome}" if nome else "poder ser chamado"
+    return f"seguir para a Etapa {nome}" if nome else "poder ser chamado"
 
 
 def faixa_da_ordem(*, conteudo, marco, perfil_id, lista_id, posicoes, sem_posicao, geracao=()):
@@ -238,7 +268,12 @@ def faixa_da_ordem(*, conteudo, marco, perfil_id, lista_id, posicoes, sem_posica
     if not regra:
         return None
     etapas = por_identificador(conteudo.get("stages"))
-    comum = {"destino": _destino(regra, etapas), "na_faixa": frozenset(), "ultima": None}
+    comum = {
+        "destino": _destino(regra, etapas),
+        "palavras": AVANCAR if faixa.etapa_governada(regra) else CONVOCAR,
+        "na_faixa": frozenset(),
+        "ultima": None,
+    }
     if geracao:
         ultima = max((f.ultima_posicao or 0 for f in geracao), default=0)
         return {
@@ -281,11 +316,12 @@ def marca_da_faixa(lida):
     """A linha que a tabela desenha depois da última posição da faixa, ou `""`."""
     if lida is None or lida["ultima"] is None:
         return ""
+    palavras = lida["palavras"]
     if lida["especie"] == DEFINIDA:
         quando = timezone.localtime(lida["emitida_em"]).strftime("%d/%m/%Y")
-        em = f", em {lida['faixas']} faixas" if lida["faixas"] > 1 else ""
-        return f"Faixa definida em {quando}{em}: até aqui. {NAO_E_VAGA}"
-    return f"Faixa prevista: até aqui, por {lida['descricao']}. {NAO_E_VAGA}"
+        em = f", em {lida['faixas']} chamadas" if lida["faixas"] > 1 else ""
+        return f"{palavras['definida']}, como definido em {quando}{em}. {palavras['nao_e_vaga']}"
+    return f"{palavras['prevista']}, por {lida['descricao']}. {palavras['nao_e_vaga']}"
 
 
 def acomodar(linhas, porques, lida, *, primeira=1, ate_a_faixa=None):
@@ -337,7 +373,7 @@ def _campo(linha, nome):
 def _frase_da_faixa(lida):
     especie = lida["especie"]
     if especie == DEFINIDA:
-        return f"definida até o {lida['ultima']}º lugar."
+        return f"até o {lida['ultima']}º lugar, como foi definido."
     if especie == PREVISTA:
         extra = (
             f" {_plural(lida['excedentes'], 'pessoa entra,pessoas entram')} a mais pelo empate na "
@@ -346,18 +382,14 @@ def _frase_da_faixa(lida):
             else ""
         )
         return (
-            f"iria até o {lida['ultima']}º lugar, por {lida['descricao']}.{extra} É previsão: "
-            "quem a define é outro ato, depois deste."
+            f"até o {lida['ultima']}º lugar, por {lida['descricao']}.{extra} É previsão: "
+            f"{lida['palavras']['ato']} em outro ato, depois deste."
         )
     if especie == RECUSADA:
-        return "não dá para prever: um empate sem solução cai na última posição dela."
+        return "não dá para prever: um empate sem solução cai no último lugar."
     if especie == SEM_LINHA:
         return "não dá para prever: o quadro de vagas não tem linha para esta lista."
-    return (
-        f"não alcança ninguém por enquanto: {lida['descricao']}."
-        if lida["descricao"]
-        else "não alcançou ninguém."
-    )
+    return f"ninguém por enquanto: {lida['descricao']}." if lida["descricao"] else "ninguém."
 
 
 def regras(
@@ -381,20 +413,21 @@ def regras(
     if de_fora:
         quem += (
             f" {_plural(de_fora, 'inscrição não chegou,inscrições não chegaram')} até aqui, e os "
-            "motivos estão no fim da página."
+            "motivos estão nesta página."
         )
     pares = [("Quem entra", quem)] + regras_da_nota(conteudo, marco, textos)
     if lida is not None:
-        pares.append(("Faixa", _frase_da_faixa(lida)))
+        palavras = lida["palavras"]
+        pares.append((palavras["regra"], _frase_da_faixa(lida)))
         duas = (
-            " Quem concorre pela reserva está também na ampla, pode aparecer na faixa das duas "
-            "listas e ocupa no máximo uma vaga."
+            " Quem concorre pela reserva está também na ampla, "
+            f"{palavras['pelas_duas']} e ocupa no máximo uma vaga."
             if tem_reservas
             else ""
         )
         pares.append(
             (
-                "Estar na faixa",
+                "O que isso quer dizer",
                 f"é {lida['destino']}, e não ter vaga. Quem ocupa cada vaga e quem é convocado se "
                 f"definem depois, cada um no seu ato.{duas}",
             )
@@ -428,18 +461,20 @@ def regras_da_nota(conteudo, marco, textos):
     return [(rotulo, texto) for rotulo, texto in pares if texto]
 
 
-def numeros(proposta, porques, lida):
-    """Os números da lista, `[(quantos, o quê)]`, na ordem em que a conferência os lê."""
-    posicoes = proposta["posicoes"]
-    pares = [(len(posicoes), "Com posição"), (len(proposta["sem_posicao"]), "Sem posição")]
-    if porques is not None:
-        pares.append((sum(p["empate"] for p in porques.values()), "Com a mesma nota de alguém"))
-    pares.append((sum(bool(item["empate_residual"]) for item in posicoes), "Em empate sem solução"))
-    if lida is not None and lida["ultima"] is not None:
-        na_faixa = sum(item["posicao"] <= lida["ultima"] for item in posicoes)
-        definida = lida["especie"] == DEFINIDA
-        pares.append((na_faixa, "Na faixa definida" if definida else "Na faixa prevista"))
-    return pares
+def no_desempate(explicada, textos, nomes, inscricao_id, *, quem=""):
+    """Por que esta pessoa ficou atrás de quem tem a mesma nota; `""` se não foi pelo critério."""
+    razao = explicada["por_inscricao"][str(inscricao_id)]["razao"]
+    if razao["especie"] != dominio.PELO_CRITERIO:
+        return ""
+    dentro, criterio = razao["frente"], razao["criterio"]
+    fora = next(
+        item for item in explicada["linhas"] if str(item["inscricao_id"]) == str(inscricao_id)
+    )
+    return (
+        f"{quem or nomes[str(dentro['inscricao_id'])] + f' ({dentro["posicao"]}º)'} e "
+        f"{nomes[str(inscricao_id)]} ({fora['posicao']}º) têm a mesma nota. Fica dentro quem tem "
+        f"{_curto(textos, criterio)}{_os_dois(criterio, dentro, fora)}."
+    )
 
 
 # --- Antes de classificar, olhe ------------------------------------------------------------------
@@ -476,7 +511,7 @@ def alertas(proposta, lida, explicada, textos, *, edital=None, pode_distribuir=F
     Vazio quando não há nada: um bloco permanente viraria decoração, e o dia em que ele tivesse o
     que dizer passaria despercebido.
     """
-    if not proposta["posicoes"]:
+    if not proposta["posicoes"] and not proposta["sem_posicao"]:
         return []
     nomes = {
         str(item["inscricao_id"]): item["nome"]
@@ -487,9 +522,6 @@ def alertas(proposta, lida, explicada, textos, *, edital=None, pode_distribuir=F
     for identidade, etapa, faltam in _sem_resultado(proposta, sem_posicao):
         saida.append(
             {
-                "especie": SEM_RESULTADO,
-                "quem": _nomear(faltam, nomes),
-                "etapa": etapa,
                 "forte": (
                     f"{_nomear(faltam, nomes)} ainda não "
                     f"{'tem' if len(faltam) == 1 else 'têm'} resultado"
@@ -523,25 +555,25 @@ def alertas(proposta, lida, explicada, textos, *, edital=None, pode_distribuir=F
         )
     if lida is None:
         return saida
+    palavras = lida["palavras"]
     if lida["especie"] == RECUSADA:
         empate = lida["empate"]
         saida.append(
             {
-                "forte": "Um empate sem solução cai na última posição da faixa.",
+                "forte": f"Um empate sem solução cai no {palavras['limite']}.",
                 "texto": (
                     f" {_plural(empate['quantas'], 'pessoa divide,pessoas dividem')} o "
-                    f"{empate['posicao']}º lugar, e o Edital manda esperar o desempate: a lista "
-                    "pode ser classificada, mas a faixa não poderá ser definida enquanto o empate "
-                    "existir."
+                    f"{empate['posicao']}º lugar, e o Edital manda esperar o desempate. A lista "
+                    f"pode ser classificada agora, e {palavras['ato']} depois dele."
                 ),
             }
         )
     elif lida["especie"] == PREVISTA and lida["excedentes"]:
         saida.append(
             {
-                "forte": "A faixa passaria do previsto por causa de um empate.",
+                "forte": "Um empate no último lugar traria mais gente do que o previsto.",
                 "texto": (
-                    f" O Edital manda que todos os empatados na última posição sigam, e "
+                    f" O Edital manda incluir todos os empatados nele, e "
                     f"{_plural(lida['excedentes'], 'pessoa entraria,pessoas entrariam')} a mais."
                 ),
             }
@@ -550,35 +582,15 @@ def alertas(proposta, lida, explicada, textos, *, edital=None, pode_distribuir=F
         fora = next(
             (item for item in proposta["posicoes"] if item["posicao"] > lida["ultima"]), None
         )
-        razao = fora and explicada["por_inscricao"][str(fora["inscricao_id"])]["razao"]
-        if razao and razao["especie"] == dominio.PELO_CRITERIO:
-            dentro, criterio = razao["frente"], razao["criterio"]
+        separou = no_desempate(explicada, textos, nomes, fora["inscricao_id"]) if fora else ""
+        if separou:
             saida.append(
                 {
-                    "forte": "O último lugar da faixa prevista se decide no desempate.",
-                    "texto": (
-                        f" {nomes[str(dentro['inscricao_id'])]} ({dentro['posicao']}º) e "
-                        f"{nomes[str(fora['inscricao_id'])]} ({fora['posicao']}º) têm a mesma "
-                        f"nota. Fica dentro quem tem {_curto(textos, criterio)}"
-                        f"{_os_dois(criterio, dentro, fora)}."
-                    ),
+                    "forte": f"O {palavras['limite']} se decide no desempate.",
+                    "texto": f" {separou}",
                 }
             )
     return saida
-
-
-def ultimo_da_faixa(proposta, lida):
-    """O nome, a posição e a nota do último da faixa prevista, para a conferência (FR-13030)."""
-    if lida is None or lida["especie"] != PREVISTA:
-        return None
-    return next(
-        (
-            {"nome": item["nome"], "posicao": item["posicao"], "pontuacao": item["pontuacao"]}
-            for item in reversed(proposta["posicoes"])
-            if item["posicao"] <= lida["ultima"]
-        ),
-        None,
-    )
 
 
 __all__ = [
@@ -587,16 +599,15 @@ __all__ = [
     "PREVISTA",
     "RECUSADA",
     "SEM_LINHA",
-    "SEM_RESULTADO",
     "acomodar",
     "alertas",
     "explicar",
+    "escrever_valor",
     "faixa_da_ordem",
     "marca_da_faixa",
-    "numeros",
+    "no_desempate",
     "porques",
     "regras",
     "regras_da_nota",
     "textos_dos_criterios",
-    "ultimo_da_faixa",
 ]

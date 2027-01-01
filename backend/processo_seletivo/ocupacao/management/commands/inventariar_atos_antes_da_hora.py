@@ -79,7 +79,7 @@ def _de_quem_avancava(apuracao):
     if apuracao.corte_id is None:
         classificadas = apuracao.ato.posicoes.filter(posicao__isnull=False).count()
         return (
-            f"{classificadas} na classificação, sem definição de até onde se chamava"
+            f"{classificadas} na classificação, sem definição de até quem podia ser convocado"
             if classificadas
             else ""
         )

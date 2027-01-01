@@ -281,7 +281,7 @@ def _link_da_classificacao(corpo):
 
 def _recorte_atual(corpo):
     return re.search(
-        r'<nav aria-label="Recortes deste marco".*?<span aria-current="true">([^<]+)</span>',
+        r'<nav aria-label="Listas desta classificação".*?<span aria-current="true">([^<]+)</span>',
         corpo,
         re.S,
     ).group(1)
@@ -290,20 +290,13 @@ def _recorte_atual(corpo):
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
 def test_do_ato_de_uma_lista_a_classificacao_e_a_dessa_lista(client, seletor_ligado, certame):
-    """`FR-2020`, `FR-2021`, `SC-783`: o desvio que a decisão 006 da `084` registrou. O endereço é o
-    mesmo que "Cancelar e voltar" usa na conferência da emissão do mesmo recorte."""
+    """`FR-2020`, `FR-2021`, `SC-783`: o desvio que a decisão 006 da `084` registrou."""
     identificar(client, "carlos", ["gestor"])
     ordenacao = reverse("interface:ordenacao", args=[certame.id, MARCO])
     ato = _abrir(client, _url_do_ato(certame, _ato(certame, MODALIDADE_PPI)))
     destino = _link_da_classificacao(ato)
 
     assert destino == f"{ordenacao}?lista={MODALIDADE_PPI}"
-    conferencia = client.post(
-        reverse("interface:emitir-ordenacao", args=[certame.id, MARCO]),
-        {"chave_idempotencia": "decisoes-088-conferir", "lista": MODALIDADE_PPI},
-    ).content.decode()
-    assert f'href="{destino}"' in conferencia
-
     da_lista = _abrir(client, destino)
     assert _recorte_atual(da_lista) == _recorte_atual(
         _abrir(client, f"{ordenacao}?lista={MODALIDADE_PPI}")

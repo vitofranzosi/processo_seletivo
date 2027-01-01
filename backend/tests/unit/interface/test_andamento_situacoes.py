@@ -719,7 +719,7 @@ def test_com_o_prazo_ou_o_recurso_em_aberto_o_corte_espera(codigo):
         definitiva={"nivel": p.IMPEDIMENTO, "codigo": codigo, "mensagem": "", "ate": FECHA},
     )
     assert espera["ate"] == FECHA
-    assert "obsoleto" in espera["razao"]
+    assert "obrigaria a definir de novo" in espera["razao"]
 
 
 def test_prazo_encerrado_sem_pendencia_e_sem_definitiva_o_corte_nao_espera():

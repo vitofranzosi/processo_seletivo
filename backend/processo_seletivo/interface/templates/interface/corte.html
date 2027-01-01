@@ -1,56 +1,24 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
-{% block titulo %}Corte — {% o_que_o_corte_define governa_etapa %}{% endblock %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/corte.css' %}">{% endblock %}
-{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Corte</span></nav>{% endblock %}
+{% block titulo %}{% nome_do_ato "corte" governa_etapa %} — {{ marco.name }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/conferencia-do-marco.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/corte.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">{% nome_do_ato "corte" governa_etapa %}</span></nav>{% endblock %}
 {% block conteudo %}
-<h1>Corte e progressão</h1>
+<h1>{% nome_do_ato "corte" governa_etapa %}</h1>
 {% comment %}
-**Uma coluna só, da largura da convocação** (polish do corte e da conferência). Os avisos tinham a
-medida do texto corrido e a tabela a da página, e cada bloco terminava num lugar: a coluna dá a
-todos a mesma borda direita, e o texto corrido continua com a medida própria. O título fica fora
-dela: o conteúdo começa por ele (FR-1882).
-{% endcomment %}
-<div class="tela-do-corte">
+**A página é a conferência** (273, FR-17723), como a da lista. Ela mostrava seis números sem dizer como um
+levava ao outro, e uma tabela sem nota nem razão, com a mesma causa em toda linha de quem ficava de fora.
+Agora: a frase que explica o número, quem está no limite e o que separou as duas pessoas do meio, todas as
+pessoas, e o botão com as consequências.
 
-{% comment %} O corte que não governa Etapa define quem pode ser convocado: num certame só de sorteio
-   não há Etapa seguinte para onde ir (152, FR-5827). {% endcomment %}
-<p class="sub">A <dfn>faixa</dfn> é o trecho da ordem que {% if governa_etapa %}progride para a Etapa seguinte{% else %}pode ser convocado{% endif %} — do
-  primeiro colocado ao último que o alvo alcançou —, calculada a partir da ordem vigente e da
-  regra publicada.</p>
-{% comment %}
-Os termos definidos onde a decisão acontece (030, FR-424, SC-141). **Fora de qualquer ramo**, e é
-por isso que eles não moram nas frases que já os usavam: `{% if geracao %}` e o `{% else %}` dele
-nunca aparecem juntos, e uma definição que só existe num dos dois não é "no primeiro uso" — é "às
-vezes". A frase da faixa, acima, está no subtítulo, que a tela sempre desenha.
-
-Nenhum termo novo: recorte, geração e faixa são os do domínio, e o que muda é onde eles se
-explicam (FR-425).
+**Chamar mais pessoas não é corrigir** (FR-17724): são dois atos, com dois nomes. Um mantém a definição e
+acrescenta; o outro a substitui.
 {% endcomment %}
-{% comment %} Recolhido, no mesmo lugar e com o mesmo texto (057, FR-1051, D-009): serve ao primeiro contato e
-   ficava na frente da ação em todos os outros. O rótulo não usa os termos que o bloco define — senão
-   ele seria o primeiro uso, fora do `dfn`. {% endcomment %}
-<details class="como-preencher">
-  <summary>Termos desta tela</summary>
-  <p class="definicoes"><dfn>Recorte</dfn> é a lista em que a pessoa concorre — a ampla concorrência,
-    ou uma Modalidade de Concorrência declarada. <dfn>Geração</dfn> é o conjunto de faixas emitido de
-    uma vez: a seguinte sucede a anterior, que continua íntegra e legível.</p>
-{% passo_a_passo %}</details>
+<div class="conducao tela-do-corte">
+<p class="sub">{% if etapa_seguinte %}Para a Etapa {{ etapa_seguinte }} · {% endif %}{{ marco.name }}, {{ perfil.name }}, Edital {{ edital.number }}/{{ edital.year }} · <a href="{% url 'interface:marco' edital.id marco_id %}">Todas as listas</a></p>
 
 {% if recortes %}
-{% comment %}
-A navegação entre os recortes do marco (034, FR-497). **A lista vem da view**, já com o endereço de
-cada um: derivá-la aqui criaria uma segunda verdade sobre quais são os recortes, e as duas divergem
-na primeira Retificação — é a lição que a `033` pagou.
-
-O recorte em que se está é dito **e** marcado com `aria-current`: quem lê a tela por voz precisa da
-mesma informação que quem a lê com os olhos. E ele não é link para si mesmo — um caminho que volta
-ao lugar onde já se está é ruído.
-
-Aparece só quando há mais de um recorte. Edital sem reserva não ganha navegação nova, que é a
-contraprova da `FR-493` vista na tela.
-{% endcomment %}
-<nav aria-label="Recortes deste marco" class="recortes">
-  <p class="sub">Recorte: <strong>{{ recorte_atual.rotulo }}</strong></p>
+{% comment %} A lista vem da view, já com o endereço de cada uma, e a atual não é link (034, FR-497). Sem reserva, não há navegação (FR-493). {% endcomment %}
+<nav aria-label="Listas desta classificação" class="recortes">
   <ul class="abas">
     {% for recorte in recortes %}
     <li>{% if recorte.atual %}<span aria-current="true">{{ recorte.rotulo }}</span>{% else %}<a href="{{ recorte.href }}">{{ recorte.rotulo }}</a>{% endif %}</li>
@@ -59,177 +27,117 @@ contraprova da `FR-493` vista na tela.
 </nav>
 {% endif %}
 
-{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível emitir:</strong> {{ erro }}</p>{% endif %}
-{% comment %}
-**O que foi feito, e onde** (126, FR-4014). "Corte emitido." não dizia em qual recorte nem quantos
-progrediram, e logo abaixo vinha outro "Emitir corte". A frase não diz o próximo passo: isso é da
-orientação da jornada, e não desta tela.
-{% endcomment %}
-{% if resultado %}<p class="sucesso" role="status" tabindex="-1">{% if acao == "continuacao" %}<strong>Faixa seguinte emitida</strong>{% if recorte_atual %} para {{ recorte_atual.rotulo }}{% endif %}: {{ resultado.progrediram|contagem:"progride,progridem" }} nela{% else %}<strong>Definido {% o_que_o_corte_define governa_etapa %}</strong>{% if recorte_atual %} para {{ recorte_atual.rotulo }}{% endif %}{% if geracao.0.corte_anterior_id %}, sucedendo a geração anterior{% endif %}: {{ resultado.progrediram|contagem:"progride,progridem" }}{% endif %}{% if resultado.ultimaPosicao %}, até a {{ resultado.ultimaPosicao }}ª posição{% endif %}. O ato é imutável, e quem ficou fora continua legível nele.</p>{% endif %}
+{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Nada foi gravado:</strong> {{ erro }}</p>{% endif %}
+{% comment %} O que foi feito, em qual lista, quantas pessoas e até que lugar (126, FR-4014). {% endcomment %}
+{% if resultado %}<p class="sucesso" role="status" tabindex="-1">{% if acao == "continuacao" %}<strong>{{ resultado.progrediram|contagem:"pessoa chamada a mais,pessoas chamadas a mais" }}</strong>{% else %}<strong>Definido {% o_que_o_corte_define governa_etapa %}</strong>{% endif %}{% if recorte_atual %}: {{ recorte_atual.rotulo }}{% endif %}{% if acao != "continuacao" %}, {{ resultado.progrediram|contagem:"pessoa,pessoas" }}{% endif %}{% if resultado.ultimaPosicao %}, até o {{ resultado.ultimaPosicao }}º lugar{% endif %}.</p>{% endif %}
 {% if resultado %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
 
-{% if recusa %}
-{% comment %}
-A recusa do domínio, **com o caminho para o que falta** (034, FR-498). A ausência de ordem é um
-estado do percurso, e não um erro: nomeá-la sem dizer onde ela se resolve manda o operador procurar a
-tela, que é o beco que a `033` registrou como `ACH-40`.
-
-**O caminho passa a ser o daquela recusa** (037, FR-539a). A razão acima continua inteira; o que
-mudou é quantas recusas chegam aqui. Enquanto o link do corte pendia da regra de corte, o marco que
-não a declara nunca alcançava esta tela, e o caminho único servia às duas que alcançavam. A FR-538
-abriu o link — e mandar quem lê "este marco não declara regra de corte" para a classificação seria
-oferecer, no fim do caminho aberto para remover um beco, um segundo que não resolve.
-
-Quem escolhe é a view, e não este bloco: a escolha depende de qual recusa é **e** do que o ator
-alcança (FR-539b), e deixá-la aqui obrigaria a tela a conhecer metade da derivação. Quem não alcança
-a Retificação recebe a condução em vez do link, e ela sai do mecanismo único — não se redige aqui
-(FR-543).
-{% endcomment %}
-<p class="aviso" role="status">{{ recusa }}{% if caminho_da_recusa %} <a href="{{ caminho_da_recusa.url }}">{{ caminho_da_recusa.rotulo }}</a>.{% endif %}{% if conducao_da_recusa %} {{ conducao_da_recusa }}{% endif %}</p>
-{% endif %}
-
-{% comment %}
-**A situação e a próxima providência lado a lado.** As frases da situação são as de antes; a
-providência só nomeia o que esta tela já sabe — emitir, ou suceder a faixa obsoleta —, e não
-deriva o andamento do Edital, que é do "Próximo nesta lista" depois de um ato. Ela não contradiz
-os avisos da tela: com recomendação de aguardar ou reingresso pendente, aponta para eles em vez de
-mandar emitir; com recusa, não diz "nenhuma". Logo depois do ato também não: a tela acabou de
-dizer "Próximo nesta lista", e um "Nenhuma nesta tela" logo abaixo lia-se como o contrário.
-
-"O que está abaixo é uma proposta" saía também com a recusa, quando abaixo não havia proposta
-nenhuma: o aviso agora depende dela.
-{% endcomment %}
-{% if geracao or proposta %}
-<div class="situacao-do-corte">
-{% if geracao %}
-<p class="imutavel"><strong>Geração vigente com {{ geracao|length }} faixa{{ geracao|length|pluralize:"s" }}</strong>, emitida em {{ geracao.0.emitido_em|date:"d/m/Y H:i" }} por {% nome_de_pessoa geracao.0.emitido_por %}. Abrir esta tela não a altera.</p>
-{% else %}
-<p class="aviso">Ainda não existe corte emitido neste recorte. O que está abaixo é uma proposta calculada agora, e nada foi gravado.</p>
-{% endif %}
-{% if geracao and corte_obsoleto and pode_emitir and proposta %}<p class="providencia-do-corte"><strong>Próxima providência</strong>Suceder o corte, com motivo, no fim desta página.</p>
-{% elif geracao and not corte_obsoleto and not recusa and not resultado %}<p class="providencia-do-corte"><strong>Próxima providência</strong>Nenhuma nesta tela: a faixa vigente produz efeito, e sucedê-la é exceção, com motivo.</p>
-{% elif not geracao and proposta and pode_emitir %}<p class="providencia-do-corte"><strong>Próxima providência</strong>{% if espera_do_corte or reingressos %}Conferir a faixa calculada e, antes de definir {% o_que_o_corte_define governa_etapa %}, ler o aviso logo abaixo dela: definir agora continua possível.{% else %}Conferir a faixa calculada e definir {% o_que_o_corte_define governa_etapa %}, logo abaixo dela.{% endif %}</p>
-{% endif %}
-</div>
-{% endif %}
-
-{% if corte_obsoleto %}
-{% comment %}
-A `UX-027` pede que a obsolescência do corte seja **vista ao abrir**, e não descoberta ao tentar
-conduzir a Etapa governada. As causas são nomeadas — ordem sucedida, regra alterada, quadro
-alterado, participante reingressou —, e nunca "divergência": a `018` já pagou o preço da
-divergência genérica uma vez.
-{% endcomment %}
-<section class="consequencias irreversivel" aria-labelledby="titulo-corte-obsoleto">
-  <h2 id="titulo-corte-obsoleto">A faixa emitida está obsoleta</h2>
-  <p>Ela continua vigente e produzindo efeito até que a geração sucessora seja emitida. Enquanto
-    isso, a Etapa governada não admite trabalho novo.</p>
-  <ul>{% for causa in causas_do_corte %}<li>{{ causa.descricao }}</li>{% endfor %}</ul>
-</section>
-{% endif %}
-
-{% if proposta %}
-<section aria-labelledby="titulo-faixa">
-  <h2 id="titulo-faixa">A faixa calculada</h2>
-  {% comment %}
-  Bloco, e não fileira (055, FR-1002, UX-134). Como `dl` numa linha só, cada número ficava à mesma
-  distância do rótulo da esquerda e do da direita — "Alvo declarado 2 Alvo apurado 2" —, e a leitura
-  dependia de contar posições numa tela de ato irreversível. A marcação é a da Convocação.
-  {% endcomment %}
-  <ul class="resumo" aria-label="A faixa calculada, em números">
-    <li><strong>{% if proposta.regra.targetKind == "FROM_VACANCY_TABLE" %}<span class="valor-em-texto">O que o quadro de vagas publicar no recorte</span>{% else %}{{ proposta.regra.targetCount }}{% endif %}</strong>Alvo declarado</li>
-    <li><strong>{{ proposta.alvo }}</strong>Alvo apurado{% if proposta.origem_do_alvo.rowId %} <span class="ajuda">lido da linha do quadro de vagas deste recorte</span>{% endif %}</li>
-    <li><strong>{{ proposta.excedente }}</strong>Suplentes</li>
-    <li><strong>{{ proposta.progrediram }}</strong>Progridem</li>
-    <li><strong>{{ proposta.fora }}</strong>Ficam fora</li>
-    <li><strong>{% if proposta.ultima_posicao %}{{ proposta.ultima_posicao }}º{% else %}<span class="nenhuma">Nenhuma</span>{% endif %}</strong>Última posição alcançada</li>
-  </ul>
-  {% comment %}
-  **A ordem vazia não é tabela vazia** (polish do corte). Sem participante, a tabela saía só com o
-  cabeçalho, e parecia carga que falhou. O cálculo lê as posições do ato de ordenação vigente; sem
-  nenhuma, é a própria ordem que não tem inscrição — e a classificação diz o porquê.
-  {% endcomment %}
-  {% if not proposta.itens %}
-  <p class="vazio ordem-vazia">A ordem vigente deste recorte não tem nenhuma inscrição, e por isso a faixa não alcança ninguém: não há quem progrida nem quem fique fora. <a href="{{ para_a_ordenacao }}">Ver a ordem deste recorte</a></p>
+{% if recusada %}
+<section class="aviso" role="alert" tabindex="-1" autofocus aria-labelledby="mudou-desde-a-leitura">
+  <h2 id="mudou-desde-a-leitura">Nada foi gravado: {% if ja_definida %}isto já está definido nesta lista{% else %}{% if mudanca_desde_a_leitura.definicao == "primeira" %}outra pessoa definiu{% elif mudanca_desde_a_leitura.definicao %}a definição mudou{% else %}a conta mudou{% endif %} depois que você abriu a página{% endif %}</h2>
+  {% if ja_definida %}<p>Outra pessoa definiu antes, e a definição está em dia. Você não precisa fazer nada aqui.</p>
   {% else %}
-  <div class="tabela-rolavel">
-  <table>
-    <caption class="oculto">Participantes considerados, com posição, consequência e causa</caption>
-    <thead><tr><th scope="col">Posição</th><th scope="col">Inscrição</th><th scope="col">Consequência</th><th scope="col">Causa</th></tr></thead>
-    <tbody>
-    {% for item in proposta.itens %}
-      <tr>
-        <td>{% if item.posicao %}{{ item.posicao }}º{% else %}<span class="nenhuma">Sem posição</span>{% endif %}</td>
-        <td>{{ item.inscricao.protocolo|default:item.inscricao_id }}{% if item.inscricao.nome %} — <a href="{% url 'interface:percurso' edital.id item.inscricao_id %}">{{ item.inscricao.nome }}</a>{% endif %}</td>
-        <td>{% if item.consequencia == "PROGREDIU" %}Progride{% if item.excedente_por_empate %} <span class="situacao s-EM_REVISAO">Excedente por empate</span>{% endif %}{% else %}Fora da faixa{% if item.outra_lista %}; segue pela lista {{ item.outra_lista }}{% endif %}{% endif %}</td>
-        <td>{{ item.motivo }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
+  {% if mudanca_desde_a_leitura.definicao == "chamada" %}<p>Outra pessoa chamou mais gente desta lista.</p>{% elif mudanca_desde_a_leitura.definicao == "refeita" %}<p>Outra pessoa refez a definição desta lista.</p>{% endif %}
+  {% if mudanca_desde_a_leitura.classificacao %}<p>A lista foi classificada de novo.</p>{% endif %}
+  {% comment %} Com definição, quem entra e quem sai se diz abaixo, contra o que vale hoje: dizer aqui contra a leitura daria duas listas. {% endcomment %}
+  {% if geracao %}{% elif mudanca_desde_a_leitura.alguem %}{% include "interface/_quem_passa_e_quem_deixa.html" with mudanca=mudanca_desde_a_leitura %}{% elif mudanca_desde_a_leitura %}<p>A conta continua dando as mesmas pessoas.</p>{% endif %}
+  <p>O que está abaixo é o de agora. {% if geracao and not corte_obsoleto %}Se ainda for preciso refazer, confira e confirme de novo.{% else %}Confira e, se estiver certo, confirme de novo.{% endif %}</p>
   {% endif %}
 </section>
 {% endif %}
 
-{% comment %} O histórico antes das ações: suceder e continuar se decidem lendo as faixas que já existem. {% endcomment %}
-{% if geracao %}
-<section aria-labelledby="titulo-geracao" class="faixas-da-geracao">
-  <h2 id="titulo-geracao">Faixas desta geração</h2>
-  <ol>{% for faixa in geracao %}<li><a href="{% url 'interface:corte-historico' edital.id faixa.id %}">{{ faixa.emitido_em|date:"d/m/Y H:i" }}</a> — {% nome_de_pessoa faixa.emitido_por %}: {% if faixa.faixa_anterior_id %}continuação, da posição {{ faixa.primeira_posicao }} em diante — {{ faixa.motivo }}{% else %}faixa inicial, até a posição {{ faixa.ultima_posicao|default:"nenhuma" }}{% endif %}</li>{% endfor %}</ol>
+{% if recusa %}
+{% comment %}
+A recusa do domínio, com o caminho daquela recusa (034, FR-498; 037, FR-539a a FR-543). **Também com a
+definição em dia**: é ela que diz por que não há como refazer nem chamar mais pessoas.
+{% endcomment %}
+<section class="aviso" role="status" aria-labelledby="titulo-da-recusa">
+  <h2 id="titulo-da-recusa">{% if classificacao_para_tras %}A classificação ficou para trás{% elif geracao %}Não dá para refazer agora{% else %}Ainda não dá para definir{% endif %}</h2>
+  <p>{{ recusa }}{% if caminho_da_recusa %} <a href="{{ caminho_da_recusa.url }}">{{ caminho_da_recusa.rotulo }}</a>.{% endif %}{% if conducao_da_recusa %} {{ conducao_da_recusa }}{% endif %}</p>
+  {% if empatadas %}<ul>{% for pessoa in empatadas %}<li>{{ pessoa.posicao }}º {{ pessoa.nome }} <span class="protocolos">{{ pessoa.protocolo }}</span></li>{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}
+
+{% if geracao or lista %}
+<section class="situacao-da-classificacao" aria-label="Situação desta lista">
+  {% if geracao %}
+  <p><strong>{% if corte_obsoleto %}Precisa ser definido de novo.{% else %}Definido em {{ geracao.0.emitido_em|date:"d/m/Y, à\s H\hi" }}.{% endif %}</strong> {% if not corte_obsoleto %}Por {% nome_de_pessoa geracao.0.emitido_por %}. {% endif %}<a href="{% url 'interface:corte-historico' edital.id geracao.0.id %}">Abrir o registro</a></p>
+  {% if corte_obsoleto %}
+  {% comment %} As causas nomeadas, vistas ao abrir (014, UX-027), e o que a definição de antes ainda faz. {% endcomment %}
+  <p>Foi definido em {{ geracao.0.emitido_em|date:"d/m/Y, à\s H\hi" }}, e depois disso:</p>
+  <ul>{% for causa in causas_do_corte %}<li>{{ causa.descricao }}</li>{% endfor %}</ul>
+  <p>Até ser refeito, vale a definição de antes: {{ frase_de_hoje }}{% if governa_etapa %} A Etapa seguinte não recebe trabalho novo enquanto isso.{% endif %}</p>
+  {% endif %}
+  {% else %}<p><strong>Ainda não foi definido nesta lista.</strong></p>{% endif %}
+  {% if not recusa %}<p><a href="{{ para_a_ordenacao }}">Ver a classificação desta lista</a></p>{% endif %}
+</section>
+{% endif %}
+
+{% if lista %}
+<section aria-labelledby="titulo-de-quem-avanca" class="ordem-explicada listas-da-conferencia">
+  <h2 id="titulo-de-quem-avanca">{% if corte_obsoleto and proposta %}Como fica ao refazer{% elif governa_etapa %}Quem avança{% else %}Quem pode ser convocado{% endif %}</h2>
+  {% if corte_obsoleto and mudanca_ao_refazer %}{% if mudanca_ao_refazer.alguem %}{% include "interface/_quem_passa_e_quem_deixa.html" with mudanca=mudanca_ao_refazer %}{% else %}<p>As mesmas pessoas de antes.</p>{% endif %}{% endif %}
+  {% include "interface/_quem_avanca.html" with sozinha=True em_outra_aba=recusada %}
 </section>
 {% endif %}
 
 {% if proposta and pode_emitir %}
+{% if geracao and not corte_obsoleto and proposta.regra.continuation == "ALLOWED" %}
+<section aria-labelledby="titulo-chamar-mais" class="chamar-mais">
+<h2 id="titulo-chamar-mais">Chamar mais pessoas da lista</h2>
+<p>A definição de hoje continua valendo, e as novas entram a partir de quem vem depois do limite.</p>
+<form method="post" action="{% url 'interface:continuar-corte' edital.id marco_id %}" class="confirmar">
+  {% csrf_token %}
+  {% comment %} A chave vem do GET: sem ela, o duplo clique chamaria duas vezes. A quantidade é pedida, e nunca inferida. {% endcomment %}
+  <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+  {% if lista_id %}<input type="hidden" name="lista" value="{{ lista_id }}">{% endif %}
+  <p class="campo curto"><label for="quantidade">Quantas pessoas a mais</label><input type="number" min="1" step="1" id="quantidade" name="quantidade" required></p>
+  <p class="campo"><label for="motivo-continuacao">Por que é preciso chamar mais</label><textarea id="motivo-continuacao" name="motivo" rows="3" required></textarea></p>
+  <p class="acoes"><button type="submit" class="botao">Conferir quem seria chamado</button></p>
+</form>
+</section>
+{% endif %}
+
 {% if geracao %}
-{% comment %}
-**A sucessão, recolhida** (126, FR-4010, FR-4011, UX-223). Era o mesmo formulário da primeira
-emissão, aberto e com o botão de maior peso logo abaixo de "Corte emitido". Sucessão é ato imutável
-com motivo, e a exceção: fica fechada enquanto a geração vigente está íntegra, e abre sozinha quando
-ela está obsoleta, que é quando suceder é o passo esperado. O que ela exige não muda (FR-4012); a
-faixa seguinte, abaixo, não é sucessão, e continua como era (FR-4013).
-{% endcomment %}
-<details class="sucessao"{% if corte_obsoleto %} open{% endif %}>
-  <summary>Suceder este corte (exige motivo)</summary>
+{% comment %} Refazer, recolhido enquanto está em dia (126, FR-4010, FR-4011): é exceção, com motivo. {% endcomment %}
+<details class="sucessao"{% if corte_obsoleto or motivo %} open{% endif %}><summary>Refazer, com motivo</summary>
 {% endif %}
 <form method="post" action="{% url 'interface:emitir-corte' edital.id marco_id %}" class="confirmar">
   {% csrf_token %}
+  {% comment %}
+  Quem avança nunca vem do navegador: o envio leva a confirmação explícita, a assinatura do que esta página
+  mostrou, a chave do pedido e o retrato do que foi lido, que só serve para dizer o que mudou.
+  {% endcomment %}
+  <input type="hidden" name="confirmar" value="1">
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   <input type="hidden" name="confirmacao_do_calculo" value="{{ confirmacao }}">
+  <input type="hidden" name="lido" value="{{ retrato }}">
   {% if lista_id %}<input type="hidden" name="lista" value="{{ lista_id }}">{% endif %}
-  {% comment %}
-  A faixa nunca vem do navegador: o POST só confirma que o servidor deve recalcular sob trava e
-  constituir o ato. É a mesma regra da emissão da ordem, e pela mesma razão.
-  {% endcomment %}
   {% include "interface/_advertencias_do_corte.html" %}
-  <p class="meta">{% nome_do_ato "corte" governa_etapa %} · no GPS: {% termo_do_ato "corte" %}</p>
-  <p><strong>{% nome_do_ato "corte" governa_etapa %} é irreversível.</strong> O ato é imutável e define quem {% if governa_etapa %}prossegue para a Etapa seguinte{% else %}pode ser convocado{% endif %}; quem ficar fora continua registrado nele, com a posição e a causa.</p>
-  {% if geracao %}<p class="campo"><label for="motivo">Motivo da sucessão</label><textarea id="motivo" name="motivo" rows="3" required></textarea><span class="ajuda">A geração vigente permanece íntegra e legível; este motivo explica por que outra a sucede — e a sucessão alcança todas as faixas dela.</span></p>{% endif %}
-  {% comment %} O clique abre a conferência (152, FR-5825, UX-531): até a 152 ele gravava o corte. {% endcomment %}
-  <p class="acoes"><button type="submit" class="botao">Conferir antes de definir</button></p>
-  <p class="ajuda">Abre a conferência: a faixa, quem progride e quem fica fora. Nada é gravado antes de você confirmar nela.</p>
+  {% if geracao %}<p class="campo"><label for="motivo">Por que está sendo refeito</label><textarea id="motivo" name="motivo" rows="3" required>{{ motivo }}</textarea></p>{% endif %}
+  <h2 id="ao-definir">{% if geracao %}Ao refazer{% else %}Ao definir{% endif %}</h2>
+  <ul aria-labelledby="ao-definir">
+    {% if geracao %}
+    <li>Passa a valer a regra do Edital: {{ frase_ao_refazer }}</li>
+    <li>A definição de {{ geracao.0.emitido_em|date:"d/m/Y" }}{% if geracao|length > 1 %} e as chamadas depois dela deixam{% else %} deixa{% endif %} de valer, e {% if geracao|length > 1 %}continuam{% else %}continua{% endif %} no registro.</li>
+    {% if not corte_obsoleto and mudanca_ao_refazer.alguem %}<li>{% include "interface/_quem_passa_e_quem_deixa.html" with mudanca=mudanca_ao_refazer %}</li>{% endif %}
+    {% else %}
+    <li>{% if not lista.quantas %}Ninguém {% if governa_etapa %}segue para a Etapa {{ etapa_seguinte|default:"seguinte" }}{% else %}pode ser convocado{% endif %} por esta lista.{% elif governa_etapa %}Essas pessoas seguem para a Etapa {{ etapa_seguinte|default:"seguinte" }}.{% else %}Essas pessoas podem ser convocadas, na ordem.{% endif %} Quem fica de fora continua no registro, com o lugar e a causa.</li>
+    {% endif %}
+    <li>A definição fica registrada em seu nome e <strong>não se apaga</strong>. Corrigir depois é refazer, com motivo.</li>
+  </ul>
+  <p class="acoes"><button type="submit" class="botao">{% if geracao %}Refazer{% else %}{% nome_do_ato "corte" governa_etapa %}{% endif %}</button></p>
+  <p class="meta">no GPS: {% termo_do_ato "corte" %}</p>
 </form>
 {% if geracao %}</details>{% endif %}
-{% if geracao and proposta.regra.continuation == "ALLOWED" %}
-<form method="post" action="{% url 'interface:continuar-corte' edital.id marco_id %}" class="confirmar">
-  {% csrf_token %}
-  {% comment %}
-  A chave vem do GET, e não do POST. Sem ela, duplo clique ou reenvio do navegador emitia **duas**
-  faixas seguidas — e na continuação não há confirmação intermediária que segurasse o segundo.
-  {% endcomment %}
-  <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
-  {% if lista_id %}<input type="hidden" name="lista" value="{{ lista_id }}">{% endif %}
-  {% comment %}
-  A quantidade é **pedida**, e nunca inferida: o sistema não sabe quantas vagas foram ocupadas, e
-  decidir sozinho quantos chamar é o que esta feature existe para não fazer.
-  {% endcomment %}
-  <p><strong>Faixa seguinte.</strong> Ela começa depois da última posição alcançada e não revoga a anterior — as duas ficam na mesma geração.</p>
-  <p class="campo curto"><label for="quantidade">Quantos alcançar</label><input type="number" min="1" step="1" id="quantidade" name="quantidade" required></p>
-  <p class="campo"><label for="motivo-continuacao">Motivo</label><textarea id="motivo-continuacao" name="motivo" rows="3" required></textarea><span class="ajuda">Por que a faixa anterior não bastou. O sistema não o sabe, e não o inventa.</span></p>
-  <p class="acoes"><button type="submit" class="botao">Conferir a faixa seguinte</button></p>
-  <p class="ajuda">Abre a conferência: as posições e as pessoas que a faixa alcança. Nada é gravado antes de você confirmar nela.</p>
-</form>
+{% elif proposta and conducao_para_emitir %}
+<p class="ajuda">{{ conducao_para_emitir }} A presidência não é papel: ela vem da composição da comissão.</p>
 {% endif %}
+
+{% if geracao|length > 1 %}
+<details class="regras-recolhidas"><summary>Registro e histórico</summary>
+  <ol class="historico-de-atos">{% for chamada in geracao %}<li><a href="{% url 'interface:corte-historico' edital.id chamada.id %}">{{ chamada.emitido_em|date:"d/m/Y H:i" }} — {% nome_de_pessoa chamada.emitido_por %}</a>: {% if chamada.faixa_anterior_id %}mais pessoas, a partir do {{ chamada.primeira_posicao }}º lugar — {{ chamada.motivo }}{% else %}a definição, até o {{ chamada.ultima_posicao|default:"nenhum" }}º lugar{% endif %}</li>{% endfor %}</ol>
+</details>
 {% endif %}
 </div>
 {% endblock %}

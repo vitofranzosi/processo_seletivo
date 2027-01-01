@@ -9,11 +9,11 @@ nomeá-lo esconderia quem de fato mudou. `quando` é o título da coluna da leit
   <tbody>{% for pessoa in mudanca.pessoas %}<tr>
     <td>{{ pessoa.nome }}<span class="protocolo">{{ pessoa.protocolo }}</span></td>
     <td>{% if not pessoa.antes %}Não estava{% elif pessoa.antes.posicao %}{{ pessoa.antes.posicao }}º{% if pessoa.antes.pontuacao is not None %}, com {{ pessoa.antes.pontuacao|pontuacao }}{% endif %}{% else %}Sem posição{% endif %}</td>
-    <td>{% if not pessoa.agora %}Não está mais{% elif pessoa.agora.posicao %}{{ pessoa.agora.posicao }}º{% if pessoa.agora.pontuacao is not None %}, com {{ pessoa.agora.pontuacao|pontuacao }}{% endif %}{% else %}Sem posição{% endif %}{% if pessoa.lado == "entra" %}; <strong>entra na faixa</strong>{% elif pessoa.lado == "sai" %}; <strong>sai da faixa</strong>{% endif %}</td>
+    <td>{% if not pessoa.agora %}Não está mais{% elif pessoa.agora.posicao %}{{ pessoa.agora.posicao }}º{% if pessoa.agora.pontuacao is not None %}, com {{ pessoa.agora.pontuacao|pontuacao }}{% endif %}{% else %}Sem posição{% endif %}{% if pessoa.lado == "entra" %}; <strong>{{ mudanca.entra }}</strong>{% elif pessoa.lado == "sai" %}; <strong>{{ mudanca.sai }}</strong>{% endif %}</td>
     <td>{{ pessoa.causa|default:"Sem registro que esta página saiba ler" }}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
 {% endif %}
-{% if mudanca.nao_nomeadas %}<p>Outras {{ mudanca.nao_nomeadas }} também mudaram de nota, entraram, saíram ou trocaram de lado na faixa.</p>{% endif %}
-{% if mudanca.so_de_posicao %}<p>{% if mudanca.pessoas %}{{ mudanca.so_de_posicao|plural:"Outra,Outras" }} {% endif %}{{ mudanca.so_de_posicao|contagem:"pessoa mudou,pessoas mudaram" }} só de posição{% if mudanca.com_faixa %}, e nenhuma trocou de lado na faixa{% endif %}.</p>{% endif %}
+{% if mudanca.nao_nomeadas %}<p>Outras {{ mudanca.nao_nomeadas }} também mudaram de nota, entraram, saíram ou trocaram de lado no limite.</p>{% endif %}
+{% if mudanca.so_de_posicao %}<p>{% if mudanca.pessoas %}{{ mudanca.so_de_posicao|plural:"Outra,Outras" }} {% endif %}{{ mudanca.so_de_posicao|contagem:"pessoa mudou,pessoas mudaram" }} só de posição{% if mudanca.com_limite %}, e nenhuma trocou de lado no limite{% endif %}.</p>{% endif %}
 {% if not mudanca.pessoas and not mudanca.so_de_posicao %}<p>Nenhuma posição e nenhuma nota mudaram.</p>{% endif %}

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo: inscrição de quem já tem cadastro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1b1b1b;background:#f4f5f4}
+.topo{max-width:76rem;margin:0 auto;padding:1.25rem 1rem .5rem}
+h1{font-size:1.35rem;margin:0 0 .25rem}
+.topo p{margin:.25rem 0;max-width:62rem}
+.opcoes{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0 0}
+button.opcao{font:inherit;padding:.5rem .9rem;border:1px solid #767676;border-radius:.4rem;background:#fff;cursor:pointer;min-height:44px}
+button.opcao[aria-pressed=true]{background:#14532d;color:#fff;border-color:#14532d}
+.lados{display:flex;gap:1.5rem;justify-content:center;align-items:flex-start;padding:1rem;flex-wrap:wrap}
+.lado{width:min(100%,391px)}
+.computador .lado{width:min(100%,1016px)}
+.lado h2{font-size:1.1rem;margin:0 0 .35rem}
+.placar{display:flex;gap:1rem;font-variant-numeric:tabular-nums;margin-bottom:.35rem}
+.placar strong{font-size:1.5rem}
+.agora{min-height:3.2rem;margin:0 0 .5rem;padding:.4rem .7rem;border-left:4px solid #15803d;background:#fff}
+.agora.sobra{border-color:#b45309;background:#fff7ed}
+.moldura{border:8px solid #222;border-radius:1.4rem;overflow:hidden;background:#fff}
+iframe{display:block;width:100%;height:640px;border:0}
+.botoes{display:flex;gap:.5rem;margin-top:.6rem}
+.botoes button{flex:1}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="topo">
+  <h1>Inscrição de quem já tem cadastro, com dois documentos</h1>
+  <p>Telas reais do portal, com dados fictícios. Toque no que está destacado em cada uma, ou em “Próximo toque”.
+    Nada é enviado a lugar nenhum.</p>
+  <div class="opcoes" role="group" aria-label="Tamanho da tela">
+    <button class="opcao" id="celular" aria-pressed="true">Celular</button>
+    <button class="opcao" id="computador" aria-pressed="false">Computador</button>
+  </div>
+</div>
+<div class="lados" id="lados"></div>
+<script>
+const TELAS = /*TELAS*/, ROTEIROS = /*ROTEIROS*/, FOLHAS = /*FOLHAS*/;
+const DESTAQUE = ".alvo-do-prototipo{outline:4px solid #f59e0b!important;outline-offset:3px;cursor:pointer}";
+const NOMES = { hoje: "Hoje", proposta: "Proposta" };
+
+function montarLado(lado) {
+  const passos = ROTEIROS[lado];
+  const secao = document.createElement("section");
+  secao.className = "lado";
+  secao.id = lado;
+  secao.innerHTML = `<h2>${NOMES[lado]}</h2>
+    <div class="placar"><span><strong data-toques>0</strong> toques</span><span><strong data-telas>1</strong> <span data-nome>tela</span></span></div>
+    <p class="agora" role="status"></p>
+    <div class="moldura"><iframe title="Tela do portal: ${NOMES[lado]}"></iframe></div>
+    <div class="botoes"><button class="opcao" data-seguinte>Próximo toque</button><button class="opcao" data-recomecar>Recomeçar</button></div>`;
+  document.getElementById("lados").append(secao);
+  const quadro = secao.querySelector("iframe");
+  const agora = secao.querySelector(".agora");
+  let n, toques, telas, naTela;
+
+  function mostrar() {
+    const [tela, , , texto, , sobra] = passos[n];
+    agora.textContent = texto;
+    agora.classList.toggle("sobra", sobra === "sobra");
+    secao.querySelector("[data-toques]").textContent = toques;
+    secao.querySelector("[data-telas]").textContent = telas;
+    secao.querySelector("[data-nome]").textContent = telas === 1 ? "tela" : "telas";
+    secao.querySelector("[data-seguinte]").disabled = n === passos.length - 1;
+    if (naTela === tela) return destacar();
+    naTela = tela;
+    quadro.onload = destacar;
+    quadro.srcdoc = TELAS[lado + "/" + tela].replace("__FOLHAS__", "<style>" + FOLHAS + DESTAQUE + "</style>");
+  }
+
+  function destacar() {
+    const doc = quadro.contentDocument;
+    doc.querySelectorAll(".alvo-do-prototipo").forEach((e) => e.classList.remove("alvo-do-prototipo"));
+    doc.onclick = (e) => {
+      const alvo = doc.querySelector(".alvo-do-prototipo");
+      if (alvo && alvo.contains(e.target)) { if (e.target.type !== "checkbox") e.preventDefault(); seguir(e.target.type === "checkbox"); }
+      else if (e.target.closest("a,button,input,select,label")) e.preventDefault();
+    };
+    doc.onsubmit = (e) => e.preventDefault();
+    const seletor = passos[n][1];
+    const alvo = seletor && doc.querySelector(seletor);
+    if (!alvo) return;
+    alvo.classList.add("alvo-do-prototipo");
+    quadro.contentWindow.scrollTo({ top: alvo.getBoundingClientRect().top + quadro.contentWindow.scrollY - 260 });
+  }
+
+  function seguir(jaMarcado) {
+    const [tela, seletor, quantos, , valor] = passos[n];
+    const alvo = seletor && quadro.contentDocument.querySelector(seletor);
+    if (alvo && typeof valor === "string") alvo.value = valor;
+    if (alvo && valor === true && !jaMarcado) alvo.checked = true;
+    if (alvo && alvo.tagName === "SELECT") alvo.selectedIndex = 1;
+    if (n === passos.length - 1) return;
+    toques += quantos;
+    n += 1;
+    if (passos[n][0].replace(/-\d$/, "") !== tela.replace(/-\d$/, "") && !/^(inscricao|escolhido|anexado)/.test(tela + "")) telas += 1;
+    else if (/^(inscricao|escolhido|anexado)/.test(tela) && !/^(inscricao|escolhido|anexado)/.test(passos[n][0])) telas += 1;
+    mostrar();
+  }
+
+  function recomecar() { n = 0; toques = 0; telas = 1; naTela = ""; mostrar(); }
+  secao.querySelector("[data-seguinte]").onclick = () => seguir(false);
+  secao.querySelector("[data-recomecar]").onclick = recomecar;
+  recomecar();
+}
+
+Object.keys(ROTEIROS).forEach(montarLado);
+for (const nome of ["celular", "computador"]) {
+  document.getElementById(nome).onclick = () => {
+    document.getElementById("lados").classList.toggle("computador", nome === "computador");
+    for (const outro of ["celular", "computador"]) document.getElementById(outro).setAttribute("aria-pressed", String(outro === nome));
+  };
+}
+</script>
+</body>
+</html>

@@ -87,7 +87,7 @@ def test_com_a_preliminar_publicada_o_corte_espera_o_prazo_e_nao_e_seu(cenario):
         assert celula.situacao == andamento.AGUARDA
         assert celula.recomendacao
         assert celula.ate is not None
-        assert "obsoleto" in celula.razao
+        assert "obrigaria a definir de novo" in celula.razao
     assert not [c for c in _suas(lido) if c.natureza == andamento.CORTE]
 
 

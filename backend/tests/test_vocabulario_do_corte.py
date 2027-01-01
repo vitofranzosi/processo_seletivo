@@ -54,7 +54,10 @@ SEM_COMENTARIO = re.compile(
 
 def visivel(caminho):
     """O arquivo sem comentário e sem docstring: o que ele de fato afirma a quem o lê na tela."""
-    return SEM_COMENTARIO.sub(" ", caminho.read_text())
+    # O nome do ato sem Etapa seguinte, escolhido pelo usuário (273, D-002), diz até quem **pode**
+    # ser convocado. É o limite, e não a convocação: só essa expressão passa.
+    texto = SEM_COMENTARIO.sub(" ", caminho.read_text())
+    return re.sub(r"pod(?:e|em|er|ia|iam) ser convocad[oa]s?", " ", texto, flags=re.I)
 
 
 @pytest.mark.parametrize("caminho", DA_014, ids=lambda item: item.name)
