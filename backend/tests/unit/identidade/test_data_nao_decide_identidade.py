@@ -31,7 +31,7 @@ LEITORES = {
     "portal/static/portal/nome-social.js": "mostra o responsável a quem é menor, na própria tela",
     # A tela em que a própria pessoa informa e relê o que informou.
     "portal/identidade.py": "o contrato que a sessão do titular carrega",
-    "portal/views.py": "a tela Seus dados",
+    "portal/views.py": "a tela Seus dados, e a inscrição que usa a data do cadastro (281)",
     "portal/templates/portal/meus_dados.html": "o campo de Seus dados",
     "portal/templates/portal/revisao.html": "a linha da revisão, para o titular, antes do envio",
     # O ato do envio, que congela na inscrição o que o cadastro tinha.
@@ -68,7 +68,9 @@ FUNCOES_QUE_PODEM_CITAR = {
         "recusas",
         "gravar_nucleo",
     },
-    "portal/views.py": {"meus_dados"},
+    # As duas últimas mostram a data à própria titular, na inscrição e na revisão, quando o Edital
+    # declara que usa a do cadastro (281). Nenhuma decide quem entra.
+    "portal/views.py": {"meus_dados", "_nascimento_do_cadastro", "_fatos_para_conferir"},
     "inscricoes/application/consulta.py": {"identidade_para_conferencia"},
 }
 
