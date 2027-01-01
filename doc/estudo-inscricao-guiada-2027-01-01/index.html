@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo: escolher como concorrer</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="controle"><div class="dentro">
+  <p><strong>Protótipo de estudo.</strong> Editais, números e pessoas são fictícios. Nada é enviado nem guardado. Esta faixa não faz parte da tela.</p>
+  <div class="linha">
+    <label>Tela<select id="c-tela"><option value="atual">Hoje</option><option value="minima">Alternativa mínima</option><option value="guiada">Com perguntas</option></select></label>
+    <label>Edital<select id="c-edital"></select></label>
+    <label>Pessoa de exemplo (só com perguntas)<select id="c-pessoa"></select></label>
+  </div>
+</div></div>
+<header class="topo"><div class="dentro"><strong>GPS</strong> · Portal do candidato</div></header>
+<main id="tela" aria-live="off"></main>
+<noscript><p>Este protótipo precisa de JavaScript.</p></noscript>
+<script src="regras.js"></script>
+<script src="prototipo.js"></script>
+</body>
+</html>
