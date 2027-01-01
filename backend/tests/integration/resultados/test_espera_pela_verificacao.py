@@ -193,7 +193,8 @@ class Certame:
         self.ampla, self.ppi = self.inscricoes[:2], self.inscricoes[2:]
         # A nota ausente é de quem a banca ainda não avaliou.
         dadas = dict(zip(self.inscricoes, notas, strict=True))
-        self.avaliar("P", {i: nota for i, nota in dadas.items() if nota is not None})
+        if any(nota is not None for nota in notas):
+            self.avaliar("P", {i: nota for i, nota in dadas.items() if nota is not None})
 
     def _ato(self, comando, **campos):
         self.passos += 1

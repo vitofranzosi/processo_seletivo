@@ -149,14 +149,14 @@ def test_a_moldura_rola_so_abaixo_de_60_rem_na_mesma_regra_da_alocacao():
 @pytest.mark.parametrize(
     ("tela", "antes_da_tabela"),
     # A lista de Processos saiu daqui na 129: deixou de ser tabela (FR-4320), e não há moldura.
-    [("marco.html", "Recortes deste marco</h2>")],
+    [("marco.html", 'As listas" }}</h2>')],
 )
 def test_a_tabela_mora_na_moldura(tela, antes_da_tabela):
     """FR-1071, FR-1073: a tabela dentro da moldura, e não solta no cartão ou na seção."""
     fonte = (GESTAO / tela).read_text()
     trecho = fonte.split(antes_da_tabela, 1)[1]
     moldura = re.search(r'<div class="rolavel-no-estreito"[^>]*>', trecho)
-    assert moldura and moldura.start() < trecho.index("<table>")
+    assert moldura and moldura.start() < trecho.index("<table")
     assert re.search(r"</table>\s*</div>", trecho), "a moldura fecha logo depois da tabela"
 
 
@@ -327,5 +327,5 @@ def test_a_moldura_da_conducao_e_focavel_e_nomeada():
     fonte = (GESTAO / "marco.html").read_text()
     assert (
         '<div class="rolavel-no-estreito" tabindex="0" role="region"'
-        ' aria-labelledby="indicador-titulo">' in fonte
+        ' aria-labelledby="listas-titulo">' in fonte
     )
