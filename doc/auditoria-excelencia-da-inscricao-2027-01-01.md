@@ -214,6 +214,10 @@ Os indicadores da jornada não mudam: nenhuma das duas correções toca a coleta
 - O tempo real de uma pessoa.
 - Retificação publicada no meio do preenchimento, além do que a suíte já cobre.
 
+## A revisão independente
+
+Outro leitor, sem ver as minhas conclusões, conferiu as duas correções. Na 278 não achou defeito que impedisse a entrega. Na 279 achou seis pontos, e todos foram corrigidos antes de você ler isto. Os principais: a tela dizia "envie até" a quem já tinha atingido o limite, e a dica sobre o e-mail aparecia a quem tinha entrado certo. Os achados sobre a jornada, desta página, são meus e saíram dos roteiros abaixo, que qualquer um pode repetir.
+
 ## Como foi medido
 
 Na [pasta do estudo](auditoria-excelencia-da-inscricao-2027-01-01/): `medir_jornada.py` (32 inscrições em cada uma das três versões), `percorrer_modelos.py` (seis modelos, duas larguras), `cenarios_adversos.py` e `envio_lento.py`, com os resultados em `medidas.json`, `modelos.json` e `cenarios.json`. Cada arquivo diz como rodar. O "antes" é o commit `d435734b9`.
