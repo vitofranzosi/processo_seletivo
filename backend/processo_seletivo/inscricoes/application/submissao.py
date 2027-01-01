@@ -13,6 +13,7 @@ from django.db import IntegrityError, connection, transaction
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
 from processo_seletivo.editais.domain.documentos import aplicaveis
+from processo_seletivo.editais.domain.fatos import DATAS, NASCIMENTO
 from processo_seletivo.inscricoes.application.lista_exigida import gravar_lista_exigida
 from processo_seletivo.inscricoes.application.rascunho import (
     _apagar_depois_do_commit,
@@ -300,7 +301,7 @@ def enviar_inscricao(*, identidade, inscricao, declaracoes, idempotency_key, cor
         # 11 — o teto de Inscrições por candidato neste Edital (D-3), já serializado pelo par.
         _conferir_o_teto(travada, conteudo)
         # 12 — os fatos que o Edital declara, na forma que ele declarou.
-        valores = _valores_dos_fatos(conteudo, travada)
+        valores = _valores_dos_fatos(conteudo, travada, data_nascimento=data_nascimento)
         # 13 — unicidade, garantida pelo banco; aqui só se transforma em recusa legível.
         _gravar_o_ato(
             travada,
@@ -452,7 +453,9 @@ def pendencias_dos_fatos(conteudo, inscricao):
     A mesma leitura serve à revisão, que antecipa, e ao envio, que recusa: conferida sempre contra a
     versão que vai governar o ato, e não contra a que valia quando a pessoa respondeu.
     """
-    exigidos = fatos_do_edital.do_perfil(conteudo, inscricao.profile_id)
+    exigidos = fatos_do_edital.a_perguntar(
+        fatos_do_edital.do_perfil(conteudo, inscricao.profile_id)
+    )
     guardados = fatos_do_edital.ainda_valem(exigidos, inscricao.fatos_do_rascunho)
     pendentes = []
     for fato in exigidos:
@@ -462,7 +465,7 @@ def pendencias_dos_fatos(conteudo, inscricao):
     return pendentes
 
 
-def _valores_dos_fatos(conteudo, inscricao):
+def _valores_dos_fatos(conteudo, inscricao, *, data_nascimento):
     """Os fatos declarados pelo Perfil, com o valor do rascunho, na forma do tipo publicado.
 
     **Do rascunho travado, e não de quem chama** (280, D-001): até a `280` os valores vinham no
@@ -471,6 +474,9 @@ def _valores_dos_fatos(conteudo, inscricao):
     Não há valor opcional: se o Edital declara o fato, ele é exigido. Declarar um fato é dizer que
     uma regra publicada o consome, e o que fazer com ausência é decisão do **cálculo**, declarada
     em `whenMissing` — não tolerância aqui.
+
+    **A data de nascimento do cadastro é a mesma que a inscrição grava** (281, FR-18602): um valor
+    só, lido uma vez, para o desempate e a identificação não poderem dizer datas diferentes.
     """
     pendentes = pendencias_dos_fatos(conteudo, inscricao)
     if pendentes:
@@ -478,10 +484,13 @@ def _valores_dos_fatos(conteudo, inscricao):
         raise DomainError(codigo, frase, 422)
     valores = []
     for fato in fatos_do_edital.do_perfil(conteudo, inscricao.profile_id):
+        if fato["type"] == NASCIMENTO:
+            valores.append((fato["id"], data_nascimento, None))
+            continue
         valor = fatos_do_edital.ler(
             fato["type"], inscricao.fatos_do_rascunho[str(fato["id"])]["valor"]
         )
-        eh_data = fato["type"] == "DATA"
+        eh_data = fato["type"] in DATAS
         valores.append((fato["id"], valor if eh_data else None, None if eh_data else valor))
     return valores
 

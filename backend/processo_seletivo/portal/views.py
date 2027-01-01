@@ -51,6 +51,7 @@ from processo_seletivo.divulgacao.domain import vocabulario_dos_atos
 from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista, partes_por_grupo
 from processo_seletivo.editais.domain import cadastro_de_reserva
 from processo_seletivo.editais.domain import contato as contato_do_edital
+from processo_seletivo.editais.domain import fatos as tipos_de_dado
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
 from processo_seletivo.editais.domain.alcance import explicacao_da_modalidade
@@ -1676,9 +1677,9 @@ def _vaga_na_rota(destino):
     return rota.kwargs["edital_id"], rota.kwargs["profile_id"]
 
 
-def _destino_e_revisao(destino):
+def _destino_e_do_preenchimento(destino):
     rota = _rota_do_destino(destino) if destino else None
-    return rota is not None and rota.view_name == "portal:revisao"
+    return rota is not None and rota.view_name in {"portal:inscricao", "portal:revisao"}
 
 
 def _destino_e_da_inscricao(destino):
@@ -2179,9 +2180,10 @@ def meus_dados(request):
     }
     if request.method != "POST":
         volta = request.GET.get("destino", "")
-        if volta and _destino_e_revisao(volta):
+        if volta and _destino_e_do_preenchimento(volta):
             # A revisão manda para cá quem precisa informar a data antes do envio, e é para ela que
-            # a pessoa volta depois de guardar (FR-8303). Só a revisão: a lista fechada de destinos
+            # a pessoa volta depois de guardar (FR-8303). Desde a `281`, "Sua inscrição" também,
+            # para corrigir a data que conta no desempate. Só as duas: a lista fechada de destinos
             # continua a de `_de_volta_a_vaga`, e um `?destino=` qualquer não é guardado.
             request.session[CHAVE_DO_DESTINO] = volta
         elif _destino_e_da_inscricao(request.session.get(CHAVE_DO_DESTINO, "")):
@@ -2933,6 +2935,9 @@ def inscricao(request, inscricao_id):
             "grupos": _grupos_ofertados(conteudo, grupo_marcado),
             "falta_o_grupo": falta_o_grupo,
             "fatos": _fatos_nos_campos(registro, fatos_exigidos, fatos_digitados, fatos_recusados),
+            "nascimento_do_cadastro": _nascimento_do_cadastro(
+                request, perfil, fatos_exigidos, identidade
+            ),
             "modalidades": modalidades,
             "concorre_tambem_a_ampla": any(m["ampla"] for m in modalidades)
             and any(not m["ampla"] for m in modalidades),
@@ -2965,7 +2970,7 @@ def _fatos_do_formulario(request, exigidos):
     """
     return {
         str(fato["id"]): request.POST[f"fato-{fato['id']}"].strip()
-        for fato in exigidos
+        for fato in fatos_do_edital.a_perguntar(exigidos)
         if f"fato-{fato['id']}" in request.POST
     }
 
@@ -2974,7 +2979,7 @@ def _recusas_dos_fatos(registro, exigidos, digitados, *, faltar_e_recusa):
     """`{dado: frase}`. Guardar a escolha da modalidade não cobra o que ainda está em branco."""
     guardados = fatos_do_edital.ainda_valem(exigidos, registro.fatos_do_rascunho)
     recusas = {}
-    for fato in exigidos:
+    for fato in fatos_do_edital.a_perguntar(exigidos):
         chave = str(fato["id"])
         valor = digitados.get(chave, guardados.get(chave, {}).get("valor", ""))
         recusado = fatos_do_edital.recusa(fato, valor)
@@ -2999,8 +3004,24 @@ def _fatos_nos_campos(registro, exigidos, digitados, recusados):
             # Só ajuda de leitura: quem soma experiência erra entre anos e meses.
             "em_meses": "meses" in (fato.get("label") or "").casefold(),
         }
-        for fato in exigidos
+        for fato in fatos_do_edital.a_perguntar(exigidos)
     ]
+
+
+def _nascimento_do_cadastro(request, perfil, exigidos, identidade):
+    """A data que o Edital lê do cadastro, para a pessoa ver e corrigir antes de enviar (281)."""
+    fato = next((f for f in exigidos if f.get("type") == tipos_de_dado.NASCIMENTO), None)
+    if fato is None:
+        return None
+    conta = identidade_do_candidato.identidade_autenticada(request)
+    return {
+        "nome": fato.get("label", ""),
+        "data": identidade.data_nascimento,
+        "desempata": str(fato["id"]) in tipos_de_dado.usados_no_desempate(perfil),
+        # Congelada com o CPF desde a primeira inscrição enviada (180, D-001): quem a corrige é a
+        # instituição, e a tela diz a quem pedir em vez de levar a um campo fechado.
+        "corrigivel": conta is not None and nucleo_da_identidade.data_editavel(conta),
+    }
 
 
 def _onde_mora_nos_campos(request, conteudo, registro):
@@ -4982,7 +5003,7 @@ def revisao(request, inscricao_id):
                 erros.append(exc.detail)
                 registro.refresh_from_db()
                 retificado = edital_foi_retificado(registro, versao)
-    fatos_para_conferir = _fatos_para_conferir(conteudo, registro)
+    fatos_para_conferir = _fatos_para_conferir(conteudo, registro, identidade)
     agora = timezone.now()
     # **O teto, dito antes do envio que ele limita** (015, FR-063; RC-12). Atingido, a tela troca o
     # botão pelo aviso, como faz com o prazo encerrado: a recusa continua sendo do comando, e a
@@ -5323,20 +5344,27 @@ def comprovante(request, inscricao_id):
     )
 
 
-def _fatos_para_conferir(conteudo, registro):
-    """O que está no rascunho, contra o que o Edital em vigor exige: o valor, ou o que falta."""
+def _fatos_para_conferir(conteudo, registro, identidade):
+    """O que vai congelar no envio, contra o que o Edital exige: o valor, ou o que falta."""
     exigidos = fatos_do_edital.do_perfil(conteudo, registro.profile_id)
     guardados = fatos_do_edital.ainda_valem(exigidos, registro.fatos_do_rascunho)
     pendentes = {
         str(fato["id"]): frase for fato, _, frase in pendencias_dos_fatos(conteudo, registro)
     }
+
+    def valor(fato):
+        if fato["type"] == tipos_de_dado.NASCIMENTO:
+            # Sem ela, quem diz que falta é a linha de "Seus dados", que leva ao cadastro.
+            data = identidade.data_nascimento
+            return f"{data:%d/%m/%Y}, a do seu cadastro" if data else "Falta no seu cadastro."
+        chave = str(fato["id"])
+        return "" if chave in pendentes else fatos_do_edital.em_palavras(guardados[chave])
+
     return [
         {
             "nome": fato.get("label", ""),
             "falta": pendentes.get(str(fato["id"]), ""),
-            "valor": ""
-            if str(fato["id"]) in pendentes
-            else fatos_do_edital.em_palavras(guardados[str(fato["id"])]),
+            "valor": valor(fato),
         }
         for fato in exigidos
     ]

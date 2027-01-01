@@ -20,4 +20,15 @@ O limite no campo é o do servidor, que confere de novo (278).
     {% if fato.em_meses %}<span class="dica" id="ajuda-{{ fato.id }}">Dois anos e meio são 30 meses. Se não tiver nenhum, escreva 0.</span>{% endif %}
   </div>
   {% endfor %}
+  {% comment %}
+  **A que o cadastro já tem não se pergunta: mostra-se** (281), com o que ela faz e como corrigir. Duas
+  datas de nascimento na mesma inscrição podiam divergir, e a mais antiga vencia o desempate.
+  {% endcomment %}
+  {% if nascimento_do_cadastro %}
+  <dl class="identificacao"><div><dt>{{ nascimento_do_cadastro.nome }}</dt>
+    <dd>{{ nascimento_do_cadastro.data|date:"d/m/Y"|default:"Falta no seu cadastro" }}</dd></div></dl>
+  <p class="ajuda">É a do seu cadastro{% if nascimento_do_cadastro.desempata %}, e serve de critério de desempate, conforme o Edital{% endif %}.
+    {% if fechada %}{% elif nascimento_do_cadastro.corrigivel %}Se estiver errada, <a href="{% url 'portal:meus-dados' %}?destino={% url 'portal:inscricao' inscricao.id %}">corrija em Seus dados</a> antes de enviar.
+    {% else %}Você já enviou uma inscrição com ela. Se estiver errada, fale antes de enviar com {% include "portal/_atendimento.html" %}.{% endif %}</p>
+  {% endif %}
 </section>

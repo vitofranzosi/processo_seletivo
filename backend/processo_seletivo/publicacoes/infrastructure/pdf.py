@@ -22,11 +22,13 @@ from urllib.parse import quote
 
 from django.utils import timezone
 
-# Apelidado, e não importado como `marcos`: dentro de `_marcos` a variável local com esse nome é
-# a lista de marcos do Perfil, e o módulo ficaria sombreado justamente na função que precisa dele.
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain import cadastro_de_reserva, grupos, residencia
 from processo_seletivo.editais.domain import contato as contato_do_edital
+
+# Apelidado, e não importado como `marcos`: dentro de `_marcos` a variável local com esse nome é
+# a lista de marcos do Perfil, e o módulo ficaria sombreado justamente na função que precisa dele.
+from processo_seletivo.editais.domain import fatos as tipos_de_dado
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import quadro as quadro_do_perfil
 from processo_seletivo.editais.domain import secoes as catalogo
@@ -1552,7 +1554,7 @@ MODO_DE_ARREDONDAMENTO = {
     "MEIO_PARA_PAR": "meio para par",
     "TRUNCAR": "truncamento",
 }
-TIPO_DO_FATO = {"DATA": "data", "INTEIRO": "número inteiro"}
+TIPO_DO_FATO = tipos_de_dado.NOMES
 
 # A Etapa decisória enumerada por um marco é porta, e não parcela: ela não produz número e não
 # entra na conta. `forma` é da `012`/`013`; aqui ela decide o que se escreve ao lado do nome.
@@ -2509,6 +2511,11 @@ def itens_dos_dados_declarados(fatos):
         rotulo = inicial_minuscula(fato.get("label") or fato.get("code") or "")
         if fato.get("type") == "DATA":
             itens.append(f"a {rotulo}")
+        elif fato.get("type") == tipos_de_dado.NASCIMENTO:
+            # O documento diz de onde vem o valor: é ele que autoriza não perguntar (281).
+            itens.append(
+                f"a {rotulo}, que será a registrada no cadastro do candidato no envio da inscrição"
+            )
         elif fato.get("type") == "INTEIRO":
             itens.append(f"o número de {rotulo}")
         else:

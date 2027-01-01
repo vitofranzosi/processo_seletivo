@@ -3,6 +3,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from processo_seletivo.avaliacoes.domain.formas import Forma
+from processo_seletivo.editais.domain import fatos as tipos_de_dado
 from processo_seletivo.editais.domain.cronograma import (
     RECUSA_DA_FASE_DECLARADA,
     STATUS_DECLARAVEIS,
@@ -54,7 +55,7 @@ class DeclaredFactSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     code = serializers.CharField(min_length=1, max_length=100)
     label = serializers.CharField(min_length=1, max_length=255)
-    type = serializers.ChoiceField(choices=["DATA", "INTEIRO"])
+    type = serializers.ChoiceField(choices=list(tipos_de_dado.TIPOS))
 
 
 class TiebreakerSerializer(serializers.Serializer):

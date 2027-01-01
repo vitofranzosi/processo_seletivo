@@ -40,6 +40,7 @@ from processo_seletivo.editais.domain import (
     residencia,
 )
 from processo_seletivo.editais.domain import etapas as etapas_do_dominio
+from processo_seletivo.editais.domain import fatos as tipos_de_dado
 from processo_seletivo.editais.domain.calendario import (
     ano_do_evento,
     instante_vencido,
@@ -725,7 +726,7 @@ def _coerencia_dos_fatos(snapshot: dict) -> list[ValidationFinding]:
         if not isinstance(perfil, dict):
             continue
         base = _caminho_da_entidade("profiles", perfil, posicao)
-        codigos = []
+        codigos, nascimentos = [], []
         for indice, fato in enumerate(perfil.get("declaredFacts") or []):
             if not isinstance(fato, dict):
                 continue
@@ -733,15 +734,18 @@ def _coerencia_dos_fatos(snapshot: dict) -> list[ValidationFinding]:
             dentro = f"id={chave}" if isinstance(chave, str) and chave else str(indice)
             caminho = f"{base}/declaredFacts/{dentro}"
             codigos.append(fato.get("code"))
-            if fato.get("type") not in {"DATA", "INTEIRO"}:
+            if fato.get("type") not in tipos_de_dado.TIPOS:
                 findings.append(
                     ValidationFinding(
                         Severity.BLOCKING_ERROR,
                         "declared_fact_type_invalid",
-                        "O tipo de um fato declarado deve ser data ou número inteiro.",
+                        "O tipo de um fato declarado deve ser data, número inteiro ou a data de "
+                        "nascimento do cadastro.",
                         f"{caminho}/type",
                     )
                 )
+            if fato.get("type") == tipos_de_dado.NASCIMENTO:
+                nascimentos.append(caminho)
         if len(codigos) != len(set(codigos)):
             findings.append(
                 ValidationFinding(
@@ -751,7 +755,45 @@ def _coerencia_dos_fatos(snapshot: dict) -> list[ValidationFinding]:
                     f"{base}/declaredFacts",
                 )
             )
+        if len(nascimentos) > 1:
+            findings.append(
+                ValidationFinding(
+                    Severity.BLOCKING_ERROR,
+                    "declared_fact_birth_duplicated",
+                    "A data de nascimento do cadastro só pode ser exigida uma vez no Perfil.",
+                    f"{nascimentos[1]}/type",
+                )
+            )
     return findings
+
+
+#: A data de nascimento pedida à mão (281, FR-18607). Aviso, e nunca recusa: o nome do dado não é
+#: regra, e um Edital pode querer a de outra pessoa — o dependente, o bebê.
+NASCIMENTO_PEDIDO_A_MAO = "declared_fact_birth_typed"
+
+
+def _nascimento_pedido_a_mao(snapshot: dict, *, ato: str) -> list[ValidationFinding]:
+    """A pessoa digitaria de novo o que o cadastro já tem, e as duas datas podem ser diferentes."""
+    if ato != ATO_DE_PUBLICACAO:
+        return []
+    achados = []
+    for posicao, perfil in enumerate(snapshot.get("profiles") or []):
+        if not isinstance(perfil, dict):
+            continue
+        base = _caminho_da_entidade("profiles", perfil, posicao)
+        for ordem, fato in enumerate(perfil.get("declaredFacts") or []):
+            if isinstance(fato, dict) and tipos_de_dado.parece_nascimento(fato):
+                achados.append(
+                    ValidationFinding(
+                        Severity.WARNING,
+                        NASCIMENTO_PEDIDO_A_MAO,
+                        f"«{fato.get('label')}» será digitado de novo na inscrição, e pode sair "
+                        "diferente do cadastro. Se é a data de nascimento do candidato, remova "
+                        "este fato e acrescente um do tipo “Data de nascimento, do cadastro”.",
+                        f"{base}{_caminho_da_entidade('declaredFacts', fato, ordem)}/type",
+                    )
+                )
+    return achados
 
 
 def _arredondamento_do_marco(marco, caminho) -> list[ValidationFinding]:
@@ -2722,6 +2764,7 @@ def validate_for_publication(
     findings.extend(_forma_da_pergunta_do_municipio(snapshot))
     findings.extend(_coerencia_dos_grupos(snapshot, ato=ato))
     findings.extend(_coerencia_dos_fatos(snapshot))
+    findings.extend(_nascimento_pedido_a_mao(snapshot, ato=ato))
     findings.extend(_coerencia_dos_marcos(snapshot))
     findings.extend(_coerencia_da_janela_recursal(snapshot, ato=ato))
     findings.extend(_coerencia_do_metodo_de_sorteio(snapshot, ato=ato))
