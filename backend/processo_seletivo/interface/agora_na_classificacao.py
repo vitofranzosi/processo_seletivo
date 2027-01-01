@@ -328,8 +328,9 @@ class _Leitura:
             falta = f"Falta {verbo} {_juntos([r for r, _ in faltam])}."
             if da_vez and da_vez[0] != conducao.ORDENAR:
                 # A frase acompanha a ação: falar de uma lista e mandar agir noutra confunde.
-                prontas = _juntos([r for r, _ in self._a_praticar(da_vez[0])])
-                return f"{_maiuscula(prontas)}: já se pode seguir.", f"{falta} {razao}".strip()
+                feitas = [r for r, c in ordem if c.situacao == a.FEITO]
+                ja = f"já está {feita_em}" if len(feitas) == 1 else f"já estão {feitas_em}"
+                return f"{_maiuscula(_juntos(feitas))} {ja}.", f"{falta} {razao}".strip()
             return falta, razao
         if faltam:
             prontas = [r for r, c in faltam if c.situacao == a.PENDENTE]
@@ -352,24 +353,24 @@ class _Leitura:
                 return f"{frase} para classificar.", ""
             verbo = "está pronta" if len(prontas) == 1 else "estão prontas"
             return f"{len(prontas)} de {total} listas {verbo} para classificar.", quem_espera
+        todas = f"A lista está {feita_em}" if total == 1 else f"As {total} listas estão {feitas_em}"
         if self._falta_divulgar_antes():
-            todas = (
-                f"A lista está {feita_em}" if total == 1 else f"As {total} listas estão {feitas_em}"
-            )
             return (
                 f"{todas}. Falta divulgar o resultado.",
                 f"{_maiuscula(self.o_corte)} se define depois do prazo de recurso, que começa na "
                 "divulgação.",
             )
-        pronta = (
-            f"A lista está {feita_em}." if total == 1 else f"As {total} listas estão {feitas_em}."
-        )
+        if da_vez[:1] == [conducao.PUBLICAR] and all(
+            c.divulgado == a.NADA for _, c in self._celulas(conducao.PUBLICAR)
+        ):
+            return f"{todas}. Falta divulgar o resultado.", ""
+        pronta = f"{todas}."
         cortadas = "Quem avança está definido." if self.avanca else "O limite da chamada está dito."
         for operacao, falta, feito in (
             (
                 conducao.CORTAR,
                 f"Falta definir {conceitos.nome_do_corte(self.avanca).removeprefix('Definir ')}.",
-                f"{pronta} {cortadas}",
+                cortadas,
             ),
             (conducao.APURAR, "Falta definir quem ocupa cada vaga.", "As vagas estão definidas."),
         ):
