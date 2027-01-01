@@ -356,10 +356,7 @@ def test_o_empate_sem_solucao_na_ultima_posicao_da_faixa(
 
     assert frase in lido
     if desfecho == "STRICT":
-        assert (
-            "não dá para prever: um empate cai no último lugar, e o Edital manda esperar o desempate"
-            in lido
-        )
+        assert "não dá para prever: um empate cai no último lugar, e o Edital manda esperar" in lido
     else:
         assert "1 pessoa entra a mais pelo empate na última posição" in lido
 

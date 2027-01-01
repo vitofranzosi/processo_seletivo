@@ -15,6 +15,25 @@
 # ---- janeiro de 2027 -----------------------------------------------------------------------------
 
 [[nota]]
+id = "quem-avanca-explicado"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Entenda quem avança, e por quê, antes de confirmar"
+resumo = """
+A tela agora explica de onde vem o número de pessoas que avançam e mostra quem ficou dos dois lados do limite. E você
+confirma ali mesmo, sem passar por outra página.
+"""
+exemplo = """
+Você abre a lista e lê: “Avançam 33 pessoas: as 20 vagas da lista, 10 suplentes e 3 a mais pelo empate no 30º lugar.”
+Logo abaixo, vê quem foi a primeira a ficar de fora e o que a separou.
+"""
+onde = "Na tela da classificação, ao abrir uma lista."
+documentacao = "quem-avanca"
+prs = [860, 863]
+specs = ["273"]
+
+[[nota]]
 id = "jornada-de-inscricao"
 data = 2027-01-01
 categoria = "novidade"

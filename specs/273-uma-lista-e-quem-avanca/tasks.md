@@ -19,4 +19,10 @@
 - [x] T014 Guia e treinamento
 - [x] T015 Testes, medidas e telas
 - [x] T016 Revisão independente
-- [ ] T017 Novidades e Visão do Sistema, depois do merge
+- [x] T017 Novidades e Visão do Sistema, depois do merge
+
+## Refinamentos pedidos depois do merge
+
+- [x] T018 "Posição dividida" e "Sem nota em…" (FR-17733)
+- [x] T019 A explicação do número continua depois de definir (FR-17734)
+- [ ] T020 Medir a página de quem avança com 5 mil e 10 mil inscrições
