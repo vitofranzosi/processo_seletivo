@@ -342,7 +342,7 @@ def test_um_gesto_emite_uma_ordem_por_recorte_com_autor_e_rastro(client, cenario
     )
     assert len(correlacoes) == 1 and next(iter(correlacoes)).startswith("gesto-")
     desfecho = tela(client, edital).content.decode()
-    assert "Classificar as listas: 3 feitos, 0 recusados" in desfecho
+    assert "As 3 listas foram classificadas." in desfecho
     # O retorno do ato tem a volta ao Edital (198, FR-10027 / FR-10002).
     assert '<p class="retorno-ao-centro">' in desfecho
     assert "Voltar ao Centro de Controle do Edital" in desfecho
@@ -452,8 +452,8 @@ def test_recusa_parcial_preserva_os_feitos(client, cenario, gestor):
 
     assert AtoDeOrdenacao.objects.filter(edital=edital).count() == 3
     marco = tela(client, edital).content.decode()
-    assert "Classificar as listas: 2 feitos, 1 recusado" in marco
-    assert marco.index("<strong>Recusado</strong>") < marco.index("<strong>Feito</strong>"), (
+    assert "2 de 3 listas foram classificadas." in marco
+    assert marco.index("ficou pendente.") < marco.index("<strong>Já feitas:</strong>"), (
         "os recusados vêm primeiro"
     )
     assert estados(marco, "ordenar") == ["feito", "feito", "feito"]
@@ -469,7 +469,7 @@ def test_repetir_o_envio_nao_pratica_de_novo(client, cenario):
     confirmar(client, edital, "ordenar", pagina)
 
     assert AtoDeOrdenacao.objects.filter(edital=edital).count() == 3
-    assert "3 feitos, 0 recusados" in tela(client, edital).content.decode()
+    assert "As 3 listas foram classificadas." in tela(client, edital).content.decode()
 
 
 def test_depois_de_parar_no_meio_a_conferencia_so_traz_o_que_falta(client, cenario):
@@ -509,7 +509,7 @@ def test_recorte_que_o_marco_nao_tem_nao_e_praticado_e_os_outros_sao(client, cen
         lista_id="00000000-0000-4000-8000-000000000888"
     ).exists()
     marco = tela(client, edital).content.decode()
-    assert "3 feitos, 1 recusado" in marco
+    assert "3 de 4 listas foram classificadas." in marco
     assert "Recorte retirado do marco" in marco
 
 
@@ -538,7 +538,7 @@ def test_chave_adulterada_nao_derruba_o_gesto(client, cenario):
 
     assert resposta.status_code == 302
     assert AtoDeOrdenacao.objects.filter(edital=edital).count() == 3
-    assert "3 feitos, 0 recusados" in tela(client, edital).content.decode()
+    assert "As 3 listas foram classificadas." in tela(client, edital).content.decode()
 
 
 def test_processo_em_estado_final_recusa_na_conferencia(client, cenario):
@@ -820,7 +820,7 @@ def test_recorte_sem_quadro_e_impedido_na_apuracao(client, cenario, monkeypatch)
 
     pagina = conferir(client, edital, "apurar").content.decode()
 
-    assert "Impedidos (1)" in pagina
+    assert "Ainda não dá para definir (1)" in pagina
     assert "não publicou quadro de vagas para este recorte" in pagina
 
 
@@ -836,7 +836,7 @@ def test_apuracao_que_mudou_desde_a_conferencia_e_recusada(client, cenario, gest
 
     assert ApuracaoDeOcupacao.objects.filter(edital=edital).count() == 2
     marco = tela(client, edital).content.decode()
-    assert "2 feitos, 1 recusado" in marco
+    assert "2 de 3 listas foram definidas." in marco
     assert conducao_do_marco.MUDOU_DESDE_A_CONFERENCIA in marco
 
 
@@ -850,7 +850,7 @@ def test_repetir_a_apuracao_nao_recusa_nem_apura_de_novo(client, cenario):
     confirmar(client, edital, "apurar", pagina)
 
     assert ApuracaoDeOcupacao.objects.filter(edital=edital).count() == 3
-    assert "3 feitos, 0 recusados" in tela(client, edital).content.decode()
+    assert "As 3 listas foram definidas." in tela(client, edital).content.decode()
 
 
 def test_onde_nada_falta_o_gesto_nao_e_oferecido(client, cenario):

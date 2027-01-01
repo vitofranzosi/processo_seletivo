@@ -146,10 +146,7 @@ def test_a_emissao_pela_tela_grava_e_volta_para_a_leitura(client, seletor_ligado
     edital, _, _ = cenario
     identificar(client, "carlos", ["gestor"])
 
-    resposta = client.post(
-        reverse("interface:emitir-apuracao", args=[edital.id, MARCO]),
-        {"lista": "", "chave": "tela-016-apurar"},
-    )
+    resposta = ocupacao_da_tela.definir_pela_tela(client, edital, MARCO)
 
     assert resposta.status_code == 302
     assert ApuracaoDeOcupacao.objects.count() == 1
@@ -453,10 +450,8 @@ def test_as_duas_acoes_da_tela_confirmam_coisas_diferentes(
     identificar(client, "carlos", ["gestor"])
     apurar(edital, gestor, chave="tela-016-duas-primeira")
 
-    depois_de_apurar = client.post(
-        reverse("interface:emitir-apuracao", args=[edital.id, MARCO]),
-        {"lista": "", "chave": "tela-016-duas-acoes", "motivo": "Reanálise documental"},
-        follow=True,
+    depois_de_apurar = ocupacao_da_tela.definir_pela_tela(
+        client, edital, MARCO, motivo="Reanálise documental", follow=True
     ).content.decode()
 
     assert "Definido quem ocupa cada vaga" in depois_de_apurar
@@ -589,14 +584,11 @@ def test_recorte_reservado_com_ordem_emitida_oferece_apuracao_e_ela_conclui(
 
     pagina = abrir(client, edital).content.decode()
     assert "Pretos, pardos e indígenas" in pagina, "a premissa: o recorte reservado está na tela"
-    assert pagina.count("Definir quem ocupa cada vaga desta lista") == 2, (
+    assert pagina.count("Conferir e definir quem ocupa cada vaga desta lista</a>") == 2, (
         "a ampla e a cota — as duas, porque as duas têm ordem emitida"
     )
 
-    resposta = client.post(
-        reverse("interface:emitir-apuracao", args=[edital.id, MARCO]),
-        {"lista": MODALIDADE_PPI, "chave": "ocupacao-034-apura-ppi"},
-    )
+    resposta = ocupacao_da_tela.definir_pela_tela(client, edital, MARCO, MODALIDADE_PPI)
 
     assert resposta.status_code == 302
     depois = abrir(client, edital).content.decode()
@@ -621,7 +613,7 @@ def test_recorte_sem_ordem_nao_oferece_apuracao_e_diz_onde_emiti_la(
 
     pagina = abrir(client, edital).content.decode()
 
-    assert pagina.count("Definir quem ocupa cada vaga desta lista") == 1, (
+    assert pagina.count("Conferir e definir quem ocupa cada vaga desta lista</a>") == 1, (
         "só a ampla, que tem ordem"
     )
     assert "Esta lista ainda não foi classificada" in pagina

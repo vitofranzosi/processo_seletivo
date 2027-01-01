@@ -15,6 +15,10 @@ Nenhuma conta nova. `interface/vagas_explicadas.py` junta quatro leituras que j�
 
 O botão que define abre a conferência de todas as listas, que já existe (`049`). Nenhuma rota, permissão, tabela ou chave nova.
 
+## A conferência antes de definir
+
+`interface/vagas_a_definir.py` põe nome nas pessoas da conta que o comando já fazia. A conta passa a devolver quem ocupa, e não só quantos (`quem_ocupa`, de onde `contar` tira os números). A rota que gravava no clique ganha a leitura: abrir mostra, e o envio leva a assinatura, conferida sob a trava do Processo pelo mesmo caminho do gesto de todas as listas. As tabelas, a moldura e a diferença de nomes são as de "Quem avança" (`273`). Nenhuma rota, tabela, permissão ou chave nova.
+
 ## Custo
 
 A orientação relê os mesmos atos para cada lista. A página passa a abrir a memória da `247`, e quatro leituras puras entram nela: o estado da classificação, as faixas vigentes, quem avançou e as causas de desatualização. Os comandos continuam lendo tudo do banco.

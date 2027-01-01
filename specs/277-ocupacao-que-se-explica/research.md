@@ -27,3 +27,13 @@ Decisão do usuário. Nada de regra, permissão, critério ou estado novo, e nad
 Um caso mostrou o limite. Com a vaga recebida, a ampla pode alcançar mais uma cotista, e a conta da reserva dela passa a ser outra. Atualizar a reserva passaria mais uma vaga, sem volta. Quando isso deve acontecer é pergunta da `268`: a linha informa, e a tela não manda.
 
 É diferente da lista que ficou desatualizada, por uma desistência ou por uma Retificação: a convocação dela para até que se atualize, e a tela precisa apontar isso. Ali, a passagem da vaga é dita ao lado do botão, que leva ao formulário e não grava.
+
+## D-007 — Definir passa sempre pela conferência
+
+Decisão do usuário em 01/01/2027, com o clique a mais aceito na definição de uma lista. O botão de cada lista gravava no clique.
+
+## D-008 — A assinatura cobre as pessoas
+
+Pedido do usuário, que notou a lacuna. A assinatura da `049` cobria a ordem, quem avança, a versão do Edital e quantas vagas passam à ampla. Com a mesma quantidade e outra pessoa, ela não mudava, e um teste reproduziu: a definição saía com gente que a conferência não mostrou. Passa a ser a assinatura do próprio conteúdo da página: a primeira versão relia o banco depois de montá-la, e o que mudasse entre as duas leituras saía assinado sem ter sido mostrado. Cobre quem é da lista, e só dela: incluir quem ocupa a ampla sem ser da lista recusaria à toa a que não mudou.
+
+Descartado: simular a gravação em sequência, para a conferência já mostrar o efeito de uma lista na outra. Seria uma segunda conta, e a ordem de gravação é assunto da `268`. A lista que muda volta com os nomes.

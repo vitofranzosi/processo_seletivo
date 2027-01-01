@@ -235,7 +235,8 @@ def test_a_vaga_que_passou_e_nao_foi_contada_tem_lugar_proprio(client, montar): 
     assert "A ampla concorrência recebeu 1 vaga de uma lista reservada" in lido
     assert "Atualize a ocupação para saber quem pode preenchê-la." in lido
     assert "Aguardando atualização" in lido
-    assert vagas["acao"] == ("Atualizar a ocupação da ampla concorrência", "#lista-1", False, "")
+    conferencia = reverse("interface:emitir-apuracao", args=[certame.edital.id, MARCO])
+    assert vagas["acao"] == ("Atualizar a ocupação da ampla concorrência", conferencia, False, "")
     assert '<div id="lista-1" class="acoes-da-lista">' in resposta.content.decode()
 
 
@@ -265,7 +266,7 @@ def test_a_conferencia_que_a_acao_abre_nao_grava(client, montar):  # noqa: F811
 
     conferencia = client.post(destino, {})
 
-    assert conferencia.status_code == 200 and "Serão praticados (2)" in texto(conferencia)
+    assert conferencia.status_code == 200 and "Serão definidas (2)" in texto(conferencia)
     assert not ApuracaoDeOcupacao.objects.exists()
 
 
@@ -336,7 +337,7 @@ def test_sem_a_orientacao_a_tela_mostra_os_numeros_e_as_acoes(client, montar, mo
     resposta, vagas = abrir(client, certame.edital)
 
     assert vagas["linhas"][0]["ocupadas"] == 1 and vagas["acao"] is None
-    assert "Definir quem ocupa cada vaga desta lista</button>" in resposta.content.decode()
+    assert "Conferir e definir quem ocupa cada vaga desta lista</a>" in resposta.content.decode()
 
 
 def test_cada_ato_e_lido_uma_vez_por_abertura(client, montar, django_assert_max_num_queries):  # noqa: F811

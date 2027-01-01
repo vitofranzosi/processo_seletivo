@@ -186,11 +186,7 @@ BOTOES = {
         ("acao", "Conferir antes de definir"),
     ],
     "_vagas_da_lista.html": [
-        ("botao", '{% nome_do_ato "apuracao" %} desta lista'),
-        (
-            "botao",
-            "{% if linha.atualizar %}Atualizar a ocupação{% else %}Refazer{% endif %}",
-        ),
+        # Definir e definir de novo são links: abrem a conferência da lista, que grava (277).
         ("botao", "Pedir mais pessoas da lista para estas vagas"),
         # A vaga acrescida e o desfazimento dela (097). `botao`, e não `botao perigoso`: os dois
         # abrem uma conferência, e o acréscimo se desfaz por outro ato.
@@ -315,8 +311,9 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     assert desenhos == {
         # O aviso de pendência deixou o desenho fixo na `263`: secundário ao lado de outra ação.
         # A conferência separada da lista saiu na `273`: um botão a menos.
-        # E a da ocupação ganhou dois na `277`, que abrem a conferência de todas as listas.
-        "botao": 21,
+        # E a da ocupação, na `277`: ganhou dois, que abrem a conferência de todas as listas, e
+        # perdeu os dois de cada lista, que gravavam no clique.
+        "botao": 19,
         "{% if unica %}botao{% else %}acao{% endif %}": 1,
         _CONFORME_A_VEZ: 4,
         "botao perigoso": 2,

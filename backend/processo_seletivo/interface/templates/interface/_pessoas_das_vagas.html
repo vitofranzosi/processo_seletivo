@@ -1,0 +1,17 @@
+{% load interface_extras %}{% comment %}
+As pessoas de um dos grupos da conferência das vagas (277). Recebe `pessoas`, `titulo` e `com_causa`. Acima de seis, a moldura corta a
+tabela: a região recebe o foco, e a conta diz quantas são.
+Sem link para o percurso: a página responde a uma decisão, e a lista da classificação já o tem.
+{% endcomment %}
+<div class="tabela-rolavel"{% if pessoas|length > 6 %} tabindex="0" role="region" aria-label="{{ titulo }}: {{ lista.rotulo }}"{% endif %}>
+<table class="tabela tabela-do-limite">
+  <caption class="oculto">{{ titulo }}: {{ lista.rotulo }}</caption>
+  <thead><tr><th scope="col">Lugar</th><th scope="col">Pessoa</th>{% if com_causa %}<th scope="col">Por quê</th>{% elif not lista.do_sorteio %}<th scope="col" class="numero">Nota</th>{% endif %}</tr></thead>
+  <tbody>{% for linha in pessoas %}<tr>
+    <td>{% if linha.posicao %}{{ linha.posicao }}º{% else %}<span class="nenhuma">Sem lugar</span>{% endif %}</td>
+    <td>{{ linha.nome }}<span class="protocolo">{{ linha.protocolo }}</span>{% if linha.causa and not com_causa %}<span class="sobre-a-pessoa">{{ linha.causa }}</span>{% endif %}</td>
+    {% if com_causa %}<td>{{ linha.causa }}</td>{% elif not lista.do_sorteio %}<td class="numero">{% if linha.pontuacao is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ linha.pontuacao|pontuacao }}{% endif %}</td>{% endif %}
+  </tr>{% endfor %}</tbody>
+</table>
+</div>
+{% if pessoas|length > 6 %}<p class="nota-da-moldura">São {{ pessoas|length }} pessoas ao todo. Role o quadro para ver as outras.</p>{% endif %}

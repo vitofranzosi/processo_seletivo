@@ -41,3 +41,22 @@ Feita por quem não participou do código, com sondas em cerca de trinta estados
 | 44 inscrições, 4 listas, definida | 454 → 567 | 0,4 → 0,7 s |
 
 O que entra é a orientação do Centro e a fila da convocação. A tela da classificação, no mesmo Edital grande, leva 2,8 s. Sem a memória da página, a ocupação ia a 1.911 consultas e 4 s. As consultas crescem com as listas, como antes, e não com as pessoas: um teste cobra isso.
+
+## O segundo PR: conferir antes de definir
+
+**A lacuna, reproduzida.** Com a conferência aberta, uma pessoa deixou de ser habilitada e outra passou a ser. Antes, a definição saía com a segunda, sem aviso. Agora nada é gravado, e a tela nomeia as duas.
+
+| Abertura da conferência de todas as listas | Consultas | Tempo no servidor |
+|---|---|---|
+| 900 inscrições, 9 listas | 593 → 487 | 0,65 → 0,62 s |
+| 44 inscrições, 4 listas | 235 → 198 | 0,16 → 0,14 s |
+
+Não fica mais lenta com os nomes, porque a conta deixou de ser feita duas vezes por lista. A de uma lista só, com 900 inscrições: 59 consultas, 0,2 s. Nenhuma rola de lado, a 1280 e a 390.
+
+**Revisão independente do segundo PR.** Nenhuma tentativa gravou alguém que a página não mostrou, inclusive com outra conexão mudando o resultado enquanto o envio esperava a trava. A conta extraída deu o mesmo que a anterior em 40 mil entradas aleatórias. Oito pontos, corrigidos com teste em `tests/interface/test_conferir_as_vagas.py`. Os principais:
+
+- o que mudava enquanto a página abria podia sair assinado sem ter sido mostrado;
+- a fila de suplentes incluía quem já tinha sido chamado, e deixava de fora o reclassificado;
+- a pessoa eliminada aparecia como quem "conta pela ampla";
+- a recomendação de aguardar valia também para quem está além das vagas;
+- quem ocupa sem lugar na classificação de hoje era contado sem nome.

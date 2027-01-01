@@ -221,8 +221,8 @@ def test_os_resultados_que_saem_depois_pedem_atualizacao(client, classificado):
         assert linha["motivos"] == [
             "A conta mudou depois da definição, por um resultado ou por outra lista."
         ]
-    assert vagas["acao"].url == "#lista-1"
-    assert resposta.content.decode().count('<details class="sucessao" open>') == 2
+    assert vagas["acao"].url.endswith("/ocupacao/apurar")
+    assert resposta.content.decode().count("Conferir e atualizar a ocupação</a>") == 2
     definir(certame, None, PPI, motivo="Resultados novos")
     assert abrir(client, certame.edital)[1]["frase"] == "Todas as vagas têm ocupante."
 
@@ -255,7 +255,7 @@ def test_onde_atualizar_passaria_vaga_a_tela_informa_e_nao_empurra(client, class
         "Ao atualizar, 1 vaga passaria à ampla concorrência, e isso não se desfaz.",
     ]
     assert not da_reserva["atualizar"] and not da_reserva["aberta"]
-    assert depois["acao"] is None or not depois["acao"].url.startswith("#")
+    assert depois["acao"] is None or "/ocupacao/apurar" not in depois["acao"].url
 
 
 def test_a_desatualizada_que_cederia_vaga_diz_isso_junto_da_acao(client, classificado):
@@ -435,4 +435,4 @@ def test_a_desatualizada_com_empate_nao_manda_atualizar(client, empatadas, api_c
     dito = " ".join(vagas["complemento"])
     assert "2 pessoas estão empatadas no 1º lugar" in dito
     assert "Atualize a ocupação" not in dito
-    assert vagas["acao"] is None or not vagas["acao"].url.startswith("#lista-")
+    assert vagas["acao"] is None or "/ocupacao/apurar" not in vagas["acao"].url

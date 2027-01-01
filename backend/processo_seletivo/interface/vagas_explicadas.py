@@ -461,7 +461,7 @@ def _explicar(linha, recorte, vigente, lida, mudou):
             contagem(a_espera, "pessoa da lista conta,pessoas da lista contam")
             + " na ampla concorrência, que não está definida em dia."
         )
-    suplentes, chamados, presos = _a_fila(contexto)
+    suplentes, chamados, presos = (len(grupo) for grupo in a_fila(contexto))
     linha["suplentes"] = suplentes
     if suplentes:
         habilitados = contagem(suplentes, "suplente habilitado,suplentes habilitados")
@@ -499,19 +499,25 @@ def _os_da_ampla(recorte, fatos, na_ampla):
     return len(ocupam), sorted(perdidas, key=str), a_espera
 
 
-def _a_fila(contexto):
-    """`(suplentes a chamar, já chamados sem desfecho, os que não podem ser chamados aqui)`.
+def a_fila(contexto, *, ocupam=None, titulares=None):
+    """`(suplentes a chamar, já chamados sem desfecho, os que não podem ser chamados aqui)`, em
+    ordem.
 
     É a fila da tela vizinha, sem quem já tem vaga: dita por outra conta, ela oferecia o suplente
-    que já tinha sido chamado (SC-11201).
+    que já tinha sido chamado (SC-11201). `ocupam` e `titulares` vêm de quem confere uma definição
+    que ainda não existe; sem eles, são os da registrada.
     """
-    ocupam = {chave(i) for i in contexto["ocupando"]}
+    ocupam = {chave(i) for i in (contexto["ocupando"] if ocupam is None else ocupam)}
+    titulares = {chave(i) for i in (contexto["titulares"] if titulares is None else titulares)}
     # O titular reclassificado deixou a vaga e voltou ao fim da fila: conta como quem está nela.
-    fila = {chave(i) for i in contexto["fila"]} - ocupam
-    presos = fila & {chave(i) for i in (*contexto["semVerificacao"], *contexto["noutraLista"])}
-    titulares = {chave(i) for i in contexto["titulares"]}
-    chamados = {chave(i) for i in contexto["emAberto"]} - ocupam - titulares
-    return len(fila - presos), len(chamados), len(presos)
+    fila = [quem for i in contexto["fila"] if (quem := chave(i)) not in ocupam]
+    impedidos = {chave(i) for i in (*contexto["semVerificacao"], *contexto["noutraLista"])}
+    chamados = sorted({chave(i) for i in contexto["emAberto"]} - ocupam - titulares)
+    return (
+        [quem for quem in fila if quem not in impedidos],
+        chamados,
+        [quem for quem in fila if quem in impedidos],
+    )
 
 
 def _quem_nao_ocupa(fora, fatos, contexto, nomes):
@@ -683,7 +689,12 @@ def _acao(edital, marco, linhas, esperam, etapa, agora):
         situacao, _ = vagas.get(linha["lista_id"] or "", (a.OBSOLETO, None))
         espera = linha["estado"] == DESATUALIZADA and situacao != a.OBSOLETO
         if not espera and not linha["impedimento"]:
-            return Acao(f"Atualizar a ocupação{_onde(linha, linhas)}", f"#lista-{linha['numero']}")
+            # Direto à conferência da lista, que mostra quem ocuparia e pede o motivo.
+            conferencia = reverse("interface:emitir-apuracao", args=[edital.id, marco["id"]])
+            return Acao(
+                f"Atualizar a ocupação{_onde(linha, linhas)}",
+                conferencia + (f"?lista={linha['lista_id']}" if linha["lista_id"] else ""),
+            )
     if esperam:
         return Acao(
             f"Abrir a Etapa {etapa[1]}",
@@ -747,4 +758,12 @@ def _juntar(partes):
     return partes[0] if len(partes) == 1 else f"{', '.join(partes[:-1])} e {partes[-1]}"
 
 
-__all__ = ["DEFINIDA", "DESATUALIZADA", "SEM_DEFINICAO", "SEM_QUADRO", "ler"]
+__all__ = [
+    "DEFINIDA",
+    "DESATUALIZADA",
+    "SEM_DEFINICAO",
+    "SEM_A_REGRA",
+    "SEM_QUADRO",
+    "a_fila",
+    "ler",
+]

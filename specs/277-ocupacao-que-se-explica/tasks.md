@@ -7,4 +7,9 @@
 - [x] T005 Testes das situações: definidas em parte, vagas passadas, acrescidas, desistência, pessoa em várias listas, sorteio, recurso, lista única, empate, só consulta (SC-11200, SC-11201, SC-11204, FR-18212)
 - [x] T006 Medidas e telas, com 44 e com 900 inscrições (SC-11202)
 - [x] T007 Revisão independente, com os achados corrigidos e testados (FR-18215)
+- [x] T009 A assinatura cobre as pessoas, com o teste que reproduziu a troca (FR-18222, SC-11205)
+- [x] T010 A conferência de uma lista e de todas (FR-18220, FR-18221, FR-18223 a FR-18225)
+- [x] T011 Medidas e telas (SC-11206)
+- [x] T012 Revisão independente do segundo PR, com os achados corrigidos e testados
+- [x] T013 Os refinamentos da avaliação: a pendência primeiro e a operação feita em parte (FR-18226, FR-18227)
 - [ ] T008 Novidades e Visão do Sistema, depois do merge

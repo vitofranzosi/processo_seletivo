@@ -238,7 +238,7 @@ def test_o_gesto_de_todas_as_listas_diz_o_que_mudou_na_recusada(presidencia, tri
 
     lido = texto(presidencia.post(url, {**campos, "confirmar": "1"}, follow=True))
 
-    assert "1 recusado" in lido
+    assert "ficou pendente." in lido
     assert "Candidata 2287 passa a poder ser convocada; Candidata 2283 deixa de poder" in lido
     assert not AtoDeOrdenacao.objects.exists()
 
@@ -347,5 +347,5 @@ def test_a_falha_ao_explicar_nao_perde_o_desfecho_do_gesto(presidencia, trio, ge
     resposta = presidencia.post(url, {**campos, "confirmar": "1"}, follow=True)
 
     assert resposta.status_code == 200
-    assert "1 recusado" in texto(resposta)
+    assert "ficou pendente." in texto(resposta)
     assert "A ordem mudou desde a sua leitura" in texto(resposta)
