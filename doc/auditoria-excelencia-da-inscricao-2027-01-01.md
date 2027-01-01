@@ -73,6 +73,18 @@ No simulador: link de campanha, teclados, calendário, máscaras, arquivo escolh
 
 **Uma limitação do Safari, e não do GPS:** com o teclado aberto, a parte de baixo de um botão encostado na barra do navegador responde à barra. A parte de cima funciona.
 
+### A conferência depois do merge
+
+Em 01/01/2027, às 18h, com as entregas 275 a 279 na `main`, repeti a jornada inteira em duas versões: a `main` (`59d5330c6`) e ela somada aos #872, #873, #874 e #876.
+
+| | Na `main` | Com os quatro PRs |
+|---|---|---|
+| 32 inscrições, de 0 a 6 documentos, no celular e no computador | todas enviadas | todas enviadas, com os mesmos toques |
+| Os seis modelos do GPS, do catálogo ao acompanhamento | todos | todos, sem campo na revisão |
+| 23 situações difíceis | certas, com as falhas conhecidas abaixo | certas, menos o PDF cortado e "Seus dados" recarregado |
+
+**As entregas funcionam juntas, e nada segura o merge.** Na `main`, sem os quatro PRs, ainda se perdem os dados do Edital ao recarregar a revisão, e a página ampliada a 200% ainda rola para o lado.
+
 ## O que depende de você
 
 | | Recomendo | Por quê |
@@ -166,6 +178,15 @@ Estes números são da primeira rodada. Com os toques iguais e menos texto, não
 | Link de campanha com a vaga indicada | certo: a vaga abre no alto |
 | Voltar ao comprovante meses depois | a página diz a situação de agora: renúncia, vaga confirmada, Edital cancelado |
 
+## O que só pessoas podem responder
+
+1. Percebem que ainda falta "Enviar inscrição" depois de revisar?
+2. Entendem a reserva de vagas sem ajuda, hoje sem as explicações?
+3. Conseguem transformar foto em PDF, e quanto tempo isso leva?
+4. Sabem que a data de nascimento veio do cadastro, e onde corrigi-la?
+5. Convertem anos em meses sem errar?
+6. Depois de enviar, sabem que não foram aprovadas ainda, e o que fazer amanhã?
+
 ## O que não foi verificado
 
 - iPhone e Android de verdade, leitor de tela e Samsung Internet. Simulador não é aparelho.
@@ -181,6 +202,6 @@ O telefone tem, desde a 275, o primeiro desses problemas. Como ele não entra na
 
 ## Como foi medido
 
-Na [pasta do estudo](auditoria-excelencia-da-inscricao-2027-01-01/): `medir_jornada.py`, `percorrer_modelos.py`, `cenarios_adversos.py`, `envio_lento.py`, `servidor_descartavel.py` e `percorrer_no_firefox.mjs`, com os resultados em `medidas.json`, `modelos.json` e `cenarios.json`. `cenarios.json` é da primeira rodada. Cada arquivo diz como rodar. O "antes" é o commit `d435734b9` nos toques, e a `main` com as entregas 275 a 279 nas alturas.
+Na [pasta do estudo](auditoria-excelencia-da-inscricao-2027-01-01/): `medir_jornada.py`, `percorrer_modelos.py`, `cenarios_adversos.py`, `envio_lento.py`, `servidor_descartavel.py` e `percorrer_no_firefox.mjs`, com os resultados em `medidas.json`, `modelos.json` e `cenarios.json`. `cenarios.json` traz a `main` e a versão com os quatro PRs. Cada arquivo diz como rodar. O "antes" é o commit `d435734b9` nos toques, e a `main` com as entregas 275 a 279 nas alturas.
 
 `montar_prototipo.py` e `proposta.css` fazem o protótipo a partir das telas reais. **Não são código para aplicar.**
