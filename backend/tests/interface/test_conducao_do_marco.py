@@ -165,14 +165,14 @@ def test_sem_ordem_nao_ha_o_que_publicar_e_isso_conta_como_falta(client, cenario
 
 
 def test_o_recorte_em_que_ninguem_concorreu_esta_feito_e_diz_por_que(client, com_pcd_vazio):
-    """`D-003`: a ordem vazia é feita, e a nota diz que ninguém concorreu — não é pendência."""
+    """`D-003`: a ordem vazia é feita, e a nota diz que não há ninguém — não é pendência."""
     edital, _ = com_pcd_vazio
     ordenar_tudo(client, edital)
 
     pagina = tela(client, edital).content.decode()
 
     assert estados(pagina, "ordenar") == ["feito", "feito", "feito"]
-    assert "ninguém concorreu" in pagina
+    assert "sem ninguém na lista" in pagina
 
 
 def test_ordem_obsoleta_nao_e_contada_como_feita(client, cenario, gestor, monkeypatch):
@@ -367,7 +367,7 @@ def test_recorte_vazio_entra_declarado_e_recebe_a_ordem_vazia(client, com_pcd_va
     gerir(client)
 
     pagina = conferir(client, edital, "ordenar").content.decode()
-    assert "ninguém concorreu" in pagina
+    assert "ninguém se inscreveu nesta lista" in pagina
     confirmar(client, edital, "ordenar", pagina)
 
     ato = AtoDeOrdenacao.objects.get(edital=edital, lista_id=MODALIDADE_PCD)
@@ -387,7 +387,7 @@ def test_a_lista_vazia_vai_com_as_outras_ate_a_publicacao(client, com_pcd_vazio)
     escolhas = {"natureza": "PRELIMINAR", "autoridade": str(AUTORIDADE_DO_RESULTADO)}
     pagina = conferir(client, edital, "publicar", **escolhas).content.decode()
     assert "Serão praticados (3)" in pagina
-    assert "ninguém concorreu — a lista vazia é divulgada" in pagina
+    assert "sem ninguém na lista — a lista vazia é divulgada" in pagina
     confirmar(client, edital, "publicar", pagina, **escolhas)
 
     assert estados(tela(client, edital).content.decode(), "publicar") == ["feito"] * 3

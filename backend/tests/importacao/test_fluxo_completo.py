@@ -9,6 +9,7 @@ importação grava precisa de caminho próprio depois dela.
 from zoneinfo import ZoneInfo
 
 import pytest
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.editais.domain.reaproveitamento import payload_do_conteudo
@@ -22,7 +23,10 @@ from tests.importacao.conftest import importar
 from tests.unit.editais.importacao.base import arquivo_minimo, documento, em_bytes, etapa
 
 # O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
-pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("de_antes_da_217")]
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.usefixtures("em_dezembro_de_2026", "de_antes_da_217"),
+]
 ZONA = ZoneInfo("America/Sao_Paulo")
 
 
@@ -44,7 +48,8 @@ def test_o_edital_importado_chega_a_publicacao(api_client, edital_vazio, elabora
     editado, _ = importar(edital_vazio, elaborador, em_bytes(_arquivo()))
 
     # O que falta é exatamente o que o contrato não traz — e nada além.
-    faltas = {a.code for a in blocking_findings(validate_for_publication(edital_snapshot(editado)))}
+    achados = validate_for_publication(edital_snapshot(editado), agora=timezone.now())
+    faltas = {a.code for a in blocking_findings(achados)}
     assert faltas == {"profile_without_milestone", "profile_cuts_without_call_form"}
 
     payload = payload_do_conteudo(edital_snapshot(editado))

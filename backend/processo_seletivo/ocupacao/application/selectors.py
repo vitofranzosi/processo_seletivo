@@ -817,7 +817,15 @@ def acrescimos_da_ampla(*, edital, perfil_id, marco_id):
 
 
 def ocupantes_da_ampla(
-    *, edital, perfil_id, marco_id, versao, acrescimos=None, acrescidas_a_mais=0, efeitos=None
+    *,
+    edital,
+    perfil_id,
+    marco_id,
+    versao,
+    acrescimos=None,
+    acrescidas_a_mais=0,
+    efeitos=None,
+    com_o_empate=True,
 ):
     """Quem **ocupa vaga** pela ampla concorrência: os titulares dela, e não a faixa inteira.
 
@@ -879,9 +887,38 @@ def ocupantes_da_ampla(
         efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(
             efeitos_de_ocupacao.do_recorte_apenas(efeitos)
         ),
-        empates_residuais=empates,
+        empates_residuais=empates if com_o_empate else None,
         habilitadas=habilitadas,
     )
+
+
+def quem_ocupa_a_ampla(*, disputam, **recorte):
+    """`(ocupantes, frase)`: quem certamente ocupa a ampla, e o empate que alcança a lista (265).
+
+    **O empate da ampla só importa à reservada quando alguém dela está nele.** Entre duas pessoas
+    sem reserva, qualquer desempate deixa a lista reservada como está, e travá-la seria bloqueio
+    sem razão. `disputam` é a sequência da lista reservada. Os titulares fora do empate continuam
+    certos: devolver ninguém punha na fila da reserva quem já ocupa pela ampla.
+    """
+    try:
+        return ocupantes_da_ampla(**recorte), ""
+    except calculo.EmpateNaFronteiraDoAlvo as erro:
+        efeitos = recorte.get("efeitos")
+        if efeitos is None:
+            efeitos = efeitos_de_ocupacao.efeitos_do_recorte(
+                edital=recorte["edital"],
+                perfil_id=recorte["perfil_id"],
+                marco_id=recorte["marco_id"],
+                lista_id=None,
+            )
+        aceitaram = {
+            calculo.chave_da_inscricao(inscricao)
+            for especie, inscricao in efeitos_de_ocupacao.efeitos_lidos_por(efeitos)
+            if especie == nomes.EFEITO_INCLUSAO
+        }
+        certos = ocupantes_da_ampla(**recorte, com_o_empate=False) - (erro.empatados - aceitaram)
+        alcanca = erro.empatados & {calculo.chave_da_inscricao(i) for i in disputam}
+        return certos, calculo.frase_do_empate(erro, na_ampla=True) if alcanca else ""
 
 
 EFEITO = "efeito"
@@ -1051,6 +1088,7 @@ __all__ = [
     "nao_preenchidas_do_recorte",
     "ocupacao_do_recorte",
     "ocupantes_da_ampla",
+    "quem_ocupa_a_ampla",
 ]
 
 

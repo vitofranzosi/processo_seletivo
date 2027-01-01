@@ -776,6 +776,7 @@ def test_replacing_a_path_another_act_removed_is_rejected(
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
+@pytest.mark.usefixtures("em_dezembro_de_2026")
 def test_publication_that_would_break_a_later_effective_act_is_rejected(
     api_client, manager_headers, process_payload
 ):

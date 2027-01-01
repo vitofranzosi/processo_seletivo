@@ -37,6 +37,7 @@ from tests.fixtures.sorteio import METODO, certame_de_sorteio, presidente
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
 CODIGO = "draw_occurrence_not_after_registration_on_retification"
+OUTRO_CONCURSO = "draw_derivation_cites_another_occurrence_on_retification"
 
 
 class _Caixa:
@@ -207,3 +208,41 @@ def test_antes_do_sorteio_nenhum_marco_esta_sorteado(
         marcos_sorteados_em_todos_os_recortes(certame["edital"], _versao(certame["edital"]).content)
         == frozenset()
     )
+
+
+# --- o texto que cita outro concurso (116, FR-13633) ------------------------------------------
+
+
+def _retificar_o_texto(api_client, edital):
+    return create_retification(
+        api_client,
+        edital,
+        [
+            {
+                "targetPath": _caminho_do_marco(_versao(edital).content, "drawMethod/derivation"),
+                "operation": "REPLACE",
+                "newValue": "Concurso 5901, de sábado.",
+            }
+        ],
+        suffix="texto",
+    )
+
+
+def test_o_texto_com_outro_concurso_adverte_e_nao_impede(
+    api_client, manager_headers, process_payload
+):
+    edital = publish_original(api_client, manager_headers, process_payload, draft=complete_draft())
+
+    retificacao = _retificar_o_texto(api_client, edital)
+
+    assert OUTRO_CONCURSO in _codigos(retificacao), "a advertência chega à confirmação"
+    publish_retification(api_client, retificacao)
+
+
+def test_o_texto_do_marco_ja_sorteado_nao_e_advertido(
+    gestor, api_client, manager_headers, process_payload
+):
+    certame = _certame_com_a_caixa(gestor, api_client, manager_headers, process_payload)
+    _sortear(certame)
+
+    assert OUTRO_CONCURSO not in _codigos(_retificar_o_texto(api_client, certame["edital"]))

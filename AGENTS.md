@@ -414,6 +414,13 @@ basta**, e o que depende das vagas e das outras listas vem anotado por `leitura_
 a assinatura é por pessoa, e campo novo que a página mostre dela entra em `_resumo`; as caixas de quem está no prazo têm outro nome (`no_prazo`) e só
 valem com `incluir_no_prazo`; e, na suíte, semear mais convocadas do que vagas tira todas do lote.
 
+**A vaga reservada e a lista vazia esperam quem falta (265).** A ocupação que cederia vaga pelo saldo é recusada enquanto alguém da lista puder ocupá-la
+(`ocupacao/application/pendencias.py`), e a classificação sem ninguém, enquanto alguém puder chegar a ela (`classificacao/application/lista_vazia.py`). Quatro armadilhas:
+quem oferece a ocupação pergunta antes a `emissao.conferir_apuracao`, que é a conta do comando sem gravar; quem ficou fora da faixa **não** segura a vaga, porque isso é a
+D-015 da `155`, em aberto; `contexto_do_recorte` devolve o empate da última vaga em `empate`, e não em exceção, e quem
+pergunta pela ampla a partir de uma reservada usa `quem_ocupa_a_ampla`, e não `ocupantes_da_ampla`, que estoura; e, na suíte, o cenário por saldo precisa de corte e de
+resultado de todos os chamados, ou a apuração é recusada. `manage.py inventariar_atos_antes_da_hora` lista, sem gravar, o que ficou de antes.
+
 **Ninguém é chamado por duas listas do mesmo curso (223).** Quem tem convocação em aberto ou aceite por uma lista do Perfil não recebe
 convocação nova por outra, e o segundo aceite do par antigo é recusado. A regra mora em `convocacao/application/noutra_lista.py`, e o
 contexto do recorte a traz em `noutraLista`. Três armadilhas: a pessoa impedida **continua na fila**, e quem vem depois só é chamado com a

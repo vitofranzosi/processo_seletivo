@@ -40,9 +40,12 @@ pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
 MARCO = "00000000-0000-4000-8000-000000000461"
 PPI = "00000000-0000-4000-8000-000000001631"
+AMPLA_DECLARADA = "00000000-0000-4000-8000-000000000463"
+MARCO_SEGUINTE = "00000000-0000-4000-8000-000000000462"
+PCD = "00000000-0000-4000-8000-000000001632"
 #: Prova, Verificação, a Etapa do meio e a que o corte alimenta.
 ETAPAS = {
-    letra: f"00000000-0000-4000-8000-0000000030{numero:02d}" for numero, letra in enumerate("PVXG")
+    letra: f"00000000-0000-4000-8000-0000000030{numero:02d}" for numero, letra in enumerate("PVXGY")
 }
 FAVORAVEL = "FAVORAVEL"
 
@@ -92,6 +95,12 @@ class Certame:
         vagas_da_ppi=1,
         sorteia_quem_passou_em=None,
         reversao="ON_BALANCE",
+        notas=("95", "90", "85", "80", "75"),
+        vagas_da_ampla=1,
+        pcd=(),
+        segundo_le=None,
+        ampla_declarada=False,
+        muda=None,
     ):
         self.gestor, api_client, manager_headers, process_payload = fixtures
         self.passos = 0
@@ -102,10 +111,25 @@ class Certame:
             {"id": PPI, "code": "PPI", "name": "Pretos, pardos e indígenas", "vacancies": 0}
         ]
         perfil["vacancyTable"] = [
-            {"id": f"{PPI[:-4]}9001", "modalityId": None, "immediateVacancies": 1},
+            {"id": f"{PPI[:-4]}9001", "modalityId": None, "immediateVacancies": vagas_da_ampla},
             {"id": f"{PPI[:-4]}9002", "modalityId": PPI, "immediateVacancies": vagas_da_ppi},
         ]
-        perfil["immediateVacancies"] = 1 + vagas_da_ppi
+        perfil["immediateVacancies"] = vagas_da_ampla + vagas_da_ppi
+        if pcd:
+            # A segunda reserva, com uma vaga: `pcd` são as posições de quem concorre por ela.
+            perfil["competitionModalities"].append(
+                {"id": PCD, "code": "PCD", "name": "Pessoas com deficiência", "vacancies": 0}
+            )
+            perfil["vacancyTable"].append(
+                {"id": f"{PPI[:-4]}9003", "modalityId": PCD, "immediateVacancies": 1}
+            )
+            perfil["immediateVacancies"] += 1
+        if ampla_declarada:
+            # A Modalidade que o Perfil aponta como a ampla: declara-se, e não é lista.
+            perfil["competitionModalities"].append(
+                {"id": AMPLA_DECLARADA, "code": "AC", "name": "Ampla concorrência", "vacancies": 0}
+            )
+            perfil["generalCompetitionModalityId"] = AMPLA_DECLARADA
         perfil["vacancyReversion"] = {"kind": reversao}
         perfil["classificationMilestones"] = [
             {
@@ -129,11 +153,26 @@ class Certame:
                 "appealWindow": dict(NAO_CABE_RECURSO),
             }
         ]
+        if segundo_le:
+            # O marco seguinte, que lê o que o corte do primeiro mandou avaliar.
+            primeiro = perfil["classificationMilestones"][0]
+            perfil["classificationMilestones"].append(
+                {
+                    **primeiro,
+                    "id": MARCO_SEGUINTE,
+                    "code": "SEGUNDO",
+                    "name": "Resultado final",
+                    "stages": [ETAPAS[letra] for letra in segundo_le],
+                    "cutRule": {**primeiro["cutRule"], "governedStage": "NONE"},
+                }
+            )
         if sorteia_quem_passou_em:
             metodo = {**METODO, "qualifyingStageId": ETAPAS[sorteia_quem_passou_em]}
             perfil["classificationMilestones"][0].update(
                 orderProduction="POR_SORTEIO", drawMethod=metodo
             )
+        if muda:
+            muda(perfil)
         self.edital = publish_original(api_client, manager_headers, process_payload, draft=rascunho)
         self.processo = self.edital.processo
         self.membros = constituir(
@@ -142,9 +181,19 @@ class Certame:
         for etapa in etapas:
             alocar_em(self.gestor, self.processo, self.membros["joao"], self.edital, etapa["id"])
         self.decisorias = {e["id"] for e in etapas if e.get("forma") == "DECISORIA"}
-        self.inscricoes = inscrever(self.edital, 5, modalidades=dict.fromkeys((2, 3, 4), PPI))
+        self.inscricoes = inscrever(
+            self.edital,
+            5,
+            modalidades={
+                **(dict.fromkeys((0, 1), AMPLA_DECLARADA) if ampla_declarada else {}),
+                **dict.fromkeys((2, 3, 4), PPI),
+                **dict.fromkeys(pcd, PCD),
+            },
+        )
         self.ampla, self.ppi = self.inscricoes[:2], self.inscricoes[2:]
-        self.avaliar("P", dict(zip(self.inscricoes, ("95", "90", "85", "80", "75"), strict=True)))
+        # A nota ausente é de quem a banca ainda não avaliou.
+        dadas = dict(zip(self.inscricoes, notas, strict=True))
+        self.avaliar("P", {i: nota for i, nota in dadas.items() if nota is not None})
 
     def _ato(self, comando, **campos):
         self.passos += 1
@@ -157,8 +206,8 @@ class Certame:
             **campos,
         )
 
-    def _recorte(self, lista):
-        return {"perfil_id": PROFILE_ID, "marco_id": MARCO, "lista_id": lista}
+    def _recorte(self, lista, marco=MARCO):
+        return {"perfil_id": PROFILE_ID, "marco_id": marco, "lista_id": lista}
 
     def avaliar(self, letra, valores):
         self.passos += 1
@@ -200,9 +249,10 @@ class Certame:
                 confirmacao_do_calculo=assinatura_da_proposta(proposta),
             )
 
-    def sortear(self, *listas):
+    def sortear(self, *listas, marco=MARCO):
         relacoes = [
-            self._ato(publicar_relacao, **self._recorte(lista))["relacao"] for lista in listas
+            self._ato(publicar_relacao, **self._recorte(lista, marco))["relacao"]
+            for lista in listas
         ]
         ocorrencia = observar_ocorrencia(
             actor=self.gestor,
@@ -376,8 +426,12 @@ def test_quem_ja_foi_verificado_nao_conta_como_quem_espera(montar):
     c.avaliar("X", dict.fromkeys(c.ampla, FAVORAVEL))
     c.avaliar("G", dict.fromkeys(c.ampla, "90"))
 
-    # Cede como antes: a reversão declarada não muda fora da verificação.
-    assert c.apurar(PPI).efetivas == 0
+    # Quem falta é a Etapa que o corte alimenta, e a recusa a nomeia, e não a verificação (265).
+    with pytest.raises(DomainError) as recusa:
+        c.apurar(PPI)
+    assert recusa.value.code == "cessao_com_pendencia"
+    assert "verificação" not in recusa.value.detail
+    assert "na Etapa G" in recusa.value.detail
 
 
 def test_quem_ja_foi_eliminado_na_analise_nao_segura_a_vaga(montar, monkeypatch):
@@ -412,8 +466,8 @@ def test_a_ampla_segue_enquanto_a_reserva_espera(montar):
     assert c.celula(andamento.CONVOCACAO).situacao != andamento.DEPOIS
 
 
-def test_sem_verificacao_nada_muda(montar):
-    """Uma Etapa comum pela metade não segura a apuração, que continua como era."""
+def test_sem_verificacao_a_ampla_segue_e_so_a_reserva_espera(montar):
+    """Uma Etapa comum pela metade segura só a cessão da vaga reservada (265)."""
     c = montar([_de_nota("P", 1), _de_decisao("X", 2), _de_nota("G", 3)])
     c.ordenar(None, PPI)
     c.cortar(None, PPI)
@@ -422,7 +476,16 @@ def test_sem_verificacao_nada_muda(montar):
     c.avaliar("G", {c.ampla[0]: "90"})
 
     assert c.celula(andamento.APURACAO).situacao == andamento.PENDENTE
-    assert c.celula(andamento.APURACAO, PPI).situacao == andamento.PENDENTE
+    da_ppi = c.celula(andamento.APURACAO, PPI)
+    assert da_ppi.situacao == andamento.DEPOIS
+    assert da_ppi.razao.startswith("2 inscrições desta lista ainda esperam resultado na Etapa G")
+    with pytest.raises(DomainError) as recusa:
+        c.apurar(PPI)
+    assert recusa.value.code == "cessao_com_pendencia"
+
+    c.avaliar("X", {c.ppi[0]: "DESFAVORAVEL", c.ppi[1]: "DESFAVORAVEL"})
+    # Decididos os dois que a faixa alcançou, a vaga cede como antes: quem ficou fora da faixa é a
+    # D-015 da `155`, que continua em aberto.
     assert c.apurar(PPI).efetivas == 0
 
 
