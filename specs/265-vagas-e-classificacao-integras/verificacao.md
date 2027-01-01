@@ -32,9 +32,13 @@ A conferência desse conserto achou a nota que chega depois do corte, sem recurs
 
 A revisão da regra única achou três buracos nela, também corrigidos e com teste: a cotista que ainda podia avançar pela ampla; o marco final por sorteio, que não a consultava e errava nos dois sentidos; e a definitiva que deixou de conferir, que derrubava o Centro.
 
+A conferência final rodou o mesmo roteiro nos dois códigos, em 330 certames comuns: 18 formas de classificação, as três respostas sobre reversão, com e sem recurso. Nenhum respondeu diferente da `main`. Nos casos difíceis, nenhuma vaga foi cedida e ninguém ficou preso.
+
+**O que fica registrado, igual na `main`:** o ato de destinar não vê o recurso de quem parou numa classificação anterior (vai para a `268`); e, com a verificação da reserva depois de um corte, quem ficou além dele não pode ser verificado, e a classificação final do Perfil inteiro é recusada.
+
 ## O Centro, antes e depois
 
-Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação ou de razão.
+Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação ou de razão. A medida é de antes da regra única; depois dela, a comparação foi a dos 330 certames.
 
 **Testes que fixavam o comportamento antigo**, e mudaram com a regra:
 
@@ -44,7 +48,7 @@ Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação 
 
 ## A suíte
 
-Contra PostgreSQL, sobre o código final: 33.817 passam. Uma falha, de `test_experimentar.py`, que acontece igual na `main` nesta máquina.
+O CI do PR roda a suíte inteira sobre o commit final.
 
 ## Registros anteriores
 
