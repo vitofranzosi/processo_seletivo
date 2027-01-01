@@ -29,7 +29,7 @@
 | FR-17030 | `R::test_no_edital_cancelado_quem_interrompeu_foi_o_edital`, `R::test_suspensas_a_frase_e_a_da_retomada`, `R::test_encerradas_a_secao_diz_quanto_se_concluiu_e_onde_se_para`, `R::test_abertas_ninguem_parou`, `R::test_o_empate_diz_os_dois_pontos_e_tres_nenhum` |
 | FR-17031, FR-17032 | `R::test_encerradas_a_secao_diz_quanto_se_concluiu_e_onde_se_para` |
 | FR-17033 | `R::test_o_edital_pequeno_so_diz_que_omite`, `R::test_o_grupo_pequeno_de_comeco_nao_aparece_nem_por_subtracao`, `R::test_o_perfil_retirado_entra_na_conta` |
-| FR-17034 | `J::test_os_tres_tempos_e_a_retomada`, `R::test_a_duracao_em_palavras` |
+| FR-17034 | `J::test_os_tres_tempos_e_a_retomada`, `R::test_o_tempo_se_guarda_para_cima_e_a_partir_dos_segundos` |
 | FR-17035 | `R::test_o_pdf_nao_le_nem_traz_a_jornada` |
 | FR-17036 | `J::test_os_tres_tempos_e_a_retomada` |
 | FR-17037 | `R::test_edital_de_antes_da_medicao_o_diz`, `R::test_desligada_e_sem_medicao_nao_ha_secao` |

@@ -2,6 +2,7 @@
 
 import re
 import uuid
+from dataclasses import replace
 from datetime import datetime, timedelta
 
 import pytest
@@ -9,8 +10,15 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.inscricoes.models import Inscricao
-from processo_seletivo.interface.jornada_de_inscricao import duracao
-from processo_seletivo.jornada_de_inscricao.leitura import arredondar
+from processo_seletivo.interface.jornada_de_inscricao import _ate_o_envio, duracao
+from processo_seletivo.jornada_de_inscricao.leitura import (
+    FAIXAS,
+    Grupo,
+    Numeros,
+    mediana,
+    minutos_ate,
+    numeros,
+)
 from processo_seletivo.jornada_de_inscricao.models import (
     Comeco,
     JornadaDeInscricao,
@@ -153,7 +161,7 @@ def test_o_grupo_pequeno_de_comeco_nao_aparece_nem_por_subtracao(client, seletor
         "cadastro incompleto Detalhe omitido para que o do grupo pequeno não se deduza do total"
         in lida
     )
-    assert "Não chegaram a se identificar 8 0 0% —" in lida
+    assert "Não chegaram a se identificar 8 0 0%" in lida
     assert "já ter o cadastro completo. " in lida
 
 
@@ -293,19 +301,159 @@ def test_o_pdf_nao_le_nem_traz_a_jornada():
     assert montado.jornada is None
 
 
+def _levou(minutos=0, segundos=0, horas=0, dias=0):
+    return timedelta(days=dias, hours=horas, minutes=minutos, seconds=segundos)
+
+
 @pytest.mark.parametrize(
-    "minutos,texto",
+    "levou,guardado,texto",
     [
-        (0, "menos de 3 minutos"),
-        (2, "menos de 3 minutos"),
-        (3, "cerca de 5 minutos"),
-        (59, "cerca de 1 hora"),
-        (89, "cerca de 1 hora"),
-        (150, "cerca de 3 horas"),
-        (47 * 60, "cerca de 47 horas"),
-        (48 * 60, "cerca de 2 dias"),
-        (61 * 60, "cerca de 3 dias"),
+        (_levou(0, 0), 1, "até 1 minuto"),
+        (_levou(1, 59), 2, "até 2 minutos"),
+        (_levou(2, 0), 2, "até 2 minutos"),
+        (_levou(2, 1), 3, "até 3 minutos"),
+        (_levou(3, 0), 3, "até 3 minutos"),
+        (_levou(3, 1), 4, "até 4 minutos"),
+        (_levou(4, 59), 5, "até 5 minutos"),
+        (_levou(5, 0), 5, "até 5 minutos"),
+        (_levou(5, 1), 10, "até 10 minutos"),
+        (_levou(5, 59), 10, "até 10 minutos"),
+        (_levou(7, 59), 10, "até 10 minutos"),
+        (_levou(10, 0), 10, "até 10 minutos"),
+        (_levou(10, 1), 15, "até 15 minutos"),
+        (_levou(15, 0), 15, "até 15 minutos"),
+        (_levou(15, 1), 20, "até 20 minutos"),
+        (_levou(30, 0), 30, "até 30 minutos"),
+        (_levou(30, 1), 35, "até 35 minutos"),
+        (_levou(60, 0), 60, "até 1 hora"),
+        (_levou(60, 1), 120, "até 2 horas"),
+        (_levou(horas=24), 1440, "até 24 horas"),
+        (_levou(horas=24, segundos=1), 2880, "até 2 dias"),
+        (_levou(dias=3), 4320, "até 3 dias"),
     ],
 )
-def test_a_duracao_em_palavras(minutos, texto):
-    assert duracao(arredondar(minutos)) == texto
+def test_o_tempo_se_guarda_para_cima_e_a_partir_dos_segundos(levou, guardado, texto):
+    de = datetime(2026, 10, 1, 9, 0, 0, 123456, tzinfo=ZONA)
+    assert minutos_ate(de, de + levou, um_a_um=True) == guardado
+    assert duracao(guardado) == texto
+    # O limite de cada faixa é exato: cabe nela quem levou até ali, e mais ninguém.
+    for limite in FAIXAS:
+        assert (guardado <= limite) == (levou <= timedelta(minutes=limite))
+
+
+def test_ate_abrir_o_formulario_continua_de_cinco_em_cinco():
+    """O minuto a minuto só vale para o total: nas duas durações, a linha fechada teria dono."""
+    de = datetime(2026, 10, 1, 9, 0, tzinfo=ZONA)
+    assert minutos_ate(de, de + timedelta(seconds=61)) == 5
+
+
+def levar(edital, tempos, *, comecos):
+    """Dá a cada enviada do cenário o clique que faz a jornada levar o tempo pedido."""
+    enviadas = Inscricao.objects.filter(edital=edital, submitted_at__isnull=False)
+    enviadas = list(enviadas.order_by("submitted_at"))
+    assert len(tempos) == len(comecos) == len(enviadas)
+    medir(edital)
+    for inscricao, tempo, comeco in zip(enviadas, tempos, comecos, strict=True):
+        JornadaDeInscricao.objects.filter(
+            pessoa=inscricao.identity_subject, perfil_id=inscricao.profile_id
+        ).update(comeco=comeco, clicou_em=inscricao.submitted_at - tempo)
+
+
+NOVOS, ANTIGOS = [Comeco.PRIMEIRO_ACESSO] * 20, [Comeco.COMPLETO] * 18
+
+
+def test_as_faixas_dizem_quantas_chegaram_ao_envio(client, seletor_ligado):
+    cenario = montar_cenario()
+    minuto = timedelta(minutes=1)
+    novos = [8 * minuto] * 15 + [timedelta(minutes=5, seconds=59)] * 4 + [3 * 24 * 60 * minuto]
+    antigos = [timedelta(seconds=90)] * 9 + [3 * minuto] * 6 + [5 * minuto] * 3
+    levar(cenario.edital, novos + antigos, comecos=NOVOS + ANTIGOS)
+    lida = secao(client, cenario.edital)
+    for trecho in (
+        "47% das jornadas concluídas chegaram ao envio em até 5 minutos, e 97%, em até 15.",
+        "Metade levou até 10 minutos.",
+        "Primeiro acesso (20) Cadastro completo (18)",
+        "Até 2 minutos 9 24% 0% 50%",
+        "Até 3 minutos 15 39% 0% 83%",
+        "Até 5 minutos 18 47% 0% 100%",
+        "Até 10 minutos 37 97% 95% 100%",
+        "Até 24 horas 37 97% 95% 100%",
+        "1 jornada levou mais de 24 horas.",
+        "com todas as pausas",
+    ):
+        assert trecho in lida
+
+
+@pytest.mark.parametrize("comeco", list(Comeco))
+@pytest.mark.parametrize("concluidas", [0, 3])
+def test_o_comeco_pequeno_cala_o_tempo_de_todos(client, seletor_ligado, comeco, concluidas):
+    """O total menos os outros daria o dele, pelas colunas ou pelas medianas da tabela de baixo."""
+    cenario = montar_cenario()
+    outros = [c for c in Comeco if c != comeco]
+    comecos = [comeco] * concluidas + [outros[n % 2] for n in range(38 - concluidas)]
+    levar(cenario.edital, [timedelta(minutes=4)] * 38, comecos=comecos)
+    # Sete começaram assim: o bastante para a linha aparecer, e poucas concluíram.
+    agora = timezone.now()
+    JornadaDeInscricao.objects.bulk_create(
+        JornadaDeInscricao(
+            edital=cenario.edital,
+            perfil_id=Inscricao.objects.filter(edital=cenario.edital).first().profile_id,
+            comeco=comeco,
+            clicou_em=agora,
+            email_em=agora,
+            codigo_em=agora,
+            movimento_em=agora,
+        )
+        for _ in range(7 - concluidas)
+    )
+    lida = secao(client, cenario.edital)
+    assert "100% das jornadas concluídas chegaram ao envio em até 5 minutos" in lida
+    for calado in ("Primeiro acesso (", "Cadastro completo (", "Tempo total, com as pausas"):
+        assert calado not in lida
+    assert lida.count("até 4 minutos") == 2, "a metade de todas, na frase e em Tempo total"
+
+
+def test_poucas_medidas_nao_viram_faixa(client, seletor_ligado):
+    cenario = montar_cenario()
+    medir(cenario.edital)
+    assert "Quanto tempo leva para se inscrever" in secao(client, cenario.edital)
+    lido = numeros(cenario.edital.pk)
+    assert _ate_o_envio(replace(lido, minutos_ate_enviar=(2, 2, 2, 2)), False) is None
+
+
+#: Uma leitura vazia, para montar só o que o caso quer.
+NADA = Numeros(
+    chegaram=(0,) * 6,
+    chegaram_vigentes=(0,) * 6,
+    dispensadas=(0,) * 6,
+    por_comeco={comeco: Grupo(0, 0) for comeco in ("", *Comeco.values)},
+)
+
+
+def test_as_concluidas_sem_tempo_ficam_fora_e_se_dizem(client, seletor_ligado):
+    cenario = montar_cenario()
+    medir(cenario.edital)
+    lido = numeros(cenario.edital.pk)
+    # A cobertura de 95% admite faltarem algumas: trinta e seis medidas de trinta e oito.
+    tempo = _ate_o_envio(replace(lido, minutos_ate_enviar=(4,) * 36), False)
+    assert tempo.faixas[2].jornadas == 36 and tempo.faixas[2].das_concluidas == "100%"
+    assert tempo.frase.startswith("100% das"), "sobre as medidas, e não sobre todas as enviadas"
+    assert "2 jornadas concluídas não tiveram o tempo medido" in tempo.notas[-1]
+
+
+def test_a_frase_comeca_com_maiuscula():
+    lido = replace(NADA, chegaram=(300,) * 6, minutos_ate_enviar=(2, *(9,) * 299))
+    assert _ate_o_envio(lido, False).frase.startswith("Menos de 1% das jornadas concluídas")
+
+
+def test_a_metade_e_um_valor_medido():
+    """Entre 5 e 60, a média seria 32, e ninguém levou isso."""
+    assert mediana((5, 60)) == 5
+    assert mediana((2, 3, 10)) == 3
+
+
+def test_abertas_a_frase_diz_ate_agora(client, seletor_ligado, monkeypatch):
+    cenario = montar_cenario(final="aberto")
+    monkeypatch.setattr("django.utils.timezone.now", lambda: REFERENCIA_ABERTA)
+    medir(cenario.edital)
+    assert "das jornadas concluídas até agora chegaram ao envio" in secao(client, cenario.edital)
