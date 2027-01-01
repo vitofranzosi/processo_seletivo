@@ -5,6 +5,8 @@
 <h1>Revisar e enviar</h1>
 <p class="sub">{{ selecao.processo_titulo }} · Edital {{ selecao.numero }}/{{ selecao.ano }}</p>
 {% include "portal/_rascunho_fechado.html" %}
+{% if not fechada and not teto_atingido %}<p><strong>A inscrição ainda não foi enviada.</strong>{% if selecao.periodo.fim %} Você pode enviá-la até
+  {{ selecao.periodo.fim|date:"d/m/Y" }} às {{ selecao.periodo.fim|date:"H\hi" }}.{% endif %}</p>{% endif %}
 
 {% if erros %}
 {% comment %}
@@ -73,7 +75,7 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
   <dl class="dados">
     <dt>Perfil</dt><dd>{{ perfil.nome }}</dd>
     {% if grupo %}<dt>Grupo</dt><dd>{{ grupo }}</dd>{% endif %}
-    {% if modalidade %}<dt>Concorrência</dt><dd>{{ modalidade }}</dd>{% endif %}
+    {% if modalidade %}<dt>Concorrência</dt><dd><strong>{{ modalidade }}</strong>{% if consequencia %}<br>{{ consequencia }}{% endif %}</dd>{% endif %}
   </dl>
   <p><a href="{% url 'portal:inscricao' inscricao.id %}">Editar</a></p>
 </section>
@@ -190,7 +192,7 @@ está no aviso acima. O formulário de envio não aparece: os campos exigidos v�
 governar o envio, e mostrá-los antes faria a pessoa preencher o que perderia ao reconhecer.
 {% endcomment %}
 {% else %}
-<form method="post">
+<form method="post" data-uma-vez>
   {% csrf_token %}
   {% if fatos %}
   <section aria-labelledby="fatos-exigidos">
@@ -201,13 +203,15 @@ governar o envio, e mostrá-los antes faria a pessoa preencher o que perderia ao
     classificação precisa do valor do momento da inscrição.
     {% endcomment %}
     <p class="ajuda">Estes dados são registrados no momento do envio e não podem ser alterados
-      depois.</p>
+      depois. Preencha-os por último: se você sair desta página antes de enviar, será preciso
+      digitá-los de novo.</p>
     {% for fato in fatos %}
     <p class="campo">
       <label for="fato-{{ fato.id }}">{{ fato.label }} <span class="obrigatorio" aria-hidden="true">*</span></label>
       <input id="fato-{{ fato.id }}" name="fato-{{ fato.id }}" required aria-required="true"
              value="{{ fato.valor }}"
-             {% if fato.type == "DATA" %}type="date"{% else %}type="number" step="1"{% endif %}>
+             {% if fato.type == "DATA" %}type="date"{% else %}type="number" step="1" inputmode="numeric"{% endif %}
+             min="{{ fato.minimo }}" max="{{ fato.maximo }}">
     </p>
     {% endfor %}
   </section>
@@ -232,8 +236,11 @@ governar o envio, e mostrá-los antes faria a pessoa preencher o que perderia ao
     </p>
   </section>
   <button type="submit" class="principal">Enviar inscrição</button>
+  {% comment %} Na conexão lenta, nada mudava depois do toque, e a pessoa tocava de novo (279). {% endcomment %}
+  <p class="situacao" role="status" data-enquanto-envia="Enviando sua inscrição… Não feche esta página."></p>
   <p class="ajuda">Depois de enviada, a inscrição não pode ser alterada.{% if teto %} {{ teto }}{% endif %}</p>
 </form>
 {% endif %}
 {% load static %}<script src="{% static 'portal/recusa.js' %}" defer></script>
+<script src="{% static 'portal/uma-vez.js' %}" defer></script>
 {% endblock %}

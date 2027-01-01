@@ -24,6 +24,19 @@ coluna estreita deixavam a tela comprida e a metade direita vazia. No celular, r
   {% endif %}{% endfor %}
 </dl>
 
+{% comment %}
+Os dados que o Edital exigiu, e que a classificação lê (278). Congelados no envio, eles não apareciam em
+tela nenhuma: quem errou um dígito não tinha como perceber enquanto ainda dava para cancelar e refazer.
+{% endcomment %}
+{% if dados_exigidos %}
+<h2>Dados exigidos pelo Edital</h2>
+<dl class="campos campos-em-grade">
+  {% for rotulo, valor in dados_exigidos %}
+  <dt>{{ rotulo }}</dt><dd>{% if valor.valor_data %}{{ valor.valor_data|date:"d/m/Y" }}{% else %}{{ valor.valor_inteiro }}{% endif %}</dd>
+  {% endfor %}
+</dl>
+{% endif %}
+
 <h2>Documentos enviados</h2>
 {% if documentos %}
 {% include "portal/_documentos_submetidos.html" %}

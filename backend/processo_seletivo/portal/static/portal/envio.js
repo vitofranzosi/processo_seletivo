@@ -122,7 +122,7 @@
   document.body.addEventListener("htmx:responseError", function (evento) {
     avisar(
       evento.target,
-      evento.detail.xhr && evento.detail.xhr.status === 404
+      evento.detail.xhr && [403, 404].indexOf(evento.detail.xhr.status) >= 0
         ? "Não foi possível enviar: o seu acesso expirou. Recarregue a página e entre de novo — os " +
             "arquivos que já chegaram continuam guardados."
         : "Não foi possível enviar agora. Tente de novo; os arquivos que já chegaram continuam " +
@@ -130,11 +130,14 @@
     );
   });
 
-  document.body.addEventListener("htmx:sendError", function (evento) {
+  function semConexao(evento) {
     avisar(
       evento.target,
       "Não foi possível enviar: a conexão falhou. Verifique a internet e tente de novo — os " +
         "arquivos que já chegaram continuam guardados."
     );
-  });
+  }
+  document.body.addEventListener("htmx:sendError", semConexao);
+  /* Interrompido por não dar sinal (275): para a pessoa, é a mesma falta de conexão. */
+  document.body.addEventListener("htmx:sendAbort", semConexao);
 })();

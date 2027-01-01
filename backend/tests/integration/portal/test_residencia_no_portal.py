@@ -99,7 +99,7 @@ def test_a_recusa_devolve_o_digitado_e_a_modalidade_escolhida(titular, inscricao
     assert _selecionada(corpo, "residencia-estado") == ["ES"]
     assert _municipio(corpo) == "Belorizonte"
     assert 'aria-invalid="true" aria-describedby="recusa-onde-mora"' in corpo
-    assert _selecionada(corpo, "modalidade") == [MODALIDADE_PPP]
+    assert f'name="modalidade" value="{MODALIDADE_PPP}" required checked' in corpo
     assert "(27) 99999-0000" in corpo
     inscricao.refresh_from_db()
     assert lugar(inscricao) == ("", "", "", ""), "a recusa não grava pela metade"

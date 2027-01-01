@@ -14,5 +14,6 @@ novo. O link só aparece quando a origem é do próprio sistema.
 {% endcomment %}
 {% if ajuda %}<p>{{ ajuda }}</p>{% endif %}
 {% if reabrir %}<p><a href="{{ reabrir }}">Abrir a página do formulário de novo</a></p>{% endif %}
+{% if minhas_inscricoes %}<p><a href="{% url 'portal:inscricoes' %}">Ver minhas inscrições</a></p>{% endif %}
 <p><a href="{% url 'portal:vitrine' %}">Voltar às seleções</a></p>
 {% endblock %}
