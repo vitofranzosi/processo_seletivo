@@ -28,6 +28,7 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import Resolver404, resolve, reverse
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare, salted_hmac
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
 
@@ -1009,6 +1010,8 @@ def _volta_para(request, identidade, edital_id, conteudo, contexto):
         "dados_guardados": bool(volta.get("dados_guardados")),
         # Sem inscrição recebida, a mensagem não convida a abrir nada (FR-1623).
         "recebe": contexto["recebe_inscricoes"] and not contexto["teto_atingido"],
+        # As inscrições estão abertas, e quem não pode mais é ela (269, FR-17305).
+        "no_limite": contexto["recebe_inscricoes"] and contexto["teto_atingido"],
     }
 
 
@@ -2063,6 +2066,10 @@ def meus_dados(request):
         # servidor aplica ao guardar. O calendário não decide nada: o servidor confere de novo.
         "limites_da_data": limites_da_data_de_nascimento(timezone.localdate()),
         "vaga": _vaga_do_destino(request.session.get(CHAVE_DO_DESTINO, "")),
+        # A vaga desta tela vai no formulário; `promete` é o que o botão diz fazer com ela (269).
+        "vaga_da_tela": "",
+        "promete": False,
+        "conta_da_tela": _marca_da_conta(registro),
         # O responsável só se pede a quem tem menos de 18 anos e informa ou muda o nome social (243,
         # FR-14509). O script o mostra quando é o caso; sem ele, a recusa o traz.
         "hoje": timezone.localdate(),
@@ -2079,8 +2086,31 @@ def meus_dados(request):
             # A volta à revisão vale para **esta** visita. Quem desistiu e volta dias depois por
             # "Sua conta" não pode ser levado a uma revisão que nem lembra mais.
             request.session.pop(CHAVE_DO_DESTINO, None)
+        # Com o cadastro completo, quem está aqui veio corrigir um dado: o destino de uma vaga
+        # esquecido na sessão não pode trocar "corrigir" por "abrir a inscrição" (269).
+        if nucleo_da_identidade.falta_o_nucleo(registro):
+            contexto |= _da_vaga_na_tela(registro, request.session.get(CHAVE_DO_DESTINO, ""))
+        contexto |= _mensagens(request)
         return render(request, "portal/meus_dados.html", contexto)
 
+    # **A conta é a que abriu esta tela** (269, FR-17309). Num computador compartilhado, a aba de
+    # quem saiu continua aberta, e salvar gravaria os dados dela na conta de quem entrou depois.
+    if "conta" in request.POST or request.POST.get("vaga"):
+        if not constant_time_compare(request.POST.get("conta", ""), contexto["conta_da_tela"]):
+            _recusar(
+                request,
+                "Esta tela foi aberta com outra conta, e nada foi salvo. Confira e informe os "
+                "seus dados.",
+            )
+            return redirect(reverse("portal:meus-dados"))
+    # **A vaga é a que esta tela mostrou, e não a da sessão** (269, FR-17302): noutra aba, a pessoa
+    # pode ter escolhido outra, e o botão daqui nomeava esta.
+    pedida = request.POST.get("vaga", "")
+    if not url_has_allowed_host_and_scheme(pedida, allowed_hosts={request.get_host()}):
+        pedida = ""
+    prometeu = bool(request.POST.get("abrir"))
+    if _vaga_na_rota(pedida):
+        contexto |= _da_vaga_na_tela(registro, pedida)
     dados = {
         campo: request.POST.get(campo, "").strip() for campo in ("nome", "cpf", "data_nascimento")
     }
@@ -2131,6 +2161,10 @@ def meus_dados(request):
         )
         return render(request, "portal/meus_dados.html", contexto)
 
+    if prometeu and _vaga_na_rota(pedida):
+        # O clique que a medição perdeu, ou que não houve, porque a pessoa chegou por um endereço
+        # recebido: daqui a inscrição se abre, e sem isto ela não teria começo (266).
+        jornada.clicou(request.session, _vaga_na_rota(pedida), conta=registro, recebe=lambda: True)
     nucleo_da_identidade.gravar_nucleo(
         registro,
         nome=dados["nome"],
@@ -2143,6 +2177,14 @@ def meus_dados(request):
         responsavel=dados["responsavel_do_nome"] if contexto["pede_o_responsavel"] else "",
     )
     destino = request.session.pop(CHAVE_DO_DESTINO, "")
+    if _vaga_na_rota(pedida):
+        jornada.completou_o_cadastro(request.session, _vaga_na_rota(pedida))
+        # O destino de outra aba continua dela: esta só gasta o da vaga que mostrou.
+        if destino and _vaga_na_rota(destino) != _vaga_na_rota(pedida):
+            request.session[CHAVE_DO_DESTINO] = destino
+        if prometeu:
+            return _abrir_pelo_cadastro(request, registro, pedida)
+        return _voltar_a_vaga(request, pedida)
     if destino and _destino_e_vaga(destino):
         jornada.completou_o_cadastro(request.session, _vaga_na_rota(destino))
         # A confirmação vai junto da vaga, e não na tela seguinte qualquer que seja (FR-1625).
@@ -2451,18 +2493,115 @@ def sair(request):
     return redirect(_destino_seguro(request, reverse("portal:vitrine")))
 
 
-def _vaga_recebe(edital_id, profile_id) -> bool:
-    """A vaga existe e recebe inscrição agora — para a medição não contar endereço inventado."""
+def _marca_da_conta(registro) -> str:
+    """O que liga o formulário à conta que o abriu, sem escrever nele quem ela é."""
+    return salted_hmac("portal.seus-dados", registro.subject).hexdigest()
+
+
+def _da_vaga_na_tela(registro, destino) -> dict:
+    """A vaga que "Seus dados" nomeia, e se o botão pode prometer abrir a inscrição nela (269).
+
+    Ele só promete o que o toque cumpre: com a vaga sem receber, o limite atingido ou a inscrição já
+    enviada, o botão guarda os dados e leva à página da vaga, que é quem explica.
+    """
+    rota = _vaga_na_rota(destino)
+    vaga = _vaga_do_destino(destino)
+    if vaga is None:
+        return {"vaga": None, "vaga_da_tela": "", "promete": False}
+    edital_id, perfil_id = rota
+    return {
+        "vaga": vaga,
+        "vaga_da_tela": reverse("portal:inscrever", args=rota),
+        "promete": _versao_que_recebe(edital_id, perfil_id) is not None
+        and not _no_limite(registro, edital_id)
+        and not Inscricao.objects.filter(
+            identity_subject=registro.subject,
+            edital_id=edital_id,
+            profile_id=perfil_id,
+            status=Inscricao.Status.SUBMETIDA,
+        ).exists(),
+        "outra_vaga": reverse("portal:selecao", args=[edital_id]),
+    }
+
+
+def _no_limite(registro, edital_id) -> bool:
+    """Já enviou todas as inscrições que o Edital admite por pessoa (015, FR-063)."""
+    conteudo = selectors.selecao_publica(edital_id=edital_id).content
+    return teto_de_inscricoes(conteudo) is not None and teto_atingido(
+        conteudo,
+        enviadas=Inscricao.objects.filter(
+            identity_subject=registro.subject,
+            edital_id=edital_id,
+            status=Inscricao.Status.SUBMETIDA,
+        ).count(),
+    )
+
+
+def _abrir_pelo_cadastro(request, registro, pedida):
+    """Abre a inscrição que o botão de "Seus dados" prometeu (269, FR-17300).
+
+    Os dados já estão guardados, e nada daqui os desfaz. O prazo e a suspensão quem confere é o
+    comando, que assim recusa e registra como no clique da página da vaga; o limite ele não confere
+    ao abrir, e por isso se pergunta antes.
+    """
+    edital_id, profile_id = _vaga_na_rota(pedida)
+    try:
+        if _no_limite(registro, edital_id):
+            return _voltar_a_vaga(request, pedida)
+        inscricao = _abrir(request, registro, edital_id, profile_id)
+    except DomainError:
+        return _voltar_a_vaga(request, pedida)
+    _confirmar_o_ato(
+        request,
+        "Seus dados foram salvos, e a sua inscrição está aberta."
+        if inscricao.status == Inscricao.Status.RASCUNHO
+        else "Seus dados foram salvos.",
+    )
+    return redirect(reverse("portal:inscricao", args=[inscricao.id]))
+
+
+def _voltar_a_vaga(request, destino):
+    """A página da vaga, que diz por que ela não abriu — ou a lista, se a vaga não existe mais."""
+    if _vaga_do_destino(destino) is None:
+        _avisar(
+            request,
+            "Seus dados foram guardados. A vaga que você tinha escolhido não está mais no Edital.",
+        )
+        return redirect(reverse("portal:inscricoes"))
+    _guardar_a_volta(request, destino, dados_guardados=True)
+    return redirect(_de_volta_a_vaga(destino))
+
+
+def _abrir(request, registro, edital_id, profile_id):
+    """O ato de abrir a inscrição, para os dois gestos que o pedem."""
+    with tentativas.observar(
+        atos.ABRIR_INSCRICAO,
+        pessoa=registro.subject,
+        edital_id=edital_id,
+        perfil=str(profile_id),
+    ):
+        return abrir_inscricao(
+            identidade=identidade_do_candidato.contrato_de(registro),
+            edital_id=edital_id,
+            profile_id=profile_id,
+            correlation_id=getattr(request, "correlation_id", ""),
+        )
+
+
+def _versao_que_recebe(edital_id, profile_id):
+    """A versão vigente, se a vaga existe nela e recebe inscrição agora; senão, `None`."""
     try:
         versao = selectors.selecao_publica(edital_id=edital_id)
     except DomainError:
-        return False
-    return bool(_perfil_do_conteudo(versao.content, profile_id)) and recebe_inscricoes(
+        return None
+    if _perfil_do_conteudo(versao.content, profile_id) and recebe_inscricoes(
         status=versao.edital.status,
         conteudo=versao.content,
         agora=timezone.now(),
         suspensao=suspensao_aberta(edital_id),
-    )
+    ):
+        return versao
+    return None
 
 
 @require_http_methods(["POST"])
@@ -2479,7 +2618,7 @@ def inscrever(request, edital_id, profile_id):
         (edital_id, profile_id),
         conta=registro,
         completo=registro is not None and not nucleo_da_identidade.falta_o_nucleo(registro),
-        recebe=lambda: _vaga_recebe(edital_id, profile_id),
+        recebe=lambda: _versao_que_recebe(edital_id, profile_id) is not None,
     )
     if registro is None:
         return redirect(f"{reverse('portal:acesso')}?destino={aqui}")
@@ -2488,19 +2627,7 @@ def inscrever(request, edital_id, profile_id):
         # dado pessoal, e quem veio da `009` nunca chega a ver esta tela (FR-005).
         request.session[CHAVE_DO_DESTINO] = aqui
         return redirect(reverse("portal:meus-dados"))
-    identidade = identidade_do_candidato.contrato_de(registro)
-    with tentativas.observar(
-        atos.ABRIR_INSCRICAO,
-        pessoa=registro.subject,
-        edital_id=edital_id,
-        perfil=str(profile_id),
-    ):
-        inscricao = abrir_inscricao(
-            identidade=identidade,
-            edital_id=edital_id,
-            profile_id=profile_id,
-            correlation_id=getattr(request, "correlation_id", ""),
-        )
+    inscricao = _abrir(request, registro, edital_id, profile_id)
     return redirect(reverse("portal:inscricao", args=[inscricao.id]))
 
 
