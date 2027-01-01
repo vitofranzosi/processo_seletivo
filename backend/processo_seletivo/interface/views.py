@@ -9086,6 +9086,11 @@ def _pagina_da_lista(
                 # O que a pessoa tinha informado, e o que mudou desde o que ela leu: só na volta do
                 # envio recusado (273, FR-17702).
                 "recusada": recusa is not None,
+                # Outra pessoa praticou o ato antes, e ele está em dia: pedir que se confirme de
+                # novo faria refazer, com motivo, uma classificação igual.
+                "ja_classificada": (
+                    recusa is not None and estado["vigente"] is not None and not estado["obsoleto"]
+                ),
                 "motivo": (recusa or {}).get("motivo", ""),
                 "decisoes_marcadas": (recusa or {}).get("decisoes", []),
                 "mudanca_desde_a_leitura": (

@@ -159,16 +159,19 @@ def test_ao_refazer_a_recusa_guarda_o_motivo_escrito(presidencia, trio, gestor):
     assert AtoDeOrdenacao.objects.count() == 2
 
 
-def test_o_ato_que_outra_pessoa_praticou_no_meio_vira_refazer(presidencia, trio, gestor):
-    """Quem leu a lista sem classificação não grava por cima: a página volta pedindo o motivo."""
+def test_o_ato_que_outra_pessoa_praticou_no_meio_nao_se_refaz(presidencia, trio, gestor):
+    """A lista já está classificada e em dia: convidar a confirmar de novo a refaria igual."""
     pagina = abrir(presidencia, trio["edital"], trio["marco"]).content.decode()
     emitir(trio, gestor, chave="emitir-273-outra")
 
     recusa = presidencia.post(_emitir_url(trio), _campos(pagina)).content.decode()
 
     assert AtoDeOrdenacao.objects.count() == 1
-    assert MUDOU in texto(recusa) and 'name="motivo"' in recusa
-    assert "Refazer a classificação</button>" in recusa
+    lido = texto(recusa)
+    assert "Nada foi gravado: esta lista já está classificada" in lido
+    assert "Outra pessoa classificou esta lista." in lido
+    assert "você não precisa fazer nada aqui" in lido and "confirme de novo" not in lido
+    assert '<details class="sucessao">' in recusa, "refazer continua possível, e recolhido"
 
 
 def test_sem_a_confirmacao_explicita_nada_se_grava(presidencia, trio):

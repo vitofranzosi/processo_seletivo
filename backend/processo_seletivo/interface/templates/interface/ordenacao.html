@@ -34,9 +34,9 @@ pessoa tinha escrito.
 
 {% if recusada %}
 <section class="aviso" role="alert" tabindex="-1" autofocus aria-labelledby="mudou-desde-a-leitura">
-  <h2 id="mudou-desde-a-leitura">Nada foi gravado: a lista mudou depois que você a abriu</h2>
+  <h2 id="mudou-desde-a-leitura">Nada foi gravado: {% if ja_classificada %}esta lista já está classificada{% else %}a lista mudou depois que você a abriu{% endif %}</h2>
   {% if mudanca_desde_a_leitura %}{% include "interface/_o_que_mudou.html" with mudanca=mudanca_desde_a_leitura quando="Quando você leu" %}{% endif %}
-  <p>O que está abaixo é a lista de agora. Confira e, se estiver certo, confirme de novo.</p>
+  <p>{% if ja_classificada %}A classificação está em dia, e você não precisa fazer nada aqui.{% else %}O que está abaixo é a lista de agora. Confira e, se estiver certo, confirme de novo.{% endif %}</p>
 </section>
 {% endif %}
 
@@ -118,7 +118,7 @@ Etapa, só a quem a alcança. A ordem calculada continua abaixo (FR-4214).
 **Refazer, recolhido enquanto a lista está em dia** (126, FR-4010, FR-4011): é exceção, com motivo. Abre
 quando ela precisa ser refeita, quando há decisão de recurso a cumprir e na volta de um envio recusado.
 {% endcomment %}
-{% if ato_vigente %}<details class="sucessao"{% if obsoleto or decisoes_a_citar or recusada %} open{% endif %}><summary>Refazer a classificação, com motivo</summary>{% endif %}
+{% if ato_vigente %}<details class="sucessao"{% if obsoleto or decisoes_a_citar %} open{% endif %}><summary>Refazer a classificação, com motivo</summary>{% endif %}
 <form method="post" action="{% url 'interface:emitir-ordenacao' edital.id marco.id %}" class="confirmar">
   {% csrf_token %}
   {% comment %}
