@@ -113,6 +113,7 @@ from processo_seletivo.inscricoes.application.suspensao import (
     suspensao_aberta,
     suspensoes_abertas,
 )
+from processo_seletivo.inscricoes.domain import fatos as fatos_do_edital
 from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.domain.autenticidade import codigo_de_verificacao
 from processo_seletivo.inscricoes.domain.periodo import (
@@ -2975,6 +2976,7 @@ def _conferencia(request, registro, versao):
         "portal/inscricao_enviada.html",
         {
             "inscricao": registro,
+            "dados_exigidos": _fatos_informados(conteudo, registro),
             # **O começo da tela sai da versão vigente** (177, FR-8110, D-008), como o do
             # Acompanhamento: as duas telas são irmãs e levam o mesmo cabeçalho, e depois de uma
             # Retificação que renomeie o Perfil ou o Processo, ler a aceita aqui e a vigente lá
@@ -4942,7 +4944,11 @@ def revisao(request, inscricao_id):
             # Cada fato com o que a pessoa digitou: uma recusa não pode custar o que já estava
             # certo, pela mesma razão que as declarações voltam marcadas (SC-UX-007).
             "fatos": [
-                {**fato, "valor": fatos_informados.get(str(fato["id"]), "")}
+                {
+                    **fato,
+                    **fatos_do_edital.limites(fato["type"]),
+                    "valor": fatos_informados.get(str(fato["id"]), ""),
+                }
                 for fato in fatos_exigidos
             ],
             "etapas": etapas_ate(1),
@@ -5241,6 +5247,22 @@ def _fatos_do_perfil(conteudo, inscricao):
     """O que o Edital exige do candidato neste Perfil, na versão que o conteúdo carrega (D-2)."""
     perfil = _perfil_do_conteudo(conteudo, inscricao.profile_id)
     return list(perfil.get("declaredFacts") or [])
+
+
+def _fatos_informados(conteudo, inscricao):
+    """O que a pessoa declarou nos dados exigidos, com o nome da versão aceita (278, FR-18303).
+
+    Era a única parte do ato que a conferência calava, e é ela que desempata.
+    """
+    exigidos = _fatos_do_perfil(conteudo, inscricao)
+    if not exigidos:
+        return []  # Sem ir ao banco: a maior parte dos Editais não exige dado nenhum.
+    valores = {str(valor.fato_id): valor for valor in inscricao.fatos.all()}
+    return [
+        (fato.get("label", ""), valores[str(fato["id"])])
+        for fato in exigidos
+        if str(fato["id"]) in valores
+    ]
 
 
 def _modalidade_da_inscricao(conteudo, inscricao):

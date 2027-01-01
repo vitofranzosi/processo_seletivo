@@ -201,13 +201,15 @@ governar o envio, e mostrá-los antes faria a pessoa preencher o que perderia ao
     classificação precisa do valor do momento da inscrição.
     {% endcomment %}
     <p class="ajuda">Estes dados são registrados no momento do envio e não podem ser alterados
-      depois.</p>
+      depois. Preencha-os por último: se você sair desta página antes de enviar, será preciso
+      digitá-los de novo.</p>
     {% for fato in fatos %}
     <p class="campo">
       <label for="fato-{{ fato.id }}">{{ fato.label }} <span class="obrigatorio" aria-hidden="true">*</span></label>
       <input id="fato-{{ fato.id }}" name="fato-{{ fato.id }}" required aria-required="true"
              value="{{ fato.valor }}"
-             {% if fato.type == "DATA" %}type="date"{% else %}type="number" step="1"{% endif %}>
+             {% if fato.type == "DATA" %}type="date"{% else %}type="number" step="1" inputmode="numeric"{% endif %}
+             min="{{ fato.minimo }}" max="{{ fato.maximo }}">
     </p>
     {% endfor %}
   </section>
