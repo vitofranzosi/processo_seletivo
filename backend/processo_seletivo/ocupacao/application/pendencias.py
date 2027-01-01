@@ -139,12 +139,15 @@ def _fora_do_sorteio(edital, conteudo, perfil_id, marco, lista_id, ato):
     etapas = etapas_que_formam_a_ordem(marco)
     if not etapas:
         return 0
-    esperam = set()
+    esperam = set(
+        quem_espera.antes_da_ordem(
+            edital=edital, conteudo=conteudo, perfil_id=perfil_id, marco=marco, lista_id=lista_id
+        ).inscricoes
+    )
     for etapa in etapas:
-        participantes, _, aguardando, _, _, _ = participacao_detalhada(
+        esperam |= participacao_detalhada(
             edital=edital, etapa_id=etapa, conteudo=conteudo, exigir_periodo=False
-        )
-        esperam |= participantes | aguardando
+        )[0]
     sairam = ResultadoEtapa.vigentes.filter(
         edital=edital,
         consequencia__in=(
