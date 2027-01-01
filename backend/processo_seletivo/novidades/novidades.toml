@@ -21,8 +21,8 @@ categoria = "novidade"
 relevancia = "transformadora"
 titulo = "Descubra onde as pessoas param antes de se inscrever"
 resumo = """
-O Relatório do Edital agora mostra quantas pessoas clicaram em “Inscrever-se”, quantas enviaram a inscrição e em que
-passo as outras pararam. Você descobre o que atrapalha quem quer se inscrever.
+O Relatório do Edital agora mostra quantas pessoas clicaram em “Inscrever-se”, quantas enviaram, em que passo as outras
+pararam e em quanto tempo se termina. Você descobre o que atrapalha quem quer se inscrever.
 """
 exemplo = """
 As inscrições acabaram. Você abre o relatório e lê que 200 pessoas começaram, 120 enviaram e 50 pararam no formulário.
@@ -31,8 +31,8 @@ Na próxima seleção, você já sabe por onde melhorar.
 onde = "Na página do Edital, em Relatório do Edital, na parte Jornada de inscrição."
 documentacao = "jornada-de-inscricao"
 requer_configuracao = "JORNADA_DE_INSCRICAO"
-prs = [844, 850, 852]
-specs = ["266", "271"]
+prs = [844, 850, 852, 854]
+specs = ["266", "271", "272"]
 
 [[nota]]
 id = "conferencia-com-os-nomes"
