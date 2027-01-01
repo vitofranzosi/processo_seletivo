@@ -2,13 +2,13 @@
 
 ## PR 1
 
-- [ ] T001 A página da lista como função, para a leitura e para a recusa (FR-17700 a FR-17702)
-- [ ] T002 A situação, o que muda e a divulgação (FR-17703, FR-17706)
-- [ ] T003 A tabela e quem fica de fora, do modelo da conferência em lote (FR-17704, FR-17708)
-- [ ] T004 O botão com as consequências; regras, registro e histórico recolhidos (FR-17705, FR-17707)
-- [ ] T005 Saída da conferência separada, com cada informação no lugar novo (SC-10704)
-- [ ] T006 Testes, medidas e telas
-- [ ] T007 Revisão independente
+- [x] T001 A página da lista como função, para a leitura e para a recusa (FR-17700 a FR-17702)
+- [x] T002 A situação, o que muda e a divulgação (FR-17703, FR-17706)
+- [x] T003 A tabela e quem fica de fora, do modelo da conferência em lote (FR-17704, FR-17708)
+- [x] T004 O botão com as consequências; regras, registro e histórico recolhidos (FR-17705, FR-17707)
+- [x] T005 Saída da conferência separada, com cada informação no lugar novo (SC-10704)
+- [x] T006 Testes, medidas e telas
+- [x] T007 Revisão independente
 
 ## PR 2
 
