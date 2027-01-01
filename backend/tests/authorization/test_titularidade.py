@@ -61,10 +61,14 @@ def test_outra_identidade_nao_alcanca_a_inscricao_alheia(client, inscricao_de_ma
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.authorization
 def test_sem_identidade_a_inscricao_nao_e_alcancavel(client, inscricao_de_maria):
-    """Conhecer o endereço não autoriza — o identificador público não confere direito nenhum."""
+    """Conhecer o endereço não autoriza — o identificador público não confere direito nenhum.
+
+    Desde a `279`, quem não entrou vai ao acesso, como no comprovante: nada da inscrição sai dali.
+    """
     resposta = client.get(reverse("portal:inscricao", args=[inscricao_de_maria.id]))
 
-    assert resposta.status_code == 404
+    assert resposta.status_code == 302
+    assert resposta["Location"].startswith(reverse("portal:acesso") + "?destino=")
 
 
 @pytest.mark.django_db(transaction=True)
@@ -80,7 +84,9 @@ def test_ator_institucional_nao_alcanca_a_inscricao_pelo_portal(
 
     resposta = client.get(reverse("portal:inscricao", args=[inscricao_de_maria.id]))
 
-    assert resposta.status_code == 404
+    # Para o portal ela não entrou: vai ao acesso do candidato, e nada da inscrição sai (279).
+    assert resposta.status_code == 302
+    assert resposta["Location"].startswith(reverse("portal:acesso") + "?destino=")
 
 
 @pytest.mark.django_db(transaction=True)
