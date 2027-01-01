@@ -156,7 +156,7 @@ Uma execução por linha, num Mac com M5 Pro. **Não se estende a celular.** O q
 
 ### A tela
 
-`experimento/jornada.py` percorre 29 verificações em Chromium e em WebKit, o motor do Safari: todas passaram nos dois. Inclui frente e verso, girar, reordenar, recorte à mão pelo dedo e pelo teclado, arquivo estragado, modelo que não chega, câmera negada, cancelar no meio e toque duplo. `gestos_da_camera.py` confere, só no Chromium, que a câmera desliga em seis situações: ao fotografar, cancelar, cancelar antes de ela abrir, teclar Esc, trocar de aplicativo e escolher uma foto.
+`experimento/jornada.py` percorre 31 verificações em Chromium e em WebKit, o motor do Safari: todas passaram nos dois. Inclui frente e verso, girar, reordenar, recorte à mão pelo dedo e pelo teclado, arquivo estragado, modelo que não chega, câmera negada, cancelar no meio e toque duplo. `gestos_da_camera.py` confere, só no Chromium, que a câmera desliga em seis situações: ao fotografar, cancelar, cancelar antes de ela abrir, teclar Esc, trocar de aplicativo e escolher uma foto.
 
 ### Esforço da pessoa
 
@@ -190,13 +190,13 @@ Também corrigi: a tela que voltava depois de cancelar, a câmera que podia fica
 
 ### Depois do primeiro uso
 
-A tela final mostrava a foto original ao lado de cada página, para este estudo. O usuário achou que isso confunde o candidato, e ela saiu. A comparação fica em [exemplos](exemplos/).
+A tela final mostrava a foto original ao lado de cada página, para este estudo. O usuário achou que isso confunde o candidato, e ela saiu. Pela mesma razão, na conferência de cada página a foto com o recorte marcado passou a aparecer só na dúvida. Os cortes sem aviso (2 em 374) ficam, assim, sem essa segunda vista. A comparação fica em [exemplos](exemplos/).
 
 ## 8. Riscos
 
 | Risco | Tamanho | O que o segura |
 |---|---|---|
-| Recorte que perde conteúdo | o mais grave, raro nas medidas | foto com o recorte marcado, pergunta, foto inteira na dúvida |
+| Recorte que perde conteúdo | o mais grave, raro nas medidas | pergunta em toda página; na dúvida, foto inteira ou foto com o recorte marcado |
 | Celular simples trava | desconhecido | teste físico; foto menor quando o aparelho declara 2 GB ou menos; o PDF continua como saída |
 | Modelo sem uso permitido | em aberto | passo 1 não usa; detector clássico como alternativa |
 | Biblioteca abandonada | provável em alguns anos | versão fixa, guardada conosco |

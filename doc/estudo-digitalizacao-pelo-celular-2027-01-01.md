@@ -47,7 +47,7 @@ Nenhuma das três salva foto tremida: ali a leitura cai para cerca de 5%. O prot
 
 São documentos com **faixa escura até a borda**: o programa toma a divisa das cores pelo fim da folha. A revisão independente achou esse defeito. Antes da correção, ele cortava 14 de cada 22 fotos de papel timbrado. Depois dela, restaram os dois casos acima.
 
-Por isso o protótipo mostra, ao lado da página pronta, a foto com o recorte marcado, e pergunta se ficou algo de fora. **Quem confirma é a pessoa.** Sem essa conferência, eu não recomendaria o recorte.
+Em toda página, o protótipo pergunta se o documento está inteiro e legível. **Quem confirma é a pessoa.** Quando o programa tem dúvida, mostra também a foto com o recorte marcado. Mostrá-la sempre ajudaria a perceber os dois casos acima, mas confunde quem só quer conferir a página: **você decidiu mostrá-la só na dúvida**, e esses casos dependem de a pessoa notar que falta um pedaço.
 
 O clareamento preservou carimbo, marca d'água e cor nas fotos medidas. Cartão escuro com letra branca fica com as cores da foto, porque clarear apagaria a letra. Nada usa inteligência generativa: nenhum ponto é inventado.
 

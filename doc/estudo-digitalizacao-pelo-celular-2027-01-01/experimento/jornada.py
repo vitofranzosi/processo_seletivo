@@ -84,13 +84,7 @@ with sync_playwright() as p:
         pg.locator("#alertas p").count() == 0,
         str(pg.locator("#alertas p").all_text_contents()),
     )
-    luz = pg.evaluate("""() => { const c = document.getElementById('foto-marcada'), p = c.getContext('2d'), v = (x, y) => { const d = p.getImageData(x * c.width, y * c.height, 1, 1).data; return d[0] + d[1] + d[2] };
-      return [v(.5, .5), v(.02, .02), v(.98, .98), v(.02, .98), v(.98, .02)] }""")
-    passo(
-        "foto marcada: a folha clara, e a mesa escurecida nos quatro cantos",
-        luz[0] > 300 and max(luz[1:]) < 250,
-        str(luz),
-    )
+    passo("sem dúvida, a foto original não aparece", pg.is_hidden("#origem"))
     a = pg.evaluate("[pagina.width, pagina.height]")
     pg.click("#girar")
     ate(pg, f"pagina.width === {a[1]}")
@@ -142,6 +136,21 @@ with sync_playwright() as p:
             f"{w}x{h} {pg.locator('#alertas p').all_text_contents()}",
         )
         pg.locator("#pagina").screenshot(path=f"exif{o}-{nav}.png")
+    # papel timbrado: o recorte foi até a borda de fora, e a pessoa confere na foto marcada
+    pg = nova("B")
+    foto(pg, F / "timbre-topo__sombra.jpg")
+    passo(
+        "na dúvida, a foto marcada aparece",
+        pg.is_visible("#origem"),
+        str(pg.locator("#alertas p").all_text_contents()),
+    )
+    luz = pg.evaluate("""() => { const c = document.getElementById('foto-marcada'), p = c.getContext('2d'), v = (x, y) => { const d = p.getImageData(x * c.width, y * c.height, 1, 1).data; return d[0] + d[1] + d[2] };
+      return [v(.5, .5), v(.02, .02), v(.98, .98), v(.02, .98), v(.98, .02)] }""")
+    passo(
+        "foto marcada: a folha clara, e a mesa escurecida nos quatro cantos",
+        luz[0] > 300 and max(luz[1:]) < 250,
+        str(luz),
+    )
     # dúvida e recorte à mão
     pg = nova("B")
     foto(pg, F / "varias-1__fora.jpg")
@@ -254,7 +263,7 @@ with sync_playwright() as p:
     with pg.expect_file_chooser() as fc:
         pg.click("#digitalizar")
     fc.value.set_files(str(F / "historico__boa.jpg"))
-    pg.wait_for_timeout(1500)
+    pg.wait_for_timeout(400)
     pg.click("[data-tela=espera] button")
     pg.wait_for_timeout(3000)
     passo(

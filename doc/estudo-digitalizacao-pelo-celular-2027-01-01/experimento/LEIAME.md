@@ -28,7 +28,7 @@ Com `servir.py` aberto em outro terminal:
 | Vídeos simulados | `python $E/videos.py` |
 | Captura automática | `python $E/aovivo.py 0/1` |
 | A câmera desliga sempre | `python $E/gestos_da_camera.py` |
-| As telas (pede também `fotos-a`, semente `ajuste`) | `python $E/jornada.py chromium` e `webkit` |
+| As telas (pede também `fotos-a`, semente `ajuste`, com todos os documentos) | `python $E/jornada.py chromium` e `webkit` |
 | Tempo e memória | `python $E/custo.py` |
 
 `disputa.py` compara os detectores prontos e espera os pacotes do npm abertos em `npm/`. `politica.py` não precisa de servidor.

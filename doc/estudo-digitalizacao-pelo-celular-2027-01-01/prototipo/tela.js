@@ -276,8 +276,9 @@ async function conferirPagina(minha) {
     }),
   );
   em("ajustar").hidden = atual.simples;
-  /* A foto com o recorte marcado, ao lado da página: é onde se vê se um pedaço ficou de fora. */
-  em("origem").hidden = atual.simples || !atual.cantos;
+  /* A foto com o recorte marcado, para ver se um pedaço ficou de fora: só na dúvida (decisão do usuário).
+     Mostrada sempre, a foto original confunde quem só quer conferir a página. */
+  em("origem").hidden = atual.simples || !atual.cantos || !atual.duvidas.length;
   if (!em("origem").hidden) {
     const c = await pintar(em("foto-marcada"), atual.foto, 700),
       p = c.getContext("2d");
