@@ -169,7 +169,6 @@ quando ela precisa ser refeita, quando há decisão de recurso a cumprir e quand
   <dl class="regras-da-ordem">{% for rotulo, texto in regras_da_ordem %}<div><dt>{{ rotulo }}:</dt> <dd>{{ texto }}</dd></div>{% endfor %}</dl>
 </details>
 {% endif %}
-{% passo_a_passo %}
 {% if historico %}
 {% comment %} O histórico é da lista, e não da classificação inteira (034, FR-490). {% endcomment %}
 <details class="regras-recolhidas"{% if not recomputavel %} open{% endif %}><summary>Registro e histórico</summary>
