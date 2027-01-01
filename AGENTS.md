@@ -629,6 +629,12 @@ navegador. Estilo vai para arquivo: a folha comum da gestão em `interface/stati
 arquivos. A página de falha de CSRF do próprio Django, que tem `<style>` embutido, foi a última
 exceção: desde a `093` quem responde é `erros.falha_de_csrf`, na recusa da área.
 
+**O GPS recusa o PDF que não abre (285), e teste que anexa arquivo usa um de verdade.** A regra é de `shared/arquivos.py::aceitar`, que atende as
+seis entradas de PDF; `b"%PDF-1.4\n"` com um texto atrás é recusado como incompleto. Use `pdf_de`, de `tests/fixtures/arquivo_pdf.py`, ou o `pdf()`
+de `tests/fixtures/candidato.py`. Duas armadilhas: o aviso de dúvida se calcula ao mostrar, e a resposta se lembra pelo resumo do arquivo
+(`situacao_do_guardado`), de modo que trocar os bytes no disco sem trocar o `content_hash` mostra a resposta antiga; e nenhuma tela diz que o
+documento é válido, porque o GPS não sabe.
+
 **O código de acesso do portal sai no terminal do servidor.** Na execução nativa o backend de
 e-mail é o de console: a mensagem é impressa onde o `runserver` está rodando, e não há outro lugar
 de onde lê-la. No compose há um coletor de SMTP, e ela chega em <http://localhost:8025>.

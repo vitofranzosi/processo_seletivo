@@ -145,6 +145,7 @@ Os documentos ficam **fora** do formulário dos dados: cada arquivo é enviado e
 e persiste na hora, e é isso que faz a recusa de um não derrubar os outros (FR-041, FR-049).
 {% endcomment %}
 {% include "portal/_documentos.html" %}
+{% if not fechada %}{% include "portal/_foto_do_documento.html" %}{% endif %}
 {% include "portal/_cartao_do_requerimento.html" %}
 
 {% comment %}
@@ -165,6 +166,7 @@ de enviar arquivo nenhum — quem obedecia à página era recusado por ela.
 {% load static %}<script src="{% static 'interface/htmx.min.js' %}" defer></script>
 <script src="{% static 'portal/envio.js' %}" defer></script>
 {% if not fechada %}<script src="{% static 'portal/anexar.js' %}" defer></script>
+<script src="{% static 'portal/foto.js' %}" defer></script>
 <script src="{% static 'portal/guardar.js' %}" defer></script>{% endif %}
 <script src="{% static 'portal/modalidade.js' %}" defer></script>
 <script src="{% static 'portal/recusa.js' %}" defer></script>

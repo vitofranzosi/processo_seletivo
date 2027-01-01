@@ -24,6 +24,7 @@ from django.utils import timezone
 from processo_seletivo.editais.models import AnexoEdital, ArtefatoAnexo, DocumentoExigido
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
 from processo_seletivo.publicacoes.models_retificacao import Retificacao
+from tests.fixtures.arquivo_pdf import pdf_de
 from tests.fixtures.candidato import (
     MARIA,
     MODALIDADE_PPP,
@@ -137,7 +138,7 @@ def test_o_ciclo_dos_sete_passos(client, api_client, seletor_ligado, selecao_do_
             "justificativa": "Formulário corrigido pela comissão",
             f"arquivo:{referencia}": SimpleUploadedFile(
                 "autodeclaracao-v2.pdf",
-                b"%PDF-1.4\n% versao corrigida\n%%EOF\n",
+                pdf_de(b"versao corrigida"),
                 content_type="application/pdf",
             ),
         },

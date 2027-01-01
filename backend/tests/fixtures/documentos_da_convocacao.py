@@ -16,6 +16,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from processo_seletivo.convocacao.application import documentos as servico
 from processo_seletivo.convocacao.application import selectors
 from processo_seletivo.convocacao.models import Convocacao
+from tests.fixtures.arquivo_pdf import pdf_de
 from tests.fixtures.convocacao import convocar, montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO
 from tests.fixtures.edital import PROFILE_ID, identificador
@@ -182,7 +183,7 @@ class Titular:
 
 
 def pdf(corpo=b"documento da convocacao", nome="documento.pdf"):
-    return SimpleUploadedFile(nome, b"%PDF-1.4\n" + corpo, content_type="application/pdf")
+    return SimpleUploadedFile(nome, pdf_de(corpo), content_type="application/pdf")
 
 
 def item(convocacao, requisito_id):

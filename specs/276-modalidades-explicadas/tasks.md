@@ -5,4 +5,4 @@
 - [x] T003 Campo na elaboração em `backend/processo_seletivo/interface/templates/interface/_modalidade.html`
 - [x] T004 Provar em `backend/tests/integration/portal/test_modalidades_explicadas.py` e `backend/tests/navegador/test_jornada_das_modalidades.py`
 - [ ] T005 Textos dos três modelos com reserva, depois da revisão institucional
-- [ ] T006 Novidades e Visão do Sistema, depois do merge
+- [x] T006 Novidades e Visão do Sistema, depois do merge

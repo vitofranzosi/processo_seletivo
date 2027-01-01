@@ -8,6 +8,9 @@ número que a página não prometeu.
 from django import template
 from django.conf import settings
 
+from processo_seletivo.shared import pdf_que_abre
+from processo_seletivo.shared.arquivos import NAO_ABRE, situacao_do_guardado
+
 register = template.Library()
 
 
@@ -22,3 +25,17 @@ def limite_de_arquivo() -> str:
 def limite_de_arquivo_em_bytes() -> int:
     """O mesmo limite, em bytes, para o envio de vários não mandar o que passa dele (150, R-009)."""
     return settings.ARQUIVOS_CANDIDATOS_LIMITE_BYTES
+
+
+@register.inclusion_tag("portal/_aviso_do_arquivo.html")
+def aviso_do_arquivo(documento, endereco) -> dict:
+    """O que dizer de um arquivo guardado que talvez não abra (285). Nada, quando não há dúvida.
+
+    O que não abre só está guardado se foi recebido antes da regra.
+    """
+    situacao = situacao_do_guardado(documento.arquivo, documento.content_hash)
+    return {
+        "nao_abre": situacao in NAO_ABRE,
+        "duvida": situacao == pdf_que_abre.DUVIDA,
+        "endereco": endereco,
+    }

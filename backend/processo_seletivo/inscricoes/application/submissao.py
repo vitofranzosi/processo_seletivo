@@ -31,7 +31,12 @@ from processo_seletivo.inscricoes.domain.protocolo import gerar
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao, ValorDeFato
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import command_context
-from processo_seletivo.shared.arquivos import ASSINATURA_PDF, resumo
+from processo_seletivo.shared.arquivos import (
+    ASSINATURA_PDF,
+    NAO_ABRE,
+    resumo,
+    situacao_do_guardado,
+)
 from processo_seletivo.shared.concurrency import compare_and_swap, travar_consultivamente
 from processo_seletivo.shared.idempotency import reserve
 
@@ -654,6 +659,12 @@ def _conferir_arquivos(inscricao):
                     "recebido. Envie o documento novamente.",
                     422,
                 )
+        # O que nenhum leitor abre, recebido antes da regra, não vira peça da inscrição (285).
+        codigo, frase = NAO_ABRE.get(
+            situacao_do_guardado(documento.arquivo, documento.content_hash), ("", "")
+        )
+        if codigo:
+            raise DomainError(codigo, f"'{documento.nome_original}': {frase}", 422)
         if documento.tamanho > limite:
             raise DomainError(
                 "file_too_large",
