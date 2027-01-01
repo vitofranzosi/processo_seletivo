@@ -28,6 +28,8 @@ Uma terceira passada, só sobre esse complemento, achou que o recurso **deferido
 
 A quarta passada, pedida pelo usuário, percorreu o recurso deferido, a nota alterada, os recursos simultâneos, a eliminação em mais de uma Etapa e a coerência entre comando, lote, conferência e Centro. Nos marcos por pontuação, tudo certo. Achou que, com o marco anterior por sorteio, o recurso deferido ainda liberava a vaga: o corte de sorteio não fica desatualizado quando alguém volta. Corrigido e com teste. No mesmo conserto apareceram dois vizinhos, também com teste: a lista da ampla não tinha a proteção, e a modalidade declarada como a ampla podia esperar por um corte que não existe.
 
+A conferência desse conserto achou a nota que chega depois do corte, sem recurso nenhum, e quem perdeu a reserva prendendo a ampla. Ficou claro que cada passada acrescentava um motivo à mesma pergunta. As condições soltas deram lugar a uma regra (D-008 da pesquisa), que fechou também um bloqueio sem saída que ninguém tinha visto: quem o corte deixa de fora de uma Etapa nunca tem nota nas seguintes, e seguraria a vaga para sempre. Oito dos testes novos falham no código imediatamente anterior.
+
 ## O Centro, antes e depois
 
 Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação ou de razão.

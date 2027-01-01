@@ -45,7 +45,7 @@ MARCO_SEGUINTE = "00000000-0000-4000-8000-000000000462"
 PCD = "00000000-0000-4000-8000-000000001632"
 #: Prova, Verificação, a Etapa do meio e a que o corte alimenta.
 ETAPAS = {
-    letra: f"00000000-0000-4000-8000-0000000030{numero:02d}" for numero, letra in enumerate("PVXG")
+    letra: f"00000000-0000-4000-8000-0000000030{numero:02d}" for numero, letra in enumerate("PVXGY")
 }
 FAVORAVEL = "FAVORAVEL"
 
@@ -100,6 +100,7 @@ class Certame:
         pcd=(),
         segundo_le=None,
         ampla_declarada=False,
+        muda=None,
     ):
         self.gestor, api_client, manager_headers, process_payload = fixtures
         self.passos = 0
@@ -170,6 +171,8 @@ class Certame:
             perfil["classificationMilestones"][0].update(
                 orderProduction="POR_SORTEIO", drawMethod=metodo
             )
+        if muda:
+            muda(perfil)
         self.edital = publish_original(api_client, manager_headers, process_payload, draft=rascunho)
         self.processo = self.edital.processo
         self.membros = constituir(
@@ -188,7 +191,9 @@ class Certame:
             },
         )
         self.ampla, self.ppi = self.inscricoes[:2], self.inscricoes[2:]
-        self.avaliar("P", dict(zip(self.inscricoes, notas, strict=True)))
+        # A nota ausente é de quem a banca ainda não avaliou.
+        dadas = dict(zip(self.inscricoes, notas, strict=True))
+        self.avaliar("P", {i: nota for i, nota in dadas.items() if nota is not None})
 
     def _ato(self, comando, **campos):
         self.passos += 1
