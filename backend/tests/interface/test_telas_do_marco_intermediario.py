@@ -74,7 +74,7 @@ def test_o_post_direto_a_apuracao_e_recusado_e_nada_e_gravado(client, cenario):
     corpo = _abrir(client, "interface:ocupacao", edital, m900.MARCO_1)
 
     assert ApuracaoDeOcupacao.objects.count() == antes
-    assert "Não foi possível apurar" in corpo
+    assert "Não foi possível definir quem ocupa cada vaga" in corpo
 
 
 def test_o_post_direto_a_convocacao_e_recusado_e_nada_e_gravado(client, cenario):

@@ -1,0 +1,26 @@
+/* A folha das propostas do protótipo. Rascunho para decidir, e não código para aplicar. */
+.requisitos-lista.compacta{gap:0;border:1px solid var(--borda);border-radius:6px;background:var(--branco)}
+.requisitos-lista.compacta>.requisito{border:0;border-radius:0;border-bottom:1px solid var(--borda);padding:.7rem .75rem}
+.requisitos-lista.compacta>.requisito:last-child{border-bottom:0}
+.requisitos-lista.compacta .nome{font-size:1rem;line-height:1.35}
+.requisitos-lista.compacta .instrucao{font-size:.875rem;margin:.15rem 0 0 1.85rem;line-height:1.4}
+.requisitos-lista.compacta .limite,.requisitos-lista.compacta .nome-do-arquivo:not(.escolhido){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.requisitos-lista.compacta .envio{margin:.45rem 0 0 1.85rem}
+.requisitos-lista.compacta .arquivo{margin-left:1.85rem}
+.igual-para-todas{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:1rem;margin:0 0 1rem}
+.igual-para-todas h3{margin:0 0 .35rem}
+.escolha-a-vaga{margin:1rem 0 .5rem}
+.perfis.enxutas>.perfil{padding:.75rem 1rem}
+.perfis.enxutas>.perfil>.lateral-vaga{margin-top:.35rem;padding-top:0;border-top:0}
+.perfis.enxutas .vagas-numero{display:flex;flex-wrap:wrap;gap:.3rem;align-items:baseline;margin:0 0 .5rem}
+.perfis.enxutas .vagas-numero strong{font-size:1rem}
+.perfis.enxutas .antes-de-entrar{display:none}
+@media (min-width:60rem){
+  .requisitos-lista.compacta>.requisito{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem}
+  .requisitos-lista.compacta .nome,.requisitos-lista.compacta .instrucao,.requisitos-lista.compacta .arquivo{grid-column:1}
+  .requisitos-lista.compacta .envio,.requisitos-lista.compacta details{grid-column:2;grid-row:1;margin:0}
+  .perfis.enxutas>.perfil{grid-template-columns:minmax(0,1fr) auto}
+  .perfis.enxutas>.perfil>h3{grid-column:1}
+  .perfis.enxutas>.perfil>.lateral-vaga{grid-column:2;display:flex;gap:1rem;align-items:center;margin:0}
+}
+.perfil details.iguais>summary{cursor:pointer;min-height:44px;display:list-item;padding:.6rem 0;color:var(--verde);font-weight:600}

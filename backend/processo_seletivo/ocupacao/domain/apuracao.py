@@ -313,7 +313,13 @@ def apurar(**fatos):
     return publicadas, efetivas, min(contadas, max(efetivas, 0))
 
 
-def contar(
+def contar(**fatos):
+    """`(publicadas, efetivas, quantas pessoas ocupam)`: a conta de `quem_ocupa`, só os números."""
+    publicadas, efetivas, _, ocupam = quem_ocupa(**fatos)
+    return publicadas, efetivas, len(ocupam)
+
+
+def quem_ocupa(
     *,
     publicadas,
     progrediram_em_ordem,
@@ -326,7 +332,7 @@ def contar(
     cedidas_pelo_ato=0,
     sairam=(),
 ):
-    """`(publicadas, efetivas, quantas pessoas ocupam)` para um recorte, **sem teto**.
+    """`(publicadas, efetivas, titulares em ordem, quem ocupa)` para um recorte, **sem teto**.
 
     `progrediram_em_ordem` é a **sequência ordenada** das inscrições que o corte vigente fez
     progredir; `habilitadas` é o conjunto cujo Resultado da Etapa governada é `HABILITADA`.
@@ -382,15 +388,13 @@ def contar(
         empates_residuais=empates_residuais,
         habilitadas=habilitadas,
     )
-    contadas = len(
-        ocupantes(
-            titulares=titulares,
-            habilitadas=habilitadas,
-            efeitos_lidos=efeitos_lidos,
-            sairam=sairam,
-        )
+    ocupam = ocupantes(
+        titulares=titulares,
+        habilitadas=habilitadas,
+        efeitos_lidos=efeitos_lidos,
+        sairam=sairam,
     )
-    return int(publicadas), efetivas, contadas
+    return int(publicadas), efetivas, titulares, ocupam
 
 
 def faltando(*, efetivas, ocupadas, nao_preenchidas=0):

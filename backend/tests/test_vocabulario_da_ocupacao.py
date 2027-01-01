@@ -31,6 +31,8 @@ TEMPLATES = RAIZ / "interface/templates/interface"
 # A tela da feature, e os módulos que produzem o que ela e a API dizem.
 DA_016 = [
     TEMPLATES / "ocupacao.html",
+    # As ações e os registros de cada lista, que saíram da tela para um parcial (277).
+    TEMPLATES / "_vagas_da_lista.html",
     TEMPLATES / "ocupacao_historico.html",
     # A conferência da vaga acrescida e o módulo dela (097): a tela é da ocupação, e a fronteira
     # vale para ela inteira — o acréscimo conta vaga, e quem chama para ela é a `019`.
@@ -72,7 +74,13 @@ PROIBIDOS = {
 # destino é a rota da convocação. Mudar o texto, a rota ou acrescentar qualquer outra palavra do
 # termo em volta volta a reprovar.
 NOMEIA_A_TELA_VIZINHA = re.compile(
-    r"<a href=\"\{% url 'interface:convocacao' [^\"]*\">Abrir a convocação deste recorte</a>"
+    r"<a href=\"\{% url 'interface:convocacao' [^\"]*\">Abrir a convocação desta lista</a>"
+)
+
+# **E a frase que diz a fronteira em vez de atravessá-la** (277, FR-18210, pedido do usuário de
+# 01/01/2027). Ela separa ocupar de ser convocado, confirmar e se matricular. Inteira, e só ela.
+DIZ_A_FRONTEIRA = (
+    "Ter ocupante indica quem pode ser convocado. A confirmação da vaga e a matrícula vêm depois."
 )
 
 SEM_COMENTARIO = re.compile(
@@ -88,7 +96,7 @@ def visivel(caminho):
 
 def afirmado(caminho):
     """O que a varredura de termos lê: o visível, menos a exceção nomeada da `UX-034`."""
-    return NOMEIA_A_TELA_VIZINHA.sub(" ", visivel(caminho))
+    return NOMEIA_A_TELA_VIZINHA.sub(" ", visivel(caminho)).replace(DIZ_A_FRONTEIRA, " ")
 
 
 @pytest.mark.parametrize("caminho", DA_016, ids=lambda item: item.name)
@@ -197,18 +205,18 @@ def test_a_excecao_da_tela_vizinha_e_o_link_inteiro_e_nada_alem(tmp_path):
     """
     admitido = (
         "<a href=\"{% url 'interface:convocacao' edital.id marco_id %}\">"
-        "Abrir a convocação deste recorte</a>"
+        "Abrir a convocação desta lista</a>"
     )
     casos = {
         "o link admitido": (admitido, []),
-        "o texto fora de link": ("<p>Abrir a convocação deste recorte</p>", [r"convoca[çc]"]),
+        "o texto fora de link": ("<p>Abrir a convocação desta lista</p>", [r"convoca[çc]"]),
         "o texto para outra rota": (
             admitido.replace("interface:convocacao", "interface:ocupacao"),
             [r"convoca[çc]"],
         ),
         # O nome da rota também casa: fora do link inteiro admitido, ele volta a ser lido.
         "outro texto para a rota": (
-            admitido.replace("Abrir a convocação deste recorte", "Ver os convocados"),
+            admitido.replace("Abrir a convocação desta lista", "Ver os convocados"),
             [r"convoca[çc]", r"convocad"],
         ),
         "o fato ao lado do link": (
@@ -225,7 +233,36 @@ def test_a_excecao_da_tela_vizinha_e_o_link_inteiro_e_nada_alem(tmp_path):
 
 def test_a_ocupacao_usa_a_excecao_e_ela_existe_so_ali():
     """A exceção é da tela da ocupação; os módulos Python da `016` continuam sem ela."""
-    assert NOMEIA_A_TELA_VIZINHA.search(visivel(TEMPLATES / "ocupacao.html"))
+    da_tela = ("ocupacao.html", "_vagas_da_lista.html")
+    for nome in da_tela:
+        assert NOMEIA_A_TELA_VIZINHA.search(visivel(TEMPLATES / nome)), nome
+    assert DIZ_A_FRONTEIRA in visivel(TEMPLATES / "ocupacao.html")
     for caminho in DA_016:
-        if caminho.name != "ocupacao.html":
+        if caminho.name not in da_tela:
             assert not NOMEIA_A_TELA_VIZINHA.search(visivel(caminho)), caminho.name
+
+
+def test_as_frases_da_277_nao_afirmam_o_que_a_ocupacao_nao_conhece():
+    """O módulo que escreve os motivos lê a desistência registrada, e por isso importa a `019`. O
+    que se confere são as frases, e não os nomes de campo."""
+    import ast
+
+    arvore = ast.parse((RAIZ / "interface/vagas_explicadas.py").read_text())
+    prosa = {
+        id(no.body[0].value)
+        for no in ast.walk(arvore)
+        if isinstance(no, ast.Module | ast.FunctionDef)
+        and no.body
+        and isinstance(no.body[0], ast.Expr)
+    }
+    frases = [
+        no.value.lower()
+        for no in ast.walk(arvore)
+        if isinstance(no, ast.Constant)
+        and isinstance(no.value, str)
+        and id(no) not in prosa
+        and " " in no.value
+    ]
+    assert len(frases) > 20
+    achados = [(termo, frase) for frase in frases for termo in PROIBIDOS if re.search(termo, frase)]
+    assert achados == []

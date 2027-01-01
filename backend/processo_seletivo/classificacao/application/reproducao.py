@@ -12,6 +12,7 @@ from processo_seletivo.classificacao.domain.universo_classificavel import (
 )
 from processo_seletivo.classificacao.models import PosicaoNaOrdem
 from processo_seletivo.editais.domain import grupos
+from processo_seletivo.editais.domain.fatos import DATAS
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
 
@@ -171,7 +172,7 @@ def _fatos_da_proveniencia(proveniencia, marco, fatos_publicados):
         tipo = (fatos_publicados.get(fato_id) or {}).get("type")
         if valor is not None and tipo == "INTEIRO":
             valor = int(valor)
-        elif valor is not None and tipo == "DATA":
+        elif valor is not None and tipo in DATAS:
             valor = date.fromisoformat(valor)
         elif valor is not None:
             valor = Decimal(str(valor))

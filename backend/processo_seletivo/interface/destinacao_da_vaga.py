@@ -469,9 +469,12 @@ def _chamadas_em_curso(edital, perfil_id, marco_id, lista_id, *, at=None):
 
 
 def situacao_do_recorte(
-    *, edital, perfil_id, marco_id, lista_id, rotulo="", at=None, composicao=None
+    *, edital, perfil_id, marco_id, lista_id, rotulo="", at=None, composicao=None, fatos=None
 ):
     """A leitura da vaga do recorte e a frase de UX-600, ou `None` onde a tela não diz nada novo.
+
+    `fatos`, um dicionário, recebe quem ocupa e quem não, já lidos aqui (277): a tela da ocupação
+    os diz também onde esta frase não tem o que acrescentar.
 
     **Quatro casos ganham frase** (155, FR-6301): a reversão por esgotamento (a destinação), o
     Edital silente (FR-6321), a linha geral sem quem a ocupe (D-014) e a reversão por saldo que a
@@ -488,6 +491,8 @@ def situacao_do_recorte(
         fatos_externos=composicao if composicao is not None else Composicao(at=at),
         at=at,
     )
+    if fatos is not None:
+        fatos.update(leitura.get("fatos") or {}, declaradas=leitura["declaradas"])
     declaracao = leitura["declaracao"]
     ausencia = leitura.get("ausencia")
     if ausencia and not ausencia["comprovada"]:
@@ -639,6 +644,7 @@ def anotar_recortes(*, edital, perfil_id, marco_id, recortes, at=None):
     """
     composicao = Composicao(at=at)
     for recorte in recortes:
+        recorte["fatos"] = {}
         recorte["vaga"] = (
             situacao_do_recorte(
                 edital=edital,
@@ -648,6 +654,7 @@ def anotar_recortes(*, edital, perfil_id, marco_id, recortes, at=None):
                 rotulo=recorte.get("rotulo") or "",
                 at=at,
                 composicao=composicao,
+                fatos=recorte["fatos"],
             )
             if recorte.get("apuracao") is not None
             # **A lista de sorteio sem relação pergunta também** (155, R-007): sem apuração, a

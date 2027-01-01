@@ -23,9 +23,10 @@
       <select id="fato-{{ indice }}-{{ sub }}-type" name="fato-{{ indice }}-{{ sub }}-type" required aria-required="true">
         <option value="DATA" {% if fato.type == "DATA" %}selected{% endif %}>Data</option>
         <option value="INTEIRO" {% if fato.type == "INTEIRO" %}selected{% endif %}>Número inteiro</option>
+        <option value="NASCIMENTO" {% if fato.type == "NASCIMENTO" %}selected{% endif %}>Data de nascimento, do cadastro</option>
       </select>
-      <span class="ajuda">Só o que uma regra publicada consome: idade sai de data, tempo de
-        experiência sai de número.</span>
+      <span class="ajuda">Só o que uma regra publicada consome: idade sai da data de nascimento, tempo de
+        experiência sai de número. A data de nascimento do cadastro não é digitada de novo na inscrição.</span>
     </p>
   </div>
   {% if not somente_leitura %}<p class="remover">

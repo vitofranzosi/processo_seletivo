@@ -231,6 +231,9 @@ def leitura_da_vaga(*, edital, perfil_id, marco_id, lista_id, fatos_externos=Non
         "saldo": saldo,
         "situacao": situacao,
         "restantes": restantes,
+        # Quem ocupa, quem não e por quê, já lidos: a tela da ocupação explica a vaga aberta com
+        # eles (277), sem perguntar de novo.
+        "fatos": fatos,
     }
 
 
@@ -452,6 +455,11 @@ def _condicao(*, edital, perfil_id, marco_id, lista_id, versao, janela, a_menos_
         "eliminadosPorEtapa": eliminados_por_etapa,
         "ocupantes": ocupantes,
         "progrediram": progrediram,
+        "habilitadas": {conta.chave(i) for i in habilitadas},
+        "titulares": [conta.chave(i) for i in titulares],
+        "ocupantesDaAmpla": ocupantes_da_ampla,
+        "governada": corte.etapa_governada_id if corte is not None else None,
+        "temCorte": corte is not None,
     }
 
 

@@ -20,18 +20,19 @@ o mesmo nome.
 
 {% if desfecho %}
 {% comment %}
-**A contagem vem primeiro, e os recusados antes dos feitos** (049, `UX-093`). Os feitos continuam
+**A contagem vem primeiro, e as pendentes antes das feitas** (049, `UX-093`; 277). Os feitos continuam
 gravados (`FR-823`, `FR-824`). O próximo passo é a situação e a ação, logo abaixo (267, FR-17110).
 {% endcomment %}
 <section aria-labelledby="desfecho-titulo" class="consequencias" tabindex="-1" autofocus>
-  <h2 id="desfecho-titulo">{{ desfecho.nome }}: {{ desfecho.feitos }} feito{{ desfecho.feitos|pluralize }}, {{ desfecho.recusados }} recusado{{ desfecho.recusados|pluralize }}</h2>
-  {% comment %} O recusado diz a razão. O feito já está na tabela, com a data e o caminho. {% endcomment %}
+  <h2 id="desfecho-titulo">{{ desfecho.frase }}</h2>
+  {% comment %} A que ficou pendente diz a razão e o caminho; a feita já está na tabela (277, FR-18227). {% endcomment %}
   {% if desfecho.recusados %}<ul>
     {% for item in desfecho.itens %}{% if not item.feito %}
-    <li><strong>Recusado</strong> — {{ item.rotulo }}: {{ item.razao }}{% if item.url %} <a href="{{ item.url }}">Abrir esta lista</a>{% endif %}</li>
+    <li><strong>{% if item.lista_id %}{{ item.rotulo }}{% else %}Ampla concorrência{% endif %}</strong> ficou pendente. {{ item.razao }}{% if item.url and not item.conferir %} <a href="{{ item.url }}">Abrir esta lista</a>{% elif item.url and desfecho.recusados > 1 %} <a href="{{ item.url }}">Conferir esta lista</a>{% endif %}</li>
     {% endif %}{% endfor %}
   </ul>{% endif %}
-  {% if desfecho.feitos %}<p><strong>Feito</strong> — {% for item in desfecho.itens %}{% if item.feito %}<a href="{{ item.url }}">{{ item.rotulo }}</a>{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}.</p>{% endif %}
+  {% if desfecho.feitos %}<p>{% if desfecho.recusados %}<strong>Já feitas:</strong> {% endif %}{% for item in desfecho.itens %}{% if item.feito %}<a href="{{ item.url }}">{% if item.lista_id %}{{ item.rotulo }}{% else %}Ampla concorrência{% endif %}</a>{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}.</p>{% endif %}
+  {% if desfecho.recusados == 1 and desfecho.itens.0.conferir %}<p class="acoes"><a class="botao" href="{{ desfecho.itens.0.url }}">Conferir a lista pendente</a></p>{% endif %}
   <p class="retorno-ao-centro"><a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Centro de Controle do Edital</a></p>
 </section>
 {% endif %}

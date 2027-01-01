@@ -12,6 +12,8 @@ Retificação ao lado; onde o Edital declara a reversão por esgotamento, a dest
 disponível, e a vaga impedida diz o impedimento no lugar dele.
 """
 
+import re
+
 import pytest
 from django.urls import reverse
 
@@ -47,8 +49,10 @@ def assinatura_de(pagina):
 
 
 def secao_da_ppi(pagina):
-    inicio = pagina.index("Pretos, pardos e indígenas (PPI)</h2>")
-    return pagina[inicio : pagina.index("</section>", inicio)]
+    """O detalhe da lista, onde moram as ações e os registros dela (277)."""
+    inicio = pagina.index("Pretos, pardos e indígenas (PPI)</h3>")
+    fim = re.search(r"</div>\s*</details>\s*(?:<!--.*?-->\s*)*(?=<details|</div>)", pagina[inicio:])
+    return pagina[inicio : inicio + fim.start()]
 
 
 def centro(client, certame):
@@ -311,7 +315,7 @@ class TestOEditalSilente:
         assert "abrir a Retificação deste Edital" in pagina
         assert DESTINAR not in pagina, "FR-6320: sem reversão declarada, nada vai à ampla"
         # Só a seção da PPP: a faixa de outra lista depende de quem o sorteio pôs onde.
-        assert "Solicitar a próxima faixa de classificação" not in secao_da_ppi(pagina)
+        assert "Pedir mais pessoas da lista para estas vagas" not in secao_da_ppi(pagina)
 
     def test_quem_nao_retifica_ve_o_caminho_nomeado(
         self, client, seletor_ligado, silente, prazo_encerrado

@@ -1140,18 +1140,36 @@ def _dados_declarados(composicao, snapshot, plano_, tabelas):
     # Pelo rótulo e tipo só, o Perfil cujo marco não usa os dados herdava a frase de quem usa, e
     # itens de rótulo vazio e códigos diferentes saíam com o código do primeiro.
     def chave(perfil):
-        itens = composicao_pdf.itens_dos_dados_declarados(perfil["declaredFacts"])
-        return (tuple(itens), usa_no_desempate(perfil))
+        fatos = perfil["declaredFacts"]
+        itens = composicao_pdf.itens_dos_dados_declarados(fatos)
+        do_cadastro = composicao_pdf.frase_da_data_do_cadastro(fatos)
+        return (tuple(itens), do_cadastro, usa_no_desempate(perfil))
 
     grupos = _agrupar(perfis, chave)
     for _, grupo in grupos:
         with composicao.bloco():
             anuncio = composicao_pdf.ANUNCIO_DOS_DADOS_DECLARADOS
+            de_quem = ""
             if len(grupos) > 1 or len(grupo) != total:
-                anuncio = f"{rotulo_do_grupo(grupo, total)}, informe também na inscrição:"
-            _paragrafo(composicao, anuncio, antes=composicao_pdf.ANTES_DE_PARAGRAFO)
-            for item in composicao_pdf.itens_dos_dados_declarados(grupo[0]["declaredFacts"]):
-                composicao_pdf._item(composicao, "•", item, recuo=0.0)
+                de_quem = rotulo_do_grupo(grupo, total)
+                anuncio = f"{de_quem}, informe também na inscrição:"
+            fatos = grupo[0]["declaredFacts"]
+            itens = composicao_pdf.itens_dos_dados_declarados(fatos)
+            if itens:
+                _paragrafo(composicao, anuncio, antes=composicao_pdf.ANTES_DE_PARAGRAFO)
+                for item in itens:
+                    composicao_pdf._item(composicao, "•", item, recuo=0.0)
+            do_cadastro = composicao_pdf.frase_da_data_do_cadastro(
+                fatos, de_quem="" if itens else de_quem
+            )
+            if do_cadastro:
+                _paragrafo(
+                    composicao,
+                    do_cadastro,
+                    antes=composicao_pdf.ANTES_DE_LINHA
+                    if itens
+                    else composicao_pdf.ANTES_DE_PARAGRAFO,
+                )
             if usa_no_desempate(grupo[0]):
                 numero = plano_.numero_do_lugar(secoes.REGRAS_DOS_MARCOS)
                 _paragrafo(

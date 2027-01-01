@@ -129,8 +129,10 @@ def test_percorrer(tela, vazio_sem_publicado, api_client, raiz_de_arquivos, chav
         radio.click()
     for estado in p.locator("#residencia-estado").all():
         passos.append({"tela": "pede onde mora"})
-    for f in p.locator("#dados-do-edital input:not([readonly])").all():
-        f.fill("24")
+    # Os dados que o Edital exige: na inscrição desde a 280, e antes dela na revisão, logo abaixo.
+    for f in p.locator("[id^=fato-][name^=fato-]").all():
+        f.fill("2000-01-01" if f.get_attribute("type") == "date" else "24")
+        f.blur()
     pendentes = p.locator("#documentos form[data-envio]:not(details form)")
     passos.append({"tela": "documentos pedidos", "quantos": pendentes.count()})
     while faltam := pendentes.count():

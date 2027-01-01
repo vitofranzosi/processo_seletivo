@@ -23,6 +23,8 @@ vigente: a Revisão, o portal e a proposta de ordenação descrevem a regra da v
 podem dizê-la na redação nova (FR-1397).
 """
 
+from processo_seletivo.editais.domain.fatos import NASCIMENTO
+
 # As redações das frases geradas. A 1 nunca muda: é a que os atos publicados antes da `069` dizem.
 REDACAO_1 = 1
 REDACAO_2 = 2
@@ -305,6 +307,8 @@ def _criterio_na_redacao_2(criterio, etapas, fatos):
         return rotulo
     if fato.get("type") == "DATA":
         return f"{rotulo} {_SENTIDO_DA_DATA[tipo]}, informada na inscrição"
+    if fato.get("type") == NASCIMENTO:
+        return f"{rotulo} {_SENTIDO_DA_DATA[tipo]}, registrada no cadastro do candidato"
     if fato.get("type") == "INTEIRO":
         return f"{_SENTIDO_DO_NUMERO[tipo]} número de {rotulo}, informado na inscrição"
     # Fato sem tipo, ou sem fato: o sentido e o alvo, e nada que o dado não diga.
@@ -345,8 +349,10 @@ def criterio_com_a_ausencia(criterio, etapas, fatos, *, redacao=REDACAO_VIGENTE)
         # A pontuação na Etapa não se informa: tem-se ou não se tem.
         artigo, verbo = "a", "tiver"
     else:
-        artigo = "o" if _fato_do_criterio(criterio, fatos).get("type") == "INTEIRO" else "a"
-        verbo = "informar"
+        do_fato = _fato_do_criterio(criterio, fatos).get("type")
+        artigo = "o" if do_fato == "INTEIRO" else "a"
+        # A do cadastro ninguém informa na inscrição: tem-se registrada, ou não (281).
+        verbo = "tiver no cadastro" if do_fato == NASCIMENTO else "informar"
     return f"{frase}; {QUANDO_AUSENTE_2[quando].format(artigo=artigo, verbo=verbo)}"
 
 

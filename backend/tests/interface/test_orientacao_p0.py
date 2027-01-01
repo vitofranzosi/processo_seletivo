@@ -12,6 +12,7 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.interface import conducao_do_marco
+from tests.fixtures.ocupacao_da_tela import definir_pela_tela
 from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -249,7 +250,7 @@ def test_a_ocupacao_da_lista_sem_inscrito_nao_manda_emitir_a_ordem(client, cotas
     )
 
     assert pagina.count("Não se aplica.") == 1
-    assert pagina.count("classifique a lista deste recorte") == 2, "a ampla e a PPI continuam"
+    assert pagina.count("classifique a lista") == 2, "a ampla e a PPI continuam"
 
 
 # --- A1 · a sucessão recolhida ----------------------------------------------------------------
@@ -347,16 +348,14 @@ def test_a_apuracao_vigente_traz_a_sucessao_recolhida_e_a_mensagem_nomeia_o_reco
     identificar(client, "carlos", ["gestor"])
     endereco = reverse("interface:ocupacao", args=[edital.id, MARCO])
     antes = client.get(endereco).content.decode()
-    assert _blocos_de_sucessao(antes) == [(False, "Suceder esta apuração (exige motivo)")]
+    # O motivo saiu da tela para a conferência da lista (277): aqui fica só a porta dela.
+    assert _blocos_de_sucessao(antes) == [] and "Conferir e definir de novo</a>" in antes
 
-    client.post(
-        reverse("interface:emitir-apuracao", args=[edital.id, MARCO]),
-        {"lista": "", "chave": "orientacao-126-nova", "motivo": "Conferência da comissão."},
-    )
+    definir_pela_tela(client, edital, MARCO, motivo="Conferência da comissão.")
     texto = " ".join(client.get(endereco).content.decode().split())
 
     assert re.search(
-        r"Definido quem ocupa cada vaga</strong> para [^:]+: \d+ vagas? efetivas?, ", texto
+        r"Definido quem ocupa cada vaga</strong> para [^:]+: \d+ vagas?, \d+ com ocupante, ", texto
     )
 
 

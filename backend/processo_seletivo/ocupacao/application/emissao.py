@@ -311,7 +311,7 @@ def _calcular(*, edital, perfil, marco, lista, motivo, now, movimento_admitido=T
         edital=edital, corte=corte, efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(efeitos)
     )
     try:
-        publicadas, efetivas, contadas = calculo.contar(
+        publicadas, efetivas, titulares, ocupantes = calculo.quem_ocupa(
             publicadas=_quantidade(linha),
             progrediram_em_ordem=progrediram,
             habilitadas=habilitadas,
@@ -331,8 +331,8 @@ def _calcular(*, edital, perfil, marco, lista, motivo, now, movimento_admitido=T
 
     # **O que passa das vagas é gravado, e não escondido pelo teto** (212, FR-11613). As ocupadas
     # param nas efetivas, que é o que a constraint admite; as pessoas a mais vão ao universo.
-    ocupadas = min(contadas, max(efetivas, 0))
-    alem = contadas - ocupadas
+    ocupadas = min(len(ocupantes), max(efetivas, 0))
+    alem = len(ocupantes) - ocupadas
 
     # **A cessão é calculada antes de a apuração existir, e o id do movimento nasce aqui.**
     # É o que permite a apuração citar o próprio movimento em `movimentosLidos` e nascer com a
@@ -412,6 +412,13 @@ def _calcular(*, edital, perfil, marco, lista, motivo, now, movimento_admitido=T
         alem=alem,
         especie_da_reversao=especie_da_reversao,
         cede=cede,
+        # Quem, e não só quantos: a conferência mostra as pessoas e assina o que mostrou (277).
+        lista=lista,
+        progrediram=progrediram,
+        habilitadas=habilitadas,
+        ocupantes_da_ampla=ocupantes_da_ampla,
+        titulares=titulares,
+        ocupantes=ocupantes,
     )
 
 

@@ -26,9 +26,9 @@ import datetime
 from decimal import Decimal
 
 from processo_seletivo.classificacao.domain.universo_classificavel import ELIMINADA, HABILITADA
+from processo_seletivo.editais.domain.fatos import DATAS
 
 DECISORIA = "DECISORIA"
-DATA, INTEIRO = "DATA", "INTEIRO"
 
 #: O teto da população. Cobre a faixa de 500 da SC-841 com folga para as âncoras.
 TETO = 600
@@ -99,7 +99,7 @@ def _nota(slot, total):
 
 def _valor_do_fato(fato, posicao_no_tipo, slot):
     """Um valor distinto por candidato, e por fato do mesmo tipo."""
-    if fato.get("type") == DATA:
+    if fato.get("type") in DATAS:
         return datetime.date(1965, 1, 1) + datetime.timedelta(
             days=211 * slot + 13 * posicao_no_tipo
         )
@@ -142,7 +142,7 @@ def _trio(candidatos, inicio, fatos):
     x, y, z = (candidatos[inicio + i]["fatos"] for i in range(3))
     for fato in fatos:
         chave = str(fato["id"])
-        if fato.get("type") == DATA:
+        if fato.get("type") in DATAS:
             x[chave] = datetime.date(1961, 5, 4)
             y[chave] = z[chave] = datetime.date(1979, 8, 19)
         else:
@@ -238,7 +238,7 @@ def caso_limite(chave, *, etapas_enumeradas, etapa_do_marco, fatos, alvo, suplen
             candidatos[3]["eliminado_em"] = etapa_do_marco["id"]
         _igualar(candidatos, 6, 5, fatos=False)
         alvo_do_ausente = next(
-            (f for f in fatos if f.get("type") == DATA), fatos[0] if fatos else None
+            (f for f in fatos if f.get("type") in DATAS), fatos[0] if fatos else None
         )
         if alvo_do_ausente is not None:
             candidatos[6]["fatos"].pop(str(alvo_do_ausente["id"]), None)

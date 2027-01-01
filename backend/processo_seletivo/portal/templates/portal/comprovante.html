@@ -18,51 +18,61 @@ com um código no meio — bonito na tela, sem valor no papel.
 
 Continua sendo página imprimível, e não PDF gerado (FR-063): o comprovante não é ato normativo.
 {% endcomment %}
-<div class="timbre" aria-hidden="true">
-  <p class="orgao">Instituto Federal do Espírito Santo</p>
-  <p class="unidade">{{ unidade.sigla }} — {{ unidade.nome }}</p>
-</div>
-
 {% include "portal/_etapas.html" %}
-{% comment %}
-"Enviada", a palavra da área do candidato e da mensagem (181, FR-8365). "Realizada" era uma terceira,
-e "recebida" é o degrau da relação que a comissão publica depois (148).
-{% endcomment %}
+
 {% if cancelamento %}
 {% comment %}
 **A cancelada** (190, FR-9220): este papel prova o envio, que aconteceu; a faixa, fora do papel, diz que
-a inscrição deixou de valer e leva ao comprovante do cancelamento.
+a inscrição deixou de valer e leva ao comprovante do cancelamento. Nada de "foi enviada" em destaque: a
+pessoa leria que ainda vale.
 {% endcomment %}
 <div class="aviso nao-imprime" role="status">
-  <p><strong>Inscrição cancelada em {{ cancelamento.cancelada_em|date:"d/m/Y \à\s H:i" }}.</strong> Este
-    comprovante prova o envio, mas a inscrição não vale mais para a seleção.</p>
+  <h1>Inscrição cancelada</h1>
+  <p><strong>Inscrição cancelada em {{ cancelamento.cancelada_em|date:"d/m/Y \à\s H:i" }}.</strong> O comprovante
+    abaixo prova o envio, mas a inscrição não vale mais para a seleção.</p>
   <p><a href="{% url 'portal:comprovante-de-cancelamento' inscricao.id %}">Baixar o comprovante de cancelamento</a></p>
+  <p><a href="{% url 'portal:comprovante-pdf' inscricao.id %}">Baixar o comprovante do envio em PDF</a></p>
+</div>
+{% elif agora_para_a_pessoa.sem_efeito %}
+{% comment %}
+**A que perdeu o efeito** por decisão sobre o CPF (182). Como a cancelada: o papel prova o envio, e o
+destaque não pode dizer que ela vale. A decisão, a regra e a quem pedir revisão estão no acompanhamento.
+{% endcomment %}
+<div class="aviso nao-imprime" role="status">
+  <h1>Inscrição sem efeito</h1>
+  <p><strong>Esta inscrição não vale para a seleção.</strong> O comprovante abaixo prova só que ela foi enviada.</p>
+  <p><a href="{% url 'portal:acompanhamento' inscricao.id %}">Ver a decisão sobre esta inscrição</a></p>
+  <p><a href="{% url 'portal:comprovante-pdf' inscricao.id %}">Baixar o comprovante do envio em PDF</a></p>
 </div>
 {% else %}
-<p class="situacao aberto nao-imprime" role="status">✓ Inscrição enviada</p>
-{% endif %}
-  {% if identificacao_da_coincidencia.pode_enviar and not cancelamento %}
-  {% comment %} O texto do link diz o destino real (191, FR-9305): dizia "Minhas inscrições" e levava à tela da pendência. {% endcomment %}
-  <p class="aviso nao-imprime" role="status">Há uma ação de identificação para esta inscrição.
-    Ela não cancela o envio.
-    <a href="{% url 'portal:identificacao' inscricao.id %}">Ver a ação de identificação e o prazo</a>.</p>
-  {% endif %}
-<h1>Comprovante de inscrição</h1>
-{% if confirmacao %}
 {% comment %}
-O que aconteceu com a mensagem (181, FR-8362), fora do papel: o comprovante impresso e o PDF continuam
-como estavam (FR-8366). "Enviamos" é o que o sistema sabe — o servidor de correio aceitou —, e não que
-a mensagem chegou (FR-8359): por isso a lembrança da caixa de spam.
+**O que aconteceu, e o que fazer, antes da prova** (282). A página abria no documento: cinco telas de celular
+com um resumo criptográfico por arquivo, o sucesso numa linha pequena e o botão de baixar no fim. A prova
+continua inteira, recolhida abaixo e no PDF. "Enviada", a palavra da área do candidato e da mensagem (181).
 {% endcomment %}
-{% if confirmacao.enviada %}
-{% comment %} O endereço só aparece se ainda é o principal: depois de trocado, a que saiu de novo foi a outro (237). {% endcomment %}
-<p class="nao-imprime ajuda">Enviamos a confirmação{% if endereco_da_confirmacao %} para <strong>{{ endereco_da_confirmacao }}</strong>{% endif %} em
-  {{ confirmacao.em|date:"d/m/Y \à\s H\hi" }}. Se não a encontrar, procure na caixa de spam.</p>
-{% else %}
+<section class="envio-concluido nao-imprime" aria-labelledby="enviada">
+  <h1 id="enviada"><span class="marca-do-envio" aria-hidden="true">✓</span> Sua inscrição foi enviada</h1>
+  <p class="inscrito-em"><strong>{{ perfil.nome }}</strong>{% if localidade and localidade not in perfil.nome %} · {{ localidade }}{% endif %}<br>
+    {{ selecao.processo_titulo }} · Edital {{ selecao.numero }}/{{ selecao.ano }}</p>
+  <dl class="resumo-do-envio">
+    <div><dt>Protocolo</dt><dd class="codigo">{{ inscricao.protocolo }}</dd></div>
+    <div><dt>Enviada em</dt><dd>{{ inscricao.submitted_at|date:"d/m/Y" }} às {{ inscricao.submitted_at|date:"H\hi" }}</dd></div>
+    {% if modalidade %}<div><dt>Concorrência</dt><dd>{{ modalidade }}</dd></div>{% endif %}
+    {% if grupo %}<div><dt>Grupo</dt><dd>{{ grupo }}</dd></div>{% endif %}
+  </dl>
+  <p class="acoes-da-tela">
+    <a class="principal" href="{% url 'portal:comprovante-pdf' inscricao.id %}">Baixar comprovante em PDF</a>
+    <a class="secundario" href="{% url 'portal:acompanhamento' inscricao.id %}">Acompanhar minha inscrição</a>
+  </p>
+  {% comment %} O que aconteceu com a mensagem (181, FR-8362). "Enviamos" é o que o sistema sabe, e não que
+  ela chegou (FR-8359): por isso a lembrança da caixa de spam. {% endcomment %}
+  {% if confirmacao.enviada %}<p class="ajuda">Enviamos a confirmação{% if endereco_da_confirmacao %} para <strong>{{ endereco_da_confirmacao }}</strong>{% endif %} em
+    {{ confirmacao.em|date:"d/m/Y \à\s H\hi" }}. Se não a encontrar, procure na caixa de spam.</p>{% endif %}
+</section>
+{% if confirmacao and not confirmacao.enviada %}
 <div class="nao-imprime aviso" role="status">
   <p><strong>Não conseguimos enviar a confirmação para {{ endereco_da_proxima }}.</strong></p>
-  <p>Sua inscrição foi enviada do mesmo jeito, e este comprovante vale como prova: baixe o PDF
-    abaixo.</p>
+  <p>Sua inscrição foi enviada do mesmo jeito, e o comprovante em PDF vale como prova.</p>
   {% if aviso_da_confirmacao %}<p>{{ aviso_da_confirmacao }}</p>{% endif %}
   <form method="post" action="{% url 'portal:comprovante-confirmacao' inscricao.id %}">
     {% csrf_token %}
@@ -70,8 +80,27 @@ a mensagem chegou (FR-8359): por isso a lembrança da caixa de spam.
   </form>
 </div>
 {% endif %}
+{% if identificacao_da_coincidencia.pode_enviar %}
+{% comment %} O texto do link diz o destino real (191, FR-9305). {% endcomment %}
+<p class="aviso nao-imprime" role="status">Há uma ação de identificação para esta inscrição.
+  Ela não cancela o envio.
+  <a href="{% url 'portal:identificacao' inscricao.id %}">Ver a ação de identificação e o prazo</a>.</p>
+{% endif %}
+{% include "portal/_o_que_acontece_agora.html" %}
 {% endif %}
 
+{% comment %}
+**Aberto no HTML, e recolhido pelo script**: sem JavaScript a prova está à vista, e quem imprime leva o
+comprovante inteiro. Com ele, `recolher.js` o reabre ao imprimir.
+{% endcomment %}
+<details class="comprovante-completo" open data-recolher>
+<summary class="nao-imprime">Ver dados, documentos e códigos de conferência</summary>
+<div class="timbre" aria-hidden="true">
+  <p class="orgao">Instituto Federal do Espírito Santo</p>
+  <p class="unidade">{{ unidade.sigla }} — {{ unidade.nome }}</p>
+</div>
+
+<h2>Comprovante de inscrição</h2>
 <div class="protocolo">
   <p class="linha-protocolo">
     <span class="rotulo">Protocolo</span>
@@ -94,6 +123,7 @@ a mensagem chegou (FR-8359): por isso a lembrança da caixa de spam.
   <dt>Perfil de Vaga</dt><dd>{{ perfil.nome }}</dd>
   {% if grupo %}<dt>Grupo</dt><dd>{{ grupo }}</dd>{% endif %}
   {% if modalidade %}<dt>Concorrência</dt><dd>{{ modalidade }}</dd>{% endif %}
+  {% for rotulo, valor in dados_exigidos %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}
   {% for rotulo, valor in nomes %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}
   <dt>CPF</dt><dd>{{ cpf_do_candidato }}</dd>
   {% if inscricao.email %}<dt>E-mail</dt><dd>{{ inscricao.email }}</dd>{% endif %}
@@ -168,16 +198,6 @@ que o comprovante garantia alguma coisa sobre o mérito.
   <p class="emissao">Comprovante emitido em {{ agora|date:"d/m/Y \à\s H\hi" }}.</p>
 </div>
 
-{% comment %}
-Uma ação só (FR-063). Enquanto havia duas — baixar o arquivo e imprimir a página —, elas dividiam
-a decisão, e a segunda era pior em tudo o que importa: a impressão sai com o endereço que o
-navegador escreve na folha, com o nome de arquivo tirado do título da aba, e com bytes diferentes
-a cada vez. A página continua imprimível por quem apertar Ctrl+P; o que saiu foi o convite.
-{% endcomment %}
-<p class="nao-imprime acoes-do-comprovante">
-  <a class="principal" href="{% url 'portal:comprovante-pdf' inscricao.id %}">
-    Baixar o comprovante em PDF</a>
-</p>
 <p class="nao-imprime ajuda resumo-do-pdf">
   <span class="rotulo">SHA-256 do arquivo</span>
   <code>{{ resumo_do_pdf }}</code>
@@ -187,6 +207,9 @@ a cada vez. A página continua imprimível por quem apertar Ctrl+P; o que saiu f
 <p class="nao-imprime ajuda">Guarde o número do protocolo. Este comprovante fica disponível
   enquanto as inscrições deste Processo Seletivo estiverem sob análise.</p>
 
+</details>
+
 {% include "portal/_convite_do_segundo_email.html" %}
 <p class="nao-imprime"><a href="{% url 'portal:selecao' inscricao.edital_id %}">Voltar à seleção</a></p>
+{% load static %}<script src="{% static 'portal/recolher.js' %}" defer></script>
 {% endblock %}

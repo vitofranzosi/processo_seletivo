@@ -14,6 +14,7 @@ import contextvars
 import functools
 import uuid
 from contextlib import contextmanager
+from datetime import datetime
 
 from django.db.models import Model
 
@@ -40,10 +41,13 @@ def leitura_unica():
 
 
 def _chave(valor):
-    """Só o que identifica sem ambiguidade: registro pela chave dele, e valor simples por si."""
+    """Só o que identifica sem ambiguidade: registro pela chave dele, e valor simples por si.
+
+    O instante entra por igualdade: a mesma hora é a mesma pergunta, e outra hora é outra (277).
+    """
     if isinstance(valor, Model):
         return (type(valor), valor.pk) if valor.pk is not None else None
-    if valor is None or isinstance(valor, bool | int | str | uuid.UUID):
+    if valor is None or isinstance(valor, bool | int | str | uuid.UUID | datetime):
         return (type(valor), valor)
     if isinstance(valor, list | tuple | set | frozenset):
         partes = [_chave(item) for item in valor]
@@ -54,7 +58,7 @@ def _chave(valor):
 def uma_vez(funcao):
     """Guarda a resposta enquanto durar o bloco.
 
-    Argumento que não se reconhece (um instante, um conteúdo) não se adivinha: a função roda. A
+    Argumento que não se reconhece (um conteúdo) não se adivinha: a função roda. A
     lista volta em cópia, para que quem acrescente algo a uma linha não mude a leitura do vizinho.
     """
 

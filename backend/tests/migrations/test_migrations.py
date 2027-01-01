@@ -864,7 +864,9 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # atende e em que Evento. Duas colunas com padrão constante, sem `UPDATE` de linha.
         # **Sobe para 41 com a 242**: a `editais/0041` acrescenta um valor à lista da finalidade do
         # Documento Exigido — o requerimento assinado pelo responsável. Só `choices`: nenhum DDL.
-        "editais": 41,
+        # **Sobe para 42 com a 281**: a `editais/0042` acrescenta à lista de tipos do dado exigido a
+        # data de nascimento do cadastro. Só `choices`: nenhum DDL.
+        "editais": 42,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato
@@ -1151,7 +1153,9 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # atende e em que Evento. Duas colunas com padrão constante, sem `UPDATE` de linha.
         # **Sobe para 41 com a 242**: a `editais/0041` acrescenta um valor à lista da finalidade do
         # Documento Exigido — o requerimento assinado pelo responsável. Só `choices`: nenhum DDL.
-        "editais": 41,
+        # **Sobe para 42 com a 281**: a `editais/0042` acrescenta à lista de tipos do dado exigido a
+        # data de nascimento do cadastro. Só `choices`: nenhum DDL.
+        "editais": 42,
         # **Sobe para 5 com a 044**: a `inscricoes/0005` cria a lista exigida — o que foi pedido a
         # cada inscrição, gravado no envio, append-only nas duas camadas. Não é a 022 tocando o que
         # lê: é a Constituição pedindo que os documentos exigidos se **reproduzam**, em vez de se
@@ -1186,7 +1190,7 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # coluna existente muda de nome, com os valores que tem, e `nome` volta calculada pelo
         # banco. O gatilho da enviada passa a admitir só a cópia do nome social da conta
         # (FR-14502).
-        "inscricoes": 14,
+        "inscricoes": 16,
         # **Sobe para 3 com a 029**, e a justificativa é própria: a `processos/0003` dá ao Edital a
         # declaração do Requerimento de Matrícula — se o certame o exige, em que momento, e com que
         # texto de veracidade. Não é a 022 tocando o que lê: é outra feature, dizendo o que o

@@ -1,42 +1,49 @@
 # Auditoria: a inscrição está boa o bastante para o primeiro Edital?
 
-*01/01/2027, sobre a `main` em `539494594`, com as entregas 275 e 276 juntas numa cópia descartável. [Protótipo para comparar](auditoria-excelencia-da-inscricao-2027-01-01/prototipo.html) · [Roteiro de teste com pessoas](auditoria-excelencia-da-inscricao-2027-01-01/roteiro-de-teste-com-pessoas.md)*
+*01/01/2027, segunda rodada. Vale para o código com as entregas 275 a 283 juntas; da 275 à 279, já estão na `main`. [Protótipo da simplificação](auditoria-excelencia-da-inscricao-2027-01-01/prototipo.html) · [Roteiro de teste com pessoas](auditoria-excelencia-da-inscricao-2027-01-01/roteiro-de-teste-com-pessoas.md)*
 
 ## A resposta
 
-**Para um Edital que não pede documento na inscrição, sim**, com as entregas 275, 276, 278 e 279 na `main`. É o caso da chamada pública por sorteio, que só os pede a quem é convocado.
+**Recomendo encerrar esta frente e mostrar a inscrição a pessoas.** O que dava para achar lendo código, medindo e simulando foi achado e, no que dependia só do sistema, corrigido. O que falta ou é decisão, ou só aparece com gente usando o próprio celular.
 
-**Para um Edital que pede de seis a dez documentos, ainda não.** Ele funciona, mas é longo demais no celular. O que mais pesa não é a tela: é a quantidade de documentos pedida a todos, e a conversão de cada foto em PDF.
-
-| Pergunta | Resposta |
+| Tipo de Edital | Está pronto? |
 |---|---|
-| O que já foi resolvido? | O segundo clique em "Inscrever-se", em todos os caminhos. Arquivos e telefone perdidos. O toque a mais em "Anexar" |
-| O que está pela metade? | As modalidades: o lugar da explicação existe, e nenhum modelo do GPS a traz |
-| O que permanece? | A foto precisa virar PDF fora do GPS. Os dados pedidos na revisão ainda se perdem ao sair dela |
-| O que ninguém tinha visto? | Os dez itens da seção seguinte |
+| Sem documento na inscrição (chamada pública) | **Sim**, com as entregas na `main` e o teste com três a cinco pessoas |
+| Com dois documentos (bolsista) | **Quase.** Falta recusar PDF que não abre |
+| Com seis a dez documentos (sorteio e títulos) | **Ainda não.** Falta o mesmo, e a foto do documento ainda precisa virar PDF fora do GPS |
 
-**Nada aqui foi testado com pessoas nem em celular de verdade.** Tudo rodou no Chromium, em 375 e 1280 pixels de largura, com dados fictícios.
+## O que foi resolvido
 
-## O que esta auditoria achou de novo
+| O problema | A entrega | Situação |
+|---|---|---|
+| Os dados pedidos pelo Edital **se perdiam** ao recarregar, editar ou trocar de aplicativo | 280: ficam em "Sua inscrição" e se guardam ao sair do campo. A revisão só confere | [#872](https://github.com/vitofranzosi/processo_seletivo/pull/872) |
+| A data de nascimento era pedida duas vezes, e **as duas podiam ser diferentes** | 281: o Edital pode declarar que usa a do cadastro. A pessoa a vê e corrige antes de enviar | [#873](https://github.com/vitofranzosi/processo_seletivo/pull/873) |
+| Depois de enviar, a pessoa caía em **5,5 telas de códigos** | 282: sucesso, protocolo e as duas ações na primeira tela | [#874](https://github.com/vitofranzosi/processo_seletivo/pull/874) |
+| No iPhone, faltando marcar uma opção, **"Revisar inscrição" não fazia nada que se visse** | 283 | [#876](https://github.com/vitofranzosi/processo_seletivo/pull/876) |
+| Com a página a 200%, ela rolava para o lado | 283 | [#876](https://github.com/vitofranzosi/processo_seletivo/pull/876) |
+| A revisão aceitava -5 meses e o ano 200; um número grande derrubava o envio | 278 | na `main` |
+| Sessão vencida dava "Recurso não encontrado"; nenhuma tela dizia o prazo | 279 | na `main` |
+| Arquivos e telefone perdidos; o toque a mais em "Anexar" | 275 | na `main` |
+| A concorrência num seletor só com nomes | 276 | na `main` |
 
-Os itens 1 a 7 estão corrigidos em dois PRs pequenos, sem mudança no banco.
-
-| | O que acontecia | Gravidade | Situação |
-|---|---|---|---|
-| 1 | A revisão aceitava **-5 meses de experiência e nascimento no ano 200**, e congelava. Esses dados desempatam | alta | 278 |
-| 2 | Um número grande demais **derrubava o envio** com erro 500 | alta | 278 |
-| 3 | O que se declara ali **não aparecia em lugar nenhum depois do envio** | alta | 278, na página; falta o comprovante |
-| 4 | Quem recarregava a inscrição depois de a sessão acabar lia **"Recurso não encontrado"** | alta | 279 |
-| 5 | **Nenhuma tela de preenchimento dizia o prazo** | alta | 279 |
-| 6 | O link do e-mail de confirmação prometia o comprovante e **caía na lista de inscrições** | média | 279 |
-| 7 | Na conexão lenta, "Enviar inscrição" ficava **cinco segundos sem dizer nada** | média | 279 |
-| 8 | A revisão pede de novo a **data de nascimento**, que o cadastro já tem. Três dos seis modelos fazem isso | alta | decisão sua |
-| 9 | O sucesso do envio é uma linha pequena, no alto de **5,5 telas** com códigos de conferência | média | protótipo |
-| 10 | A página da seleção **repete os mesmos requisitos** em cada vaga: cinco vagas, 7,1 telas | média | protótipo |
+Nenhuma regra de concorrência, classificação ou documento mudou. A coleta de métricas continua desligada em produção.
 
 ## Antes e depois
 
-Refiz a medição original no código de antes, e **os números do "antes" se confirmaram em todas as 32 combinações**. O "agora" é melhor do que o "depois" informado, porque os cartões de modalidade tiraram mais um toque.
+![Depois de enviar e no fim da revisão, antes e agora](auditoria-excelencia-da-inscricao-2027-01-01/antes-e-depois.png)
+
+**Altura, em telas de celular, nos seis modelos do GPS**
+
+| Modelo | Documentos | Depois de enviar | Campos a preencher na revisão |
+|---|---:|---:|---:|
+| Chamada pública por sorteio | 0 | 3,0 → **1,7** | 0 → 0 |
+| Bolsista por carta e entrevista | 2 | 3,5 → **1,8** | 3 → **0** |
+| Ingresso por sorteio, sem reserva | 6 | 4,4 → **1,7** | 0 → 0 |
+| Ingresso por sorteio, com reserva | 7 | 4,7 → **1,6** | 0 → 0 |
+| Cadastro por títulos, com reserva | 8 | 5,2 → **1,7** | 2 → **0** |
+| Ingresso por títulos, com reserva | 10 | 5,5 → **1,5** | 2 → **0** |
+
+"Documentos" conta os de quem escolhe a última reserva da lista. "Sua inscrição" cresceu de meia a uma tela nos três modelos que pedem dados, porque eles vieram para lá.
 
 **Toques, antes → agora**
 
@@ -49,36 +56,84 @@ Refiz a medição original no código de antes, e **os números do "antes" se co
 
 Celular e computador deram o mesmo número. **Só na `main`**, sem a 275 e a 276, a única melhora é um toque a menos para quem está desconectada.
 
-**O resto, com dois documentos, no celular**
+Os toques são os mesmos da primeira rodada: nenhuma das entregas novas acrescentou passo. Quem tem cadastro e está desconectada faz uma tela a menos. E há perto de 190 palavras a menos para ler, com dois documentos.
 
-| | Primeiro acesso | Completo, desconectada | Completo, conectada |
-|---|---:|---:|---:|
-| Telas | 7 → 7 | 7 → 6 | 4 → 4 |
-| Campos | 7 → 7 | 3 → 3 | 1 → 1 |
-| Teclas | 80 → 80 | 26 → 26 | 0 → 0 |
-| Decisões | 21 → 19 | 17 → 14 | 12 → 10 |
-| Confirmações | 2 → 2 | 2 → 2 | 2 → 2 |
-| O mesmo pedido, duas vezes | 0 → 0 | 1 → 0 | 0 → 0 |
-| Rolagem mínima, em telas | 6,3 → 5,3 | 4,9 → 3,9 | 4,9 → 3,9 |
-| Esperas (código, modalidade, arquivos) | 4 → 4 | 4 → 4 | 3 → 3 |
-| Trocas de aplicativo, com a volta (e-mail e arquivos) | 6 → 6 | 6 → 6 | 4 → 4 |
+## O que foi testado, e como
 
-"Cadastro incompleto" é igual a primeiro acesso, porque o que falta é o cadastro inteiro.
+| Como | O quê | Resultado |
+|---|---|---|
+| **Testes automáticos**, no Chromium | cada entrega, em 375 e 1280 pixels | passam; a suíte inteira fica com a CI de cada PR |
+| **Janela pequena simulada** | 320, 200 e 188 pixels, conexão lenta, sem internet | certo, depois da 283 |
+| **Simulador de iPhone**, com o Safari | o caminho inteiro, duas vezes, à mão | dois defeitos, corrigidos na 283 |
+| **Firefox 162**, no computador | o caminho inteiro, com impressão | certo |
+| **Aparelho de verdade** | nada desta rodada | **falta** |
+| **Pessoas** | nada | **falta** |
 
-### O Edital de teste é mais leve que os de verdade
+No simulador: link de campanha, teclados, calendário, máscaras, arquivo escolhido em Arquivos, recarregar, sair para outro aplicativo com o campo aberto, sessão vencida, envio, conclusão, PDF aberto e página a 200%. Com a sessão vencida, a pessoa entra de novo e volta à inscrição, com tudo guardado.
 
-Percorri a inscrição nos seis modelos do GPS, do catálogo ao acompanhamento.
+**Uma limitação do Safari, e não do GPS:** com o teclado aberto, a parte de baixo de um botão encostado na barra do navegador responde à barra. A parte de cima funciona.
 
-| Modelo | Documentos pedidos a quem concorre à ampla, e a quem escolhe uma reserva | Dados pedidos na revisão | "Sua inscrição", em telas de celular |
-|---|---|---:|---:|
-| Chamada pública por sorteio | 0 | 0 | 1,8 |
-| Bolsista por carta e entrevista | 2 | 3 | 2,7 |
-| Ingresso por sorteio, sem reserva | 6 | 0 | 5,6 |
-| Ingresso por sorteio, com reserva | 6 e 7 ou mais | 0 | 5,2 |
-| Cadastro por títulos, com reserva | 7 (dois facultativos) e 8 ou mais | 2 | 6,3 |
-| Ingresso por títulos, com reserva | 9 e 10 ou mais | 2 | 6,2 |
+### A conferência depois do merge
 
-Cada documento custa três toques e uma busca no celular. No ingresso por títulos são cerca de **44 toques** no primeiro acesso, pela conta da tabela anterior.
+Em 01/01/2027, às 18h, com as entregas 275 a 279 na `main`, repeti a jornada inteira em duas versões: a `main` (`59d5330c6`) e ela somada aos #872, #873, #874 e #876.
+
+| | Na `main` | Com os quatro PRs |
+|---|---|---|
+| 32 inscrições, de 0 a 6 documentos, no celular e no computador | todas enviadas | todas enviadas, com os mesmos toques |
+| Os seis modelos do GPS, do catálogo ao acompanhamento | todos | todos, sem campo na revisão |
+| 23 situações difíceis | certas, com as falhas conhecidas abaixo | certas, menos o PDF cortado e "Seus dados" recarregado |
+
+**As entregas funcionam juntas, e nada segura o merge.** Na `main`, sem os quatro PRs, ainda se perdem os dados do Edital ao recarregar a revisão, e a página ampliada a 200% ainda rola para o lado.
+
+## O que depende de você
+
+| | Recomendo | Por quê |
+|---|---|---|
+| **1. PDF que não abre** | recusar o que nenhum leitor abre ou pede senha, e avisar na dúvida | Hoje o GPS aceita um PDF cortado ao meio, e a comissão só descobre depois. Nenhum dos 198 arquivos bons foi recusado, e não há biblioteca nova. [Estudo](estudo-integridade-dos-pdfs-2027-01-01.md) |
+| **2. Requisitos repetidos em cada vaga** | a opção B do [protótipo](auditoria-excelencia-da-inscricao-2027-01-01/prototipo.html) | De 7,1 para 5,4 telas com cinco vagas iguais, e de 9,4 para 6,8 com sete. O primeiro botão não sai do lugar |
+| **3. Lista de documentos** | a proposta do protótipo | "Somente PDF, até 10 MB" aparece uma vez, e não dez. De 6,8 para 5,3 telas |
+| **4. Data de nascimento errada depois do primeiro envio** | um ato do Gestor, com motivo e trilha | A data congela com o CPF, e hoje a equipe não tem onde corrigi-la. Com a 281, isso passa a pesar |
+| **5. Modelos do GPS com a data do cadastro** | lançar versões novas dos três, depois do item 4 | Até lá, eles continuam a pedir a data à mão, e a Revisão avisa |
+
+**Sobre a opção B.** A primeira vaga aparece inteira. As outras, quando são mesmo iguais, dizem "Mesmos requisitos e documentos" e abrem com um toque. Havendo qualquer diferença, nada se recolhe. Quem chega pelo link de uma vaga a encontra aberta. A opção A, um bloco único no alto, é mais curta (4,9), mas empurra o primeiro botão para baixo no computador e tira os requisitos do cartão de quem chega pelo link. O ganho só existe em Edital com várias vagas iguais: dois dos seis modelos, os de ingresso com reserva.
+
+## O que depende da instituição
+
+| | De quem | Onde |
+|---|---|---|
+| CPF, quitação eleitoral, certidão e Requerimento precisam ir na inscrição? | Cefor | [inventário](inventario-de-documentos-dos-modelos-2027-01-01.md), com oito perguntas |
+| Os textos que explicam cada reserva | Cefor | [tabela para validar](textos-das-modalidades-para-validacao-2027-01-01.md) |
+| **Por onde a pessoa indígena envia a declaração da comunidade?** O Edital exige, e a tela não tem onde | Cefor | os dois documentos |
+| **O que pretos, pardos, indígenas e quilombolas apresentam no cadastro por títulos?** O texto cobra, e a tela não pede | Cefor | os dois documentos |
+| Por quanto tempo guardar a inscrição que nunca foi enviada | política de dados | pendência B-2 do manual. Hoje o GPS não apaga nenhuma |
+| Ligar a medição da jornada | encarregado de dados | desligada |
+
+**Uma correção da primeira rodada.** Eu tinha escrito que pedir menos documentos pouparia a comissão. Quase nada: o Edital já manda analisar só quem foi sorteado ou classificado. O ganho é do candidato, com 12 toques e quatro buscas a menos, e de não guardar documento de quem nunca será chamado.
+
+## Riscos para o primeiro Edital
+
+| Risco | Como diminuir |
+|---|---|
+| **As reservas com documento sem lugar na tela.** Alguém pode ser indeferido por não entregar o que não tinha onde entregar | responder às duas perguntas em negrito antes de usar os modelos de ingresso com reserva e o de cadastro |
+| A pessoa não sabe transformar foto em PDF | escolher um primeiro Edital sem documentos na inscrição, ou concluir o trabalho da foto |
+| Arquivo quebrado descoberto depois do prazo | decidir o item 1 |
+| O código de acesso demorar a chegar, ou cair no spam | testar o correio de produção com endereços de fora do Ifes |
+| Um erro que só aparece em aparelho real | o teste com pessoas, antes |
+| Muitas entregas entrando de uma vez | publicar na homologação, percorrer uma inscrição inteira e só então abrir o Edital |
+
+## Encerrar, ou outra rodada?
+
+**Encerrar.** Não recomendo uma terceira auditoria. Os achados desta rodada já foram menores que os da primeira, e os mais úteis vieram de trocar de navegador, e não de olhar de novo as mesmas telas. O próximo ganho grande vem de pessoas.
+
+Antes do teste, nesta ordem:
+
+1. Entrar na `main`: #872, #873 e #874, nessa ordem. O #876 entra a qualquer momento.
+2. Decidir o item 1, a única peça de código que eu ainda faria antes de um Edital com documentos.
+3. Três a cinco pessoas, com o próprio celular, pelo [roteiro](auditoria-excelencia-da-inscricao-2027-01-01/roteiro-de-teste-com-pessoas.md).
+
+Os itens 2 e 3 são melhorias de conforto. Podem esperar o que as pessoas disserem.
+
+**O que faria reabrir a frente:** alguém parar antes de enviar achando que terminou, perder algo que digitou, ou precisar de ajuda para continuar.
 
 ## As metas de tempo
 
@@ -94,132 +149,59 @@ São **estimativas**, e não tempo observado. Vão do toque em "Inscrever-se" at
 
 - **Dois minutos com cadastro:** alcançável em inscrição simples. Quem está desconectada depende de o código chegar rápido.
 - **Cinco minutos para quem é nova:** alcançável para quem tem prática. Para quem lê tudo com calma, não.
-- **Interromper e voltar sem refazer:** sim, com a 275 e a 279, menos os dados do Edital.
+- **Interromper e voltar sem refazer:** sim, com a 275, a 279 e a 280.
 - **Só pelo celular:** só se a pessoa souber fazer PDF.
 - **Saber que enviou:** a tela diz, e o e-mail também. Só o teste com pessoas prova.
 
 *Conta: modelo de teclas (0,28 s por tecla, 1,6 s por toque, 1,35 s por decisão), dobrado na coluna da direita. Leitura de 30% e de 100% das palavras, a 180 por minuto. Código em 20 e 60 segundos. Arquivo em 5 e 30 segundos.*
+
+Estes números são da primeira rodada. Com os toques iguais e menos texto, não há motivo para terem piorado, e não os refiz.
 
 ## O que aconteceu em cada situação difícil
 
 | Situação | Resultado |
 |---|---|
 | Código errado, vencido ou colado com espaços | certo, e a tela diz quantas tentativas restam |
-| Reenviar o código | certo: desligado por um minuto, com contagem |
-| Voltar no dia seguinte, pela lista | certo: tudo guardado |
-| Voltar pelo endereço da inscrição, sem sessão | **errado**; corrigido na 279 |
-| Recarregar "Seus dados" antes de salvar | nome, CPF e nascimento se perdem |
-| Recarregar a revisão, ou tocar em "Editar" | os dados do Edital se perdem; a 278 avisa |
-| Duas abas, duas vagas | certo |
-| Trocar de modalidade com arquivos | certo, e pergunta antes de descartar (275) |
+| Voltar no dia seguinte, ou com a sessão vencida | certo: volta à inscrição, com tudo guardado |
+| Recarregar "Seus dados" antes de salvar | nome, CPF e nascimento se perdem. São três campos, e ninguém precisa sair dali |
+| Recarregar, editar ou trocar de aplicativo na inscrição | certo desde a 280 |
+| Sem internet | a tela diz que não guardou, e guarda quando ela volta |
+| Duas abas com a mesma inscrição | certo: uma não desfaz a outra nos dados do Edital. O telefone ainda pode voltar ao anterior |
+| Corrigir um dado noutra aba com a revisão aberta | o envio é recusado, e a pessoa confere de novo |
+| Retificação que troca o dado pedido | a resposta antiga sai, e a nova pergunta aparece em branco |
+| Trocar de modalidade com arquivos | certo, e pergunta antes de descartar |
 | Arquivo errado, vazio, de 11 MB, foto | recusa clara, e diz o que fazer |
-| PDF cortado no meio | **aceito**: o GPS confere só o começo do arquivo |
+| PDF cortado ou com senha | **aceito**; é o item 1 |
 | Prazo que termina no meio | nada é enviado, e a tela explica |
-| Dois toques em "Enviar" | uma inscrição e uma mensagem; a 279 mostra que está enviando |
-| Sessão que acaba e a pessoa toca em "Enviar" | nada é enviado; com a 279, volta à revisão |
-| "Sair" e voltar, em computador compartilhado | certo: nada da pessoa aparece |
-| Link de campanha com a vaga indicada | certo: a vaga abre no alto, com o botão à vista |
-| Só teclado, do início ao primeiro documento | certo, com foco visível |
-| Teclado virtual aberto (simulado) | código e botão cabem juntos |
-| Página a 320 pixels de largura | certo |
-| Página a 188 pixels (celular com zoom de 200%) | sobra de lado |
-| 3G ruim simulado | 4 segundos na página da seleção; de 1 a 4 nas outras |
+| Dois toques em "Enviar" | uma inscrição e uma mensagem |
+| "Sair", em computador compartilhado | certo: nada fica no navegador |
+| Link de campanha com a vaga indicada | certo: a vaga abre no alto |
+| Voltar ao comprovante meses depois | a página diz a situação de agora: renúncia, vaga confirmada, Edital cancelado |
 
-Os indicadores da jornada não mudam: nenhuma das duas correções toca a coleta, que continua desligada em produção.
+## O que só pessoas podem responder
 
-## O que eu faria, em ordem
-
-### 1. Pedir na inscrição só o que decide a inscrição
-
-- **Problema:** os modelos de sorteio pedem a todos CPF, quitação eleitoral, certidão e requerimento de matrícula. Só servem a quem for sorteado.
-- **Evidência:** quatro dos seis documentos do ingresso por sorteio sem reserva. A chamada pública já os pede só na convocação, e o GPS já sabe fazer isso.
-- **Quem e quanto:** todos os candidatos desses Editais. **Gravidade alta.**
-- **Ganho:** 12 toques e quatro buscas a menos por pessoa. A comissão deixa de conferir documento de quem não foi sorteado.
-- **Complexidade:** baixa no sistema, porque é conteúdo do modelo.
-- **Risco:** a norma pode exigir o documento já na inscrição.
-- **Decisão:** do Cefor, com você.
-
-### 2. Aceitar a foto do documento
-
-- **Problema:** o celular produz foto, e o GPS pede PDF.
-- **Evidência:** a [auditoria anterior](auditoria-simplificacao-da-inscricao-2027-01-01.md) contou cerca de dez toques por documento para converter.
-- **Quem e quanto:** quem usa celular. Hipótese: a maioria. **Gravidade alta.**
-- **Dependência:** é o trabalho da sessão de digitalização. Aqui só registro que, com seis documentos ou mais, ele é condição.
-
-### 3. Guardar os dados do Edital e pedi-los em "Sua inscrição"
-
-- **Problema:** são campos a preencher escondidos no fim da revisão, e se perdem ao sair.
-- **Evidência:** reproduzida: recarregar e "Editar" apagam os dois campos.
-- **Quem e quanto:** quem se inscreve em três dos seis modelos. **Gravidade alta.**
-- **Solução:** pedir junto dos outros dados, guardar no rascunho ao sair do campo, e só conferir na revisão. O congelamento no envio não muda. Se uma Retificação trocar os dados pedidos, só os que continuam iguais ficam.
-- **Complexidade:** média, com um campo novo no banco.
-- **Risco:** guardar dado pessoal de quem não enviou. O rascunho já guarda telefone e documentos, e o prazo de guarda seria o mesmo.
-- **Decisão:** sua.
-
-### 4. Ligar a data de nascimento ao cadastro
-
-- **Problema:** a pessoa digita a mesma data duas vezes, e as duas podem ser diferentes. Testei: cadastro em 2000, declaração em 1950, e o GPS aceitou sem avisar. A mais velha vence o desempate.
-- **Por que é decisão:** em 17/11 você decidiu não preenchê-la sozinha (spec 180, D-003), para não mudar o desempate sem o Edital dizer.
-- **O que mudou:** agora se sabe que a repetição permite a divergência.
-- **Opções:** usar a do cadastro, com o Edital declarando que o dado é esse; ou continuar a pedir, e recusar quando for diferente.
-- **Recomendo a primeira.** Complexidade média.
-
-### 5. Uma tela de conclusão que diz "sua inscrição foi enviada"
-
-- **Problema:** depois do envio a pessoa cai num documento, com códigos de 64 letras por arquivo. O botão do PDF fica quatro telas abaixo.
-- **Ganho:** de 5,5 para 1,6 telas. A prova continua inteira, a um toque, e no PDF.
-- **Quem e quanto:** todos. **Gravidade média**, porque a informação certa já está lá.
-- **Complexidade:** baixa. **Risco:** quem imprime a página em vez do PDF.
-- **Decisão:** sua, sobre o [protótipo](auditoria-excelencia-da-inscricao-2027-01-01/prototipo.html).
-
-### 6. As explicações das reservas nos modelos
-
-- **Problema:** hoje só a ampla traz explicação. As reservas, que são as que precisam, mostram só o nome.
-- **Solução:** os quatro textos já estão propostos no estado da 276. **Falta a instituição aprovar.**
-- **Gravidade média, complexidade baixa.** A DP-14 não muda. Não vi, aqui, motivo novo para retomar as perguntas.
-
-### 7. Dizer uma vez o que vale para todas as vagas
-
-- **Ganho:** de 7,1 para 4,9 telas, com cinco vagas. Com sete, a página tem hoje 9,4.
-- **Limite:** o primeiro botão não sobe. Desce um pouco no computador.
-- **Gravidade média, complexidade média.** Só quando as vagas forem mesmo iguais.
-
-### 8. Ajustes menores
-
-| Ajuste | Por quê |
-|---|---|
-| Levar os dados do Edital ao comprovante e ao e-mail | é o que a pessoa guarda; muda um documento, por isso ficou fora da 278 |
-| Lista de documentos e revisão mais enxutas | de 6,2 para 5,2 telas, e de 4,3 para 3,3; "Somente PDF, até 10 MB" aparece dez vezes |
-| Recusar PDF que não abre | hoje a comissão descobre depois |
-| "Se este endereço puder ser utilizado…", na tela do código | protege a privacidade e confunde; cabe frase mais simples |
-
-## O que eu não mexeria
-
-- **As duas declarações, a revisão e o toque final.** É onde se percebe o erro.
-- **O código por e-mail.** Custa uma troca de aplicativo e dispensa senha.
-- **Guardar "Seus dados" no meio da digitação.** São três campos numa tela da qual ninguém precisa sair.
-- **A ordem das telas.** Não vi passo que possa sumir.
-
-## Antes do primeiro Edital
-
-1. Entrar na `main`: 275, 276, 278 e 279.
-2. Ver três a cinco pessoas usando o próprio celular, pelo [roteiro](auditoria-excelencia-da-inscricao-2027-01-01/roteiro-de-teste-com-pessoas.md).
-3. Se o Edital pedir documentos: rever quais (item 1) e resolver a foto (item 2).
-4. Se ele pedir dados na revisão: decidir os itens 3 e 4.
+1. Percebem que ainda falta "Enviar inscrição" depois de revisar?
+2. Entendem a reserva de vagas sem ajuda, hoje sem as explicações?
+3. Conseguem transformar foto em PDF, e quanto tempo isso leva?
+4. Sabem que a data de nascimento veio do cadastro, e onde corrigi-la?
+5. Convertem anos em meses sem errar?
+6. Depois de enviar, sabem que não foram aprovadas ainda, e o que fazer amanhã?
 
 ## O que não foi verificado
 
-- Celular de verdade, leitor de tela, Safari e Firefox. O teclado virtual foi simulado diminuindo a janela.
-- Quantas pessoas desistem, e onde. Não há dado de produção, e nenhum número daqui é taxa de desistência.
+- iPhone e Android de verdade, leitor de tela e Samsung Internet. Simulador não é aparelho.
+- Quantas pessoas desistem, e onde. Não há dado de produção.
 - O tempo real de uma pessoa.
-- Retificação publicada no meio do preenchimento, além do que a suíte já cobre.
+- PDFs do CamScanner, Adobe Scan, Samsung, WhatsApp e gov.br. Não tive arquivos.
 
 ## A revisão independente
 
-Outro leitor, sem ver as minhas conclusões, conferiu as duas correções. Na 278 não achou defeito que impedisse a entrega. Na 279 achou seis pontos, e todos foram corrigidos antes de você ler isto. Os principais: a tela dizia "envie até" a quem já tinha atingido o limite, e a dica sobre o e-mail aparecia a quem tinha entrado certo. Os achados sobre a jornada, desta página, são meus e saíram dos roteiros abaixo, que qualquer um pode repetir.
+Outro leitor examinou as entregas 280 a 282 sem ver as minhas conclusões e achou nove pontos. Todos foram corrigidos antes de você ler isto. Os mais sérios: uma aba antiga desfazia a correção feita noutra; a revisão aberta congelava um valor que não mostrava; e quem tinha renunciado à vaga lia que havia convocação aberta. Um virou decisão registrada: a data de nascimento do cadastro não sai no comprovante em papel, como a 180 já tinha decidido.
+
+O telefone tem, desde a 275, o primeiro desses problemas. Como ele não entra na classificação, ficou registrado, e não corrigido.
 
 ## Como foi medido
 
-Na [pasta do estudo](auditoria-excelencia-da-inscricao-2027-01-01/): `medir_jornada.py` (32 inscrições em cada uma das três versões), `percorrer_modelos.py` (seis modelos, duas larguras), `cenarios_adversos.py` e `envio_lento.py`, com os resultados em `medidas.json`, `modelos.json` e `cenarios.json`. Cada arquivo diz como rodar. O "antes" é o commit `d435734b9`.
+Na [pasta do estudo](auditoria-excelencia-da-inscricao-2027-01-01/): `medir_jornada.py`, `percorrer_modelos.py`, `cenarios_adversos.py`, `envio_lento.py`, `servidor_descartavel.py` e `percorrer_no_firefox.mjs`, com os resultados em `medidas.json`, `modelos.json` e `cenarios.json`. `cenarios.json` traz a `main` e a versão com os quatro PRs. Cada arquivo diz como rodar. O "antes" é o commit `d435734b9` nos toques, e a `main` com as entregas 275 a 279 nas alturas.
 
-`proposta.patch` é o rascunho do protótipo. **Não é código para aplicar**: os dados do Edital ali são de mentira, e faltam testes. Uma diferença de método: a 276 volta ao ponto da página por uma âncora, que o navegador conta como navegação. Nos resultados crus ela soma uma tela, e a tabela a desconta.
+`montar_prototipo.py` e `proposta.css` fazem o protótipo a partir das telas reais. **Não são código para aplicar.**

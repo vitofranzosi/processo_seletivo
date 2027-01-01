@@ -143,11 +143,14 @@ def frase_da_chamada(proposta, pedidas):
 # --- As pessoas -----------------------------------------------------------------------------------
 
 
-def _linhas(ato):
-    """`(linhas do ato, conteúdo da versão dele)`, com nome, protocolo e modalidade."""
+def linhas_do_ato(ato, apenas=None):
+    """`(linhas, marco)` da classificação, com nome, protocolo e modalidade. `apenas` a estreita."""
     conteudo = ato.versao.content
     nomes = nomes_do_marco(conteudo, perfil_id=ato.perfil_id, marco_id=ato.marco_id)
     grupos = grupos_de_prioridade.por_id(conteudo)
+    posicoes = PosicaoNaOrdem.objects.filter(ato=ato)
+    if apenas is not None:
+        posicoes = posicoes.filter(inscricao_id__in=apenas)
     return [
         {
             "inscricao_id": str(linha["inscricao_id"]),
@@ -162,9 +165,7 @@ def _linhas(ato):
             "consequencia": linha["consequencia"],
             "motivo": linha["motivo"],
         }
-        for linha in PosicaoNaOrdem.objects.filter(ato=ato)
-        .order_by("posicao", "inscricao__protocolo", "inscricao_id")
-        .values(
+        for linha in posicoes.order_by("posicao", "inscricao__protocolo", "inscricao_id").values(
             "inscricao_id",
             "inscricao__nome",
             "inscricao__protocolo",
@@ -186,7 +187,7 @@ def pessoas(ato, dentro, *, campo, marca="", sobre=None, outra_lista=None):
     não a posição; `outra_lista`, por onde segue quem não avança por esta.
     """
     sobre, outra_lista = sobre or {}, outra_lista or {}
-    linhas, marco = _linhas(ato)
+    linhas, marco = linhas_do_ato(ato)
     conteudo = ato.versao.content
     do_sorteio = (ato.universo or {}).get("origem") == explicacao_da_ordem.ORIGEM_SORTEIO
     explicada = None if do_sorteio else explicacao_da_ordem.do_ato(ato)
@@ -325,17 +326,17 @@ def desde_a_leitura(edital, lido, proposta, geracao):
     return {
         "definicao": definicao,
         "classificacao": antes["ato"] != str(proposta["ato"].id) if proposta else False,
-        **_mudou(edital, antes["dentro"], _dentro(proposta) if proposta else antes["dentro"]),
+        **mudou(edital, antes["dentro"], _dentro(proposta) if proposta else antes["dentro"]),
     }
 
 
 def ao_refazer(edital, geracao, proposta):
     """Quem passa a entrar e quem deixa, se o que está definido hoje for refeito agora."""
     itens, _ = _itens_da_definicao(geracao)
-    return _mudou(edital, [item["inscricao_id"] for item in itens], _dentro(proposta))
+    return mudou(edital, [item["inscricao_id"] for item in itens], _dentro(proposta))
 
 
-def _mudou(edital, antes, agora):
+def mudou(edital, antes, agora):
     """`{entram, saem}`, cada um com as pessoas nomeadas e quantas ficaram sem nome."""
     antes, agora = {str(item) for item in antes}, {str(item) for item in agora}
     pessoas = {
@@ -476,6 +477,8 @@ __all__ = [
     "frase_da_chamada",
     "frase_da_definicao",
     "frase_de_hoje",
+    "linhas_do_ato",
+    "mudou",
     "palavras_da_regra",
     "retrato",
 ]

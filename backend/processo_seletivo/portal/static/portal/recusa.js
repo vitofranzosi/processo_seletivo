@@ -24,3 +24,26 @@
     }
   });
 })();
+
+/* A opção obrigatória que ficou sem escolha (283).
+
+   No Safari do iPhone, o navegador barra o envio, põe o foco na primeira opção e mostra o aviso ao lado
+   dela, sem rolar a página. Com a opção fora da tela, tocar em "Revisar inscrição" não fazia nada que se
+   visse. Os campos de texto não precisam disto: o teclado que abre já os traz para a tela. */
+(function () {
+  "use strict";
+  var desta = false;
+  document.addEventListener("invalid", function (evento) {
+    /* Um envio barrado avisa de todos os campos que faltam, na ordem da página: só o primeiro conta. */
+    if (desta) return;
+    desta = true;
+    setTimeout(function () {
+      desta = false;
+    }, 0);
+    var campo = evento.target;
+    if (campo.type !== "radio" && campo.type !== "checkbox") return;
+    var onde = campo.getBoundingClientRect();
+    if (onde.top >= 0 && onde.bottom <= window.innerHeight) return;
+    campo.scrollIntoView({ block: "center" });
+  }, true);
+})();

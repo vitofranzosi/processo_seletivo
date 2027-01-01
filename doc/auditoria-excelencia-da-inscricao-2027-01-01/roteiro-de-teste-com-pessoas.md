@@ -15,6 +15,8 @@
 
 Mande o link pelo WhatsApp dela e comece a contar.
 
+**Uma das pessoas** deve usar a letra do celular aumentada, como usa em casa. Se ninguém usar, peça a uma que aumente a página para 150%.
+
 **No meio, uma interrupção:** quando ela anexar o primeiro documento, peça que feche o navegador e diga: "Imagine que o telefone tocou. Agora volte e termine."
 
 ## O que observar
@@ -26,16 +28,19 @@ Mande o link pelo WhatsApp dela e comece a contar.
 | Reserva de vagas | Disse com as próprias palavras o que escolheu e por quê? |
 | Documentos | Como produziu o PDF. Quanto tempo, quantos aplicativos, se desistiu |
 | Interrupção | Achou o caminho de volta? O que digitou continuava lá? |
-| Revisão | Percebeu que ainda faltava enviar? |
-| Depois do envio | Parou por conta própria? |
+| Dados do Edital | Converteu anos em meses? Entendeu de onde veio a data de nascimento? |
+| Um botão que não respondeu | Tocou duas vezes? Em qual tela, e com o teclado aberto? |
+| Revisão | Percebeu que ainda faltava enviar? Conferiu os dados ou passou direto? |
+| Depois do envio | Parou por conta própria? Baixou o comprovante? Achou onde ele ficou no celular? |
 
 Para cada hesitação de mais de dez segundos, anote a tela e a frase que ela disse.
 
-## Três perguntas no fim
+## Quatro perguntas no fim
 
 1. "Você está inscrita? Como sabe?"
 2. "Você foi aprovada?"
-3. "Se precisar ver isto de novo amanhã, o que faz?"
+3. "O que acontece agora, e quando?"
+4. "Se precisar ver isto de novo amanhã, o que faz?"
 
 ## Como ler o resultado
 

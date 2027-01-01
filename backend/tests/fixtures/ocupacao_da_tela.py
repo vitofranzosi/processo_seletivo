@@ -7,6 +7,8 @@ arquivo inteiro. Subiram para cá **sem mudar o que montam**, e as *fixtures* da
 passaram a chamá-las.
 """
 
+import re
+
 
 def com_continuacao(gestor, api_client, manager_headers, process_payload):
     """O cenário da ocupação com um Edital que **admite** continuação além da faixa (014, D-011).
@@ -220,3 +222,25 @@ def chamar_na_ampla(certame, gestor, prefixo, quantas=3):
             )
         )
     return chamadas
+
+
+def campos_da_conferencia(pagina):
+    """O formulário da conferência, como o navegador o devolveria (277)."""
+    formulario = re.search(r'<form[^>]*class="confirmar".*?</form>', pagina, re.S).group(0)
+    campos = {}
+    for entrada in re.findall(r'<input type="hidden"[^>]*>', formulario):
+        nome = re.search(r'name="([^"]+)"', entrada).group(1)
+        valor = re.search(r'value="([^"]*)"', entrada)
+        campos.setdefault(nome, []).append(valor.group(1) if valor else "")
+    return campos
+
+
+def definir_pela_tela(client, edital, marco, lista="", motivo="", **extra):
+    """Abre a conferência de uma lista e confirma: os dois passos de quem define (277)."""
+    from django.urls import reverse
+
+    endereco = reverse("interface:emitir-apuracao", args=[edital.id, marco])
+    lida = client.get(endereco, {"lista": lista} if lista else {})
+    assert lida.status_code == 200, "a lista não abriu a conferência"
+    campos = campos_da_conferencia(lida.content.decode())
+    return client.post(endereco, {**campos, "motivo": motivo}, **extra)

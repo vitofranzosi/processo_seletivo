@@ -134,7 +134,9 @@ JA_TEM_APURACAO = (
 SEM_ORDEM = "Este recorte não tem ordem vigente: emita a ordem dele antes."
 #: A mesma falta, na conferência e na recusa de publicar (270, UX-5903).
 NAO_CLASSIFICADA = "Ainda não foi classificada, e por isso não há resultado a publicar."
-MUDOU_DESDE_A_CONFERENCIA = "O recorte mudou desde a conferência; confira de novo antes de apurar."
+MUDOU_DESDE_A_CONFERENCIA = (
+    "A conta mudou depois da conferência, e a lista precisa ser conferida de novo."
+)
 
 
 def marco_publicado(edital, marco_id):
@@ -714,41 +716,25 @@ def _alcance_do_corte(edital, conteudo, perfil, marco):
 
 
 def assinatura_da_apuracao(edital, perfil_id, marco_id, lista_id):
-    """O que a apuração vai ler — a única das quatro que não tinha assinatura (`R-4`).
+    """O que a conferência mostraria desta lista agora — a única das quatro que não tinha
+    assinatura (`R-4`).
 
-    `emitir_apuracao` não recebe confirmação: apura o que houver. Sem esta assinatura, a apuração
-    seria o único ato do gesto sem conferência, e é ela que a convocação consome. Mudar o comando
-    mexeria numa porta da `016` que a tela de hoje usa sem conferência; a assinatura mora aqui, e é
-    conferida sob a mesma trava do comando.
-
-    Cobre o que a apuração lê: a ordem vigente, a geração vigente do corte, a apuração vigente e a
-    versão normativa — é nesta que mora a linha do quadro.
+    `emitir_apuracao` não recebe confirmação: apura o que houver. A assinatura mora aqui, e é
+    conferida sob a mesma trava do comando. **É a do conteúdo da página** (277): quem ocupa, a fila,
+    quem fica de fora e por quê, com a ordem, a faixa, a definição vigente e a versão.
+    Composta à parte, ela cobria só as quantidades, e deixava gravar com gente que ninguém leu.
     """
-    ato = ato_vigente(edital=edital, marco_id=marco_id, lista_id=lista_id)
-    geracao = geracao_vigente(
-        edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
-    )
-    apuracao = apuracao_vigente(
-        edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
-    )
-    # **E o que ela moveria** (265): uma lista do mesmo gesto cede vaga à ampla, quem é da reservada
-    # passa a ocupar por lá, e a lista seguinte cederia a dela sem ninguém ter lido isso.
+    from processo_seletivo.interface import vagas_a_definir
+
     try:
-        cede = conferir_apuracao(
+        conta = conferir_apuracao(
             edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
-        ).cede
+        )
     except DomainError as recusa:
-        cede = recusa.code
-    return canonical_sha256(
-        {
-            "recorte": str(lista_id) if lista_id else None,
-            "ato": str(ato.id) if ato is not None else None,
-            "geracao": [str(item.id) for item in geracao],
-            "apuracao": str(apuracao.id) if apuracao is not None else None,
-            "versao": str(effective_version(edital_id=edital.id).id),
-            "cede": cede,
-        }
-    )
+        return canonical_sha256(
+            {"recorte": lista_para_o_formulario(lista_id), "recusa": recusa.code}
+        )
+    return vagas_a_definir.da_lista(edital, conta)["assinatura"]
 
 
 def o_que_passa_a_ampla(quantas):
@@ -814,7 +800,8 @@ def _alcance_da_apuracao(edital, conteudo, perfil, marco):
                 # Só a conferência do gesto lê o resumo (057, FR-1059); nada dele vai para o ato.
                 resumo=f"{contagem(publicadas, 'vaga publicada,vagas publicadas')} no quadro"
                 + (f"; {o_que_passa_a_ampla(conta.cede)}" if conta.cede else ""),
-                assinatura=assinatura_da_apuracao(edital, perfil["id"], marco_id, lista_id),
+                # A conferência tira daqui as pessoas e a assinatura delas (277).
+                conta=conta,
             )
         )
     return itens
@@ -964,6 +951,30 @@ RECORTE_AUSENTE = (
 )
 
 
+#: As recusas de uma lista que mudou entre a conferência e a gravação: confere-se de novo.
+MUDARAM = frozenset({"stale_occupancy_reading", "stale_ordering_calculation", "calculo_divergente"})
+
+#: `operação → (uma, várias)`: o que aconteceu com as listas, no particípio.
+_FEITAS = {
+    ORDENAR: ("foi classificada", "foram classificadas"),
+    CORTAR: ("foi definida", "foram definidas"),
+    APURAR: ("foi definida", "foram definidas"),
+    PUBLICAR: ("teve o resultado publicado", "tiveram o resultado publicado"),
+}
+
+
+def frase_do_desfecho(operacao, feitas, total):
+    """ "3 de 4 listas foram definidas.", no lugar de "3 feitos, 1 recusado"."""
+    uma, varias = _FEITAS[operacao]
+    if total == 1:
+        return f"A lista {'' if feitas else 'não '}{uma}."
+    if feitas == total:
+        return f"As {total} listas {varias}."
+    if not feitas:
+        return f"Nenhuma das {total} listas {uma}."
+    return f"{feitas} de {total} listas {uma if feitas == 1 else varias}."
+
+
 def recortes_ausentes(campos):
     """Os pedidos que a derivação de agora não conhece, como desfechos recusados (`FR-824`).
 
@@ -1036,7 +1047,9 @@ def praticar(
                     "feito": False,
                     "razao": recusa.detail,
                     "codigo": recusa.code,
-                    "url": _tela_do_recorte(edital, marco_id, operacao, lista_id),
+                    # Mudou depois de lida: o caminho é a conferência dela, com o que há agora.
+                    "conferir": recusa.code in MUDARAM,
+                    "url": _tela_do_recorte(edital, marco_id, operacao, lista_id, recusa.code),
                 }
             )
             continue
@@ -1057,7 +1070,10 @@ def lista_para_a_sessao(lista_id):
     return str(lista_id) if lista_id else None
 
 
-def _tela_do_recorte(edital, marco_id, operacao, lista_id):
+def _tela_do_recorte(edital, marco_id, operacao, lista_id, codigo=""):
+    if operacao == APURAR and codigo in MUDARAM:
+        conferencia = reverse("interface:emitir-apuracao", args=[edital.id, marco_id])
+        return _com_lista(conferencia, lista_id)
     rota = {
         ORDENAR: "interface:ordenacao",
         CORTAR: "interface:corte",
@@ -1103,7 +1119,9 @@ def _cortar(*, ator, edital, perfil, marco_id, lista_id, assinatura, chave, corr
     return _tela_do_recorte(edital, marco_id, CORTAR, lista_id)
 
 
-def _apurar(*, ator, edital, perfil, marco_id, lista_id, assinatura, chave, correlacao, **_):
+def apurar_conferido(
+    *, ator, edital, perfil_id, marco_id, lista_id, assinatura, chave, correlacao, motivo=""
+):
     """A apuração conferida **sob a trava do Processo**, antes do comando (`R-4`).
 
     A transação de fora toma a mesma linha que `comando_de_comissao` toma; o comando roda
@@ -1125,20 +1143,33 @@ def _apurar(*, ator, edital, perfil, marco_id, lista_id, assinatura, chave, corr
             response_status__isnull=False,
         ).exists()
         if not repetido and assinatura != assinatura_da_apuracao(
-            edital, perfil["id"], marco_id, lista_id
+            edital, perfil_id, marco_id, lista_id
         ):
             raise DomainError("stale_occupancy_reading", MUDOU_DESDE_A_CONFERENCIA, 409)
-        emitir_apuracao(
+        return emitir_apuracao(
             actor=ator,
             processo_id=edital.processo_id,
             edital_id=edital.id,
-            perfil_id=perfil["id"],
+            perfil_id=perfil_id,
             marco_id=marco_id,
             lista_id=lista_id,
             idempotency_key=chave,
             correlation_id=correlacao,
-            motivo="",
+            motivo=motivo,
         )
+
+
+def _apurar(*, ator, edital, perfil, marco_id, lista_id, assinatura, chave, correlacao, **_):
+    apurar_conferido(
+        ator=ator,
+        edital=edital,
+        perfil_id=perfil["id"],
+        marco_id=marco_id,
+        lista_id=lista_id,
+        assinatura=assinatura,
+        chave=chave,
+        correlacao=correlacao,
+    )
     return _com_lista(reverse("interface:ocupacao-historico", args=[edital.id, marco_id]), lista_id)
 
 
@@ -1201,6 +1232,7 @@ __all__ = [
     "ORDENAR",
     "PUBLICAR",
     "alcance",
+    "apurar_conferido",
     "assinatura_da_apuracao",
     "chave_do_recorte",
     "conferir_natureza_e_autoridade",

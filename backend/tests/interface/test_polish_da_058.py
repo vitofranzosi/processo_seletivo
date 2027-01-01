@@ -181,9 +181,7 @@ def test_nos_resultados_so_a_nota_vai_a_direita():
 
 
 #: O texto que **grava** e por isso fica (D-004; o achado do F8): a frase anuncia o motivo do ato.
-FICA = {
-    "ocupacao.html": ["O déficit apurado de {{ recorte.faltando }} vaga(s) será a causa do ato"]
-}
+FICA = {}
 
 
 @pytest.mark.parametrize(
@@ -303,7 +301,7 @@ MOTIVO_EM_AREA = re.compile(
     [
         ("ordenacao.html", "Por que a classificação está sendo refeita"),
         ("corte.html", "Por que está sendo refeito"),
-        ("ocupacao.html", "Motivo da nova apuração"),
+        ("ocupacao_conferir.html", "Por que a ocupação está sendo definida de novo"),
         ("_formulario_da_relacao.html", "Motivo da sucessão"),
     ],
 )

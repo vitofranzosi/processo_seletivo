@@ -194,8 +194,9 @@ def test_a_faixa_esgotada_pede_a_proxima_e_nao_diz_que_nao_ha_nada(client, base)
     lida = conferir(client, edital)
     [acao] = lida.context["agora"].acoes
     assert (acao.titulo, acao.verbo) == (a.PROXIMA_FAIXA, "Abrir ocupação")
-    ocupacao = client.get(acao.url).content.decode()
-    assert "Solicitar a próxima faixa de classificação com este déficit" in ocupacao
+    ocupacao = client.get(acao.url)
+    assert ocupacao.context["vagas"]["linhas"][0]["aberta"], "o pedido fica à vista"
+    assert "Pedir mais pessoas da lista para estas vagas</button>" in ocupacao.content.decode()
 
 
 def test_a_apuracao_obsoleta_fica_a_vista_com_a_causa_e_a_saida(client, base):

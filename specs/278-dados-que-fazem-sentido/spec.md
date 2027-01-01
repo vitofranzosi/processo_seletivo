@@ -42,7 +42,7 @@ Três dos seis modelos do GPS pedem, na revisão, dados que decidem a classifica
 - **FR-18301**: A recusa MUST conservar na tela os outros dados e as declarações, e MUST ser registrada para o atendimento (`235`).
 - **FR-18302**: O sistema MUST NOT recusar valor possível por parecer exagerado, nem data futura.
 - **FR-18303**: A conferência da inscrição enviada MUST mostrar cada dado exigido com o valor congelado.
-- **UX-6800**: A revisão MUST dizer que sair antes de enviar perde esses dados, enquanto isso for verdade.
+- **UX-6800**: A revisão MUST dizer que sair antes de enviar perde esses dados, enquanto isso for verdade. *(Deixou de ser verdade com a `280`, que os guarda no rascunho: a frase saiu.)*
 
 ## Success Criteria
 

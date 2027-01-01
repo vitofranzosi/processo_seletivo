@@ -13,6 +13,7 @@ from django.db import IntegrityError, connection, transaction
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
 from processo_seletivo.editais.domain.documentos import aplicaveis
+from processo_seletivo.editais.domain.fatos import DATAS, NASCIMENTO
 from processo_seletivo.inscricoes.application.lista_exigida import gravar_lista_exigida
 from processo_seletivo.inscricoes.application.rascunho import (
     _apagar_depois_do_commit,
@@ -171,6 +172,11 @@ def reconhecer_versao(*, identidade, inscricao, versao, correlation_id=""):
             pk=travada.pk,
             expected_revision=travada.revision,
             versao_reconhecida=versao,
+            # O que a versão nova não exige mais sai junto com os documentos (280, FR-18504).
+            fatos_do_rascunho=fatos_do_edital.ainda_valem(
+                fatos_do_edital.do_perfil(versao.content, travada.profile_id),
+                travada.fatos_do_rascunho,
+            ),
         )
         travada.refresh_from_db()
         for caminho in caminhos:
@@ -195,8 +201,24 @@ def _requisitos_pendentes(conteudo, inscricao):
     ]
 
 
+def o_que_se_confere(inscricao, identidade) -> str:
+    """A marca do que a revisão mostrou: a inscrição como estava, e a data de nascimento dela.
+
+    Volta com o envio. Se outra aba mudou um dado depois, a marca difere, e nada congela sem que a
+    pessoa o leia (280, FR-18508).
+    """
+    nascimento = getattr(identidade, "data_nascimento", None)
+    return f"{inscricao.revision}.{nascimento.isoformat() if nascimento else ''}"
+
+
 def enviar_inscricao(
-    *, identidade, inscricao, declaracoes, idempotency_key, correlation_id="", fatos=None
+    *,
+    identidade,
+    inscricao,
+    declaracoes,
+    idempotency_key,
+    conferido="",
+    correlation_id="",
 ):
     """Revalida tudo, grava o ato e devolve a Inscrição enviada.
 
@@ -230,6 +252,15 @@ def enviar_inscricao(
             raise DomainError(
                 "edital_updated",
                 "O Edital foi atualizado. Revise as alterações antes de confirmar sua inscrição.",
+                409,
+            )
+        # 3a — o que vai congelar é o que a revisão mostrou (280). Sem a marca — uma página aberta
+        # antes desta regra —, vale a conferência de sempre.
+        if conferido and conferido != o_que_se_confere(travada, identidade):
+            raise DomainError(
+                "review_outdated",
+                "Seus dados mudaram depois que você abriu esta página. Confira de novo antes de"
+                " enviar.",
                 409,
             )
         # 4 — o Perfil continua existindo no conteúdo que passa a valer.
@@ -297,7 +328,7 @@ def enviar_inscricao(
         # 11 — o teto de Inscrições por candidato neste Edital (D-3), já serializado pelo par.
         _conferir_o_teto(travada, conteudo)
         # 12 — os fatos que o Edital declara, na forma que ele declarou.
-        valores = _valores_dos_fatos(conteudo, travada, fatos or {})
+        valores = _valores_dos_fatos(conteudo, travada, data_nascimento=data_nascimento)
         # 13 — unicidade, garantida pelo banco; aqui só se transforma em recusa legível.
         _gravar_o_ato(
             travada,
@@ -443,45 +474,50 @@ def outras_enviadas_no_edital(inscricao):
     )
 
 
-def _valores_dos_fatos(conteudo, inscricao, informados):
-    """Os fatos declarados pelo Perfil, com o valor informado, na forma do tipo publicado.
+def pendencias_dos_fatos(conteudo, inscricao):
+    """`[(dado, código, frase)]` do que o Edital exige e o rascunho não responde (280, FR-18506).
+
+    A mesma leitura serve à revisão, que antecipa, e ao envio, que recusa: conferida sempre contra a
+    versão que vai governar o ato, e não contra a que valia quando a pessoa respondeu.
+    """
+    exigidos = fatos_do_edital.a_perguntar(
+        fatos_do_edital.do_perfil(conteudo, inscricao.profile_id)
+    )
+    guardados = fatos_do_edital.ainda_valem(exigidos, inscricao.fatos_do_rascunho)
+    pendentes = []
+    for fato in exigidos:
+        recusado = fatos_do_edital.recusa(fato, guardados.get(str(fato["id"]), {}).get("valor", ""))
+        if recusado:
+            pendentes.append((fato, *recusado))
+    return pendentes
+
+
+def _valores_dos_fatos(conteudo, inscricao, *, data_nascimento):
+    """Os fatos declarados pelo Perfil, com o valor do rascunho, na forma do tipo publicado.
+
+    **Do rascunho travado, e não de quem chama** (280, D-001): até a `280` os valores vinham no
+    pedido de envio, e o que a pessoa digitava na revisão se perdia ao sair dela.
 
     Não há valor opcional: se o Edital declara o fato, ele é exigido. Declarar um fato é dizer que
     uma regra publicada o consome, e o que fazer com ausência é decisão do **cálculo**, declarada
     em `whenMissing` — não tolerância aqui.
+
+    **A data de nascimento do cadastro é a mesma que a inscrição grava** (281, FR-18602): um valor
+    só, lido uma vez, para o desempate e a identificação não poderem dizer datas diferentes.
     """
-    perfil = next(
-        (
-            item
-            for item in conteudo.get("profiles") or []
-            if str(item.get("id")) == str(inscricao.profile_id)
-        ),
-        None,
-    )
+    pendentes = pendencias_dos_fatos(conteudo, inscricao)
+    if pendentes:
+        _fato, codigo, frase = pendentes[0]
+        raise DomainError(codigo, frase, 422)
     valores = []
-    for fato in (perfil or {}).get("declaredFacts") or []:
-        bruto = (informados.get(str(fato["id"])) or "").strip()
-        if not bruto:
-            raise DomainError(
-                "declared_fact_required",
-                f"Informe {fato.get('label', 'o dado exigido')} para enviar a inscrição.",
-                422,
-            )
-        try:
-            valor = fatos_do_edital.ler(fato["type"], bruto)
-        except fatos_do_edital.ForaDoLimite as exc:
-            raise DomainError(
-                "declared_fact_out_of_range",
-                f"Confira {fato.get('label', 'o dado exigido')}: {exc}",
-                422,
-            ) from exc
-        except ValueError as exc:
-            raise DomainError(
-                "declared_fact_invalid",
-                f"{fato.get('label', 'O dado exigido')} não está na forma que o Edital declarou.",
-                422,
-            ) from exc
-        eh_data = fato["type"] == "DATA"
+    for fato in fatos_do_edital.do_perfil(conteudo, inscricao.profile_id):
+        if fato["type"] == NASCIMENTO:
+            valores.append((fato["id"], data_nascimento, None))
+            continue
+        valor = fatos_do_edital.ler(
+            fato["type"], inscricao.fatos_do_rascunho[str(fato["id"])]["valor"]
+        )
+        eh_data = fato["type"] in DATAS
         valores.append((fato["id"], valor if eh_data else None, None if eh_data else valor))
     return valores
 
@@ -530,10 +566,13 @@ def _gravar_o_ato(inscricao, *, modalidade, grupo, versao, agora, data_nasciment
                     # resumo do comprovante lhe foi mostrado: é no envio que o escritor se fixa
                     # (FR-8163), e daí em diante a enviada não muda.
                     comprovante_em_pdfa=True,
+                    comprovante_com_dados=True,
                     # A data do cadastro no instante do ato, e só aqui (180, FR-8308): é a única
                     # escrita que o gatilho da enviada deixa passar, porque `OLD.status` ainda é
                     # RASCUNHO.
                     data_nascimento=data_nascimento,
+                    # O valor passa a ser o congelado, gravado na mesma transação (280).
+                    fatos_do_rascunho={},
                 )
             return
         except IntegrityError as exc:

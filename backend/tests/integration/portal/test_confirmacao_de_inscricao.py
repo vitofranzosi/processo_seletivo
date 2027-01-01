@@ -267,7 +267,7 @@ def test_o_comprovante_diz_inscricao_enviada_e_para_onde_foi_a_mensagem(client, 
 
     corpo = enviar(client, pronta).content.decode()
 
-    assert "✓ Inscrição enviada" in corpo
+    assert "Sua inscrição foi enviada" in corpo
     assert "Inscrição realizada" not in corpo
     assert f"Enviamos a confirmação para <strong>{pronta.email}</strong>" in corpo
     assert "caixa de spam" in corpo
@@ -338,7 +338,7 @@ def test_sem_tentativa_o_comprovante_nao_fala_da_mensagem(client, caixa, pronta,
 
     corpo = enviar(client, pronta).content.decode()
 
-    assert "✓ Inscrição enviada" in corpo
+    assert "Sua inscrição foi enviada" in corpo
     assert "confirmação para" not in corpo
 
 

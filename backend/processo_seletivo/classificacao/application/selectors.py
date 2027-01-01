@@ -19,6 +19,7 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     por_identificador,
 )
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 # O que um ato de sorteio grava em `universo["origem"]` (021, FR-069). Lido daqui e não do modelo
 # para que a leitura não passe a depender do app do sorteio: a direção é `sorteios → classificacao`,
@@ -315,6 +316,7 @@ def nomear_criterios(linhas, ato):
     return linhas
 
 
+@uma_vez
 def estado_do_marco(*, edital, marco_id, at=None, lista_id=None):
     """A proposta de agora ao lado do ato vigente **daquele recorte**, sem escrever nenhum dos dois.
 

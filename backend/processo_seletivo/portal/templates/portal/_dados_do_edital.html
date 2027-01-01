@@ -1,0 +1,35 @@
+{% comment %}
+**Os dados que o Edital exige e a classificação lê** (015, D-2), pedidos junto dos outros desde a `280`. A
+revisão os pedia no fim, e quem saía dela os perdia. Aqui eles se guardam ao sair do campo, como o telefone
+(`guardar.js`), e o que é norma — quais são, e de que tipo — vem da versão em vigor.
+
+O limite no campo é o do servidor, que confere de novo (278).
+{% endcomment %}
+<section class="painel" aria-labelledby="dados-do-edital">
+  <h2 id="dados-do-edital">Dados que o Edital pede</h2>
+  <p class="ajuda">Eles contam para a classificação. Depois do envio, não mudam.</p>
+  {% for fato in fatos %}
+  <div class="campo">
+    <label for="fato-{{ fato.id }}">{{ fato.label }} <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <input id="fato-{{ fato.id }}" name="fato-{{ fato.id }}" value="{{ fato.valor }}" required aria-required="true"
+           {% if fato.type == "DATA" %}type="date"{% else %}type="number" step="1" inputmode="numeric"{% endif %}
+           min="{{ fato.minimo }}" max="{{ fato.maximo }}"{% if fechada %} disabled{% endif %}
+           {% if fato.em_meses or fato.recusa %}aria-describedby="{% if fato.em_meses %}ajuda-{{ fato.id }}{% endif %}{% if fato.recusa %} recusa-{{ fato.id }}{% endif %}"{% endif %}
+           {% if fato.recusa %}aria-invalid="true"{% if fato.foco and not erros and not telefone_recusado %} autofocus{% endif %}{% endif %}>
+    <input type="hidden" name="antes-fato-{{ fato.id }}" value="{{ fato.guardado }}" autocomplete="off">
+    {% if fato.recusa %}<span class="recusa" id="recusa-{{ fato.id }}" role="alert">{{ fato.recusa }}</span>{% endif %}
+    {% if fato.em_meses %}<span class="dica" id="ajuda-{{ fato.id }}">Dois anos e meio são 30 meses. Se não tiver nenhum, escreva 0.</span>{% endif %}
+  </div>
+  {% endfor %}
+  {% comment %}
+  **A que o cadastro já tem não se pergunta: mostra-se** (281), com o que ela faz e como corrigir. Duas
+  datas de nascimento na mesma inscrição podiam divergir, e a mais antiga vencia o desempate.
+  {% endcomment %}
+  {% if nascimento_do_cadastro %}
+  <dl class="identificacao"><div><dt>{{ nascimento_do_cadastro.nome }}</dt>
+    <dd>{{ nascimento_do_cadastro.data|date:"d/m/Y"|default:"Falta no seu cadastro" }}</dd></div></dl>
+  <p class="ajuda">É a do seu cadastro{% if nascimento_do_cadastro.desempata %}, e serve de critério de desempate, conforme o Edital{% endif %}.
+    {% if fechada %}{% elif nascimento_do_cadastro.corrigivel %}Se estiver errada, <a href="{% url 'portal:meus-dados' %}?destino={% url 'portal:inscricao' inscricao.id %}">corrija em Seus dados</a> antes de enviar.
+    {% else %}Você já enviou uma inscrição com ela. Se estiver errada, fale antes de enviar com {% include "portal/_atendimento.html" %}.{% endif %}</p>
+  {% endif %}
+</section>

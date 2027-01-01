@@ -18,6 +18,13 @@ from tests.fixtures.corte import MARCO
 from tests.fixtures.edital import PROFILE_ID
 from tests.fixtures.ocupacao import montar_cenario_da_ocupacao
 from tests.interface.conftest import identificar
+from tests.performance.test_corte import (  # noqa: F401 — fixture
+    ESCALA,
+    _acrescentar_inscricoes,
+    _suceder_a_ordem,
+    edital_com_corte,
+)
+from tests.performance.test_corte import MARCO as MARCO_DO_CORTE
 
 pytestmark = [pytest.mark.performance, pytest.mark.django_db(transaction=True)]
 
@@ -62,7 +69,11 @@ def test_a_leitura_nao_faz_uma_consulta_por_recorte(cenario_com_cota, gestor):
 
 
 def test_a_tela_abre_sem_consulta_por_participante(client, seletor_ligado, cenario_com_cota):
-    """Abrir a tela não custa uma consulta por participante — não há N+1 de gente."""
+    """Abrir a tela não custa uma consulta por participante — não há N+1 de gente.
+
+    O teto era 60 até a `277`, que passou a dizer o que falta e o próximo passo: a derivação é a do
+    Centro e da condução, que já custava 174 na tela da classificação.
+    """
     edital, _, _ = cenario_com_cota
     identificar(client, "carlos", ["gestor"])
 
@@ -70,7 +81,7 @@ def test_a_tela_abre_sem_consulta_por_participante(client, seletor_ligado, cenar
         resposta = client.get(reverse("interface:ocupacao", args=[edital.id, MARCO]))
 
     assert resposta.status_code == 200
-    assert len(ctx.captured_queries) < 60, len(ctx.captured_queries)
+    assert len(ctx.captured_queries) < 120, len(ctx.captured_queries)
 
 
 def test_a_apuracao_cabe_no_dobro_do_tempo_da_emissao_da_ordem(cenario_com_cota, gestor):
@@ -101,3 +112,23 @@ def test_a_apuracao_cabe_no_dobro_do_tempo_da_emissao_da_ordem(cenario_com_cota,
     assert custo_da_ocupacao <= custo_da_ordem * RAZAO_MAXIMA, (
         f"ocupação {custo_da_ocupacao:.4f}s contra ordem {custo_da_ordem:.4f}s"
     )
+
+
+def test_as_consultas_da_tela_nao_crescem_com_os_participantes(
+    edital_com_corte,  # noqa: F811
+    client,
+    seletor_ligado,
+    gestor,
+):
+    """SC-11203 (277): quem ocupa, quem espera e quem está na fila se leem de uma vez."""
+    identificar(client, "gestora", ["gestor"])
+    endereco = reverse("interface:ocupacao", args=[edital_com_corte.id, MARCO_DO_CORTE])
+    client.get(endereco)
+    with CaptureQueriesContext(connection) as antes:
+        client.get(endereco)
+    _acrescentar_inscricoes(edital_com_corte, quantidade=ESCALA, inicio=2 * ESCALA + 1)
+    _suceder_a_ordem(edital_com_corte, gestor)
+    with CaptureQueriesContext(connection) as depois:
+        assert client.get(endereco).status_code == 200
+
+    assert len(depois) <= len(antes)

@@ -54,6 +54,14 @@ def _material(inscricao, documentos) -> str:
         str(inscricao.modality_id or ""),
     ]
     partes.extend(sorted(f"{d.requirement_id}:{d.content_hash}" for d in documentos))
+    if inscricao.comprovante_com_dados:
+        # O que o papel mostra, o código protege (282): os meses de experiência desempatam, e um
+        # comprovante com outro número precisa ser recusado. Sem dado exigido, nada muda.
+        partes.extend(
+            sorted(
+                f"dado:{v.fato_id}:{v.valor_data or v.valor_inteiro}" for v in inscricao.fatos.all()
+            )
+        )
     return "|".join(partes)
 
 

@@ -110,6 +110,23 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
   <p><a href="{% url 'portal:inscricao' inscricao.id %}">Editar</a></p>
 </section>
 
+{% if fatos %}
+{% comment %}
+**Só para conferir** (280). Os campos ficavam aqui, no fim de uma lista longa, e se perdiam quando a
+pessoa saía da página. Agora se preenchem com os outros dados. Congelam no envio, sob a versão que então
+vigorar: a classificação precisa do valor do momento da inscrição (015, D-2).
+{% endcomment %}
+<section aria-labelledby="fatos-exigidos">
+  <h2 id="fatos-exigidos">Dados que o Edital pede</h2>
+  <dl class="dados">
+    {% for fato in fatos %}<dt>{{ fato.nome }}</dt>
+    <dd>{% if fato.falta %}{{ fato.falta }}{% else %}{{ fato.valor }}{% endif %}</dd>{% endfor %}
+  </dl>
+  <p class="ajuda">Confira bem: depois do envio, eles não mudam.</p>
+  <p><a href="{% url 'portal:inscricao' inscricao.id %}#dados-do-edital">Editar</a></p>
+</section>
+{% endif %}
+
 <section aria-labelledby="documentos-revisao">
   <h2 id="documentos-revisao">Documentos</h2>
   <ul class="requisitos-lista">
@@ -170,7 +187,7 @@ aviso apenas a antecipa, como o do prazo encerrado. O rascunho não muda de esta
   <p><strong>Esta inscrição não pode ser enviada.</strong> {{ teto }} Você já enviou
     {{ enviadas }}. O rascunho continua guardado.</p>
 </div>
-{% elif pendencias or not identidade.data_nascimento or telefone_pendente or falta_dizer_onde_mora or falta_o_grupo %}
+{% elif pendencias or not identidade.data_nascimento or telefone_pendente or falta_dizer_onde_mora or falta_o_grupo or falta_dado_do_edital %}
 {% comment %}
 O telefone entra aqui com frase própria (206, FR-11004): ele se informa, e não se "envia". Sem ele a
 revisão não oferece o envio, como não oferece com documento pendente — a recusa é do comando, e a
@@ -179,6 +196,7 @@ tela a antecipa.
 <div class="erro" role="alert">
   {% if not identidade.data_nascimento %}<p>Falta informar sua data de nascimento. <a href="{% url 'portal:meus-dados' %}?destino={% url 'portal:revisao' inscricao.id %}">Informar em Seus dados</a></p>{% endif %}
   {% if telefone_pendente %}<p>Falta informar um telefone válido. <a href="{% url 'portal:inscricao' inscricao.id %}#telefone">Informar em Sua inscrição</a></p>{% endif %}
+  {% for fato in fatos %}{% if fato.falta %}<p>{{ fato.falta }} <a href="{% url 'portal:inscricao' inscricao.id %}#dados-do-edital">Informar em Sua inscrição</a></p>{% endif %}{% endfor %}
   {% if falta_o_grupo %}<p>Falta escolher em qual grupo você concorre. <a href="{% url 'portal:inscricao' inscricao.id %}#grupo">Escolher o grupo</a></p>{% endif %}
   {% if falta_dizer_onde_mora %}<p>Falta dizer em qual estado você reside. Se preferir, escolha “Prefiro não informar”.
     <a href="{% url 'portal:inscricao' inscricao.id %}#onde-mora">Informar onde você mora</a></p>{% endif %}
@@ -188,34 +206,13 @@ tela a antecipa.
 {% elif retificado %}
 {% comment %}
 Enquanto houver Retificação por reconhecer, a tela oferece **apenas** a ação de reconhecer, que
-está no aviso acima. O formulário de envio não aparece: os campos exigidos vêm da versão que vai
-governar o envio, e mostrá-los antes faria a pessoa preencher o que perderia ao reconhecer.
+está no aviso acima. O formulário de envio não aparece: o que se declara é sobre a versão que vai
+governar o envio, e a pessoa precisa ter lido essa versão antes de declarar.
 {% endcomment %}
 {% else %}
 <form method="post" data-uma-vez>
   {% csrf_token %}
-  {% if fatos %}
-  <section aria-labelledby="fatos-exigidos">
-    <h2 id="fatos-exigidos">Dados exigidos pelo Edital</h2>
-    {% comment %}
-    Derivados do conteúdo publicado, e não do rascunho: o que o Edital exige é norma. São
-    congelados no envio, sob a versão que então vigorar — e não mudam depois, porque a
-    classificação precisa do valor do momento da inscrição.
-    {% endcomment %}
-    <p class="ajuda">Estes dados são registrados no momento do envio e não podem ser alterados
-      depois. Preencha-os por último: se você sair desta página antes de enviar, será preciso
-      digitá-los de novo.</p>
-    {% for fato in fatos %}
-    <p class="campo">
-      <label for="fato-{{ fato.id }}">{{ fato.label }} <span class="obrigatorio" aria-hidden="true">*</span></label>
-      <input id="fato-{{ fato.id }}" name="fato-{{ fato.id }}" required aria-required="true"
-             value="{{ fato.valor }}"
-             {% if fato.type == "DATA" %}type="date"{% else %}type="number" step="1" inputmode="numeric"{% endif %}
-             min="{{ fato.minimo }}" max="{{ fato.maximo }}">
-    </p>
-    {% endfor %}
-  </section>
-  {% endif %}
+  <input type="hidden" name="conferido" value="{{ conferido }}" autocomplete="off">
   <section aria-labelledby="declaracoes">
     <h2 id="declaracoes">Declarações</h2>
     {% comment %}

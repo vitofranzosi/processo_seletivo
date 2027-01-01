@@ -38,6 +38,14 @@
 .listas-da-conferencia .lista-da-conferencia .como-se-formou .tabela-rolavel{max-height:none;border:0}
 .lista-da-conferencia .como-se-formou .tabela-rolavel thead th{position:static}
 
+/* As vagas antes de definir (277): a frase que soma vem primeiro, e as tabelas têm três colunas. */
+.frase-das-vagas{font-size:1.125rem;margin:0 0 .35rem}
+.vagas-a-definir{margin-top:1.25rem}
+.vagas-a-definir .tabela-rolavel{margin:.35rem 0 .25rem}
+.vagas-a-definir .protocolo{display:block}
+.vagas-a-definir .nao-chegaram{margin:.6rem 0 0}
+.vagas-a-definir .nao-chegaram>summary{cursor:pointer;color:var(--verde-texto);font-weight:600}
+
 .nota-da-moldura{margin:.35rem 0 0;color:var(--texto-fraco);font-size:.875rem}
 
 .previa-publica .resultado td:last-child:not(:nth-child(4)),.previa-publica .resultado thead th:nth-child(5){

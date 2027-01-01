@@ -272,6 +272,8 @@ def test_a_vaga_que_uma_lista_cede_no_lote_nao_faz_a_outra_ceder_sem_aviso(monta
         "G",
         {**dict.fromkeys([*c.ampla, c.ppi[0]], "90"), c.ppi[1]: "10", c.ppi[2]: "10"},
     )
+    from processo_seletivo.interface.vagas_a_definir import da_lista
+
     edital, _, perfil, marco = _partes(c)
     itens = _conferencia_da_ocupacao(c)
     que_cedem = [lista for lista, item in itens.items() if "ampla" in (item["resumo"] or "")]
@@ -282,7 +284,11 @@ def test_a_vaga_que_uma_lista_cede_no_lote_nao_faz_a_outra_ceder_sem_aviso(monta
         perfil=perfil,
         marco=marco,
         operacao="apurar",
-        itens=[(lista, item["rotulo"], item["assinatura"]) for lista, item in itens.items()],
+        # A assinatura é a do que a conferência mostra de cada lista (277).
+        itens=[
+            (lista, item["rotulo"], da_lista(edital, item["conta"])["assinatura"])
+            for lista, item in itens.items()
+        ],
         chave="265-gesto-0001",
     )
 
@@ -317,10 +323,10 @@ def test_a_tela_da_ocupacao_troca_o_botao_pela_razao(montar, client, seletor_lig
 
     pagina = client.get(reverse("interface:ocupacao", args=[c.edital.id, MARCO])).content.decode()
 
-    ampla, reserva = pagina.split('id="recorte-2"')
-    assert "Definir quem ocupa cada vaga desta lista" in ampla
+    ampla, reserva = pagina.split('id="lista-2"')
+    assert "Conferir e definir quem ocupa cada vaga desta lista</a>" in ampla
     assert "Ainda não é possível definir quem ocupa cada vaga desta lista." in reserva
-    assert "Definir quem ocupa cada vaga desta lista</button>" not in reserva
+    assert "Conferir e definir quem ocupa" not in reserva
 
 
 # --- 2. A classificação vazia -------------------------------------------------------------------
@@ -1146,6 +1152,25 @@ def test_as_telas_continuam_abrindo_com_o_empate(empatadas, client, seletor_liga
             resposta = client.get(reverse(rota, args=[c.edital.id, MARCO]) + lista)
             assert resposta.status_code == 200
             assert "2 pessoas estão empatadas no 1º lugar" in resposta.content.decode()
+
+
+def test_a_ocupacao_explica_o_empate_uma_vez_e_diz_a_causa_em_cada_lista(
+    empatadas, client, seletor_ligado
+):
+    """277: a saída se lê no alto; a linha diz só a causa, e o detalhe da lista, tudo."""
+    from tests.interface.conftest import identificar
+
+    c = empatadas
+    identificar(client, "carlos", ["gestor"])
+
+    vagas = client.get(reverse("interface:ocupacao", args=[c.edital.id, MARCO])).context["vagas"]
+
+    (explicacao,) = vagas["complemento"]
+    assert explicacao.startswith("Ampla concorrência: 2 pessoas estão empatadas no 1º lugar")
+    assert "A comissão precisa resolver o empate" in explicacao
+    for linha, onde in zip(vagas["linhas"], ("desta lista", "da ampla concorrência"), strict=True):
+        causa = f"2 pessoas estão empatadas no 1º lugar, e não há vaga {onde} para todas."
+        assert linha["motivos"] == [causa]
 
 
 @pytest.fixture
