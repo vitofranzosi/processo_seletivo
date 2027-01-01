@@ -262,7 +262,7 @@ def test_o_recorte_em_que_ninguem_concorreu_continua_a_praticar(
         client.post(reverse("interface:gesto-do-marco", args=[edital.id, MARCO, "ordenar"]))
     )
 
-    assert "ninguém concorreu — a ordem vazia é emitida e registra isso" in pagina
+    assert "ninguém se inscreveu nesta lista — a ordem vazia é emitida e registra isso" in pagina
     assert "Impedidos (1)" in pagina
 
 

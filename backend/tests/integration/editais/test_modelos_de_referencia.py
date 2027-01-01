@@ -46,7 +46,11 @@ from tests.fixtures.modelos_de_edital import (
     submeter,
 )
 
-pytestmark = [pytest.mark.django_db, pytest.mark.integration]
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.integration,
+    pytest.mark.usefixtures("em_dezembro_de_2026"),
+]
 
 ANCORA = date(2027, 6, 1)
 #: O material fictício, no formato da Loteria Federal, para a simulação do sorteio.

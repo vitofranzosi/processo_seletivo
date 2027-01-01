@@ -57,6 +57,8 @@ class Providencia:
     #: A ordem de lista em que ninguém concorre (135, FR-4673): o dado, para a apresentação tratá-la
     #: sem ler a frase do ato.
     lista_vazia: bool = False
+    #: O corte que alimenta uma Etapa: o ato é "Definir quem avança" (267).
+    avanca: bool = False
     #: Os nomes de cada ato de uma espera juntada (U2): `ato` vira "ato; ato", e só a natureza da
     #: primeira fica. Sem eles, `nome` trocaria a linha inteira pelo nome do primeiro ato.
     nomes: tuple = ()
@@ -110,6 +112,7 @@ class Providencia:
             recomendacao=celula.recomendacao,
             advertencia=celula.advertencia,
             lista_vazia=celula.lista_vazia,
+            avanca=celula.avanca,
         )
 
     @classmethod
@@ -161,7 +164,7 @@ class Providencia:
         """
         if self.nomes:
             return "; ".join(self.nomes)
-        return conceitos.ato_simples(self.natureza, self.ato)
+        return conceitos.ato_simples(self.natureza, self.ato, self.avanca)
 
     @property
     def ato_no_meio_da_frase(self):

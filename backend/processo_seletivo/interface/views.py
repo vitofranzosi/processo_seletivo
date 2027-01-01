@@ -63,7 +63,7 @@ from processo_seletivo.avaliacoes.domain.previsao import (
 from processo_seletivo.avisos.application import lembretes
 from processo_seletivo.avisos.application import pendencias as avisos_pendencias
 from processo_seletivo.classificacao.application import explicacao as explicacao_da_ordem
-from processo_seletivo.classificacao.application import ordem_sem_resultado
+from processo_seletivo.classificacao.application import lista_vazia, ordem_sem_resultado
 from processo_seletivo.classificacao.application.calculo import calcular_ordem
 from processo_seletivo.classificacao.application.corte import (
     calcular_corte,
@@ -216,6 +216,7 @@ from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.interface import (
     acoes,
     agenda_na_distribuicao,
+    agora_na_classificacao,
     agora_na_convocacao,
     alcance_da_desistencia,
     andamento,
@@ -9002,7 +9003,8 @@ def ordenacao(request, edital_id, marco_id):
         raise
     proposta = estado["proposta"] or {"posicoes": [], "sem_posicao": []}
     navegacao = _navegacao_do_recorte(edital, marco_id, rota="interface:ordenacao", atual=lista_id)
-    sem_resultado = _ordem_sem_resultado(edital, estado, pode_emitir)
+    vazia = lista_vazia.da_proposta(estado["proposta"]) if estado["proposta"] else None
+    sem_resultado = _ordem_sem_resultado(edital, estado, pode_emitir, vazia=vazia)
     erro = request.session.pop("erro_da_ordenacao", None)
     corte = _corte_do_marco(edital, marco_id, estado["marco"], lista_id=lista_id)
     return marcar_como_privada(
@@ -9020,11 +9022,12 @@ def ordenacao(request, edital_id, marco_id):
                 # esta distinção a tela do recorte vazio parece pendência, e a diferença entre as
                 # duas frases é quem tem trabalho a fazer. Só faz sentido no recorte reservado: a
                 # ampla vazia é um Edital sem inscrição nenhuma, que é outro assunto.
-                "recorte_sem_ninguem": bool(
-                    lista_id
-                    and estado["proposta"] is not None
-                    and not proposta["posicoes"]
-                    and not proposta["sem_posicao"]
+                # E só quando ninguém mais pode chegar (265): com gente à espera, a tela diz o que
+                # falta, e não que a lista é vazia.
+                "recorte_sem_ninguem": (
+                    lista_vazia.por_extenso(vazia)
+                    if lista_id and vazia is not None and vazia.motivo != lista_vazia.ESPERAM
+                    else ""
                 ),
                 # **A ordem única que já existe neste marco, quando este recorte não tem a sua**
                 # (`FR-504`, `T032`). O ato da ampla não é corrigido nem substituído: emitir a
@@ -9421,9 +9424,7 @@ def _conferir_a_ordenacao(request, edital, marco_id, lista_id, destino, chave, *
     # **A confirmação não abre para o que o comando recusaria** (128, FR-4215). Ela é o segundo
     # passo de um ato; aberta aqui, ofereceria "Emitir a ordem" sobre um recorte sem nenhum
     # Resultado, e o clique voltaria recusado.
-    impedimento = (
-        ordem_sem_resultado.impedimento(estado["proposta"]) if estado["proposta"] else None
-    )
+    impedimento = _ordem_sem_resultado(edital, estado, False)
     if impedimento is not None:
         request.session["erro_da_ordenacao"] = impedimento["frase"]
         return redirect(destino)
@@ -9509,7 +9510,7 @@ def _o_que_a_conferencia_antecipa(edital, proposta, lista_id, *, ato_vigente, re
     }
 
 
-def _ordem_sem_resultado(edital, estado, pode_emitir):
+def _ordem_sem_resultado(edital, estado, pode_emitir, *, vazia=None):
     """O impedimento da `128` para a tela da ordem, e o caminho até a distribuição (FR-4212).
 
     **Prever não é autorizar**, e não esconder: a ordem calculada continua na tela (FR-4214), e o
@@ -9520,7 +9521,12 @@ def _ordem_sem_resultado(edital, estado, pode_emitir):
         return None
     achado = ordem_sem_resultado.impedimento(estado["proposta"])
     if achado is None:
-        return None
+        # **A lista vazia com alguém ainda à espera é a mesma situação** (265): falta resultado, e o
+        # caminho é a Etapa que o deve.
+        vazia = vazia or lista_vazia.da_proposta(estado["proposta"])
+        if vazia is None or vazia.motivo != lista_vazia.ESPERAM:
+            return None
+        achado = {"frase": lista_vazia.frase_da_espera(vazia), "etapas": vazia.espera.etapas}
     return {
         **achado,
         "distribuicoes": (
@@ -9901,6 +9907,8 @@ def ocupacao(request, edital_id, marco_id):
         recorte["semInscrito"] = (
             str(recorte["listaId"]) if recorte.get("listaId") else None
         ) in sem_inscrito
+        if pode_emitir and recorte.get("temOrdem") and not recorte["semInscrito"]:
+            _com_o_que_a_apuracao_faria(edital, perfil_id, marco_id, recorte)
     return marcar_como_privada(
         render(
             request,
@@ -9970,6 +9978,26 @@ def ocupacao(request, edital_id, marco_id):
             },
         )
     )
+
+
+def _com_o_que_a_apuracao_faria(edital, perfil_id, marco_id, recorte):
+    """A recusa que o comando daria, ou quantas vagas ele passaria à ampla (265).
+
+    O botão desta tela grava no clique, e a vaga cedida não volta: o que ele faria é dito ao lado
+    dele, e o que ele recusaria toma o lugar dele.
+    """
+    from processo_seletivo.ocupacao.application.emissao import conferir_apuracao
+
+    if recorte["estado"] == "NO_VACANCY_TABLE":
+        return
+    try:
+        conta = conferir_apuracao(
+            edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=recorte["listaId"]
+        )
+    except DomainError as recusa:
+        recorte["impedimentoDaApuracao"] = recusa.detail
+    else:
+        recorte["cederia"] = conta.cede
 
 
 def _sequencia_do_perfil(edital, perfil_id, marco_id):
@@ -11731,7 +11759,11 @@ def _o_proximo(atual, edital, marco_id, lista_id, todas_as_listas):
     def item(celula):
         sua = atual.e_sua(celula, perfil)
         # O nome do Centro, e não o termo do GPS (U2, B7): "Próximo nesta lista" é o mesmo ato.
-        ato = conceitos.ato_simples(celula.natureza, celula.ato) if celula.ato else celula.rotulo
+        ato = (
+            conceitos.ato_simples(celula.natureza, celula.ato, celula.avanca)
+            if celula.ato
+            else celula.rotulo
+        )
         return {
             "ato": ato,
             "ato_minusculo": ato[:1].lower() + ato[1:],
@@ -15005,7 +15037,7 @@ def _gestos_oferecidos(conteudo, perfil, marco_publicado, pode, indicador, *, de
     if pode["publicar"]:
         gestos.append(conducao_do_marco.PUBLICAR)
     return [
-        {"operacao": item, "nome": conducao_do_marco.NOMES[item]}
+        {"operacao": item, "nome": conducao_do_marco.nome_do_gesto(item, marco_publicado)}
         for item in gestos
         if item in faltam
     ]
@@ -15033,6 +15065,10 @@ def marco(request, edital_id, marco_id):
         pode_publicar=pode["publicar"],
     )
     definitivo = pode["publicar"] and conducao_do_marco.ha_definitivo_a_publicar(edital, indicador)
+    gestos = _gestos_oferecidos(
+        conteudo, perfil, marco_publicado, pode, indicador, definitivo=definitivo
+    )
+    sorteia = conducao_do_marco.sorteia(conteudo, perfil, marco_publicado)
     return marcar_como_privada(
         render(
             request,
@@ -15042,11 +15078,12 @@ def marco(request, edital_id, marco_id):
                 "edital": edital,
                 "perfil": perfil,
                 "marco": marco_publicado,
-                "sorteia": conducao_do_marco.sorteia(conteudo, perfil, marco_publicado),
-                "indicador": indicador,
-                "gestos": _gestos_oferecidos(
-                    conteudo, perfil, marco_publicado, pode, indicador, definitivo=definitivo
+                "sorteia": sorteia,
+                "agora": _agora_na_classificacao(
+                    edital, ator, conteudo, perfil, marco_publicado, indicador, gestos, sorteia
                 ),
+                "indicador": indicador,
+                "gestos": gestos,
                 "naturezas": list(Natureza.choices),
                 # Já escolhida quando é a única que falta: com o preliminar em todos os recortes,
                 # deixá-lo selecionado levaria a uma conferência que não tem o que praticar.
@@ -15063,7 +15100,7 @@ def marco(request, edital_id, marco_id):
                     if pode["emitir"]
                     else frase_do_aviso(
                         BASES_DA_GESTAO_DA_COMISSAO,
-                        acao="Ordenar, cortar e apurar o marco",
+                        acao="Classificar, definir o corte e as vagas desta classificação",
                         que="os pratique",
                     )
                 ),
@@ -15072,22 +15109,51 @@ def marco(request, edital_id, marco_id):
                     if pode["publicar"]
                     else frase_do_aviso(
                         (BASE_DE_PUBLICAR_RESULTADO,),
-                        acao="Publicar o resultado do marco",
+                        acao="Publicar o resultado desta classificação",
                         que="o publique",
                     )
                 ),
-                "desfecho": (desfecho := request.session.pop(_chave_do_desfecho(marco_id), None)),
+                "desfecho": request.session.pop(_chave_do_desfecho(marco_id), None),
                 "erro": request.session.pop(f"erro_do_gesto_{marco_id}", None),
-                # O bloco do marco depois de um gesto (198, FR-10027): o gesto vale para todas as
-                # listas do marco, e o próximo passo também.
-                "proximo_nesta_lista": (
-                    _proximo_nesta_lista(edital, ator, marco_id, None, todas_as_listas=True)
-                    if desfecho
-                    else None
-                ),
             },
         )
     )
+
+
+def _agora_na_classificacao(
+    edital, ator, conteudo, perfil, marco_publicado, indicador, gestos, sorteia
+):
+    """A situação e a ação da vez, pela derivação do Centro, e só a deste Perfil (267).
+
+    `None` quando ela não responde: a tela volta à tabela e aos gestos de antes (FR-17112). A
+    leitura daqui também não derruba a tela: orientação que falha não leva os atos junto.
+    """
+    from processo_seletivo.classificacao.domain.faixa import etapa_governada
+
+    if indicador["nada_a_conduzir"]:
+        return None
+    lido = andamento.do_edital(edital, ator, perfis=[perfil["id"]])
+    if lido is None or not lido.perfis:
+        return None
+    governada = etapa_governada(marco_publicado.get("cutRule"))
+    nomes = {str(e.get("id")): e.get("name") or "" for e in conteudo.get("stages") or []}
+    try:
+        return agora_na_classificacao.ler(
+            lido,
+            lido.perfis[0],
+            marco_publicado,
+            indicador,
+            gestos,
+            sorteia=sorteia,
+            nome_da_etapa=nomes.get(governada, ""),
+            aceitaria=lambda operacao: conducao_do_marco.listas_que_aceitam(
+                edital, conteudo, perfil, marco_publicado, operacao
+            ),
+            estado_final=edital.processo.get_status_display().lower(),
+        )
+    except Exception:  # noqa: BLE001 — a mesma razão de `andamento.do_edital`
+        logger.exception("conducao_sem_orientacao", extra={"edital": str(edital.id)})
+        return None
 
 
 def _itens_confirmados(request, conteudo, perfil):
@@ -15177,11 +15243,13 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
                     "perfil": perfil,
                     "marco": marco_publicado,
                     "operacao": operacao,
-                    "nome": conducao_do_marco.NOMES[operacao],
+                    "nome": conducao_do_marco.nome_do_gesto(operacao, marco_publicado),
                     "a_praticar": a_praticar,
                     "fora": grupos[conducao_do_marco.FORA],
                     "impedidos": grupos[conducao_do_marco.IMPEDIDO],
-                    "verbo": conducao_do_marco.verbo_da_confirmacao(operacao, len(a_praticar)),
+                    "verbo": conducao_do_marco.verbo_da_confirmacao(
+                        operacao, len(a_praticar), marco_publicado
+                    ),
                     # Quantas pessoas estão em mais de uma faixa prevista (228, FR-13032).
                     # Os alertas de cada lista, com o nome dela (228, FR-13031).
                     "alertas_das_listas": [
@@ -15222,7 +15290,7 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
         _dizer_o_que_mudou(request, edital, perfil, marco_publicado, desfechos)
     request.session[_chave_do_desfecho(marco_id)] = {
         "operacao": operacao,
-        "nome": conducao_do_marco.NOMES[operacao],
+        "nome": conducao_do_marco.nome_do_gesto(operacao, marco_publicado),
         "feitos": sum(1 for item in desfechos if item["feito"]),
         "recusados": sum(1 for item in desfechos if not item["feito"]),
         # **Os recusados primeiro** (`UX-093`): o que pede ação vem antes do que já está feito.
@@ -15897,7 +15965,7 @@ def _alvo_da_correcao(peca, digitado=None):
     # Etapa tem barema — uma Retificação entre as duas deixaria a tela oferecendo o campo que o
     # julgamento recusa (146).
     vigente_do_edital = None
-    for etapa_id in _etapas_alcancaveis(peca):
+    for etapa_id in recursos_selectors.etapas_alcancaveis(peca):
         etapa = etapa_publicada(peca.versao, etapa_id) or {}
         # **A leitura é mais larga que a correção**, e por isso esta lista é montada antes do
         # `continue` abaixo: a Etapa sem Resultado vigente não pode ser corrigida, mas continua
@@ -16223,25 +16291,6 @@ def documento_instruido(request, recurso_id, documento_id):
             new_revision=None,
         )
     return entregar(documento, anexo=bool(request.GET.get("baixar")), verificado=copia)
-
-
-def _etapas_alcancaveis(peca):
-    """As identidades de Etapa que o remédio pode alcançar, na versão que a peça cita.
-
-    Contra o Resultado, a Etapa dele. Contra a publicação, as que o **marco daquela publicação**
-    enumera: o ato divulgado ordena aquelas, e alcançar outras seria a decisão saindo do que se
-    contestou.
-    """
-    if peca.resultado_atacado_id is not None:
-        return [peca.resultado_atacado.etapa_id]
-    publicacao = peca.publicacao_atacada
-    if publicacao is None:
-        return []
-    for perfil in peca.versao.content.get("profiles") or []:
-        for marco in perfil.get("classificationMilestones") or []:
-            if str(marco.get("id")) == str(publicacao.marco_id):
-                return [item for item in marco.get("stages") or []]
-    return []
 
 
 @require_http_methods(["POST"])

@@ -122,7 +122,7 @@ def interpor(
         abriu, fecha = _janela(inscricao, publicacao, resultado, agora)
         desfecho_publicado = _desfecho_publicado_na_preliminar(resultado) if resultado else None
         peca = _gravar(
-            protocolo=protocolo_do_recurso.gerar(agora.year),
+            protocolo=protocolo_do_recurso.gerar(agora),
             inscricao=inscricao,
             interposto_por=identidade.subject,
             interposto_em=agora,

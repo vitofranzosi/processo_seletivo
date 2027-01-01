@@ -24,6 +24,7 @@ from processo_seletivo.ocupacao.models import MovimentoDeVaga
 from tests.fixtures.corte import MARCO
 from tests.fixtures.edital import PROFILE_ID
 from tests.fixtures.ocupacao import MODALIDADE_PPI, montar_cenario_da_ocupacao
+from tests.integration.ocupacao.test_concomitancia import emitir_cortes
 from tests.integration.ocupacao.test_emissao import apurar
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -277,8 +278,13 @@ def test_nenhuma_vaga_atravessa_perfil_em_certame_de_sorteio(
         manager_headers,
         process_payload,
         prefixo="perfil-016",
+        com_corte=True,
+        quantos=4,
+        geral=4,
         reversao=nomes.REVERSAO_POR_SALDO,
     )
+    # O único cotista ocupa pela ampla: sem ele, ninguém mais disputa a vaga reservada (265).
+    emitir_cortes(certame, gestor)
     from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
 
     emitir_apuracao(
@@ -324,11 +330,14 @@ def test_a_reversao_e_apuravel_de_ponta_a_ponta_em_certame_de_sorteio(
         manager_headers,
         process_payload,
         prefixo="e2e-016",
-        geral=2,
+        com_corte=True,
+        quantos=4,
+        geral=4,
         ppi=1,
         pcd=1,
         reversao=nomes.REVERSAO_POR_SALDO,
     )
+    emitir_cortes(certame, gestor)
 
     da_cota = emitir_apuracao(
         actor=gestor,
@@ -353,5 +362,5 @@ def test_a_reversao_e_apuravel_de_ponta_a_ponta_em_certame_de_sorteio(
     # A cota publica 1, ninguém ocupou, e o saldo de 1 foi cedido.
     assert da_cota["publicadas"] == 1
     assert da_cota["reverteu"] == 1
-    # A ampla publica 2 e passa a ter 3 efetivas, com a publicada intocada (`FR-239a`).
-    assert (da_ampla["publicadas"], da_ampla["efetivas"]) == (2, 3)
+    # A ampla publica 4 e passa a ter 5 efetivas, com a publicada intocada (`FR-239a`).
+    assert (da_ampla["publicadas"], da_ampla["efetivas"]) == (4, 5)

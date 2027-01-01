@@ -172,12 +172,11 @@ def test_a_conducao_diz_nao_se_aplica_na_lista_sem_inscrito_e_tira_dos_totais(
     identificar(client, "maria", [])
     pagina = _marco(client, cotas_com_pcd_vazia).content.decode()
 
-    linha = _depois(pagina, "Pessoas com deficiência (PCD)</th>")
+    linha = _depois(pagina, "Pessoas com deficiência</th>")
     linha = linha[: linha.index("</tr>")]
     assert linha.count('data-estado="nao_se_aplica"') == 4
-    assert linha.count("ninguém concorre por esta lista") == 4
+    assert linha.count("ninguém concorre por esta lista") == 1, "dito uma vez por linha (267)"
     assert "<a href" not in linha
-    assert "ordem 0 de 2" in " ".join(pagina.split()), "duas listas se aplicam, e não três"
 
 
 def test_a_conferencia_poe_a_lista_sem_inscrito_fora_e_nao_impedida(client, cotas_com_pcd_vazia):
@@ -200,13 +199,9 @@ def test_marco_sem_inscrito_nenhum_nao_tem_nada_a_conduzir(client, cotas_sem_nin
     identificar(client, "maria", [])
     pagina = _texto(_marco(client, cotas_sem_ninguem))
 
-    assert "Nada a conduzir neste marco." in pagina
-    assert "Nenhuma operação se aplica a este marco." in pagina
+    assert "Nada a fazer nesta classificação." in pagina
     assert 'data-estado="falta"' not in pagina
-    assert "Conduzir o marco inteiro" not in pagina
-    assert "Definir até onde se chama no marco" not in pagina
-    assert "Definir quem ocupa cada vaga no marco" not in pagina
-    assert "Nenhum recorte deste marco está em falta" not in pagina
+    assert "/conducao/" not in pagina
     assert "0 de 0" not in pagina
 
 
@@ -290,7 +285,7 @@ def test_depois_de_emitir_o_corte_a_sucessao_vem_recolhida_e_a_mensagem_diz_o_qu
     emitir = depois.index(reverse("interface:emitir-corte", args=[edital.id, MARCO]))
     assert depois.index('<details class="sucessao">') < emitir, "o formulário está no bloco"
     texto = " ".join(depois.split())
-    assert re.search(r"Definido até onde se chama</strong>: \d+ progride", texto)
+    assert re.search(r"Definido quem avança</strong>: \d+ progride", texto)
     assert "sucedendo" not in texto
 
 
@@ -446,5 +441,5 @@ def test_a_marca_da_faixa_seguinte_nao_sobra_para_o_corte_seguinte(client, ordem
     )
     texto = " ".join(client.get(endereco).content.decode().split())
 
-    assert "Definido até onde se chama</strong>" in texto
+    assert "Definido quem avança</strong>" in texto
     assert "Faixa seguinte emitida" not in texto

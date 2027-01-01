@@ -57,7 +57,7 @@ from processo_seletivo.resultados.domain.progressao import etapas_anteriores
 # Os motivos de quem não participa, um por causa da partição (FR-7217).
 ELIMINADA = "foi eliminada numa Etapa anterior"
 AGUARDANDO = "aguarda o Resultado da Etapa anterior"
-ESPERA_O_CORTE = "espera a classificação do Perfil dizer até onde se chama"
+ESPERA_O_CORTE = "espera a classificação do Perfil dizer quem avança"
 FORA_DO_CORTE = "ficou fora do corte que a norma publicada fixou para esta Etapa"
 FORA_DO_ALCANCE = "a Modalidade da inscrição está fora do alcance desta Etapa"
 NAO_ENVIADA = "a inscrição não está mais enviada"

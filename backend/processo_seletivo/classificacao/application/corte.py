@@ -13,6 +13,7 @@ from django.db.models import Q
 from processo_seletivo.classificacao.application.calculo import alguma_concorre
 from processo_seletivo.classificacao.application.selectors import ato_vigente, estado_do_marco
 from processo_seletivo.classificacao.domain import faixa
+from processo_seletivo.classificacao.domain.faixa import o_que_o_corte_define
 from processo_seletivo.classificacao.domain.nomes import nomes_do_marco
 from processo_seletivo.classificacao.models import Corte, ItemDoCorte
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
@@ -279,6 +280,7 @@ __all__ = [
     "calcular_corte",
     "divergencias_da_reproducao",
     "estado_do_corte",
+    "o_que_o_corte_define",
     "geracao_sobre_o_ato",
     "geracao_vigente",
     "linha_do_quadro",

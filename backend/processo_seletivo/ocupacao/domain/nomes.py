@@ -170,6 +170,8 @@ VOLTA_SEM_VAGA_NA_COTA = "volta_sem_vaga_na_cota"
 
 # A reversão que cederia a vaga reservada com gente da faixa à espera da verificação (FR-12768).
 CESSAO_ANTES_DA_VERIFICACAO = "cessao_antes_da_verificacao"
+# A mesma cessão com qualquer outra pendência que ainda possa mudar quem ocupa a vaga (265).
+CESSAO_COM_PENDENCIA = "cessao_com_pendencia"
 
 # --- A sequência de convocação e o acréscimo do Perfil (184) -----------------------------------
 # As regras de fim da sequência (FR-8603): o que acontece quando as posições acabam. Declaradas, e

@@ -286,6 +286,36 @@ def test_com_a_extracao_futura_declarada_o_edital_publica(
     )
 
 
+def test_o_texto_que_cita_o_concurso_antigo_impede_ate_ser_corrigido(
+    api_client, manager_headers, process_payload, destino, caixa
+):
+    """SC-7010: o concurso não vem, mas o texto que o cita vem, e a submissão o acusa (D-010)."""
+    rascunho = _com_metodo_proprio("6010")
+    rascunho["profiles"][0]["classificationMilestones"][0]["drawMethod"]["derivation"] = (
+        "Concurso 6010: a primeira extração depois das inscrições."
+    )
+    origem = publish_original(api_client, manager_headers, process_payload, draft=rascunho)
+    copiado = _reaproveitar(destino, origem)
+    caixa.usar_gravacao()
+
+    payload = payload_do_conteudo(edital_snapshot(copiado))
+    metodo = payload["profiles"][0]["classificationMilestones"][0]["drawMethod"]
+    assert "6010" in metodo["derivation"], "o texto é regra, e vem"
+    metodo.update({"occurrence": "6116", "occurrenceAt": _futuro(45)})
+    assert _put(api_client, copiado, payload, chave="declarar-extracao-116-us8").status_code < 400
+
+    recusa = _submeter(api_client, copiado)
+    assert recusa.status_code == 422, recusa.content
+    assert "cita o concurso 6010, e o declarado é o 6116" in recusa.content.decode("utf-8")
+
+    metodo["derivation"] = "A primeira extração depois das inscrições."
+    assert _put(api_client, copiado, payload, chave="corrigir-o-texto-116-us8").status_code < 400
+    publicado = levar_a_publicacao(
+        api_client, copiado, regravar_rascunho=False, chave="publicar-corrigido-116-us8"
+    )
+    assert publicado.status == Edital.Status.PUBLICADO
+
+
 # --- a origem -----------------------------------------------------------------------------------
 
 

@@ -1,0 +1,24 @@
+{% load interface_extras %}{% comment %}
+Um ato da condução (267): o gesto da `049`, que abre a conferência, ou o caminho à lista que se refaz
+na tela dela. A natureza e a autoridade do resultado vêm com o botão de publicar, e só com ele. Os
+campos levam o lugar no nome do `id`, porque publicar aparece uma vez só, mas em mais de um lugar.
+{% endcomment %}
+{% if acao.quais %}<p>Em {{ acao.quais }}.</p>{% endif %}
+{% if acao.razao and not sem_razao %}<p>{{ acao.razao }}</p>{% endif %}
+{% if acao.url %}
+<p class="acoes"><a class="botao{% if not principal %} secundario{% endif %}" href="{{ acao.url }}">{{ acao.botao }}</a></p>
+{% else %}
+<form method="post" action="{% url 'interface:gesto-do-marco' edital.id marco.id acao.operacao %}" class="gesto-da-classificacao">
+  {% csrf_token %}
+  {% if acao.operacao == "publicar" %}
+  <p class="campo">
+    <label for="natureza">Natureza do resultado</label>
+    <select id="natureza" name="natureza" required>
+      {% for valor, rotulo in naturezas %}<option value="{{ valor }}"{% if valor == natureza_sugerida %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </p>
+  {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade signatária" ajuda="A mesma para todas as listas desta publicação. Nome, cargo e ato de nomeação ficam gravados em cada uma." %}
+  {% endif %}
+  <button type="submit" class="botao{% if not principal %} secundario{% endif %}"{% if acao.operacao == "publicar" and not escolha_da_autoridade.opcoes %} disabled{% endif %}>{{ acao.botao }}</button>
+</form>
+{% endif %}
