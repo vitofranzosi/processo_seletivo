@@ -1,0 +1,122 @@
+{
+ "celular/selecao/hoje": {
+  "telas": 7.083743842364532,
+  "botao": 1.8615879002463054,
+  "lado": 0
+ },
+ "celular/selecao/b": {
+  "telas": 5.421182266009852,
+  "botao": 1.8615879002463054,
+  "lado": 0
+ },
+ "celular/selecao/a": {
+  "telas": 4.9236453201970445,
+  "botao": 1.9549145628078817,
+  "lado": 0
+ },
+ "celular/link/hoje": {
+  "telas": 7.083743842364532,
+  "botao": 1.8615879002463054,
+  "lado": 0
+ },
+ "celular/link/b": {
+  "telas": 5.891625615763547,
+  "botao": 1.8615879002463054,
+  "lado": 0
+ },
+ "celular/link/a": {
+  "telas": 4.9236453201970445,
+  "botao": 1.9549145628078817,
+  "lado": 0
+ },
+ "celular/documentos/hoje": {
+  "telas": 6.811576354679803,
+  "botao": null,
+  "lado": 0
+ },
+ "celular/documentos/b": {
+  "telas": 5.2992610837438425,
+  "botao": null,
+  "lado": 0
+ },
+ "computador/selecao/hoje": {
+  "telas": 3.2225,
+  "botao": 1.09361328125,
+  "lado": 0
+ },
+ "computador/selecao/b": {
+  "telas": 3.1375,
+  "botao": 1.09361328125,
+  "lado": 0
+ },
+ "computador/selecao/a": {
+  "telas": 3.1375,
+  "botao": 1.46376953125,
+  "lado": 0
+ },
+ "computador/link/hoje": {
+  "telas": 3.2225,
+  "botao": 1.09361328125,
+  "lado": 0
+ },
+ "computador/link/b": {
+  "telas": 3.1375,
+  "botao": 1.09361328125,
+  "lado": 0
+ },
+ "computador/link/a": {
+  "telas": 3.1375,
+  "botao": 1.46376953125,
+  "lado": 0
+ },
+ "computador/documentos/hoje": {
+  "telas": 4.8225,
+  "botao": null,
+  "lado": 0
+ },
+ "computador/documentos/b": {
+  "telas": 3.5275,
+  "botao": null,
+  "lado": 0
+ },
+ "ampliada/selecao/hoje": {
+  "telas": 24.41627906976744,
+  "botao": 5.938917151162791,
+  "lado": 0
+ },
+ "ampliada/selecao/b": {
+  "telas": 18.065116279069766,
+  "botao": 5.938917151162791,
+  "lado": 0
+ },
+ "ampliada/selecao/a": {
+  "telas": 16.53953488372093,
+  "botao": 6.449055232558139,
+  "lado": 0
+ },
+ "ampliada/link/hoje": {
+  "telas": 24.41627906976744,
+  "botao": 5.938917151162791,
+  "lado": 0
+ },
+ "ampliada/link/b": {
+  "telas": 19.906976744186046,
+  "botao": 5.938917151162791,
+  "lado": 0
+ },
+ "ampliada/link/a": {
+  "telas": 16.53953488372093,
+  "botao": 6.449055232558139,
+  "lado": 0
+ },
+ "ampliada/documentos/hoje": {
+  "telas": 26.78372093023256,
+  "botao": null,
+  "lado": 0
+ },
+ "ampliada/documentos/b": {
+  "telas": 18.590697674418603,
+  "botao": null,
+  "lado": 0
+ }
+}
