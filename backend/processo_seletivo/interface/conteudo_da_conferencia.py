@@ -21,7 +21,7 @@ from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista, partes_p
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.interface import porque_da_ordem
 from processo_seletivo.interface.conferencia_da_ordem import rotulo_da_consequencia
-from processo_seletivo.interface.templatetags.interface_extras import contagem
+from processo_seletivo.interface.templatetags.interface_extras import contagem, motivo_sem_jargao
 from processo_seletivo.recursos.application.selectors import (
     DIVULGADO_ANTES,
     NAO_CABE,
@@ -142,7 +142,7 @@ def pessoas_da_lista(edital, proposta, leitura, *, campo, rotulo, vazia):
             for quantas, texto in (
                 (1, contagem(len(posicoes), "pessoa com posição,pessoas com posição")),
                 (len(sem_posicao), f"{len(sem_posicao)} sem posição"),
-                (empatadas, f"{empatadas} em empate sem solução"),
+                (empatadas, f"{empatadas} em posição dividida"),
                 (no_limite, f"{no_limite} {_no_singular(verbo) if no_limite == 1 else verbo}"),
             )
             if quantas
@@ -169,7 +169,7 @@ def sem_posicao_por_motivo(sem_posicao):
     grupos = {}
     for pessoa in sem_posicao:
         # Sem o ponto final: a contagem vem logo depois.
-        motivo = (pessoa.get("motivo") or "").rstrip(".")
+        motivo = motivo_sem_jargao(pessoa.get("motivo")).rstrip(".")
         consequencia = pessoa.get("consequencia")
         grupo = rotulo_da_consequencia(consequencia) if consequencia else motivo or SEM_PONTUACAO
         grupos.setdefault(grupo, []).append(

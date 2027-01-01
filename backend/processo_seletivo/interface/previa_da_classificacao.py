@@ -26,6 +26,7 @@ from processo_seletivo.classificacao.domain import cenarios_da_previa as cenario
 from processo_seletivo.classificacao.domain import jornada as jornada_do_perfil
 from processo_seletivo.classificacao.domain.desempate import _valor_do_criterio
 from processo_seletivo.classificacao.domain.faixa import admite_continuacao
+from processo_seletivo.interface.templatetags.interface_extras import SEM_NOTA_GRAVADO
 from processo_seletivo.ocupacao.domain import apuracao, nomes, rodada_da_previa
 
 C = calculo
@@ -396,8 +397,8 @@ def _motivo_curto(item):
     motivo = item.get("motivo") or ""
     if item.get("consequencia") == "ELIMINADA":
         return "eliminado na Etapa do marco"
-    if motivo.startswith("Sem pontuação nas Etapas enumeradas:"):
-        return "sem nota em " + motivo.split(":", 1)[1].strip().rstrip(".")
+    if motivo.startswith(SEM_NOTA_GRAVADO):
+        return "sem nota em " + motivo.removeprefix(SEM_NOTA_GRAVADO).strip().rstrip(".")
     return motivo
 
 
@@ -687,7 +688,7 @@ def como_calcula(p):
     itens = [
         "As posições seguem a numeração do sistema: empatados dividem a posição, e a seguinte é "
         "pulada (10ª, 10ª, 12ª).",
-        "Quem não tem nota numa Etapa enumerada fica sem posição: ausência não vira zero.",
+        "Quem não tem nota numa Etapa que soma fica sem posição: ausência não vira zero.",
     ]
     if corte["declarado"]:
         itens.append(

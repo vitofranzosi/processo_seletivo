@@ -275,6 +275,7 @@ from processo_seletivo.interface.agenda import DIAS_DA_SEMANA
 from processo_seletivo.interface.conducao import CONDUCAO_DA_RETIFICACAO
 from processo_seletivo.interface.porta_do_nao_publicado import exigir_a_leitura
 from processo_seletivo.interface.templatetags import interface_extras
+from processo_seletivo.interface.templatetags.interface_extras import motivo_sem_jargao
 from processo_seletivo.portal.arquivos import (
     ArquivoIndisponivel,
     copia_verificada,
@@ -9913,7 +9914,7 @@ def _com_a_causa(corte, itens):
         if item["ja_entrou"]:
             item["causa"] = "Alcançada antes desta chamada."
         elif item["consequencia"] == "PROGREDIU" or item["posicao"] is None:
-            item["causa"] = item["motivo"]
+            item["causa"] = motivo_sem_jargao(item["motivo"])
         elif corte.ultima_posicao:
             item["causa"] = f"Vem depois do {corte.ultima_posicao}º lugar, o último que entrou."
         else:
