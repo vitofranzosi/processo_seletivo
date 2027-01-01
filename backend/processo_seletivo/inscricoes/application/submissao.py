@@ -200,7 +200,25 @@ def _requisitos_pendentes(conteudo, inscricao):
     ]
 
 
-def enviar_inscricao(*, identidade, inscricao, declaracoes, idempotency_key, correlation_id=""):
+def o_que_se_confere(inscricao, identidade) -> str:
+    """A marca do que a revisão mostrou: a inscrição como estava, e a data de nascimento dela.
+
+    Volta com o envio. Se outra aba mudou um dado depois, a marca difere, e nada congela sem que a
+    pessoa o leia (280, FR-18508).
+    """
+    nascimento = getattr(identidade, "data_nascimento", None)
+    return f"{inscricao.revision}.{nascimento.isoformat() if nascimento else ''}"
+
+
+def enviar_inscricao(
+    *,
+    identidade,
+    inscricao,
+    declaracoes,
+    idempotency_key,
+    conferido="",
+    correlation_id="",
+):
     """Revalida tudo, grava o ato e devolve a Inscrição enviada.
 
     A idempotência é a do projeto, e não uma inventada aqui: duplo clique e reenvio do mesmo POST
@@ -233,6 +251,15 @@ def enviar_inscricao(*, identidade, inscricao, declaracoes, idempotency_key, cor
             raise DomainError(
                 "edital_updated",
                 "O Edital foi atualizado. Revise as alterações antes de confirmar sua inscrição.",
+                409,
+            )
+        # 3a — o que vai congelar é o que a revisão mostrou (280). Sem a marca — uma página aberta
+        # antes desta regra —, vale a conferência de sempre.
+        if conferido and conferido != o_que_se_confere(travada, identidade):
+            raise DomainError(
+                "review_outdated",
+                "Seus dados mudaram depois que você abriu esta página. Confira de novo antes de"
+                " enviar.",
                 409,
             )
         # 4 — o Perfil continua existindo no conteúdo que passa a valer.

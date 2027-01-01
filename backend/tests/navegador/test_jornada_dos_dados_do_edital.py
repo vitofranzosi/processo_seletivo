@@ -155,6 +155,34 @@ def test_duas_abas_cada_uma_guarda_so_o_que_mudou_nela(abrir):
     expect(quando(uma)).to_have_value("2020-12-15")
 
 
+def test_a_aba_antiga_que_so_troca_a_concorrencia_nao_desfaz_o_dado_da_outra(abrir):
+    uma = abrir()
+    responder(uma, meses(uma), "10")
+    outra = abrir()
+    responder(outra, meses(outra), "20")
+
+    with uma.expect_navigation():
+        uma.get_by_role("radio", name=re.compile("Ampla concorrência")).check()
+
+    expect(meses(uma)).to_have_value("20")
+    assert Inscricao.objects.get().fatos_do_rascunho[MESES]["valor"] == "20"
+
+
+def test_voltar_ao_primeiro_valor_depois_de_guardar_outro_vale(abrir):
+    pagina = abrir()
+    responder(pagina, meses(pagina), "10")
+    pagina.reload()
+    responder(pagina, meses(pagina), "30")
+    pagina.route(re.compile("campos"), lambda rota: rota.abort())
+    meses(pagina).fill("10")
+    meses(pagina).blur()
+
+    with pagina.expect_navigation():
+        pagina.get_by_role("radio", name=re.compile("Ampla concorrência")).check()
+
+    assert Inscricao.objects.get().fatos_do_rascunho[MESES]["valor"] == "10"
+
+
 def test_corrigir_um_dado_ja_guardado_manda_um_pedido_so(abrir):
     """A tela diz ao servidor o valor que recebeu dele: sem isso, o pedido pareceria atrasado."""
     pagina = abrir()

@@ -16,6 +16,7 @@ O limite no campo é o do servidor, que confere de novo (278).
            min="{{ fato.minimo }}" max="{{ fato.maximo }}"{% if fechada %} disabled{% endif %}
            {% if fato.em_meses or fato.recusa %}aria-describedby="{% if fato.em_meses %}ajuda-{{ fato.id }}{% endif %}{% if fato.recusa %} recusa-{{ fato.id }}{% endif %}"{% endif %}
            {% if fato.recusa %}aria-invalid="true"{% if fato.foco and not erros and not telefone_recusado %} autofocus{% endif %}{% endif %}>
+    <input type="hidden" name="antes-fato-{{ fato.id }}" value="{{ fato.guardado }}" autocomplete="off">
     {% if fato.recusa %}<span class="recusa" id="recusa-{{ fato.id }}" role="alert">{{ fato.recusa }}</span>{% endif %}
     {% if fato.em_meses %}<span class="dica" id="ajuda-{{ fato.id }}">Dois anos e meio são 30 meses. Se não tiver nenhum, escreva 0.</span>{% endif %}
   </div>

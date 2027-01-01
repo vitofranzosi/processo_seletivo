@@ -143,6 +143,9 @@
       return;
     }
     podem[nome] = [valores(nome)[0]];
+    /* "Revisar inscrição" só grava o que difere disto: outra aba pode ter mudado o resto. */
+    var partida = formulario.elements["antes-" + nome];
+    if (partida) partida.value = podem[nome][0];
     /* A recusa que o servidor pôs ao avançar já não vale para o que acabou de ser aceito. */
     var deFato = nome.indexOf("fato-") === 0;
     var recusa =

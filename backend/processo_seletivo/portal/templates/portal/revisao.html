@@ -212,6 +212,7 @@ governar o envio, e a pessoa precisa ter lido essa versão antes de declarar.
 {% else %}
 <form method="post" data-uma-vez>
   {% csrf_token %}
+  <input type="hidden" name="conferido" value="{{ conferido }}" autocomplete="off">
   <section aria-labelledby="declaracoes">
     <h2 id="declaracoes">Declarações</h2>
     {% comment %}
