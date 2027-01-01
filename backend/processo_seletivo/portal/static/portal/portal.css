@@ -82,6 +82,12 @@ h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}
 .etapas li.atual{border-top-color:var(--verde);color:var(--texto);font-weight:600}
 .etapas li.atual .numero{background:var(--verde);color:var(--branco)}
 .etapas .posicao{font-weight:400;color:var(--texto-fraco)}
+/* Com a página ampliada a 200%, os três nomes não cabem lado a lado, e a página inteira rolava para o
+   lado (283). Fica o nome da etapa atual; os outros continuam para quem ouve a página. */
+@media (max-width:17rem){
+  .etapas li.atual{flex:2}
+  .etapas li:not(.atual) .rotulo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
 /* Sem `width` fixa e sem tabela em nenhum ponto: é o que sustenta 375px sem rolagem
    horizontal. Números longos e códigos ganham quebra explícita mais abaixo. */
 /* Duas colunas quando a tela permite, e uma quando não. O teto da lista é o que estabiliza a
@@ -229,7 +235,7 @@ h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}
 /* Os perfis continuam em coluna única: o cartão tem duas zonas por dentro, e reparti-lo de novo
    em duas colunas espremeria o argumento à esquerda. O que ele ganha é largura — 960 px em vez de
    772 —, que é onde a lateral de vagas e ação cabe sem apertar. */
-.perfis{list-style:none;margin:0;padding:0;display:grid;gap:.75rem;max-width:60rem}
+.perfis{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;max-width:60rem}
 .perfil{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:1rem;
   display:grid;grid-template-columns:1fr;gap:.25rem}
 .perfil>h3{margin:0 0 .35rem}
@@ -404,7 +410,7 @@ h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}
 /* A volta da identificação, dentro da vaga escolhida (072, FR-1622). Peso de aviso, e não de alerta:
    é o passo seguinte dito em voz alta. */
 .volta-da-identificacao{margin:.25rem 0 .5rem;padding:.6rem .8rem;border-radius:4px;
-  border-left:4px solid var(--verde);background:var(--branco);font-size:.9375rem}
+  border-left:4px solid var(--verde);background:var(--branco);font-size:.9375rem;overflow-wrap:anywhere}
 /* O Requerimento pedido na inscrição, antes da primeira vaga (072, FR-1626). */
 .requerimento-na-inscricao{margin:.25rem 0 .75rem;max-width:var(--leitura);font-weight:600}
 /* A vaga a caminho da qual a pessoa se identifica, nas telas de acesso (072, FR-1619). */
