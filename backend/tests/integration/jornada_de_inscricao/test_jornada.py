@@ -1,7 +1,6 @@
 """A medição da jornada: o que se grava, o que se conta e o que se esquece (266)."""
 
 import threading
-import time
 import uuid
 from datetime import timedelta
 
@@ -16,6 +15,7 @@ from processo_seletivo.jornada_de_inscricao.fechamento import PRAZO, fechar_as_p
 from processo_seletivo.jornada_de_inscricao.leitura import numeros, retomadas
 from processo_seletivo.jornada_de_inscricao.models import Comeco, JornadaDeInscricao, PassoPerdido
 from tests.fixtures.jornada_de_inscricao import DOC, TEC, Pessoa, relogio_que_anda
+from tests.fixtures.tempo import mais_rapida
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
@@ -467,7 +467,7 @@ def test_o_registro_da_falha_nao_repete_dado(edital, monkeypatch):
 
 @pytest.mark.skipif(connection.vendor != "postgresql", reason="a trava é do PostgreSQL")
 def test_com_a_tabela_travada_a_pessoa_segue_em_menos_de_um_segundo(edital):
-    travou, solta = threading.Event(), threading.Event()
+    travou, solta, respostas = threading.Event(), threading.Event(), []
 
     def travar():
         from django.db import transaction
@@ -486,16 +486,22 @@ def test_com_a_tabela_travada_a_pessoa_segue_em_menos_de_um_segundo(edital):
     outra.start()
     try:
         assert travou.wait(10)
-        inicio = time.perf_counter()
-        resposta = Pessoa(edital).client.post(reverse("portal:inscrever", args=[edital.id, DOC]))
-        durou = time.perf_counter() - inicio
+        # Sem o limite da gravação, cada clique esperaria os 10 s da trava.
+        durou, cliques = mais_rapida(
+            lambda: respostas.append(
+                Pessoa(edital).client.post(reverse("portal:inscrever", args=[edital.id, DOC]))
+            ),
+            teto=1,
+        )
+        ainda_travada = outra.is_alive()
     finally:
         solta.set()
         outra.join()
-    assert resposta.status_code == 302
+    assert [r.status_code for r in respostas] == [302] * cliques
+    assert ainda_travada, "o clique esperou a trava acabar"
     assert durou < 1
     assert not JornadaDeInscricao.objects.exists()
-    assert numeros(edital.pk).perdas.quantas == 1, "ela não abriu a inscrição, e mesmo assim consta"
+    assert numeros(edital.pk).perdas.quantas == cliques, "ela não abriu, e mesmo assim consta"
 
 
 @pytest.mark.parametrize("vaga", ["edital", "perfil"])

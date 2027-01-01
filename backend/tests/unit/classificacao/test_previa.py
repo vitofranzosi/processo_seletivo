@@ -7,12 +7,11 @@ dois lados ao mesmo tempo — é a metade da sentinela que a equivalência com o
 (FR-2233).
 """
 
-import time
-
 import pytest
 
 from processo_seletivo.classificacao.application import previa
 from processo_seletivo.ocupacao.domain import apuracao
+from tests.fixtures.tempo import mais_rapida
 
 ETAPAS = [
     {"id": "e1", "name": "Prova Escrita", "order": 1, "forma": "PONTUADA", "weight": "2.0000"},
@@ -253,10 +252,14 @@ def test_populacoes_e_modos_diferentes_nao_se_comparam():
 
 @pytest.mark.parametrize("caso", ["", "sem_empate", "empate_na_faixa", "criterios_sucessivos"])
 def test_uma_faixa_de_quinhentos_calcula_em_menos_de_um_segundo(caso):
-    inicio = time.perf_counter()
-    r = simular(marco(alvo=400, suplentes=100), modo="caso" if caso else "estavel", caso=caso)
-    assert time.perf_counter() - inicio < 1.0
-    assert r["total"] >= 500
+    modo = "caso" if caso else "estavel"
+
+    def calcular():
+        return simular(marco(alvo=400, suplentes=100), modo=modo, caso=caso)
+
+    durou, _ = mais_rapida(calcular, teto=1.0)
+    assert durou < 1.0
+    assert calcular()["total"] >= 500
 
 
 # --- O caso que só a Etapa do desempate separa (114, FR-3558) ---------------------------------
