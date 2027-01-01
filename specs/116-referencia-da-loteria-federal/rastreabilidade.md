@@ -44,6 +44,9 @@ os **finais**, conferidos na T031 (04/11/2026). O que a implementação mediu es
 | FR-3717 (os atos recusam o método sem a extração, dizendo o que declarar) | T034, T035, T036 | `unit/editais/test_metodo_sem_a_extracao.py`; `integration/editais/test_reaproveitamento_sem_a_extracao.py` |
 | FR-3718 (a composição e a escolha da origem dizem que a extração não vem) | T037 | `interface/test_reaproveitar.py::test_o_que_nao_vem_inclui_a_extracao_do_sorteio`, `::test_a_composicao_pede_a_extracao_ate_ela_ser_declarada` |
 | FR-3719 (a origem intacta e retificável) | T035 | `integration/editais/test_reaproveitamento_sem_a_extracao.py::test_a_origem_continua_consultavel_e_retificavel` |
+| FR-13630, FR-13631 (o texto que cita outro concurso impede; o que não é acusado) | T039, T040 | `unit/editais/test_concurso_citado_no_texto.py` |
+| FR-13632 (a mensagem e o destino) | T039, T040 | `unit/editais/test_concurso_citado_no_texto.py::test_a_mensagem_diz_os_dois_numeros_e_o_que_fazer`; `interface/test_revisao_extracao_inviavel.py::test_o_texto_com_outro_concurso_leva_a_classificacao` |
+| FR-13633 (advertência na Retificação) | T039, T040 | `unit/editais/test_concurso_citado_no_texto.py::test_a_retificacao_adverte_e_cala_sobre_o_marco_sorteado`; `integration/publicacoes/test_retificacao_extracao_inviavel.py::test_o_texto_com_outro_concurso_adverte_e_nao_impede` |
 | FR-3720 (um mecanismo só para reconstituir o acervo; o reaproveitamento pelo comando real) | T033, T035 | `fixtures/legado.py::antes_da_116`; `integration/editais/test_reaproveitamento_sem_a_extracao.py` |
 | SC-1094 (zero falso negativo, zero falso positivo, nos quatro atos, tela e API) | T013, T016, T021 | `test_publicacao_confere_a_referencia.py`, `test_congelamento_confere_a_referencia.py`, `test_retificacao_confere_a_referencia.py` |
 | SC-1095 (nenhum "validado/confirmado/conferido" no ainda não realizado) | T005 | `test_conferencia.py::test_ainda_nao_realizado_nunca_diz_validado_confirmado_ou_conferido` |
@@ -53,6 +56,7 @@ os **finais**, conferidos na T031 (04/11/2026). O que a implementação mediu es
 | SC-1099 (suíte sem conexão; expectativas só nas inventariadas) | T002, T004, T029, T030 | `test_suite_sem_caixa.py`; `verificacao.md` (comparação por lista com a T001) |
 | SC-1100 (Retificação que não toca a referência: zero consultas) | T021 | `test_retificacao_confere_a_referencia.py::test_so_o_cronograma_muda_e_nada_e_consultado` |
 | SC-1115 (reaproveitar sempre conclui, e nenhum método traz a extração da origem) | T035 | `integration/editais/test_reaproveitamento_sem_a_extracao.py` |
+| SC-7010 (o texto antigo recusa; corrigido, publica) | T040 | `integration/editais/test_reaproveitamento_sem_a_extracao.py::test_o_texto_que_cita_o_concurso_antigo_impede_ate_ser_corrigido` |
 | SC-1116 (sem a extração não submete nem publica; com ela, publica) | T035 | `integration/editais/test_reaproveitamento_sem_a_extracao.py::test_sem_a_extracao_edita_mas_nao_submete_nem_publica`, `::test_com_a_extracao_futura_declarada_o_edital_publica` |
 
 ## Casos-limite

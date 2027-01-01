@@ -73,3 +73,12 @@ Proibido: código HTTP, nome de exceção, corpo da resposta, endereço.
 
 No congelamento, acrescenta-se: "A relação foi publicada." Nos atos do Edital, nada se acrescenta: a
 advertência aparece junto das outras.
+
+## O texto cita outro concurso — submissão e publicação (impeditivo), Retificação (advertência)
+
+> {alvo}: o texto de «Como o concurso é escolhido» cita o concurso {C}, e o declarado é o {N}. O
+> documento diria os dois. Escreva no texto o {N}, ou tire o número, na etapa Classificação.
+
+Na Retificação, a última frase é: "Esta Retificação pode corrigir o texto."
+
+Obrigatório: `{alvo}`, `{C}`, `{N}` e o que fazer (FR-13632).
