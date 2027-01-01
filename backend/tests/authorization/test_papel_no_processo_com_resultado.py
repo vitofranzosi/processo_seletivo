@@ -48,7 +48,8 @@ def test_o_publicador_de_um_processo_publica_o_resultado_dele(dois, provedor):  
     ator = ator_do_cliente(rui)
 
     minhas = rui.get(reverse("interface:minhas-etapas")).content.decode()
-    assert "921" in minhas and "922" not in minhas
+    # O número inteiro: "922" sozinho aparece, por acaso, no identificador sorteado de outro Edital.
+    assert "Edital 0921/" in minhas and "Edital 0922/" not in minhas
     with pytest.raises(DomainError) as recusa:
         publicar_o_ato(outro, ator=ator.no(dele["processo"].pk), chave="publicar-outro-259")
     assert recusa.value.status == 403 and not PublicacaoResultado.objects.exists()

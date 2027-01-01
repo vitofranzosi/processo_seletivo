@@ -180,7 +180,12 @@ jobs:
       # teste no mesmo serviço; as medições estão em `doc/estudo-paralelizacao-da-suite.md`.
       # `python -m`, e não o executável `pytest`: o `-p tests.fatias` é importado antes de o
       # `pythonpath` do `pyproject.toml` valer, e só o `-m` põe o diretório corrente no caminho.
-      - run: uv run python -m pytest -n 4 --dist worksteal -p tests.fatias --fatia=${{ matrix.fatia }}/8
+      # **Um teste preso para aqui, e diz onde estava.** Em 01/01/2027, seis fatias ficaram paradas com
+      # 97% a 99% dos casos feitos, um navegador aberto e nenhuma linha que dissesse em qual teste. Sem
+      # limite, cada uma ocuparia o runner por seis horas. O `faulthandler_timeout` escreve no log a
+      # pilha do caso que passa de cinco minutos, e o passo inteiro tem o dobro do tempo de uma fatia.
+      - timeout-minutes: 30
+        run: uv run python -m pytest -n 4 --dist worksteal -p tests.fatias --fatia=${{ matrix.fatia }}/8 -o faulthandler_timeout=300
 
   # **Os documentos que o GPS compõe são PDF/A, e um validador independente o confere** (178,
   # FR-8168). Um exemplar de cada um dos quinze tipos (`tests/pdfa/exemplares.py`), gravado pela
