@@ -75,7 +75,7 @@ ENDERECO_LOCAL = (
     "o endereço não valeria para quem recebe o arquivo."
 )
 NAO_REGISTRADOS = (
-    "homologação, indeferimento, cancelamento ou desistência de inscrição",
+    "homologação ou indeferimento de inscrição",
     "presença em prova — a eliminação por ausência aparece como ocorrência registrada",
     "a data em que um evento previsto aconteceu",
     "matrícula efetivada",

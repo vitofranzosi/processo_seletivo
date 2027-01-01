@@ -123,12 +123,12 @@ def test_o_empate_diz_os_dois_pontos_e_tres_nenhum(client, seletor_ligado):
     assert "interrupção" not in secao(client, cenario.edital)
 
 
-def test_a_vaga_pequena_e_a_do_complemento_nao_se_detalham(client, seletor_ligado):
+def test_a_vaga_pequena_que_perdeu_muita_gente_aparece(client, seletor_ligado):
     cenario = montar_cenario(tecnicos=3)
     medir(cenario.edital, paradas=PARADAS)
     lida = secao(client, cenario.edital)
-    assert "Detalhe omitido: menos de 5 inscrições neste perfil" in lida
-    assert "Detalhe omitido para que o de perfil com menos de 5 inscrições" in lida
+    assert "Com inscrição ativa Taxa Professor de Informática 28 26 93%" in lida
+    assert "Técnico de Laboratório 25 3 12%" in lida, "as três já são públicas, e o resto parou"
     # E o Edital inteiro continua dito, como nas outras contagens do relatório.
     assert "Jornadas iniciadas" in lida
 
@@ -136,7 +136,7 @@ def test_a_vaga_pequena_e_a_do_complemento_nao_se_detalham(client, seletor_ligad
 def test_o_edital_pequeno_so_diz_que_omite(client, seletor_ligado, monkeypatch):
     cenario = montar_cenario(final="aberto", maximo=3)
     monkeypatch.setattr("django.utils.timezone.now", lambda: REFERENCIA_ABERTA)
-    medir(cenario.edital, paradas=[(40, 0, "")])
+    medir(cenario.edital, paradas=[(1, 0, "")])
     assert secao(client, cenario.edital) == (
         "Jornada de inscrição Detalhe omitido: menos de 5 inscrições neste Edital."
     )
@@ -174,8 +174,8 @@ def test_o_perfil_retirado_entra_na_conta(client, seletor_ligado):
     medir(cenario.edital, paradas=PARADAS)
     JornadaDeInscricao.objects.filter(comeco=Comeco.COMPLETO).update(perfil_id=uuid.uuid4())
     lida = secao(client, cenario.edital)
-    assert "Perfis retirados do Edital Detalhe omitido: menos de 5 inscrições" in lida
-    assert "Detalhe omitido para que o de perfil com menos de 5 inscrições" in lida
+    assert "Perfis retirados do Edital Detalhe omitido: poucas jornadas neste perfil" in lida
+    assert "Detalhe omitido para que o de perfil com poucas jornadas" in lida
 
 
 def test_no_edital_cancelado_quem_interrompeu_foi_o_edital(client, seletor_ligado, monkeypatch):
@@ -245,7 +245,7 @@ def test_com_todos_os_cliques_perdidos_nao_se_diz_que_ninguem_clicou(selecao, ab
     relatorio = SimpleNamespace(edital=selecao, periodo_aberto=aberto)
     ninguem = montar(relatorio)
     assert (ninguem.aviso if ninguem else None) == (
-        "Ninguém clicou em “Inscrever-se” até agora." if aberto else None
+        "Até agora, nenhuma jornada a mostrar." if aberto else None
     )
     perder(selecao, 3, 12)
     assert montar(relatorio).aviso.startswith(

@@ -54,7 +54,12 @@ from processo_seletivo.divulgacao.models import (
 from processo_seletivo.editais.domain import cadastro_de_reserva
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
-from processo_seletivo.inscricoes.domain.periodo import ABERTO, SUSPENSO, periodo_de_inscricoes
+from processo_seletivo.inscricoes.domain.periodo import (
+    ABERTO,
+    FUTURO,
+    SUSPENSO,
+    periodo_de_inscricoes,
+)
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import (
     distribuicao_geografica,
@@ -613,7 +618,7 @@ class FatosDoEdital:
     _termino_original: datetime | None = field(repr=False, default=None)
     _no_periodo_acrescentado: int = field(repr=False, default=0)
     #: As canceladas pela titular (190, FR-9225): fora das recebidas, e ditas à parte.
-    _canceladas: int = field(repr=False, default=0)
+    _canceladas: int | None = field(repr=False, default=None)
     _por_etapa: dict = field(repr=False, default_factory=dict)
     _prazos_em_curso: list = field(repr=False, default_factory=list)
     _retificacoes_lidas: list = field(repr=False, default_factory=list)
@@ -977,7 +982,10 @@ def fatos_do_edital(edital, *, agora):
         _evento_vigente=evento_vigente,
         _termino_original=termino_original if prorrogado else None,
         _no_periodo_acrescentado=no_periodo_acrescentado,
-        _canceladas=canceladas,
+        # Antes de abrir não há o que cancelar, e dizer que não se diz só confundiria.
+        _canceladas=None
+        if periodo.estado == FUTURO and len(instantes) < MINIMO_PARA_DETALHAR
+        else canceladas,
         _por_etapa=por_etapa,
         _prazos_em_curso=prazos_em_curso,
         _retificacoes_lidas=retificacoes_lidas,
@@ -2021,7 +2029,7 @@ def _frases(
     marcos,
     vagas_habilitadas,
     convocacoes,
-    canceladas=0,
+    canceladas=None,
 ):
     """A visão geral, frase a frase: cada uma com condição e fonte (FR-2527)."""
     frases = []
@@ -2072,7 +2080,14 @@ def _frases(
         frases.append("Ainda não recebeu inscrição enviada, e o período segue aberto.")
     else:
         frases.append("Não recebeu inscrição enviada.")
-    if canceladas:
+    if canceladas is not None and inscricoes < MINIMO_PARA_DETALHAR:
+        # Dito sempre, e não só quando houve alguma: a frase que só aparecesse então diria que houve
+        # (271). Entre quatro inscritos, "uma foi cancelada" quase aponta alguém.
+        frases.append(
+            f"Com menos de {MINIMO_PARA_DETALHAR} inscrições, o relatório não diz se houve "
+            "cancelamento."
+        )
+    elif canceladas:
         # À parte, e nunca somadas às recebidas (190, FR-9225): foram enviadas e deixaram de valer
         # por ato de quem as enviou.
         verbo = _plural(canceladas, "inscrição foi cancelada", "inscrições foram canceladas")

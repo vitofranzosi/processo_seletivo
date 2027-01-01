@@ -273,6 +273,10 @@ Uma pessoa que criou duas contas cancela a inscrição de uma delas dentro do pr
   separadamente; a cancelada NUNCA é contada como rascunho.
 - **FR-9225**: O relatório do Edital DEVE contar as recebidas sem as canceladas e informar as
   canceladas à parte.
+
+  > **Emenda (271).** Com menos de cinco inscrições ativas, o relatório não diz quantas foram
+  > canceladas, e diz que não o diz: entre tão poucas, o número quase apontaria alguém.
+
 - **FR-9226**: Um caso de CPF coincidente cujo universo vigente tenha menos de duas identidades de
   acesso DEVE ser lido como dissolvido e NÃO DEVE gerar pendência para nenhum ato. O cancelamento de
   inscrição de um caso conta como alteração do caso para a FR-8415 da `182`.

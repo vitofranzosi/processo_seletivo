@@ -64,7 +64,7 @@ Retirada a ligação, o registro **deixa de apontar para alguém por si só**. R
 ## Quem lê
 
 - No banco, só quem opera o servidor.
-- Na tela, o Gestor da unidade e a presidência daquele Processo, **só somas**. Vaga e grupo pequenos não se detalham, pela regra que o relatório já segue.
+- Na tela, o Gestor da unidade e a presidência daquele Processo, **só somas**. No Edital com menos de cinco inscrições ativas, aparecem as jornadas que pararam em cada etapa e as inscrições ativas, que o relatório já mostrava. Tempos, cancelamentos e quem já tinha conta não aparecem, e nenhuma conta da página permite deduzir que houve cancelamento ([271](../271-jornada-com-poucas-inscricoes/research.md)).
 
 ## O texto para o aviso de privacidade
 
@@ -78,6 +78,6 @@ Proposta, a aprovar ou reescrever:
 2. Confirmar os 30 dias sem movimento e a exceção de quem abriu e não enviou, ou dizer outro prazo. Ele está num lugar só no código.
 3. Dizer se o prazo das cópias de segurança é compatível.
 4. Dizer se o aviso de privacidade do portal precisa do texto acima, e com que palavras.
-5. Opinar sobre o [estudo dos Editais com poucas inscrições](../../doc/estudo-jornada-em-edital-com-poucas-inscricoes-2026-12-31.md), que não está implementado.
+5. Opinar sobre a regra do Edital com poucas inscrições, descrita em "Quem lê": se cinco basta também para quem parou no caminho, de quem nenhum documento publica o nome.
 
 A resposta, quando vier, é citada em `JORNADA_DE_INSCRICAO_VALIDACAO` pelo número do processo ou do documento.
