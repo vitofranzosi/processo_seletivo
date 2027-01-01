@@ -69,9 +69,26 @@ def test_do_codigo_a_inscricao_sem_voltar_a_vaga(tela, selecao, viewport):
     assert Inscricao.objects.count() == 1
 
 
-def test_o_toque_duplo_abre_uma_inscricao_e_a_pessoa_chega_a_ela(tela, selecao):
+def test_o_toque_duplo_na_conexao_lenta_manda_um_pedido_so(tela, selecao):
+    """Dois pedidos trocavam a sessão no meio, e a pessoa terminava fora da conta."""
     pagina, codigo = ate_o_codigo(tela, selecao, CELULAR)
     pagina.get_by_label("Código de seis dígitos").fill(codigo)
-    pagina.get_by_role("button", name="Confirmar código e continuar a inscrição").dblclick()
+    botao = pagina.get_by_role("button", name="Confirmar código e continuar a inscrição")
+    botao.scroll_into_view_if_needed()
+    caixa = botao.bounding_box()
+    onde = caixa["x"] + caixa["width"] / 2, caixa["y"] + caixa["height"] / 2
+    pedidos = []
+    pagina.on("request", lambda p: pedidos.append(p.url) if p.method == "POST" else None)
+    lenta = pagina.context.new_cdp_session(pagina)
+    lenta.send("Network.enable")
+    lenta.send(
+        "Network.emulateNetworkConditions",
+        {"offline": False, "latency": 400, "downloadThroughput": -1, "uploadThroughput": -1},
+    )
+    # `dblclick` gera um pedido só: os dois toques são separados, como os de um dedo.
+    pagina.mouse.click(*onde)
+    pagina.wait_for_timeout(200)
+    pagina.mouse.click(*onde)
     expect(pagina.get_by_role("heading", name="Sua inscrição", level=1)).to_be_visible()
+    assert len(pedidos) == 1
     assert Inscricao.objects.count() == 1

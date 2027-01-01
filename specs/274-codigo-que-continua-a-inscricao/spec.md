@@ -28,9 +28,9 @@ A proteção não muda: abrir inscrição continua a exigir um gesto que diga o 
 - **Código errado, vencido ou esgotado**: nada se abre, e a tela continua na mesma vaga.
 - **Duas abas, duas vagas**: cada tela abre a vaga que ela nomeia, inclusive a do e-mail.
 - **Já entrou por outra aba**: o código daquela não se confere mais. Nada se abre, e a página da vaga diz com qual conta se entrou.
-- **Toque duplo**: uma inscrição só, e a pessoa chega a ela.
+- **Toque duplo, inclusive na conexão lenta**: um pedido só, uma inscrição só, e a pessoa chega a ela. Sem JavaScript, o segundo pedido ainda pode derrubar a sessão, como antes.
 - **Recarregar a página ao voltar do aplicativo de e-mail**: a tela é a mesma.
-- **Já havia rascunho**: continua o mesmo. **Já foi enviada**: a página diz que já foi.
+- **Já havia rascunho**: continua o mesmo; com o prazo encerrado, a página não diz que ele está aberto. **Já foi enviada**: a página diz que já foi.
 - **Limite atingido, prazo encerrado ou suspenso com a tela aberta**: nada se abre, e a página da vaga explica.
 - **Vaga que não recebe quando a tela abre**: o botão continua "Entrar".
 - **Participação anterior a confirmar pelo CPF** (`010`): a pessoa ainda vai dizer qual conta é a dela. Depois disso, volta à página da vaga, como antes.

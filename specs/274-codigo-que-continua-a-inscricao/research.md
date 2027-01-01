@@ -12,6 +12,10 @@ Em "Seus dados" foi preciso levar uma marca da conta, porque a tela já era de a
 
 Quem precisa confirmar o CPF de uma inscrição antiga ainda não disse qual conta é a dela. Carregar a promessa por essa tela faria o botão de lá abrir inscrição sem o dizer. É caso raro, das inscrições anteriores à `010`, e volta à página da vaga.
 
+## D-005 — A jornada de quem chegou por um endereço começa no e-mail
+
+Ele não clicou em "Inscrever-se", e a medição (`266`) não tinha onde começar. Anotar o começo ao abrir a inscrição dizia que o e-mail e o código tinham sido dispensados, e ela os fez. Informar o e-mail a caminho de uma vaga que recebe é o primeiro gesto, e é dali que se conta.
+
 ## D-004 — Um caminho só para abrir
 
 "Seus dados" e o código chamam `_abrir_a_prometida`, e a página da vaga e os dois chamam `_abrir`. A regra de quem pode abrir continua no comando.

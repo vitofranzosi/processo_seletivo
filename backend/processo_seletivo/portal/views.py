@@ -1173,6 +1173,11 @@ def acesso(request):
     if destino:
         request.session[CHAVE_DO_DESTINO] = destino
     if identidade_do_candidato.identidade_autenticada(request):
+        if request.method == "POST" and _vaga_da_tela(destino):
+            # A tela ficou para trás, e a pessoa entrou por outra aba: volta à vaga que ela nomeia.
+            request.session.pop(CHAVE_DO_DESTINO, None)
+            _guardar_a_volta(request, destino)
+            return redirect(_de_volta_a_vaga(destino))
         return redirect(reverse("portal:inscricoes"))
     guardado = request.session.get(CHAVE_DO_DESTINO, "")
     vaga = _vaga_do_destino(guardado)
@@ -1223,7 +1228,12 @@ def acesso(request):
             pedido_id=recibo.desafio_id,
         ),
     )
-    jornada.pediu_codigo(request.session, _vaga_na_rota(guardado), recibo.desafio_id)
+    jornada.pediu_codigo(
+        request.session,
+        _vaga_na_rota(guardado),
+        recibo.desafio_id,
+        recebe=lambda: _versao_que_recebe(*_vaga_na_rota(guardado)) is not None,
+    )
     request.session[CHAVE_DO_ENDERECO] = informado
     request.session[CHAVE_DA_FINALIDADE] = DesafioDeAcesso.Finalidade.ENTRAR
     _guardar_o_pedido(request, recibo, reenvio=reenvio)
@@ -1266,8 +1276,10 @@ def acesso_codigo(request):
     """Informe o código — um campo só, que aceita a colagem inteira (UX-005)."""
     informado = request.session.get(CHAVE_DO_ENDERECO, "")
     if not informado:
-        nomeada = _vaga_da_tela(request.POST.get("vaga", ""))
-        if nomeada and identidade_do_candidato.identidade_autenticada(request):
+        nomeada = _vaga_da_tela(_vaga_do_formulario(request))
+        if nomeada and not identidade_do_candidato.identidade_autenticada(request):
+            return redirect(f"{reverse('portal:acesso')}?{urlencode({'destino': nomeada})}")
+        if nomeada:
             # Já entrou por outra aba. O código daqui não se confere mais, e por isso nada se abre:
             # a conta pode ser a de outra pessoa. A página da vaga diz com qual se entrou.
             _guardar_a_volta(request, nomeada)
@@ -1284,9 +1296,8 @@ def acesso_codigo(request):
     recusado = request.session.get(CHAVE_DO_TETO, False)
     # **A vaga é a que esta tela nomeou, e não a da sessão** (274, FR-17902), como em "Seus dados":
     # noutra aba a pessoa pode ter escolhido outra.
-    destino = _vaga_da_tela(request.POST.get("vaga", "")) or request.session.get(
-        CHAVE_DO_DESTINO, ""
-    )
+    da_tela = _vaga_da_tela(_vaga_do_formulario(request))
+    destino = da_tela or request.session.get(CHAVE_DO_DESTINO, "")
     contexto = {
         "email": informado,
         "erro": "",
@@ -1328,8 +1339,18 @@ def acesso_codigo(request):
     if contexto["destino_da_tela"]:
         request.session[CHAVE_DO_DESTINO] = contexto["destino_da_tela"]
     return _decidir_a_quem_pertence(
-        request, desafio, informado, continua=bool(request.POST.get("abrir"))
+        request, desafio, informado, continua=bool(da_tela and request.POST.get("abrir"))
     )
+
+
+def _vaga_do_formulario(request) -> str:
+    """O endereço que a tela levou no formulário, se for deste site (269, 274)."""
+    pedida = request.POST.get("vaga", "")
+    if url_has_allowed_host_and_scheme(
+        pedida, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return pedida
+    return ""
 
 
 def _vaga_da_tela(destino) -> str:
@@ -1499,15 +1520,6 @@ def _entrar(request, identidade, *, provado_em, continua=False):
         request.session[CHAVE_DO_DESTINO] = destino
         return redirect(reverse("portal:meus-dados"))
     if continua and _destino_e_vaga(destino):
-        # Quem chegou por um endereço recebido não clicou em "Inscrever-se", e sem isto a inscrição
-        # dele não teria começo na medição (266). Já havendo clique, só dá sinal de vida.
-        jornada.clicou(
-            request.session,
-            _vaga_na_rota(destino),
-            conta=identidade,
-            completo=True,
-            recebe=lambda: True,
-        )
         return _abrir_a_prometida(request, identidade, destino)
     _guardar_a_volta(request, destino)
     return redirect(_de_volta_a_vaga(destino))
@@ -1626,7 +1638,8 @@ def _vaga_do_destino(destino):
 def _rota_do_destino(destino):
     try:
         return resolve(urlparse(destino).path)
-    except Resolver404:
+    except (Resolver404, ValueError):
+        # `ValueError`: `http://[` não é endereço que se leia, e chega de quem forja o formulário.
         return None
 
 
@@ -2169,9 +2182,7 @@ def meus_dados(request):
             return redirect(reverse("portal:meus-dados"))
     # **A vaga é a que esta tela mostrou, e não a da sessão** (269, FR-17302): noutra aba, a pessoa
     # pode ter escolhido outra, e o botão daqui nomeava esta.
-    pedida = request.POST.get("vaga", "")
-    if not url_has_allowed_host_and_scheme(pedida, allowed_hosts={request.get_host()}):
-        pedida = ""
+    pedida = _vaga_do_formulario(request)
     prometeu = bool(request.POST.get("abrir"))
     if _vaga_na_rota(pedida):
         contexto |= _da_vaga_na_tela(registro, pedida)
@@ -2228,7 +2239,12 @@ def meus_dados(request):
     if prometeu and _vaga_na_rota(pedida):
         # O clique que a medição perdeu, ou que não houve, porque a pessoa chegou por um endereço
         # recebido: daqui a inscrição se abre, e sem isto ela não teria começo (266).
-        jornada.clicou(request.session, _vaga_na_rota(pedida), conta=registro, recebe=lambda: True)
+        jornada.clicou(
+            request.session,
+            _vaga_na_rota(pedida),
+            conta=registro,
+            recebe=lambda: _versao_que_recebe(*_vaga_na_rota(pedida)) is not None,
+        )
     nucleo_da_identidade.gravar_nucleo(
         registro,
         nome=dados["nome"],
@@ -2615,21 +2631,18 @@ def _abrir_a_prometida(request, registro, pedida, *, dados_guardados=False):
         inscricao = _abrir(request, registro, edital_id, profile_id)
     except DomainError:
         return _voltar_a_vaga(request, pedida, dados_guardados=dados_guardados)
-    em_rascunho = inscricao.status == Inscricao.Status.RASCUNHO
+    enviada = inscricao.status != Inscricao.Status.RASCUNHO
+    # O rascunho que já existia se devolve mesmo com o prazo encerrado, e aí ele não está aberto: a
+    # página dele é quem explica.
+    aberta = not enviada and _versao_que_recebe(edital_id, profile_id) is not None
     if dados_guardados:
-        _confirmar_o_ato(
-            request,
-            "Seus dados foram salvos, e a sua inscrição está aberta."
-            if em_rascunho
-            else "Seus dados foram salvos.",
-        )
+        dito = "Seus dados foram salvos" + (", e a sua inscrição está aberta." if aberta else ".")
+    elif enviada:
+        dito = "Você já enviou a inscrição nesta vaga."
     else:
-        _confirmar_o_ato(
-            request,
-            "Sua inscrição está aberta."
-            if em_rascunho
-            else "Você já enviou a inscrição nesta vaga.",
-        )
+        dito = "Sua inscrição está aberta." if aberta else ""
+    if dito:
+        _confirmar_o_ato(request, dito)
     return redirect(reverse("portal:inscricao", args=[inscricao.id]))
 
 

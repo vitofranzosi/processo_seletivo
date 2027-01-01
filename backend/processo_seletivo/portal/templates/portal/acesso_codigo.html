@@ -18,10 +18,10 @@
   {% endcomment %}
   {% if teto %}<p class="sub aviso-do-envio">{{ teto }} Se o prazo estiver terminando, fale com {% include "portal/_atendimento.html" %}.</p>
   {% else %}<p class="sub aviso-do-envio">Não enviamos código no último pedido, porque o limite de pedidos tinha sido atingido. Veja abaixo quando é possível pedir de novo.</p>{% endif %}
-  <p class="destinatario">E-mail informado: <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}">Usar outro e-mail</a></p>
+  <p class="destinatario">E-mail informado: <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}{% if destino_da_tela %}?destino={{ destino_da_tela|urlencode }}{% endif %}">Usar outro e-mail</a></p>
   {% else %}
   <p class="sub">{{ aviso }}</p>
-  <p class="destinatario">Enviado para <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}">Usar outro e-mail</a></p>
+  <p class="destinatario">Enviado para <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}{% if destino_da_tela %}?destino={{ destino_da_tela|urlencode }}{% endif %}">Usar outro e-mail</a></p>
   {% comment %}
   O que aconteceu com o último pedido — inclusive quando não aconteceu nada. Clicar em "Reenviar"
   dentro da janela de espera recarregava a página idêntica, sem enviar e sem avisar, e o clique
@@ -30,7 +30,7 @@
   {% if noticia %}<p class="sub aviso-do-envio">{{ noticia }}</p>{% endif %}
   {% endif %}
 
-  <form method="post" action="{% url 'portal:acesso-codigo' %}" novalidate>
+  <form method="post" action="{% url 'portal:acesso-codigo' %}" novalidate data-uma-vez>
     {% csrf_token %}
     <div class="campo campo-do-codigo">
       <label for="codigo">Código de seis dígitos</label>
@@ -103,4 +103,5 @@
 </section>
 </div>
 <script src="{% static 'portal/reenvio.js' %}" defer></script>
+<script src="{% static 'portal/uma-vez.js' %}" defer></script>
 {% endblock %}
