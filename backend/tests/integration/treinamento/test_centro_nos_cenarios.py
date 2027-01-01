@@ -185,7 +185,8 @@ def c08_destaca_classificar_a_lista(client, edital):
     assert len(centro.suas) == 1
     # A lista vazia diz, no próprio nome, que ninguém concorreu (FR-4672 da `135`; U2).
     assert (
-        centro.destaque.item.titulo == "Classificar a lista, declarando que ninguém concorreu nela"
+        centro.destaque.item.titulo
+        == "Classificar a lista, declarando que ninguém concorre por ela"
     )
     assert centro.destaque.porque == c.PORQUE_UNICA
     assert "É a única ação sua disponível agora." in html(resposta)

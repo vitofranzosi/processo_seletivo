@@ -80,6 +80,7 @@ from processo_seletivo.convocacao.models import (
     RevisaoDoNaoAtendimento,
 )
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil, rotulo_do_recorte
+from processo_seletivo.ocupacao.domain import nomes as nomes_da_ocupacao
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.processos.domain.finalizacao import ensure_processo_accepts_changes
 from processo_seletivo.publicacoes.application.selectors import effective_version
@@ -312,6 +313,11 @@ def _impedimento(leitura, forma):
             "codigo": nomes.APURACAO_OBSOLETA,
             "detalhe": "A apuração vigente deste recorte está obsoleta: emita a seguinte na "
             "ocupação antes de convocar.",
+        }
+    if leitura["empate"]:
+        return {
+            "codigo": nomes_da_ocupacao.EMPATE_NA_FRONTEIRA_DO_ALVO,
+            "detalhe": leitura["empate"],
         }
     if forma is None:
         # **`D-002`.** Cada convocação cita a versão do dia, e a forma é lida dela: convocar aqui

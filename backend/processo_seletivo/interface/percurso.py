@@ -29,7 +29,6 @@ from processo_seletivo.interface import porque_da_ordem
 from processo_seletivo.interface.templatetags.interface_extras import pontuacao
 from processo_seletivo.ocupacao.application.selectors import apuracao_vigente
 from processo_seletivo.ocupacao.domain.apuracao import (
-    EmpateNaFronteiraDoAlvo,
     chave_da_inscricao,
 )
 from processo_seletivo.publicacoes.application.selectors import effective_version
@@ -505,14 +504,13 @@ class _Leitura:
                     "Já ocupa vaga pela ampla, e por isso não conta nas vagas desta lista."
                 )
                 continue
-            try:
-                contexto = convocacao_selectors.contexto_do_recorte(
-                    edital=self.edital,
-                    perfil_id=self.perfil_id,
-                    marco_id=marco["id"],
-                    lista_id=lista,
-                )
-            except EmpateNaFronteiraDoAlvo:
+            contexto = convocacao_selectors.contexto_do_recorte(
+                edital=self.edital,
+                perfil_id=self.perfil_id,
+                marco_id=marco["id"],
+                lista_id=lista,
+            )
+            if contexto["empate"]:
                 lido["textos"].append("Um empate na última vaga impede dizer quem a ocupa.")
                 continue
             if self.chave in contexto["ocupando"]:

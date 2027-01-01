@@ -348,6 +348,8 @@ descartadas.
 
 ### P-1 — O universo esvaziado por uma habilitação que ainda não aconteceu
 
+*Decidida pelo usuário em 31/12/2026: a opção b, na `265` (FR-16903), que confirmou a gravação em banco descartável.*
+
 **Achado da revisão independente** (`verificacao.md`). A progressão da `011` exige, para participar de
 uma Etapa, a habilitação na imediatamente anterior — mas só depois que a anterior tem algum Resultado
 (`prontidao.restringir_a_participantes`, regra 2). Uma Ocorrência registrada na Etapa anterior, antes

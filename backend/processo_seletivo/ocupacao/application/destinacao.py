@@ -389,28 +389,22 @@ def _condicao(*, edital, perfil_id, marco_id, lista_id, versao, janela, a_menos_
             edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=None
         )
     )
-    try:
-        # **Na linha geral, ninguém "ocupa a ampla" à parte** (155, D-014): a concorrência
-        # concomitante é pergunta da reserva, e na ampla quem a ocupa é o titular dela mesma — a
-        # conta de `ocupantes`, abaixo. É o que a emissão faz (`emissao._apurar`).
-        ocupantes_da_ampla = (
-            {
-                conta.chave(i)
-                for i in selectors.ocupantes_da_ampla(
-                    edital=edital,
-                    perfil_id=perfil_id,
-                    marco_id=marco_id,
-                    versao=versao,
-                    acrescidas_a_mais=-a_menos_na_ampla,
-                )
-            }
-            if lista_id is not None
-            else set()
+    # **Na linha geral, ninguém "ocupa a ampla" à parte** (155, D-014): a concorrência concomitante
+    # é pergunta da reserva, e na ampla quem a ocupa é o titular dela mesma — a conta de
+    # `ocupantes`, abaixo. É o que a emissão faz (`emissao._calcular`), **também no empate** (265):
+    # quem ocupa a ampla com certeza continua ocupando. Dar a ampla por vazia mandava apurar de
+    # novo a lista reservada, e a nova apuração dava o mesmo número.
+    ocupantes_da_ampla = set()
+    if lista_id is not None:
+        da_geral, _ = selectors.quem_ocupa_a_ampla(
+            disputam=progrediram,
+            edital=edital,
+            perfil_id=perfil_id,
+            marco_id=marco_id,
+            versao=versao,
+            acrescidas_a_mais=-a_menos_na_ampla,
         )
-    except calculo.EmpateNaFronteiraDoAlvo:
-        # A ampla não apura com o empate não julgado, e a reserva também não: a vigente dela está
-        # obsoleta, e a causa impede o ato. Ninguém conta como ocupante da ampla, e a conta segue.
-        ocupantes_da_ampla = set()
+        ocupantes_da_ampla = {conta.chave(i) for i in da_geral}
     confirmados = conta.incluidos_por_efeito(da_ampla) & membros if lista_id is not None else set()
     # **Os ocupantes da reserva, pela conta da apuração** (`apuracao.titulares_iniciais` e
     # `ocupantes`), sobre a janela que a vigente gravou: a pergunta é se há alguém para a vaga
