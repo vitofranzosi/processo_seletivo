@@ -1,6 +1,6 @@
 # Estado da 271
 
-**Implementada em 01/01/2027, em PR próprio, sem merge.** Sem migration nem configuração.
+**Implementada e na `main` em 01/01/2027 (#852).** Sem migration nem configuração.
 
 ## Os cenários extremos, lidos da página
 
@@ -24,4 +24,3 @@ Uma revisão independente derrubou a primeira versão em três pontos, todos cor
 ## O que falta
 
 1. O encarregado de dados opinar sobre a regra, junto com o [parecer da 266](../266-jornada-de-inscricao/dados-pessoais.md). A coleta em produção espera por ele.
-2. Novidades e Visão do Sistema, depois do merge.

@@ -209,8 +209,10 @@ São 4 vagas: 3 na ampla concorrência e 1 na cota.
 
 1. Como `treino.presidencia`, abra a classificação do marco "Classificação final".
 2. Confira a prévia: posições, empate, desempate, quem ficou de fora e por quê.
-3. Emita a ordem da ampla concorrência e a da cota.
-4. Como **Publicador**, divulgue o resultado preliminar.
+3. Emita a ordem da ampla concorrência e a da cota. Pelo botão que classifica as duas listas de uma vez, a
+   conferência mostra as pessoas de cada lista, com a nota, antes de confirmar.
+4. Como **Publicador**, divulgue o resultado preliminar. Antes do botão, leia a lista como o público a verá e
+   até quando caberá recurso.
 
 **Resultado esperado:** ordem emitida por lista e resultado preliminar público.
 
