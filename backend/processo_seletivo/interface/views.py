@@ -139,7 +139,7 @@ from processo_seletivo.divulgacao.application.selectors import (
     vigente_do_marco as publicacao_vigente_do_marco,
 )
 from processo_seletivo.divulgacao.domain.conteudo import compor as compor_divulgacao
-from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista, partes_por_grupo
+from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista
 from processo_seletivo.divulgacao.domain.publicabilidade import aferir as aferir_publicabilidade
 from processo_seletivo.divulgacao.models import Natureza
 from processo_seletivo.duvidas.application import habilitacao as habilitacao_do_assistente
@@ -231,6 +231,7 @@ from processo_seletivo.interface import (
     conducao_do_marco,
     conferencia_da_ordem,
     conferencia_do_texto,
+    conteudo_da_conferencia,
     continuidade,
     demonstracao,
     duvidas_dos_visitantes,
@@ -9155,14 +9156,7 @@ def _porque_da_lista(edital, estado, lista_id, corte, pode_emitir, sem_resultado
     )
     participantes = {str(item) for item in proposta["universo"]["participants"]}
     a_classificar = estado["vigente"] is None or estado["obsoleto"]
-    porques = porque_da_ordem.porques(
-        explicada,
-        proposta["posicoes"],
-        textos,
-        {str(item["inscricao_id"]): item["nome"] for item in proposta["posicoes"]},
-        conteudo,
-    )
-    porque_da_ordem.acomodar(proposta["posicoes"], porques, lida)
+    porques = porque_da_ordem.explicar(proposta, lida, explicada, textos)
     nao_chegaram = explicacao_da_ordem.quem_nao_chegou(
         edital=edital,
         conteudo=conteudo,
@@ -14751,8 +14745,11 @@ def _renderizar_previa(request, ator, edital, ato, marco_id, *, erro="", status=
                 # para os bytes — a mesma função da página pública e do documento (FR-045) —, e
                 # não o rótulo de gestão: a prévia mostra o que será divulgado.
                 "lista": nome_da_lista(projecao["cabecalho"]),
-                "posicoes": projecao["posicoes"],
-                "partes": partes_por_grupo(projecao["posicoes"]),
+                # O que o público lerá, pelo modelo da própria página, e o prazo de recurso que a
+                # publicação produz (270, FR-17404 a FR-17406).
+                "previa": conteudo_da_conferencia.previa_publica(
+                    ato, projecao, sucede, conteudo_vigente(edital), timezone.now()
+                ),
                 "consideradas": len(projecao["situacoes"]),
                 "publicabilidade": publicabilidade,
                 # O ato do recorte excedente, com a frase da origem (122, FR-3904); "" nos demais.
@@ -15233,6 +15230,13 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
             )
         }
         a_praticar = grupos[conducao_do_marco.PRATICAR]
+        # **O conteúdo, só aqui** (270, FR-17410): a tela da classificação pergunta o mesmo alcance
+        # a cada abertura, e não o mostra.
+        conteudo_da_lista = None
+        if operacao == conducao_do_marco.ORDENAR:
+            conteudo_da_lista = conteudo_da_conferencia.da_classificacao(edital, a_praticar)
+        elif operacao == conducao_do_marco.PUBLICAR:
+            conteudo_da_lista = conteudo_da_conferencia.da_publicacao(a_praticar, vigente=conteudo)
         return marcar_como_privada(
             render(
                 request,
@@ -15245,6 +15249,8 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
                     "operacao": operacao,
                     "nome": conducao_do_marco.nome_do_gesto(operacao, marco_publicado),
                     "a_praticar": a_praticar,
+                    "com_conteudo": conteudo_da_lista is not None,
+                    "conteudo": conteudo_da_lista,
                     "fora": grupos[conducao_do_marco.FORA],
                     "impedidos": grupos[conducao_do_marco.IMPEDIDO],
                     "verbo": conducao_do_marco.verbo_da_confirmacao(

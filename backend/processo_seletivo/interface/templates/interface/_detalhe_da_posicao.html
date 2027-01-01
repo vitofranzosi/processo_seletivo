@@ -2,7 +2,7 @@
 O detalhe de uma posição (228, FR-13006 a FR-13008): a conta da nota e quem tem a mesma. A coluna do
 critério que não entrou na conta da pessoa fica sem o valor: data de nascimento que não desempatou
 ninguém não explica nada, e não aparece.
-{% endcomment %}{% if linha.porque.tem_detalhe %}<tr class="detalhe-da-posicao" id="porque-{{ linha.inscricao_id }}"><td colspan="{{ colunas }}">
+{% endcomment %}{% if linha.porque.tem_detalhe %}<tr class="detalhe-da-posicao" id="porque-{{ sufixo }}{{ linha.inscricao_id }}"><td colspan="{{ colunas }}">
 <div class="como-se-formou">
 {% with conta=linha.porque.conta %}{% if conta %}
 {% include "interface/_conta_da_nota.html" %}

@@ -1,4 +1,4 @@
-{% extends "interface/base.html" %}{% load interface_extras %}
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}Publicar resultado — {{ cabecalho.marco }} · {{ lista }}{% endblock %}
 {% comment %}
 O degrau nomeia de onde esta tela vem, e nomear não é abrir: a tela do ato é da presidência e da
@@ -7,6 +7,7 @@ prévia fica — que é o que ela existe para dizer — sem fingir um acesso que
 cabeçalho de contexto desde a 083, com a mesma condição (D-003 da 083).
 {% endcomment %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} {% if pode_ver_a_classificacao %}<a href="{% url 'interface:ato-de-ordenacao' edital.id marco_id ato.id %}">Ato de classificação</a>{% else %}Ato de classificação{% endif %} › <span aria-current="page">Publicar resultado</span></nav>{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/conferencia-do-marco.css' %}">{% endblock %}
 {% block conteudo %}
 <h1>Publicar resultado</h1>
 <p class="sub">{{ cabecalho.processo }} · {{ cabecalho.edital }} · {{ cabecalho.perfil }} — {{ cabecalho.marco }}</p>
@@ -72,17 +73,13 @@ que responde por ele; o que a tela deve é não deixar a pessoa descobrir isso d
 {% endif %}
 
 {% comment %}
-As consequências ditas **antes** da confirmação, e não depois: publicar torna o conteúdo abaixo
-acessível a qualquer pessoa, sem conta, num endereço estável — e não existe despublicar (FR-034,
-FR-040).
+**O conteúdo antes das escolhas e do botão** (270, FR-17409). O botão vinha primeiro, e a lista que ele
+divulga, depois dele, no fim de uma página que pode ter centenas de linhas.
 {% endcomment %}
-<section class="consequencias irreversivel" aria-labelledby="titulo-consequencias">
-  <h2 id="titulo-consequencias">O que acontece ao confirmar</h2>
-  <ul>
-    <li>A lista abaixo passa a ser <strong>pública</strong>: qualquer pessoa a lê, sem conta e sem senha, num endereço estável.</li>
-    <li>Cada participante considerado passa a ver a própria situação dentro da inscrição dele.</li>
-    <li>O ato é <strong>imutável e não se despublica</strong>. Corrigir exige emitir um ato sucessor na classificação e divulgá-lo, e a divulgação de hoje continua consultável dizendo que foi sucedida.</li>
-  </ul>
+<section aria-labelledby="titulo-divulgado">
+  <h2 id="titulo-divulgado">O que será divulgado — {{ lista }}</h2>
+  <p class="ajuda">{{ consideradas }} participante{{ consideradas|pluralize:"s" }} considerado{{ consideradas|pluralize:"s" }} pelo ato. Abaixo, a lista como a página pública a mostrará.</p>
+  {% include "interface/_previa_publica.html" with titulo="titulo-divulgado" %}
 </section>
 
 <form method="post" action="{% url 'interface:publicar-resultado' edital.id marco_id ato.id %}">
@@ -104,6 +101,21 @@ FR-040).
   {% endcomment %}
 
   {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade signatária" ajuda="Quem responde institucionalmente pelo ato. Nome, cargo e ato de nomeação ficam gravados na publicação." %}
+
+{% comment %}
+As consequências ditas **antes** da confirmação, e não depois: publicar torna o conteúdo acima
+acessível a qualquer pessoa, sem conta, num endereço estável — e não existe despublicar (FR-034,
+FR-040).
+{% endcomment %}
+<section class="consequencias irreversivel" aria-labelledby="titulo-consequencias">
+  <h2 id="titulo-consequencias">O que acontece ao confirmar</h2>
+  <ul>
+    <li>A lista acima passa a ser <strong>pública</strong>: qualquer pessoa a lê, sem conta e sem senha, num endereço estável.</li>
+    <li>Cada participante considerado passa a ver a própria situação dentro da inscrição dele.</li>
+    {% if previa.prazo %}<li>{{ previa.prazo }}</li>{% endif %}
+    <li>O ato é <strong>imutável e não se despublica</strong>. Corrigir exige emitir um ato sucessor na classificação e divulgá-lo, e a divulgação de hoje continua consultável dizendo que foi sucedida.</li>
+  </ul>
+</section>
 
   <button type="submit" class="botao"{% if not escolha_da_autoridade.opcoes %} disabled{% endif %}>Publicar este resultado</button>
   {% comment %}
@@ -149,33 +161,11 @@ confirmação adicional (D-001, FR-004, FR-006).
   {% endif %}
 </section>
 {% endif %}
-
+{% if frase_do_excedente or not publicabilidade.publicavel %}
 <section aria-labelledby="titulo-divulgado">
   <h2 id="titulo-divulgado">O que será divulgado — {{ lista }}</h2>
-  <p class="ajuda">{{ consideradas }} participante{{ consideradas|pluralize:"s" }} considerado{{ consideradas|pluralize:"s" }} pelo ato. A lista pública nomeia apenas quem recebeu posição; quem não recebeu vê a própria situação dentro da inscrição.</p>
-  {% if posicoes %}
-  <div class="tabela-rolavel">
-  <table>
-    <caption class="oculto">{{ lista }}: ordem que será divulgada publicamente</caption>
-    <thead><tr><th scope="col">Posição</th><th scope="col">Nome</th><th scope="col">Protocolo</th><th scope="col">Modalidade</th><th scope="col">Pontuação</th></tr></thead>
-    {% for parte in partes %}
-    <tbody>
-    {% if parte.grupo %}<tr class="linha-do-grupo"><th scope="rowgroup" colspan="5">{{ parte.grupo }}</th></tr>{% endif %}
-    {% for item in parte.posicoes %}
-      <tr{% if item.compartilhada %} class="grupo-empatado"{% endif %}>
-        <td>{{ item.posicao }}º{% if item.compartilhada %} <span class="nenhuma">(posição compartilhada)</span>{% endif %}</td>
-        <td>{{ item.candidato }}</td>
-        <td>{{ item.protocolo }}</td>
-        <td>{{ item.modalidade|default:"—" }}</td>
-        <td>{{ item.pontuacao|default:"—" }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-    {% endfor %}
-  </table>
-  </div>
-  {% else %}
-  <p class="nenhuma">Nenhum participante recebeu posição nesta lista.</p>
-  {% endif %}
+  <p class="ajuda">{{ consideradas }} participante{{ consideradas|pluralize:"s" }} considerado{{ consideradas|pluralize:"s" }} pelo ato. Abaixo, a lista como a página pública a mostrará.</p>
+  {% include "interface/_previa_publica.html" with titulo="titulo-divulgado" %}
 </section>
+{% endif %}
 {% endblock %}

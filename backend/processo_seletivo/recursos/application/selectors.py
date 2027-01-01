@@ -1058,6 +1058,38 @@ def edital_nega_recurso(publicacao, *, conteudo=None, vigente=None):
     return isinstance(declaracao, dict) and declaracao.get("admits") is False
 
 
+#: O que acontece com o prazo de recurso se o ato for publicado agora.
+PRAZO_NOVO, DIVULGADO_ANTES, NAO_CABE = "novo", "divulgado_antes", "nao_cabe"
+
+
+def prazo_ao_publicar(ato, *, sucede, vigente, agora):
+    """`(espécie, fecha)` do prazo de recurso que publicar este ato agora produz, ou `None` (270).
+
+    A conta é a da publicação já feita (`janela_da_publicacao_divulgada`), dita antes dela: a mesma
+    declaração, e a mesma âncora. Republicar o mesmo ato não abre prazo novo, e quem confirma lê o
+    que já corria. `None` quando o Edital nada declarou: o silêncio não é negativa.
+    """
+    from processo_seletivo.recursos.domain.janela import (
+        computavel,
+        contar,
+        declaracao_aplicavel,
+        declaracao_do_marco,
+        janela_da_publicacao,
+    )
+
+    declaracao = declaracao_aplicavel(
+        declaracao_do_marco(ato.versao.content, ato.marco_id),
+        declaracao_do_marco(vigente, ato.marco_id),
+    )
+    computada = computavel(declaracao)
+    if computada is None:
+        nega = isinstance(declaracao, dict) and declaracao.get("admits") is False
+        return (NAO_CABE, None) if nega else None
+    if sucede is not None and sucede.ato_id == ato.id:
+        return DIVULGADO_ANTES, janela_da_publicacao(sucede, declaracao)[1]
+    return PRAZO_NOVO, contar(abertura=agora, dias=computada["dias"])[1]
+
+
 def _declaracao_da_publicacao(publicacao, *, conteudo=None, vigente=None):
     """A declaração que governa esta publicação: a citada, salvo o que a vigente concede."""
     from processo_seletivo.comissoes.domain.etapas import conteudo_vigente

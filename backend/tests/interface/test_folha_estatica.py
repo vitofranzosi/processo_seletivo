@@ -343,6 +343,11 @@ QUEM_CARREGA = {
         "marco_conferir.html",
         "percurso.html",
     },
+    # A conferência com conteúdo (270): a de todas as listas e a prévia de publicar uma só.
+    "interface/telas/conferencia-do-marco.css": {
+        "marco_conferir.html",
+        "previa_de_publicacao.html",
+    },
     # O percurso da 230, e a linha do tempo e o resumo do Apoio ao atendimento (236).
     "interface/telas/percurso.css": {
         "percurso.html",

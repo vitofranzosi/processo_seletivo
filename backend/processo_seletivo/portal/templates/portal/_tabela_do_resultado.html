@@ -1,0 +1,82 @@
+{% load interface_extras %}{% comment %}
+A lista do resultado, como o público a lê (017). **Um modelo só para a página e para as duas prévias
+da gestão** (270, FR-17404): a prévia escrevia a própria tabela, e divergia — a nota com outras
+casas, e uma coluna de pontuação vazia no sorteio.
+
+Recebe `partes`, `cabecalho`, `rotulo_da_pessoa` e `titulo`, o `id` de quem nomeia a tabela. Na
+conferência, também `moldura`, quando ela rola por dentro, e `sufixo`, porque há uma por lista.
+{% endcomment %}<div class="tabela-rolavel"{% if moldura %} tabindex="0" role="region" aria-labelledby="{{ titulo }}"{% endif %}>
+{% comment %}
+O nome acessível da tabela vem do próprio título da seção, e não de uma legenda escondida por CSS:
+uma legenda visualmente oculta precisa de largura fixa em pixel, que é justamente o que a base do
+portal não admite — é ela que produz rolagem horizontal a 375 px.
+{% endcomment %}
+{% comment %}
+**A proveniência do sorteio, na página e não só no PDF** (021, FR-046). O documento oficial trazia
+os cinco dados desde sempre; esta página não trazia nenhum — quem abria o resultado no navegador
+via uma ordem comum, com duas colunas vazias, e não tinha como saber que ela veio de sorteio nem
+por onde conferi-la. A FR-046 fala em "documento publicado", e o documento que as pessoas de fato
+leem é este.
+{% endcomment %}
+{% if cabecalho.sorteio %}
+<section class="proveniencia-do-sorteio" aria-labelledby="{{ sufixo }}titulo-do-sorteio">
+  <h2 id="{{ sufixo }}titulo-do-sorteio">Esta ordem foi produzida por sorteio público</h2>
+  <p>A relação de quem participou foi congelada <strong>antes</strong> de a semente existir, e a
+    semente veio de fonte externa à instituição. Qualquer pessoa refaz esta ordem:
+    <a href="{% url 'portal:verificar-sorteio' cabecalho.sorteio.id %}">verificar este sorteio</a>.</p>
+  <dl class="resumos">
+    <dt>Algoritmo</dt><dd>{{ cabecalho.sorteio.algoritmo }}</dd>
+    <dt>Semente usada</dt><dd>{{ cabecalho.sorteio.semente }}</dd>
+    <dt>Resumo da relação de habilitados</dt><dd><code>{{ cabecalho.sorteio.relacao_resumo }}</code></dd>
+    <dt>Resumo do método declarado no Edital</dt><dd><code>{{ cabecalho.sorteio.metodo_resumo }}</code></dd>
+    <dt>Resumo do manifesto</dt><dd><code>{{ cabecalho.sorteio.manifesto_resumo }}</code></dd>
+  </dl>
+  <p class="meta"><a href="{% url 'portal:relacao-de-habilitados' cabecalho.sorteio.relacao_id %}">Ver a relação de habilitados</a> — é dela que o resumo acima se recalcula, sem depender de nós.</p>
+</section>
+{% endif %}
+
+<table class="resultado" aria-labelledby="{{ titulo }}">
+  <thead>
+    <tr>
+      <th scope="col">Posição</th>
+      <th scope="col">{{ rotulo_da_pessoa }}</th>
+      <th scope="col">Protocolo</th>
+      <th scope="col">Modalidade</th>
+      {% comment %}
+      **Sorteio não pontua, e a coluna não aparece** (021). Uma coluna "Pontuação" cheia de
+      travessões convida quem lê a achar que falta dado — quando a ausência é do desenho: a ordem
+      veio de sorteio, e não de pontuação nenhuma.
+      {% endcomment %}
+      {% if not cabecalho.sorteio %}<th scope="col">Pontuação</th>{% endif %}
+    </tr>
+  </thead>
+  {% comment %}
+  Um corpo de tabela por grupo de prioridade, com o nome do grupo como cabeçalho das linhas dele, e a
+  posição que o resultado deu (204, FR-10822). Sem grupos, há uma parte sem nome.
+  {% endcomment %}
+  {% for parte in partes %}
+  <tbody>
+  {% if parte.grupo %}<tr class="linha-do-grupo"><th scope="rowgroup" colspan="{% if cabecalho.sorteio %}4{% else %}5{% endif %}">{{ parte.grupo }}</th></tr>{% endif %}
+  {% for item in parte.posicoes %}
+    <tr>
+      {% comment %}
+      O empate residual é dito como o que ele é — posição compartilhada —, em texto e não por
+      marca visual. Nenhum desempate é inventado para desfazê-lo (FR-014).
+      {% endcomment %}
+      <td data-rotulo="Posição">{{ item.posicao }}º{% if item.compartilhada %} <span class="compartilhada">(posição compartilhada)</span>{% endif %}</td>
+      <td data-rotulo="{{ rotulo_da_pessoa }}">{{ item.candidato }}</td>
+      <td data-rotulo="Protocolo">{{ item.protocolo }}</td>
+      <td data-rotulo="Modalidade">{{ item.modalidade|default:"—" }}</td>
+      {% comment %}
+      A nota como uma pessoa a escreve, e não como a coluna a guarda: são quatro casas gravadas, e
+      a relação divulgada imprimia `8.0000` ao lado do acompanhamento, que já dizia `8`. O filtro
+      também responde pelo vazio — `—` —, que é o que o `default` fazia aqui; e ao contrário dele,
+      não confunde a nota zero com nota ausente.
+      {% endcomment %}
+      {% if not cabecalho.sorteio %}<td data-rotulo="Pontuação">{{ item.pontuacao|pontuacao }}</td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+  {% endfor %}
+</table>
+</div>

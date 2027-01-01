@@ -212,9 +212,9 @@ def test_a_conferencia_do_gesto_poe_o_recorte_entre_os_impedidos(client, sem_ava
         client.post(reverse("interface:gesto-do-marco", args=[edital.id, MARCO, "ordenar"]))
     )
 
-    assert "Impedidos (1)" in pagina
+    assert "Não podem ser classificadas agora (1)" in pagina
     assert f"— {_frase(edital)}" in pagina
-    assert "Serão praticados (0)" in pagina
+    assert "Não há lista a classificar." in pagina
 
 
 def test_a_confirmacao_do_gesto_recusa_no_comando(sem_avaliacao, gestor):
@@ -262,8 +262,9 @@ def test_o_recorte_em_que_ninguem_concorreu_continua_a_praticar(
         client.post(reverse("interface:gesto-do-marco", args=[edital.id, MARCO, "ordenar"]))
     )
 
-    assert "ninguém se inscreveu nesta lista — a ordem vazia é emitida e registra isso" in pagina
-    assert "Impedidos (1)" in pagina
+    assert "A lista será classificada vazia" in pagina
+    assert "ninguém se inscreveu nesta lista" in pagina
+    assert "Não podem ser classificadas agora (1)" in pagina
 
 
 # --- Coerência com a `127` (FR-4218, SC-1306) -----------------------------------------------------

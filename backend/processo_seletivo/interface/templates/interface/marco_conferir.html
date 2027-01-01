@@ -1,13 +1,47 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
-{% block titulo %}Conferir — {{ nome }}{% endblock %}
+{% block titulo %}Conferir — {{ nome }} — {{ marco.name }}{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:marco' edital.id marco.id %}">{{ marco.name }}</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}">{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/conferencia-do-marco.css' %}">{% endblock %}
 {% block conteudo %}
+{% if com_conteudo %}
+{% comment %}
+**O que se confirma vem antes do botão** (270). A conferência pedia um ato que não se desfaz mostrando
+contagens: quem classificava não lia quem ficou em primeiro, e quem publicava, o que o público leria.
+Primeiro a lista que fica de fora, com o motivo, que é a que pode pedir outra providência; depois as
+pessoas, o que a confirmação produz e, no fim, um botão para todas.
+{% endcomment %}
+<h1>{% if operacao == "publicar" %}Confira o que será publicado{% else %}Confira antes de classificar{% endif %}</h1>
+<p class="sub">{{ marco.name }} — {{ perfil.name }}, Edital {{ edital.number }}/{{ edital.year }}</p>
+
+{% if impedidos %}
+<section aria-labelledby="impedidos-titulo" class="aviso listas-de-fora">
+  <h2 id="impedidos-titulo">{% if operacao == "publicar" %}Não podem ser publicadas agora{% else %}Não podem ser classificadas agora{% endif %} ({{ impedidos|length }})</h2>
+  <ul>{% for item in impedidos %}<li><strong>{{ item.rotulo }}</strong> — {{ item.razao }}{% if operacao == "ordenar" %} <a href="{% url 'interface:ordenacao' edital.id marco.id %}{% if item.lista_id %}?lista={{ item.lista_id }}{% endif %}">Abrir esta lista</a>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if fora %}
+<section aria-labelledby="fora-titulo" class="nota listas-de-fora">
+  <h2 id="fora-titulo">Ficam de fora ({{ fora|length }})</h2>
+  <ul>{% for item in fora %}<li><strong>{{ item.rotulo }}</strong> — {{ item.razao }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if a_praticar %}
+{% include "interface/_alertas_da_ordem.html" with alertas=alertas_das_listas %}
+<h2 id="praticar-titulo">{% if operacao == "publicar" %}Serão publicadas{% else %}Serão classificadas{% endif %} ({{ a_praticar|length }})</h2>
+{% if operacao == "publicar" %}
+<p>É isto que qualquer pessoa vai ler na página da seleção. Assina: <strong>{{ autoridade }}</strong>.</p>
+{% include "interface/_conteudo_a_publicar.html" %}
+{% else %}
+{% include "interface/_conteudo_a_classificar.html" %}
+{% endif %}
+{% else %}
+<p><strong>{% if operacao == "publicar" %}Não há lista a publicar.{% else %}Não há lista a classificar.{% endif %}</strong></p>
+{% endif %}
+
+{% else %}
 <h1>Confira antes de confirmar</h1>
 <p class="sub">{{ nome }} — {{ marco.name }}, {{ perfil.name }}, Edital {{ edital.number }}/{{ edital.year }}</p>
-{% if operacao == "publicar" %}
-<p class="sub">Natureza: <strong>{{ natureza_rotulo }}</strong> · Autoridade signatária: <strong>{{ autoridade }}</strong></p>
-{% endif %}
 
 {% comment %}
 **O alcance é declarado recorte a recorte, antes da confirmação** (049, `FR-818`; `DP-17`). Um
@@ -22,16 +56,10 @@ está feito, e o que o domínio impede agora. Esta tela não grava nada.
   mudou desde esta leitura —, os outros são praticados assim mesmo, e a tela seguinte diz qual foi
   e por quê.</p>
 
-{% include "interface/_alertas_da_ordem.html" with alertas=alertas_das_listas %}
-
 <section aria-labelledby="praticar-titulo" class="consequencias{% if a_praticar %} irreversivel{% endif %}">
   <h2 id="praticar-titulo">Serão praticados ({{ a_praticar|length }})</h2>
   {% if a_praticar %}
-  <ul>{% for item in a_praticar %}<li><strong>{{ item.rotulo }}</strong> — {{ item.resumo }}{% if item.faixa.especie == "prevista" %}; {{ item.faixa.na_faixa|length|contagem:"pessoa,pessoas" }} na faixa prevista{% endif %}</li>{% endfor %}</ul>
-  {% if em_duas_faixas %}
-  {% comment %} As faixas somam mais lugares do que pessoas, e a soma se lia como vagas preenchidas (228, FR-13032). {% endcomment %}
-  <p>A <dfn>faixa</dfn> é o trecho da ordem que poderá seguir adiante, e estar nela não é ter vaga. São <strong>{{ em_duas_faixas.pessoas|contagem:"pessoa diferente,pessoas diferentes" }}</strong> nas faixas previstas, e {{ em_duas_faixas.repetidas|contagem:"aparece,aparecem" }} em mais de uma: quem concorre pela reserva está também na ampla, e ocupa no máximo uma vaga.</p>
-  {% endif %}
+  <ul>{% for item in a_praticar %}<li><strong>{{ item.rotulo }}</strong> — {{ item.resumo }}</li>{% endfor %}</ul>
   {% else %}
   <p>Não há recorte a praticar neste marco.</p>
   {% endif %}
@@ -49,6 +77,7 @@ está feito, e o que o domínio impede agora. Esta tela não grava nada.
   <h2 id="impedidos-titulo">Impedidos ({{ impedidos|length }})</h2>
   <ul>{% for item in impedidos %}<li><strong>{{ item.rotulo }}</strong> — {{ item.razao }}</li>{% endfor %}</ul>
 </section>
+{% endif %}
 {% endif %}
 
 {% if a_praticar %}
@@ -76,6 +105,6 @@ está feito, e o que o domínio impede agora. Esta tela não grava nada.
   </p>
 </form>
 {% else %}
-<p><a href="{% url 'interface:marco' edital.id marco.id %}" class="acao">Voltar ao marco</a></p>
+<p><a href="{% url 'interface:marco' edital.id marco.id %}" class="acao">{% if com_conteudo %}Voltar à classificação{% else %}Voltar ao marco{% endif %}</a></p>
 {% endif %}
 {% endblock %}

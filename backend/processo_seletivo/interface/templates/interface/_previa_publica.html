@@ -1,0 +1,18 @@
+{% load interface_extras %}{% comment %}
+O que a página pública mostra de uma lista, e o que não vai a ela (270, FR-17404, FR-17405). A tabela é o
+modelo da própria página pública. Recebe `previa`, de `conteudo_da_conferencia.previa_publica`, e `titulo`,
+o `id` do que a nomeia.
+{% endcomment %}
+<div class="previa-publica">
+  {% if previa.correcoes %}<p>A página dirá que o resultado foi retificado em razão do julgamento {{ previa.correcoes|length|plural:"do recurso,dos recursos" }} {{ previa.correcoes|join:", " }}.</p>{% endif %}
+  {% if previa.partes %}
+  {% include "portal/_tabela_do_resultado.html" with partes=previa.partes cabecalho=previa.cabecalho rotulo_da_pessoa=previa.rotulo_da_pessoa moldura=True %}
+  {% else %}
+  <p>Nenhum participante recebeu posição neste marco.</p>
+  {% endif %}
+</div>
+{% if previa.rola %}<p class="nota-da-moldura">São {{ previa.tamanho }} nomes: a lista rola dentro do quadro.</p>{% endif %}
+{% if previa.quantas_sem_posicao %}
+<p class="fora-da-pagina"><strong>Não {{ previa.quantas_sem_posicao|plural:"aparece,aparecem" }} na página pública: {{ previa.quantas_sem_posicao|contagem:"pessoa sem posição,pessoas sem posição" }}.</strong> {{ previa.quantas_sem_posicao|plural:"Ela lê,Cada uma lê" }} a própria situação na área do candidato.</p>
+<ul class="motivos-sem-posicao">{% for motivo, quantas in previa.sem_posicao %}<li>{{ quantas }}: {{ motivo }}</li>{% endfor %}</ul>
+{% endif %}
