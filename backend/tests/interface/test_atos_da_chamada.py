@@ -110,7 +110,10 @@ def atos(trecho):
             for campo in re.findall(r"<(?:input|select|textarea)[^>]*\brequired\b[^>]*>", corpo)
         )
         botoes = [
-            re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", texto)).strip()
+            # O ano do protocolo é o do dia em que a suíte roda: a fotografia não o guarda.
+            re.sub(
+                r"INS-\d{4}-", "INS-AAAA-", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", texto))
+            ).strip()
             for texto in re.findall(r"<button(?![^>]*\bhidden\b)[^>]*>(.*?)</button>", corpo, re.S)
         ]
         saida.add((rota, fixa[1] if fixa else "", tuple(obrigatorios), tuple(botoes)))
@@ -129,7 +132,7 @@ _CORRIGIR = (
     "convocar",
     "",
     ("autoridade", "motivo"),
-    ("Corrigir a convocação de INS-2026-0601, enviar a mensagem de novo e publicar a relação",),
+    ("Corrigir a convocação de INS-AAAA-0601, enviar a mensagem de novo e publicar a relação",),
 )
 _DESFECHAR = ("desfechar", "", ("especie", "fundamento"), ("Registrar desfecho",))
 _INDEFERIR = ("desfechar", "INDEFERIMENTO", ("fundamento",), ("Registrar indeferimento",))
