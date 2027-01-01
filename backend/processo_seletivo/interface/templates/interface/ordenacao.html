@@ -207,25 +207,8 @@ divergência genérica uma vez.
   <label class="chave"><input type="checkbox" role="switch" data-explicar-a-ordem autocomplete="off"> Mostrar por que cada pessoa está na posição</label>
   <script src="{% estatico 'interface/explicacao-da-ordem.js' %}"></script>
   {% endif %}
-  <div class="tabela-rolavel">
-  <table class="tabela">
-    <caption class="oculto">Participantes com posição classificatória</caption>
-    <thead><tr><th scope="col">Posição</th><th scope="col">Participante</th>{% if tem_grupos_na_ordem %}<th scope="col">Grupo</th>{% endif %}<th scope="col">Modalidade</th><th scope="col" class="numero">Pontuação combinada</th>{% if explicada %}<th scope="col" class="razao">Por que nesta posição</th>{% endif %}</tr></thead>
-    <tbody>
-    {% for item in posicoes %}
-      <tr{% if item.empate_residual %} class="grupo-empatado"{% endif %}>
-        <td>{{ item.posicao }}º{% if item.empate_residual %}<span class="situacao s-EM_REVISAO" aria-describedby="sobre-o-que-sobrou">Empate residual</span>{% endif %}</td>
-        <td><a href="{% url 'interface:percurso' edital.id item.inscricao_id %}">{{ item.nome }}</a><span class="protocolo">{{ item.protocolo|default:item.inscricao_id }}</span></td>
-        {% if tem_grupos_na_ordem %}<td>{{ item.grupo|default:"—" }}</td>{% endif %}
-        <td>{% if item.modalidade_id %}{{ item.modalidade|default:"Modalidade fora da versão vigente" }}{% else %}<span class="nenhuma">Não declarada</span>{% endif %}</td>
-        <td class="numero">{% if item.pontuacao is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ item.pontuacao|pontuacao }}{% endif %}</td>
-        {% include "interface/_porque_da_posicao.html" with linha=item %}
-      </tr>
-      {% include "interface/_detalhe_da_posicao.html" with linha=item colunas=colunas_da_ordem %}
-    {% endfor %}
-    </tbody>
-  </table>
-  </div></div>
+  {% include "interface/_tabela_da_ordem.html" with sobre_o_empate="sobre-o-que-sobrou" %}
+  </div>
   {% comment %}
   **A pastilha dizia que sobrou empate, e não dizia o que se esgotou.** Quem emite a ordem lia
   "Empate residual" e não sabia distinguir três situações que pedem providências diferentes: o

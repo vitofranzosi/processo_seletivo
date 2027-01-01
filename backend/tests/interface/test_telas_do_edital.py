@@ -365,8 +365,8 @@ def test_na_publicacao_o_nivel_da_classificacao_nomeia_e_so_abre_para_quem_alcan
 def test_na_previa_de_publicacao_a_recusa_vem_antes_da_frase_da_previa(
     client, seletor_ligado, certame
 ):
-    """`FR-1856`: a recusa logo depois do título; o que acontece ao confirmar continua antes do
-    formulário."""
+    """`FR-1856`: a recusa logo depois do título. O conteúdo vem antes das escolhas, e o que
+    acontece ao confirmar, antes do botão (270, FR-17409)."""
     edital, marco, ato = certame["edital"], certame["marco"], certame["ato"]
     identificar(client, "paula.publicadora", ["publicador"])
     pagina = conteudo(
@@ -378,4 +378,9 @@ def test_na_previa_de_publicacao_a_recusa_vem_antes_da_frase_da_previa(
 
     recusa = pagina.index('<p class="erro" role="alert" tabindex="-1" autofocus>')
     assert pagina.index('<p class="sub">') < recusa < pagina.index("Esta é uma <strong>prévia")
-    assert pagina.index("O que acontece ao confirmar") < pagina.index('<form method="post"')
+    assert (
+        pagina.index("O que será divulgado")
+        < pagina.index('<form method="post"')
+        < pagina.index("O que acontece ao confirmar")
+        < pagina.index("Publicar este resultado")
+    )

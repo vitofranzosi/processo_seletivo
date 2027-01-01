@@ -389,7 +389,7 @@ def test_o_gesto_de_todas_as_listas_nomeia_quem_falta(presidencia, tres_listas):
 
     assert "Antes de classificar, olhe" in lido
     assert f"{inscricoes[-1].nome} ainda não tem resultado" in lido
-    assert lido.count("2 pessoas na faixa prevista") == 2
+    assert lido.count("· 2 na faixa prevista") == 2
     assert "estar nela não é ter vaga" in lido
     assert "4 pessoas diferentes nas faixas previstas, e 1 aparece em mais de uma" in lido
     assert "ocupa no máximo uma vaga" in lido

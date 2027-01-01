@@ -83,6 +83,9 @@ def compor(ato):
                     "compartilhada": False,
                     "pontuacao": "",
                     "motivo": linha["motivo"] or "",
+                    # Para a prévia dizer quantos ficaram sem posição sem repetir o motivo, que
+                    # traz a nota da pessoa ou o que a comissão escreveu (270, FR-17405).
+                    "consequencia": linha["consequencia"] or "",
                 }
             )
             continue

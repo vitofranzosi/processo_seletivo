@@ -396,7 +396,7 @@ def estado_do_marco(*, edital, marco_id, at=None, lista_id=None):
             ),
             reingressos=_reingressos(edital, proposta),
         ) + _divergencia_de_papel(vigente, versao_atual.content)
-    _nomear_modalidades(proposta, versao_atual.content, perfil_id=perfil["id"], marco_id=marco_id)
+    nomear_modalidades(proposta, versao_atual.content, perfil_id=perfil["id"], marco_id=marco_id)
     return {
         "proposta": proposta,
         "vigente": vigente,
@@ -463,7 +463,7 @@ def _marco_na_versao(conteudo, marco_id):
     return None, None
 
 
-def _nomear_modalidades(proposta, conteudo, *, perfil_id, marco_id):
+def nomear_modalidades(proposta, conteudo, *, perfil_id, marco_id):
     """Acrescenta a cada posição o **nome** que a versão em vigor dá à sua modalidade.
 
     A fonte é a versão que calculou esta proposta, e não a que algum ato citou: o que a tela

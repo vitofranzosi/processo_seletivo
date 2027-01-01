@@ -62,6 +62,7 @@ from processo_seletivo.classificacao.models import AtoDeOrdenacao, Corte
 from processo_seletivo.divulgacao.application.publicar import (
     assinatura_da_previa,
     publicar_resultado,
+    recusa_do_prazo_novo,
 )
 from processo_seletivo.divulgacao.application.selectors import (
     divulgacao_do_ato,
@@ -69,8 +70,8 @@ from processo_seletivo.divulgacao.application.selectors import (
     vigente_do_marco,
 )
 from processo_seletivo.divulgacao.domain.conteudo import compor as compor_divulgacao
-from processo_seletivo.divulgacao.domain.publicabilidade import AVISO, natureza_regride
 from processo_seletivo.divulgacao.domain.publicabilidade import aferir as aferir_publicabilidade
+from processo_seletivo.divulgacao.domain.publicabilidade import natureza_regride
 from processo_seletivo.divulgacao.models import Natureza, PublicacaoResultado
 from processo_seletivo.editais.domain import marcos
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
@@ -123,10 +124,7 @@ NOMES = {
     PUBLICAR: "Publicar o resultado",
 }
 
-JA_TEM_ORDEM = (
-    "Já tem ordem vigente. Suceder uma ordem exige motivo e se faz na tela do recorte, um de cada "
-    "vez."
-)
+JA_TEM_ORDEM = "Refazer a classificação exige motivo e se faz na tela da lista, uma de cada vez."
 JA_TEM_CORTE = (
     "Já tem faixa vigente. A sucessão e a faixa seguinte pedem motivo e quantidade próprios, e se "
     "fazem na tela do recorte."
@@ -135,6 +133,8 @@ JA_TEM_APURACAO = (
     "Já tem apuração vigente. Suceder uma apuração exige motivo e se faz na tela da ocupação."
 )
 SEM_ORDEM = "Este recorte não tem ordem vigente: emita a ordem dele antes."
+#: A mesma falta, na conferência e na recusa de publicar (270, UX-5903).
+NAO_CLASSIFICADA = "Ainda não foi classificada, e por isso não há resultado a publicar."
 MUDOU_DESDE_A_CONFERENCIA = "O recorte mudou desde a conferência; confira de novo antes de apurar."
 
 
@@ -615,33 +615,26 @@ def _alcance_da_ordem(edital, conteudo, perfil, marco):
         except DomainError as recusa:
             itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=recusa.detail))
             continue
-        com_posicao, sem_posicao = len(proposta["posicoes"]), len(proposta["sem_posicao"])
-        vazio = not com_posicao and not sem_posicao
-        alertas, lida = o_que_olhar(edital, proposta, lista_id)
+        leitura = ler_a_lista(edital, proposta, lista_id)
         itens.append(
             _item(
                 lista_id,
                 rotulo,
                 PRATICAR,
-                resumo=(
-                    f"{lista_vazia.por_extenso(lista_vazia.da_proposta(proposta))} — a ordem vazia "
-                    "é emitida e registra isso"
-                    if vazio
-                    else f"{com_posicao} com posição, {sem_posicao} sem posição"
-                ),
                 assinatura=assinatura_da_proposta(proposta, ato_vigente=None),
-                alertas=alertas,
-                com_posicao=com_posicao,
-                sem_posicao=sem_posicao,
-                faixa=lida,
-                retrato=mudanca_do_calculo.compor(proposta, lida),
+                alertas=leitura["alertas"],
+                faixa=leitura["faixa"],
+                retrato=mudanca_do_calculo.compor(proposta, leitura["faixa"]),
+                # O que a assinatura cobre, para a conferência mostrar sem calcular de novo (270).
+                proposta=proposta,
+                leitura=leitura,
             )
         )
     return itens
 
 
-def o_que_olhar(edital, proposta, lista_id):
-    """`(alertas, faixa prevista)` de uma lista ainda por classificar (228, FR-13030, FR-13031).
+def ler_a_lista(edital, proposta, lista_id):
+    """`{alertas, faixa, explicada, textos}` de uma lista ainda por classificar (228, FR-13031).
 
     Uma função para as duas conferências: a de uma lista avisava da avaliação pendente e a de todas,
     que grava mais, só contava "1 sem posição". Os alertas da página da lista são os mesmos.
@@ -659,7 +652,18 @@ def o_que_olhar(edital, proposta, lista_id):
         sem_posicao=proposta["sem_posicao"],
     )
     explicada = explicacao_da_ordem.da_proposta(proposta)
-    return porque_da_ordem.alertas(proposta, lida, explicada, textos, edital=edital), lida
+    return {
+        "alertas": porque_da_ordem.alertas(proposta, lida, explicada, textos, edital=edital),
+        "faixa": lida,
+        "explicada": explicada,
+        "textos": textos,
+    }
+
+
+def o_que_olhar(edital, proposta, lista_id):
+    """`(alertas, faixa prevista)`, para quem só precisa dos dois (228, FR-13030)."""
+    leitura = ler_a_lista(edital, proposta, lista_id)
+    return leitura["alertas"], leitura["faixa"]
 
 
 def em_mais_de_uma_faixa(itens):
@@ -870,7 +874,7 @@ def _alcance_da_publicacao(edital, conteudo, perfil, marco, natureza, autoridade
     for lista_id, rotulo in recortes_do_marco(conteudo, perfil):
         ato = ato_vigente(edital=edital, marco_id=marco_id, lista_id=lista_id)
         if ato is None:
-            itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=SEM_ORDEM))
+            itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=NAO_CLASSIFICADA))
             continue
         # **Já divulgado naquela natureza fica fora** (`FR-826`): é a publicação que o gesto
         # faria, e ela já existe. É também o que protege o recorte que o recurso não alcançou — os
@@ -910,24 +914,24 @@ def _alcance_da_publicacao(edital, conteudo, perfil, marco, natureza, autoridade
         if not afericao.publicavel:
             itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=afericao.mensagem))
             continue
+        # A recusa do comando, dita antes do clique (270): sem ela, a conferência prometia um prazo
+        # de recurso que o Processo encerrado não abre.
+        recusa = recusa_do_prazo_novo(edital.processo, ato)
+        if recusa is not None:
+            itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=recusa.detail))
+            continue
         projecao = compor_divulgacao(ato)
-        posicoes = len(projecao["posicoes"])
-        partes = [
-            "sem ninguém na lista — a lista vazia é divulgada"
-            if not projecao["situacoes"]
-            else contagem(posicoes, "posição divulgada,posições divulgadas")
-        ]
-        if afericao.nivel == AVISO:
-            partes.append("sucede a divulgação vigente deste recorte")
         itens.append(
             _item(
                 lista_id,
                 rotulo,
                 PRATICAR,
-                resumo="; ".join(partes),
                 assinatura=assinatura_da_previa(
                     ato=ato, publicacao_anterior=sucede, projecao=projecao
                 ),
+                ato=ato,
+                sucede=sucede,
+                projecao=projecao,
             )
         )
     return itens
@@ -1154,7 +1158,7 @@ def _publicar(
 ):
     ato = ato_vigente(edital=edital, marco_id=marco_id, lista_id=lista_id)
     if ato is None:
-        raise DomainError("sem_ato_vigente", SEM_ORDEM, 409)
+        raise DomainError("sem_ato_vigente", NAO_CLASSIFICADA, 409)
     publicar_resultado(
         actor=ator,
         processo_id=edital.processo_id,

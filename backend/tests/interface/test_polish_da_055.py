@@ -140,7 +140,7 @@ def test_a_celula_tem_o_preenchimento_do_portal():
 
 def test_a_pontuacao_da_ordem_fica_a_direita():
     assert "text-align:right" in regra(".tabela td.numero,.tabela th.numero")
-    corpo = (GESTAO / "ordenacao.html").read_text()
+    corpo = (GESTAO / "_tabela_da_ordem.html").read_text()
     tabela = corpo[corpo.rindex("<table", 0, corpo.index("Pontuação combinada")) :]
 
     assert tabela.startswith('<table class="tabela">')

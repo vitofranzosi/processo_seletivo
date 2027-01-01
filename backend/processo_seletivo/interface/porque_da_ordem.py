@@ -310,6 +310,23 @@ def acomodar(linhas, porques, lida, *, primeira=1, ate_a_faixa=None):
     return linhas
 
 
+def explicar(proposta, lida, explicada, textos):
+    """Põe em cada posição da proposta o porquê e a marca da faixa; devolve os porquês (270).
+
+    Uma função para a tela de uma lista e para a conferência de todas: a mesma pessoa lê o mesmo
+    motivo nas duas.
+    """
+    motivos = porques(
+        explicada,
+        proposta["posicoes"],
+        textos,
+        {str(item["inscricao_id"]): item["nome"] for item in proposta["posicoes"]},
+        proposta["versao"].content,
+    )
+    acomodar(proposta["posicoes"], motivos, lida)
+    return motivos
+
+
 def _campo(linha, nome):
     return linha[nome] if isinstance(linha, dict) else getattr(linha, nome)
 
@@ -351,7 +368,6 @@ def regras(
     `de_fora` são as inscrições da lista que não chegaram a esta classificação. Sem dizê-las, o
     número de quem entrou se lia como o de quem se inscreveu.
     """
-    etapas = por_identificador(conteudo.get("stages"))
     quantas = _plural(consideradas, "inscrição,inscrições")
     if lista_id is not None:
         nome = nomes_do_marco(conteudo, perfil_id=perfil["id"], marco_id=marco["id"])[
@@ -367,26 +383,7 @@ def regras(
             f" {_plural(de_fora, 'inscrição não chegou,inscrições não chegaram')} até aqui, e os "
             "motivos estão no fim da página."
         )
-    nota = frases_da_combinacao(marco, etapas)
-    if any(
-        (etapas.get(str(item)) or {}).get("forma") != "DECISORIA" for item in marco["stages"] or []
-    ):
-        nota.append(frase_do_arredondamento(marco))
-    pares = [("Quem entra", quem)]
-    if grupos_de_prioridade.prioriza(marco):
-        nomes = [str(g.get("name") or "") for g in grupos_de_prioridade.do_edital(conteudo)]
-        pares.append(
-            ("Antes da nota", f"os grupos de prioridade, nesta ordem: {', '.join(nomes)}.")
-        )
-    pares.append(("Nota", " ".join(frase for frase in nota if frase)))
-    pares.append(
-        (
-            "Mesma nota",
-            "; ".join(f"{ordem}º {texto}" for ordem, texto in enumerate(textos.values(), 1)) + "."
-            if textos
-            else "o Edital não publica critério de desempate, e a posição é dividida.",
-        )
-    )
+    pares = [("Quem entra", quem)] + regras_da_nota(conteudo, marco, textos)
     if lida is not None:
         pares.append(("Faixa", _frase_da_faixa(lida)))
         duas = (
@@ -402,6 +399,32 @@ def regras(
                 f"definem depois, cada um no seu ato.{duas}",
             )
         )
+    return [(rotulo, texto) for rotulo, texto in pares if texto]
+
+
+def regras_da_nota(conteudo, marco, textos):
+    """As regras que valem para toda lista da classificação: grupos, nota e desempate (270)."""
+    etapas = por_identificador(conteudo.get("stages"))
+    nota = frases_da_combinacao(marco, etapas)
+    if any(
+        (etapas.get(str(item)) or {}).get("forma") != "DECISORIA" for item in marco["stages"] or []
+    ):
+        nota.append(frase_do_arredondamento(marco))
+    pares = []
+    if grupos_de_prioridade.prioriza(marco):
+        nomes = [str(g.get("name") or "") for g in grupos_de_prioridade.do_edital(conteudo)]
+        pares.append(
+            ("Antes da nota", f"os grupos de prioridade, nesta ordem: {', '.join(nomes)}.")
+        )
+    pares.append(("Nota", " ".join(frase for frase in nota if frase)))
+    pares.append(
+        (
+            "Mesma nota",
+            "; ".join(f"{ordem}º {texto}" for ordem, texto in enumerate(textos.values(), 1)) + "."
+            if textos
+            else "o Edital não publica critério de desempate, e a posição é dividida.",
+        )
+    )
     return [(rotulo, texto) for rotulo, texto in pares if texto]
 
 
@@ -567,11 +590,13 @@ __all__ = [
     "SEM_RESULTADO",
     "acomodar",
     "alertas",
+    "explicar",
     "faixa_da_ordem",
     "marca_da_faixa",
     "numeros",
     "porques",
     "regras",
+    "regras_da_nota",
     "textos_dos_criterios",
     "ultimo_da_faixa",
 ]

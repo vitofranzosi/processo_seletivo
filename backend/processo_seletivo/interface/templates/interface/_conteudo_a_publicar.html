@@ -1,0 +1,22 @@
+{% load interface_extras %}{% comment %}
+O que o público lerá de cada lista, e o que a publicação produz (270, FR-17404 a FR-17406).
+{% endcomment %}
+<div class="listas-da-conferencia">
+  {% for lista in conteudo.listas %}
+  <details class="lista-da-conferencia"{% if lista.aberta %} open{% endif %}>
+    <summary><h3 id="{{ lista.sufixo }}titulo">{{ natureza_rotulo }} — {{ lista.lista }}</h3> <span class="numeros-da-lista">{{ lista.tamanho|contagem:"nome,nomes" }}{% if lista.sucede %} · substitui o de {{ lista.sucede.publicado_em|date:"d/m/Y" }}{% endif %}</span></summary>
+    {% with titulo=lista.sufixo|add:"titulo" sufixo=lista.sufixo %}{% include "interface/_previa_publica.html" with previa=lista %}{% endwith %}
+  </details>
+  {% endfor %}
+</div>
+<section aria-labelledby="ao-confirmar" class="consequencias irreversivel">
+  <h2 id="ao-confirmar">Ao publicar</h2>
+  <ul>
+    <li>{% if a_praticar|length == 1 %}A lista fica pública: qualquer pessoa a lê{% else %}As {{ a_praticar|length }} listas ficam públicas: qualquer pessoa as lê{% endif %}, sem conta e sem senha.</li>
+    <li>Cada participante passa a ver a própria situação dentro da inscrição dele.</li>
+    {% for prazo in conteudo.prazos %}<li>{{ prazo.frase }}{% if prazo.listas %} Vale para: {{ prazo.listas|join:", " }}.{% endif %}</li>{% endfor %}
+    {% for lista in conteudo.substituidas %}<li>{{ lista.lista }}: substitui o {{ lista.sucede.get_natureza_display|lower }} de {{ lista.sucede.publicado_em|date:"d/m/Y" }}, que continua no mesmo endereço e passa a dizer que foi sucedido.</li>{% endfor %}
+    <li><strong>Não se despublica.</strong> Corrigir é publicar outra vez, e a publicação de hoje continua acessível.</li>
+    {% if a_praticar|length > 1 %}<li>Se uma lista mudar antes de você confirmar, ela é recusada, com o motivo, e as outras são publicadas.</li>{% endif %}
+  </ul>
+</section>

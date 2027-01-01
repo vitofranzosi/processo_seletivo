@@ -315,7 +315,7 @@ def test_a_conferencia_declara_o_alcance_e_nao_grava_nada(client, cenario):
 
     pagina = resposta.content.decode()
     assert resposta.status_code == 200
-    assert "Serão praticados (3)" in pagina
+    assert "Serão classificadas (3)" in pagina
     assert "Classificar 3 listas" in pagina
     assert not AtoDeOrdenacao.objects.filter(edital=edital).exists()
 
@@ -356,8 +356,8 @@ def test_recorte_com_ordem_fica_de_fora_com_a_razao(client, cenario, gestor):
 
     pagina = conferir(client, edital, "ordenar").content.decode()
 
-    assert "Ficam de fora (1)" in pagina
-    assert "Suceder uma ordem exige motivo" in pagina
+    assert "Já estão classificadas (1)" in pagina
+    assert "Refazer a classificação exige motivo" in pagina
     assert "Classificar 2 listas" in pagina
 
 
@@ -379,15 +379,15 @@ def test_a_lista_vazia_vai_com_as_outras_ate_a_publicacao(client, com_pcd_vazio)
     a publicação dela saem na confirmação das outras, e a conferência a diz como ela é."""
     edital, _ = com_pcd_vazio
     gerir(client)
-    for operacao in ("ordenar", "cortar"):
+    for operacao, titulo in (("ordenar", "Serão classificadas"), ("cortar", "Serão praticados")):
         pagina = conferir(client, edital, operacao).content.decode()
-        assert "Serão praticados (3)" in pagina, operacao
+        assert f"{titulo} (3)" in pagina, operacao
         confirmar(client, edital, operacao, pagina)
     publicar(client)
     escolhas = {"natureza": "PRELIMINAR", "autoridade": str(AUTORIDADE_DO_RESULTADO)}
     pagina = conferir(client, edital, "publicar", **escolhas).content.decode()
-    assert "Serão praticados (3)" in pagina
-    assert "sem ninguém na lista — a lista vazia é divulgada" in pagina
+    assert "Serão publicadas (3)" in pagina
+    assert "Nenhum participante recebeu posição neste marco." in pagina
     confirmar(client, edital, "publicar", pagina, **escolhas)
 
     assert estados(tela(client, edital).content.decode(), "publicar") == ["feito"] * 3
@@ -408,7 +408,7 @@ def test_recorte_que_o_calculo_recusa_e_impedido(client, cenario, monkeypatch):
 
     pagina = conferir(client, edital, "ordenar").content.decode()
 
-    assert "Impedidos (1)" in pagina
+    assert "Não podem ser classificadas agora (1)" in pagina
     assert "Há empate a julgar antes de ordenar." in pagina
     assert "Classificar 2 listas" in pagina
 
@@ -483,7 +483,7 @@ def test_depois_de_parar_no_meio_a_conferencia_so_traz_o_que_falta(client, cenar
 
     seguinte = conferir(client, edital, "ordenar").content.decode()
 
-    assert "Ficam de fora (1)" in seguinte
+    assert "Já estão classificadas (1)" in seguinte
     assert "Classificar 2 listas" in seguinte
 
 
@@ -601,8 +601,8 @@ def test_ja_publicado_na_natureza_fica_de_fora(client, cenario):
 
     pagina = _conferir_publicacao(client, edital)
 
-    assert "Ficam de fora (3)" in pagina
-    assert "Não há recorte a praticar neste marco." in pagina
+    assert "Não entram nesta publicação (3)" in pagina
+    assert "Não há lista a publicar." in pagina
     assert 'class="confirmar"' not in pagina
 
 
@@ -700,7 +700,7 @@ def test_recorte_sem_ordem_e_impedido_na_publicacao(client, cenario, gestor):
 
     pagina = _conferir_publicacao(client, edital)
 
-    assert "Impedidos (2)" in pagina
+    assert "Não podem ser publicadas agora (2)" in pagina
     assert "Publicar 1 resultado" in pagina
 
 
