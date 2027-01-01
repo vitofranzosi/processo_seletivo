@@ -98,7 +98,7 @@ Helena vai definir quem avança. Lê "Avançam 33 pessoas: as 20 vagas da lista,
 
 ### Terminologia (a leitura comum no PR 1; o resto no PR 2)
 
-- **FR-17730**: Nas telas de uma lista, de quem avança, nas conferências delas, no Guia e no treinamento, MUST NOT aparecer "faixa", "corte", "progressão", "alvo" nem "geração".
+- **FR-17730**: Nas telas de uma lista, de quem avança, nas conferências delas, no Guia e no treinamento, MUST NOT aparecer "faixa", "corte", "progressão", "alvo" nem "geração". A única exceção é a linha pequena "no GPS: emitir o corte", junto do botão, que dá o nome técnico do ato a quem o procura na documentação (decisão de 22/12/2026), como "no GPS: emitir a ordem" na página da lista.
 - **FR-17731**: O nome do ato MUST ser "Definir quem avança" com Etapa seguinte e "Definir até quem pode ser convocado" sem ela, do mesmo lugar único (`267`).
 - **FR-17732**: O documento do Edital, a composição, a Retificação, as vagas, a convocação, a trilha e as notas já publicadas MUST NOT mudar de palavra nesta feature, salvo o nome do ato, que é um só.
 

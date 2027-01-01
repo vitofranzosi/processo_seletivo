@@ -158,7 +158,7 @@ def test_quantidade_que_nao_e_numero_nao_derruba_a_rota(cliente_no_corte):
 
     # A conferência recusa com a razão do comando, antes do botão (152, FR-5829), e não explode.
     assert resposta.status_code == 200
-    assert "Não é possível emitir agora" in resposta.content.decode()
+    assert "Não é possível chamar agora" in resposta.content.decode()
 
 
 @pytest.fixture
@@ -251,8 +251,8 @@ def test_o_corte_historico_e_lido_pelos_nomes_da_versao_que_ele_congelou(cliente
 
     assert "Proveniência" in corpo
     assert corte.emitido_por in corpo, "o ator da emissão (FR-222, SC-070)"
-    assert "A regra que o governou" in corpo
-    assert "A faixa reproduz" in corpo, "a reprodução a partir do universo (FR-199)"
+    assert "A regra do Edital" in corpo
+    assert "A conta se confirma" in corpo, "a reprodução a partir do universo (FR-199)"
     assert str(corte.ato_id) in corpo or "Ato de" in corpo, "a ordem citada"
 
 
@@ -317,10 +317,10 @@ def test_a_tela_do_corte_identifica_quem_progride_pelo_protocolo(cliente_no_cort
 #: asserção literal uma reescrita bem-intencionada na view ou no template passaria por todas as
 #: tarefas desta feature sem ser notada — a tela continuaria mostrando "alguma recusa", que é o que
 #: uma asserção frouxa afirma.
-RECUSA_SEM_REGRA = "Este marco não declara regra de corte: o Edital não publicou quantos progridem."
+RECUSA_SEM_REGRA = "O Edital não diz quantas pessoas passam desta classificação."
 
 #: E a das outras duas, que continuam indo para a classificação.
-RECUSA_SEM_ORDEM = "Este recorte ainda não tem ordem emitida"
+RECUSA_SEM_ORDEM = "Esta lista ainda não foi classificada"
 
 
 def _sem_regra_de_corte(cut=None):
@@ -396,7 +396,7 @@ def test_o_marco_sem_regra_recebe_o_caminho_da_regra_e_nao_o_da_classificacao(co
     pagina = _abrir_corte(client, edital, marco)
 
     assert f'href="{reverse("interface:retificar", args=[edital.id])}"' in pagina
-    assert reverse("interface:ordenacao", args=[edital.id, marco]) not in pagina, (
+    assert f'{reverse("interface:ordenacao", args=[edital.id, marco])}"' not in pagina, (
         "a classificação resolve as outras duas recusas, e não esta"
     )
 

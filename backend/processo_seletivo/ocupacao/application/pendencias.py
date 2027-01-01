@@ -211,9 +211,9 @@ def _de_quem_avanca(edital, conteudo, perfil_id, marco_id, lista_id, ato, corte)
         # Sem a regra publicada, a conta das ocupadas é sempre zero: o GPS não sabe quem ocupa, e
         # não saber não é a vaga ter sobrado.
         return (
-            f"Nesta lista {quem}, e o Edital não declara até onde se chama: o GPS não tem como "
-            f"dizer quem ocupa as vagas. {CONSEQUENCIA} Quem elabora Retificações pode declarar a "
-            "regra."
+            f"Nesta lista {quem}, e o Edital não declara até quem pode ser convocado: o GPS não "
+            f"tem como dizer quem ocupa as vagas. {CONSEQUENCIA} Quem elabora Retificações pode "
+            "declarar a regra."
         )
     estado = estado_do_corte(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id

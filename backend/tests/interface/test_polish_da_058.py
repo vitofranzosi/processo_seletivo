@@ -302,7 +302,7 @@ MOTIVO_EM_AREA = re.compile(
     ("pagina", "rotulo"),
     [
         ("ordenacao.html", "Por que a classificação está sendo refeita"),
-        ("corte.html", "Motivo da sucessão"),
+        ("corte.html", "Por que está sendo refeito"),
         ("ocupacao.html", "Motivo da nova apuração"),
         ("_formulario_da_relacao.html", "Motivo da sucessão"),
     ],

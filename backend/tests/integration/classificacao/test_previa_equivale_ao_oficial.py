@@ -423,7 +423,7 @@ def test_a_tabela_acusa_o_caminho_oficial_alterado(
 
 ALVO, VAGAS = 5, 5
 #: A posição e o tamanho do empate, lidos da recusa do corte oficial — ela só os diz no texto.
-RECUSA = re.compile(r"empate na posição (\d+), com (\d+) participantes")
+RECUSA = re.compile(r"(\d+) pessoas dividem o (\d+)º lugar")
 CASOS_DA_EQUIVALENCIA = [
     # caso-limite, suplentes, desfecho, o corte que o caso tem de produzir
     ("sem_empate", 2, "ADMITS_SURPLUS", "emitido"),
@@ -533,7 +533,7 @@ def _lado_oficial(cenario, gestor, inscricoes):
         )
     except DomainError as erro:
         assert erro.code == "empate_atravessa_o_corte", erro.detail
-        posicao, quantas = map(int, RECUSA.search(erro.detail).groups())
+        quantas, posicao = map(int, RECUSA.search(erro.detail).groups())
         return {
             "ordem": ordem,
             "sem_posicao": sem_posicao,

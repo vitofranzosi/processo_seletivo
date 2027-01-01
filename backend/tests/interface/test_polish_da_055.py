@@ -39,7 +39,7 @@ def regra(seletor, folha=FOLHA):
 
 
 @pytest.mark.parametrize(
-    "template", ["corte.html", "corte_historico.html", "ocupacao.html", "ocupacao_historico.html"]
+    "template", ["corte_historico.html", "ocupacao.html", "ocupacao_historico.html"]
 )
 def test_os_numeros_vao_para_o_bloco_da_convocacao(template):
     corpo = (GESTAO / template).read_text()
@@ -51,26 +51,8 @@ def test_os_numeros_vao_para_o_bloco_da_convocacao(template):
     )
 
 
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.integration
-def test_a_faixa_calculada_poe_cada_numero_no_bloco_do_seu_rotulo(cliente_no_corte):  # noqa: F811
-    client, edital, marco = cliente_no_corte
-
-    corpo = client.get(reverse("interface:corte", args=[edital.id, marco])).content.decode()
-
-    bloco = re.search(
-        r'<ul class="resumo" aria-label="A faixa calculada[^"]*">(.*?)</ul>', corpo, re.S
-    )
-    assert bloco, "a faixa calculada em blocos"
-    rotulos = re.findall(r"<li><strong>.*?</strong>([^<]+)", bloco.group(1), re.S)
-    assert [r.strip() for r in rotulos] == [
-        "Alvo declarado",
-        "Alvo apurado",
-        "Suplentes",
-        "Progridem",
-        "Ficam fora",
-        "Última posição alcançada",
-    ]
+# Os seis números da tela do corte saíram na `273` (FR-1002, revista): uma frase que soma os
+# substitui, e `tests/unit/interface/test_quem_avanca.py` confere a soma.
 
 
 @pytest.mark.django_db(transaction=True)
@@ -90,7 +72,7 @@ def test_o_historico_do_corte_separa_numeros_de_proveniencia(cliente_no_corte): 
 
     assert '<dl class="participantes">' in corpo
     assert "</strong>Suplentes</li>" in corpo
-    assert "</strong>Faixa seguinte</li>" in corpo
+    assert "</strong>Chamar mais pessoas depois</li>" in corpo
 
 
 @pytest.mark.django_db(transaction=True)

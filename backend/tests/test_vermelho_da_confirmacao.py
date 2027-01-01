@@ -33,6 +33,7 @@ AVANCAM = [
     "confirmar_vagas.html",
     "consolidacao_confirmar.html",
     "convocacao_conferir.html",
+    "corte.html",
     "corte_confirmar.html",
     "encaminhar_ao_vivo.html",
     "marco_conferir.html",

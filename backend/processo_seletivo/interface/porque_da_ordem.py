@@ -57,6 +57,9 @@ AVANCAR = {
     "entra": "passa a avançar",
     "sai": "deixa de avançar",
     "pelas_duas": "pode avançar pelas duas listas",
+    "verbo": "Avançam",
+    "verbo_um": "Avança",
+    "ninguem": "Ninguém avança",
 }
 CONVOCAR = {
     "definida": "Podem ser convocadas até aqui",
@@ -69,6 +72,9 @@ CONVOCAR = {
     "entra": "passa a poder ser convocada",
     "sai": "deixa de poder ser convocada",
     "pelas_duas": "pode estar dentro do limite nas duas listas",
+    "verbo": "Podem ser convocadas",
+    "verbo_um": "Pode ser convocada",
+    "ninguem": "Ninguém pode ser convocado",
 }
 
 # "informado na inscrição" diz ao candidato de onde veio o valor; aqui, repetido em cada linha, ele
@@ -99,7 +105,8 @@ def _curto(textos, criterio):
     return _ORIGEM_DO_FATO.sub("", textos.get(str(criterio.get("id")), ""))
 
 
-def _valor(valor):
+def escrever_valor(valor):
+    """Um valor como a tela o escreve: a nota, a data, ou que não foi informado."""
     if valor is None:
         return "não informado"
     if isinstance(valor, date):
@@ -119,7 +126,7 @@ def _os_dois(criterio, frente, atras):
         return " (o desta pessoa não foi informado)"
     if isinstance(a, date):
         return ""
-    return f": {_valor(a)}, contra {_valor(b)}"
+    return f": {escrever_valor(a)}, contra {escrever_valor(b)}"
 
 
 def _nomear(pessoas, nomes, limite=3):
@@ -150,7 +157,7 @@ def _frase(item, razao, textos, nomes, grupos):
         antes = f"{mesma} {quem}; está à frente por "
         destaque = _curto(textos, criterio)
         valor = dominio._valor_do_criterio(criterio, item)
-        depois = "" if isinstance(valor, date) else f": {_valor(valor)}"
+        depois = "" if isinstance(valor, date) else f": {escrever_valor(valor)}"
     elif especie == dominio.DIVIDIDA:
         antes = f"{mesma} {_nomear(razao['dividem'], nomes)}: "
         destaque = "dividem a posição"
@@ -187,7 +194,7 @@ def _comparacao(lida, textos, nomes):
                 "nome": nomes.get(str(linha["pessoa"]["inscricao_id"]), ""),
                 "esta": linha["esta"],
                 "valores": [
-                    _valor(v["valor"]) if v["aplicado"] else None for v in linha["valores"]
+                    escrever_valor(v["valor"]) if v["aplicado"] else None for v in linha["valores"]
                 ],
             }
             for linha in lida["linhas"]
@@ -454,6 +461,22 @@ def regras_da_nota(conteudo, marco, textos):
     return [(rotulo, texto) for rotulo, texto in pares if texto]
 
 
+def no_desempate(explicada, textos, nomes, inscricao_id, *, quem=""):
+    """Por que esta pessoa ficou atrás de quem tem a mesma nota; `""` se não foi pelo critério."""
+    razao = explicada["por_inscricao"][str(inscricao_id)]["razao"]
+    if razao["especie"] != dominio.PELO_CRITERIO:
+        return ""
+    dentro, criterio = razao["frente"], razao["criterio"]
+    fora = next(
+        item for item in explicada["linhas"] if str(item["inscricao_id"]) == str(inscricao_id)
+    )
+    return (
+        f"{quem or nomes[str(dentro['inscricao_id'])] + f' ({dentro["posicao"]}º)'} e "
+        f"{nomes[str(inscricao_id)]} ({fora['posicao']}º) têm a mesma nota. Fica dentro quem tem "
+        f"{_curto(textos, criterio)}{_os_dois(criterio, dentro, fora)}."
+    )
+
+
 # --- Antes de classificar, olhe ------------------------------------------------------------------
 
 
@@ -559,18 +582,12 @@ def alertas(proposta, lida, explicada, textos, *, edital=None, pode_distribuir=F
         fora = next(
             (item for item in proposta["posicoes"] if item["posicao"] > lida["ultima"]), None
         )
-        razao = fora and explicada["por_inscricao"][str(fora["inscricao_id"])]["razao"]
-        if razao and razao["especie"] == dominio.PELO_CRITERIO:
-            dentro, criterio = razao["frente"], razao["criterio"]
+        separou = no_desempate(explicada, textos, nomes, fora["inscricao_id"]) if fora else ""
+        if separou:
             saida.append(
                 {
                     "forte": f"O {palavras['limite']} se decide no desempate.",
-                    "texto": (
-                        f" {nomes[str(dentro['inscricao_id'])]} ({dentro['posicao']}º) e "
-                        f"{nomes[str(fora['inscricao_id'])]} ({fora['posicao']}º) têm a mesma "
-                        f"nota. Fica dentro quem tem {_curto(textos, criterio)}"
-                        f"{_os_dois(criterio, dentro, fora)}."
-                    ),
+                    "texto": f" {separou}",
                 }
             )
     return saida
@@ -585,8 +602,10 @@ __all__ = [
     "acomodar",
     "alertas",
     "explicar",
+    "escrever_valor",
     "faixa_da_ordem",
     "marca_da_faixa",
+    "no_desempate",
     "porques",
     "regras",
     "regras_da_nota",

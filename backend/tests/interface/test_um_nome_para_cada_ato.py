@@ -41,7 +41,7 @@ NOMES_DOS_ATOS = {
     a.RELACAO: "Congelar a relação",
     a.SEMENTE: "Obter a semente pública",
     a.ORDEM: "Classificar a lista",
-    a.CORTE: "Definir até onde se chama",
+    a.CORTE: "Definir até quem pode ser convocado",
     a.APURACAO: "Definir quem ocupa cada vaga",
 }
 NOMES_DAS_PAGINAS = {
@@ -127,7 +127,7 @@ def test_a_frase_da_apuracao_diz_que_a_comissao_confere_e_nao_escolhe():
     [
         (a.ORDEM, "Emitir a ordem", "Classificar a lista"),
         (a.ORDEM, "Emitir a ordem sucessora", "Classificar a lista"),
-        (a.CORTE, "Emitir o corte", "Definir até onde se chama"),
+        (a.CORTE, "Emitir o corte", "Definir até quem pode ser convocado"),
         (a.APURACAO, "Apurar a ocupação", "Definir quem ocupa cada vaga"),
         (a.SEMENTE, "Observar a extração", "Obter a semente pública"),
         (a.RELACAO, "Congelar a relação", "Congelar a relação"),
@@ -144,9 +144,9 @@ def test_a_providencia_mostra_o_nome_e_guarda_o_termo(natureza, ato, nome):
 @pytest.mark.parametrize("situacao", [a.PENDENTE, a.AGUARDA, a.IMPEDIDO])
 def test_o_centro_da_o_nome_tambem_ao_ato_que_espera(situacao):
     """A tabela por lista dizia "Emitir o corte" na célula que aguarda o prazo de recurso, onde
-    Minhas atividades dizia "Definir até onde se chama" (revisão do PR da U2)."""
+    Minhas atividades dizia "Definir até quem pode ser convocado" (revisão do PR da U2)."""
     celula = a.Celula(situacao, natureza=a.CORTE, ato="Emitir o corte")
-    assert centro.CelulaNaFase("corte", celula).ato == "Definir até onde se chama"
+    assert centro.CelulaNaFase("corte", celula).ato == "Definir até quem pode ser convocado"
 
 
 def test_a_celula_feita_fica_como_a_derivacao_a_escreveu():
@@ -173,7 +173,7 @@ def test_a_espera_juntada_da_o_nome_de_cada_ato():
         [esperando(a.ORDEM, "Emitir a ordem"), esperando(a.CORTE, "Emitir o corte")]
     )
     assert item.ato == "Emitir a ordem; Emitir o corte"
-    assert item.nome == "Classificar a lista; Definir até onde se chama"
+    assert item.nome == "Classificar a lista; Definir até quem pode ser convocado"
 
 
 @pytest.mark.parametrize("caminho", TEMPLATES, ids=lambda caminho: caminho.name)

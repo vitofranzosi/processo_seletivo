@@ -380,7 +380,7 @@ def test_a_correcao_de_nota_sem_reabilitar_oferece_a_sucessora_na_hora(c08):
 
 # --- US5: a tela do corte avisa do reingresso (FR-4840, FR-4841) -------------------------------
 
-AVISO = "por recurso está sem resultado numa Etapa deste marco"
+AVISO = "por recurso está sem resultado numa Etapa desta classificação"
 
 
 @pytest.fixture
@@ -407,8 +407,8 @@ def test_a_tela_do_corte_avisa_do_reingresso_e_continua_emitindo(c08, client, se
     pagina = _tela_do_corte(client, m)
 
     assert "1 inscrição reabilitada " + AVISO in pagina
-    assert "fora da faixa, porque está sem posição" in pagina
-    assert "Conferir antes de definir</button>" in pagina, "o aviso não tira o botão"
+    assert "ela fica de fora, porque está sem posição" in pagina
+    assert "Definir quem avança</button>" in pagina, "o aviso não tira o botão"
     # E o comando aceita, como antes (FR-4842).
     _emitir_corte(m, "apesar-do-aviso")
 

@@ -333,7 +333,7 @@ da 03 ainda sem decisão.
   recursos**.
 - **O que deve aparecer** (depois do #649):
   - para a presidência, **nenhuma** linha *Instruir*: o recurso da 03 contesta a publicação, e não há
-    parecer atacado a anexar. Em **Aguardando prazo**, o resultado definitivo e o corte, que esperam
+    parecer atacado a anexar. Em **Aguardando prazo**, o resultado definitivo e "Definir quem avança", que esperam
     o recurso. Na página do Edital, a ação *Recursos a instruir* abre a tela de instrução, que diz que
     não há parecer a instruir e que anexar documento exige a permissão de consultar inscrições;
   - para o Julgador, em **Requerem sua ação**: *Decidir recursos (1)*, **como Julgador de recursos**,
@@ -366,10 +366,9 @@ deste Edital não admite recurso, e por isso o definitivo veio direto.
 **Seu desafio:**
 
 1. Leia o resultado definitivo como o público lê.
-2. Como `treino.presidencia`, na tela do corte, clique em "Conferir antes de emitir", leia a faixa na
-   conferência — quem progride, quem fica fora e por quê — e só então emita o corte.
-3. Conclua a Etapa "Análise documental" (habilitar ou não cada um): ela só recebe quem o corte
-   alcançou. Depois, apure a ocupação das vagas.
+2. Como `treino.presidencia`, abra "Definir quem avança". Leia quantas pessoas avançam e por quê, e
+   quem está no limite. Depois, clique em "Definir quem avança", no fim da página.
+3. Conclua a Etapa "Análise documental" (habilitar ou não cada um): ela só recebe quem avançou. Depois, apure a ocupação das vagas.
 
 **Resultado esperado:** apuração emitida, pronta para convocar.
 
@@ -377,8 +376,8 @@ deste Edital não admite recurso, e por isso o definitivo veio direto.
 
 **Objetivo:** convocar candidatos para as vagas.
 
-**Você começa com:** o Edital `SIM10`, 6 candidatos habilitados, faixa de corte e apuração
-emitidas, ninguém convocado.
+**Você começa com:** o Edital `SIM10`, 6 candidatos habilitados, quem avança e as vagas
+definidos, ninguém convocado.
 
 **Quem faz:** presidência (`treino.presidencia`).
 
@@ -489,7 +488,7 @@ iniciada.
 **Objetivo:** ver o que acontece quando há menos habilitados que vagas.
 
 **Você começa com:** o Edital `SIM15`, 3 inscritos para 4 vagas; 1 deles inabilitado na análise
-documental; ninguém na cota. Corte e apuração já emitidos.
+documental; ninguém na cota. Quem avança e as vagas já definidos.
 
 **Quem faz:** presidência (`treino.presidencia`).
 

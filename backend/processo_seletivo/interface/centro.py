@@ -225,7 +225,7 @@ class CelulaNaFase:
         """O ato na língua da coluna: "Classificar a lista", e não "Emitir a ordem".
 
         Também quando o ato espera ou está impedido (U2): a célula do corte que aguarda o prazo de
-        recurso dizia "Emitir o corte", onde Minhas atividades diz "Definir até onde se chama".
+        recurso dizia "Emitir o corte", onde Minhas atividades diz "Definir quem avança".
         """
         return _nome_da_celula(self.celula)
 
@@ -538,7 +538,7 @@ class MesmoAto:
 def _juntar_o_mesmo_ato(linhas):
     """As linhas de uma fase, com o ato que se repete em mais de `MUITOS` telas numa linha só.
 
-    O termo do GPS entra na chave: "Definir até onde se chama" é o nome do corte e da geração
+    O termo do GPS entra na chave: "Definir quem avança" é o nome do corte e da geração
     sucessora dele, e juntar os dois esconderia que um é refazer.
     """
     por_ato = {}

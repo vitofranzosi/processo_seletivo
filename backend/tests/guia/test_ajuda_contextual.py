@@ -36,7 +36,7 @@ INCLUDE = re.compile(r'{%\s*include\s+"interface/([\w-]+\.html)"[^%]*%}')
 
 #: Os blocos recolhidos de ajuda em 21/12/2026. Um bloco novo é decisão da spec da tela, e não do
 #: Guia. A página de uma lista perdeu o glossário na 273: a tela diz as coisas sem o termo.
-BLOCOS = 20
+BLOCOS = 18
 #: Os arquivos que receberam a linha, e o bloco escolhido (FR-10732). As prévias da classificação e
 #: do sorteio ficam de fora: são fragmentos que a tela pede por conta própria, e a tela delas já
 #: tem a linha no bloco de "Como preencher".
@@ -49,8 +49,6 @@ COM_A_LINHA = {
     "compor_inscricao.html": "Como preencher estes campos",
     "compor_perfis.html": "Como preencher estes campos",
     "convocacao.html": "Termos desta tela",
-    "corte.html": "Termos desta tela",
-    "corte_historico.html": "Termos desta tela",
     "marco.html": "Ajuda desta tela",
     "matriculas.html": "Termos desta tela",
     "ocupacao.html": "Termos desta tela",

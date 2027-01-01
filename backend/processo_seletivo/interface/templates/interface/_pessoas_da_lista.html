@@ -8,9 +8,9 @@ pediria o reenvio.
 {% if lista.vazia %}
 {% if not sem_ato %}<p>A lista será classificada vazia, e isso fica registrado: {{ lista.vazia }}.</p>{% else %}<p>Ninguém nesta lista: {{ lista.vazia }}.</p>{% endif %}
 {% elif lista.posicoes %}
-{% if not lista.explicada %}<p class="aviso" role="note">Não foi possível explicar esta ordem: refeita com o motivo de cada posição, ela não saiu igual. A ordem abaixo é a calculada; antes de classificar, avise o suporte.</p>{% endif %}
+{% if not lista.explicada and not lista.do_sorteio %}<p class="aviso" role="note">Não foi possível explicar esta ordem: refeita com o motivo de cada posição, ela não saiu igual. A ordem abaixo é a calculada; avise o suporte antes de continuar.</p>{% endif %}
 {% if lista.limite and lista.rola %}<p class="ate-o-limite"><a href="#{{ lista.sufixo }}limite">Ir até a linha do limite, no {{ lista.limite }}º lugar</a></p>{% endif %}
-{% include "interface/_tabela_da_ordem.html" with posicoes=lista.posicoes explicada=lista.explicada tem_grupos_na_ordem=lista.tem_grupos colunas_da_ordem=lista.colunas marca_da_faixa=lista.marca_da_faixa moldura=lista.rotulo sufixo=lista.sufixo %}
+{% include "interface/_tabela_da_ordem.html" with posicoes=lista.posicoes explicada=lista.explicada tem_grupos_na_ordem=lista.tem_grupos colunas_da_ordem=lista.colunas marca_da_faixa=lista.marca_da_faixa moldura=lista.rotulo sufixo=lista.sufixo do_sorteio=lista.do_sorteio %}
 {% if lista.conta %}<p class="nota-da-moldura">São {{ lista.posicoes|length }} pessoas ao todo.{% if lista.rola %} Role o quadro para ver as outras.{% endif %}</p>{% endif %}
 {% if lista.empatadas %}<p class="nota-da-moldura">Os critérios do Edital acabaram sem separar as pessoas empatadas, e elas dividem a posição.</p>{% endif %}
 {% else %}

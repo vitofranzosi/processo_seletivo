@@ -281,11 +281,11 @@ def test_depois_de_emitir_o_corte_a_sucessao_vem_recolhida_e_a_mensagem_diz_o_qu
     )
     depois = client.get(endereco).content.decode()
 
-    assert _blocos_de_sucessao(depois) == [(False, "Suceder este corte (exige motivo)")]
+    assert _blocos_de_sucessao(depois) == [(False, "Refazer, com motivo")]
     emitir = depois.index(reverse("interface:emitir-corte", args=[edital.id, MARCO]))
     assert depois.index('<details class="sucessao">') < emitir, "o formulário está no bloco"
     texto = " ".join(depois.split())
-    assert re.search(r"Definido quem avança</strong>: \d+ progride", texto)
+    assert re.search(r"Definido quem avança</strong>, \d+ pessoas?, até", texto)
     assert "sucedendo" not in texto
 
 
@@ -304,7 +304,7 @@ def test_o_corte_obsoleto_abre_a_sucessao(client, ordem_emitida, gestor, monkeyp
 
     pagina = client.get(reverse("interface:corte", args=[edital.id, MARCO])).content.decode()
 
-    assert _blocos_de_sucessao(pagina) == [(True, "Suceder este corte (exige motivo)")]
+    assert _blocos_de_sucessao(pagina) == [(True, "Refazer, com motivo")]
 
 
 def test_depois_de_emitir_a_ordem_a_sucessao_vem_recolhida_com_as_contagens(
@@ -427,4 +427,4 @@ def test_a_marca_da_faixa_seguinte_nao_sobra_para_o_corte_seguinte(client, ordem
     texto = " ".join(client.get(endereco).content.decode().split())
 
     assert "Definido quem avança</strong>" in texto
-    assert "Faixa seguinte emitida" not in texto
+    assert "a mais</strong>" not in texto

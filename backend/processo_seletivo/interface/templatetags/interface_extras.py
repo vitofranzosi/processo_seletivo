@@ -48,7 +48,7 @@ def nome_do_ato(natureza, avanca=False):
 
 @register.simple_tag
 def o_que_o_corte_define(avanca=False):
-    """ "quem avança" ou "até onde se chama", no meio da frase (267): o nome do ato sem o verbo."""
+    """ "quem avança" ou "até quem pode ser convocado": o nome do ato sem o verbo (267)."""
     from processo_seletivo.interface.conceitos import nome_do_corte
 
     return nome_do_corte(avanca).removeprefix("Definir ")

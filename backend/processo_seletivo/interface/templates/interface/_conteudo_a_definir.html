@@ -1,0 +1,22 @@
+{% load interface_extras estaticos %}{% comment %}
+Quem avançaria em cada lista (273, FR-17725): a frase, o limite e as pessoas, como na página de uma lista.
+{% endcomment %}
+<div class="ordem-explicada listas-da-conferencia">
+  {% if conteudo.explicadas %}<label class="chave"><input type="checkbox" role="switch" data-explicar-a-ordem autocomplete="off"> Mostrar por que cada pessoa está na posição</label>
+  <script src="{% estatico 'interface/explicacao-da-ordem.js' %}"></script>{% endif %}
+  {% for lista in conteudo.listas %}
+  <details class="lista-da-conferencia"{% if lista.aberta %} open{% endif %}>
+    <summary><h3>{{ lista.rotulo }}</h3> <span class="numeros-da-lista">{{ lista.quantas|contagem:"pessoa,pessoas" }}{% if lista.limite %}, até o {{ lista.limite }}º lugar{% endif %}</span></summary>
+    {% include "interface/_quem_avanca.html" with em_outra_aba=True %}
+  </details>
+  {% endfor %}
+</div>
+<section aria-labelledby="ao-confirmar" class="consequencias">
+  <h2 id="ao-confirmar">Ao definir</h2>
+  <ul>
+    <li>{% if not conteudo.alguem %}Ninguém {% if governa_etapa %}segue para a Etapa {{ etapa_seguinte|default:"seguinte" }}{% else %}pode ser convocado{% endif %} por {{ a_praticar|plural:"esta lista,estas listas" }}.{% elif governa_etapa %}Essas pessoas seguem para a Etapa {{ etapa_seguinte|default:"seguinte" }}.{% else %}Essas pessoas podem ser convocadas, na ordem.{% endif %} Quem fica de fora continua no registro, com o lugar e a causa.</li>
+    <li>{% if governa_etapa %}Avançar{% else %}Poder ser convocado{% endif %} não é ter vaga: quem ocupa cada vaga se define depois, em outro ato.</li>
+    <li>{% if a_praticar|length == 1 %}A definição fica registrada em seu nome e <strong>não se apaga</strong>{% else %}As {{ a_praticar|length }} definições ficam registradas em seu nome e <strong>não se apagam</strong>{% endif %}. Corrigir depois é refazer, com motivo.</li>
+    {% if a_praticar|length > 1 %}<li>Se uma lista mudar antes de você confirmar, ela é recusada, com o motivo, e as outras são definidas.</li>{% endif %}
+  </ul>
+</section>
