@@ -105,6 +105,7 @@ from processo_seletivo.inscricoes.application.submissao import (
     enviar_inscricao,
     falta_dizer_onde_mora,
     outras_enviadas_no_edital,
+    pendencias_dos_fatos,
     pendencias_para_enviar,
     reconhecer_versao,
     teto_atingido,
@@ -2788,6 +2789,11 @@ def inscricao(request, inscricao_id):
     # A pergunta sobre onde a pessoa mora, só no Edital que a faz aqui (205). `None` onde não há
     # pergunta: a página sai como sempre foi, e o que vier no `POST` não é lido (FR-10918).
     onde_mora = _onde_mora_nos_campos(request, conteudo, registro)
+    # Os dados que o Edital exige e a classificação lê, pedidos aqui desde a `280`. As recusas
+    # dizem, por dado, o que há de errado com o que a pessoa escreveu.
+    fatos_exigidos = fatos_do_edital.do_perfil(conteudo, registro.profile_id)
+    fatos_digitados = _fatos_do_formulario(request, fatos_exigidos)
+    fatos_recusados = {}
     descartes = []
     if request.method == "POST":
         # A mudança de modalidade que invalida documento já enviado é confirmada antes, com a
@@ -2808,6 +2814,7 @@ def inscricao(request, inscricao_id):
                     "telefone": request.POST.get("telefone", "").strip(),
                     "grupo": request.POST.get("grupo", "").strip(),
                     "onde_mora": onde_mora,
+                    "fatos": list(fatos_digitados.items()),
                     # Levada adiante para que confirmar o descarte devolva a pessoa para onde ela
                     # estava indo: guardar a escolha volta à tela da inscrição; avançar vai à
                     # revisão. Perder isto na confirmação mandaria todo mundo para a revisão.
@@ -2823,6 +2830,9 @@ def inscricao(request, inscricao_id):
         grupo_marcado = request.POST.get("grupo", "").strip()
         if not guardando and not grupo_marcado and grupos_de_prioridade.tem_grupos(conteudo):
             falta_o_grupo = FALTA_ESCOLHER_O_GRUPO
+        fatos_recusados = _recusas_dos_fatos(
+            registro, fatos_exigidos, fatos_digitados, faltar_e_recusa=not guardando
+        )
         onde_mora_pela_metade = False
         if onde_mora is not None:
             # Conferida aqui também para que as duas recusas apareçam juntas: corrigir o telefone
@@ -2852,6 +2862,13 @@ def inscricao(request, inscricao_id):
                         "telefone": formatar_telefone(telefone)[:LIMITE_DO_TELEFONE],
                         "modality_id": request.POST.get("modalidade", "").strip(),
                         "grupo_id": grupo_marcado,
+                        # Guardar a modalidade não apaga: o número com uma letra a mais chega
+                        # vazio, e o último valor bom continua no rascunho.
+                        "fatos": {
+                            chave: valor
+                            for chave, valor in fatos_digitados.items()
+                            if valor or not guardando
+                        },
                         **(
                             {"residencia": onde_mora}
                             if onde_mora is not None and not onde_mora_pela_metade
@@ -2870,11 +2887,11 @@ def inscricao(request, inscricao_id):
                     request.session[CHAVE_DA_ESCOLHA] = True
                     # Com o município pela metade, a página sai daqui mesmo: o redirecionamento
                     # leria o banco e apagaria o que a pessoa estava escrevendo (SC-UX-007).
-                    if not onde_mora_pela_metade:
+                    if not onde_mora_pela_metade and not fatos_recusados:
                         # De volta ao ponto em que ela escolheu, e não ao alto da página (276).
                         inscricao_dela = reverse("portal:inscricao", args=[registro.id])
                         return redirect(f"{inscricao_dela}#concorrencia")
-                elif telefone and not falta_o_grupo:
+                elif telefone and not falta_o_grupo and not fatos_recusados:
                     return redirect(reverse("portal:revisao", args=[registro.id]))
             except DomainError as exc:
                 erros.append(exc.detail)
@@ -2893,7 +2910,9 @@ def inscricao(request, inscricao_id):
         # seguir (FR-11013, FR-11014).
         telefone_no_campo = _telefone_de_partida_na_tela(registro)
     modalidades = _modalidades_ofertadas(conteudo, perfil, registro)
-    if (erros or telefone_recusado or falta_o_grupo) and "modalidade" in request.POST:
+    if (
+        erros or telefone_recusado or falta_o_grupo or fatos_recusados
+    ) and "modalidade" in request.POST:
         # A recusa de um campo não desfaz a escolha de outro (SC-UX-007): sem isto, corrigir o
         # município devolvia a modalidade à que estava gravada, sem dizer nada.
         escolhida = request.POST["modalidade"].strip()
@@ -2913,6 +2932,7 @@ def inscricao(request, inscricao_id):
             "cpf_do_candidato": formatar_cpf(registro.cpf),
             "grupos": _grupos_ofertados(conteudo, grupo_marcado),
             "falta_o_grupo": falta_o_grupo,
+            "fatos": _fatos_nos_campos(registro, fatos_exigidos, fatos_digitados, fatos_recusados),
             "modalidades": modalidades,
             "concorre_tambem_a_ampla": any(m["ampla"] for m in modalidades)
             and any(not m["ampla"] for m in modalidades),
@@ -2935,6 +2955,52 @@ def inscricao(request, inscricao_id):
             **_mensagens(request),
         },
     )
+
+
+def _fatos_do_formulario(request, exigidos):
+    """`{dado: o que veio}`, só dos que o Edital exige e que **estavam** no formulário (280).
+
+    O que faltou no pedido não é campo limpo: a página pode ter sido aberta antes da Retificação que
+    acrescentou o dado, e quem não o viu não o apagou.
+    """
+    return {
+        str(fato["id"]): request.POST[f"fato-{fato['id']}"].strip()
+        for fato in exigidos
+        if f"fato-{fato['id']}" in request.POST
+    }
+
+
+def _recusas_dos_fatos(registro, exigidos, digitados, *, faltar_e_recusa):
+    """`{dado: frase}`. Guardar a escolha da modalidade não cobra o que ainda está em branco."""
+    guardados = fatos_do_edital.ainda_valem(exigidos, registro.fatos_do_rascunho)
+    recusas = {}
+    for fato in exigidos:
+        chave = str(fato["id"])
+        valor = digitados.get(chave, guardados.get(chave, {}).get("valor", ""))
+        recusado = fatos_do_edital.recusa(fato, valor)
+        if recusado and (valor or faltar_e_recusa):
+            recusas[chave] = recusado[1]
+    return recusas
+
+
+def _fatos_nos_campos(registro, exigidos, digitados, recusados):
+    """Cada dado com o valor que a pessoa escreveu agora ou, sem isso, o do rascunho."""
+    guardados = fatos_do_edital.ainda_valem(exigidos, registro.fatos_do_rascunho)
+    primeiro = next((str(f["id"]) for f in exigidos if str(f["id"]) in recusados), "")
+    return [
+        {
+            **fato,
+            **fatos_do_edital.limites(fato["type"]),
+            "valor": digitados.get(
+                str(fato["id"]), guardados.get(str(fato["id"]), {}).get("valor", "")
+            ),
+            "recusa": recusados.get(str(fato["id"]), ""),
+            "foco": str(fato["id"]) == primeiro,
+            # Só ajuda de leitura: quem soma experiência erra entre anos e meses.
+            "em_meses": "meses" in (fato.get("label") or "").casefold(),
+        }
+        for fato in exigidos
+    ]
 
 
 def _onde_mora_nos_campos(request, conteudo, registro):
@@ -3725,6 +3791,15 @@ def guardar_campos(request, inscricao_id):
                     {"guardado": False, "motivo": "Confira o estado e o município."}, status=422
                 )
             dados["residencia"] = onde_mora
+    exigidos = fatos_do_edital.do_perfil(versao.content, registro.profile_id)
+    digitados = _fatos_do_formulario(request, exigidos)
+    recusas = _recusas_dos_fatos(registro, exigidos, digitados, faltar_e_recusa=False)
+    for chave in digitados:
+        if chave in recusas:
+            return JsonResponse({"guardado": False, "motivo": recusas[chave]}, status=422)
+    if digitados:
+        dados["fatos"] = digitados
+        antes["fatos"] = {c: request.POST.getlist(f"antes-fato-{c}") for c in digitados}
     try:
         superados = guardar_os_campos(
             identidade=identidade,
@@ -3735,6 +3810,8 @@ def guardar_campos(request, inscricao_id):
         )
     except DomainError as exc:
         return JsonResponse({"guardado": False, "motivo": exc.detail}, status=409)
+    for chave, valor in superados.pop("fatos", {}).items():
+        superados[f"fato-{chave}"] = valor
     return JsonResponse({"guardado": True, "superados": superados})
 
 
@@ -4875,20 +4952,6 @@ def revisao(request, inscricao_id):
         "veracidade": bool(request.POST.get("veracidade")),
         "ciencia": bool(request.POST.get("ciencia")),
     }
-    # Os fatos vêm do **snapshot**, e não do rascunho: o rascunho guarda o que a pessoa preencheu,
-    # e o que o Edital exige é conteúdo publicado. E vêm da mesma versão contra a qual o
-    # congelamento vai acontecer — que é a vigente, porque `edital_foi_retificado` recusa o envio
-    # de quem não a reconheceu. Renderizar da versão reconhecida quando ela já não é a vigente
-    # mostraria campos de uma norma e congelaria sob outra, que é exatamente a divergência que este
-    # desenho existe para não ter (015, FR-059).
-    # **Só quando a versão reconhecida já é a vigente.** Enquanto houver Retificação por
-    # reconhecer, a tela mostra a norma nova e apenas a ação de reconhecer: os campos vêm da versão
-    # que vai governar o envio, e essa versão precisa estar reconhecida antes de o formulário ficar
-    # acionável. Sem o gate, a pessoa preencheria fatos e os perderia ao reconhecer.
-    fatos_exigidos = [] if retificado else _fatos_do_perfil(conteudo, registro)
-    fatos_informados = {
-        str(fato["id"]): request.POST.get(f"fato-{fato['id']}", "") for fato in fatos_exigidos
-    }
     if request.method == "POST":
         if request.POST.get("reconhecer_versao"):
             reconhecer_versao(
@@ -4898,9 +4961,7 @@ def revisao(request, inscricao_id):
                 correlation_id=getattr(request, "correlation_id", ""),
             )
             # Redirect para um GET novo, e não render direto: no GET seguinte a reconhecida **é** a
-            # vigente, e é só então que os fatos e o botão de envio aparecem. Renderizar aqui
-            # mostraria os campos na mesma resposta do reconhecimento, e quem os preenchesse antes
-            # de reconhecer perderia o que digitou (015, FR-059).
+            # vigente, e é só então que o botão de envio aparece (015, FR-059).
             return redirect(reverse("portal:revisao", args=[registro.id]))
         else:
             try:
@@ -4914,7 +4975,6 @@ def revisao(request, inscricao_id):
                         # resultado.
                         idempotency_key=f"envio-{registro.id}-{registro.revision}",
                         correlation_id=getattr(request, "correlation_id", ""),
-                        fatos=fatos_informados,
                     )
                 _confirmar_por_email(request, registro, identidade)
                 return redirect(reverse("portal:comprovante", args=[registro.id]))
@@ -4922,6 +4982,7 @@ def revisao(request, inscricao_id):
                 erros.append(exc.detail)
                 registro.refresh_from_db()
                 retificado = edital_foi_retificado(registro, versao)
+    fatos_para_conferir = _fatos_para_conferir(conteudo, registro)
     agora = timezone.now()
     # **O teto, dito antes do envio que ele limita** (015, FR-063; RC-12). Atingido, a tela troca o
     # botão pelo aviso, como faz com o prazo encerrado: a recusa continua sendo do comando, e a
@@ -4967,16 +5028,9 @@ def revisao(request, inscricao_id):
             "modelos_alterados": (_modelos_alterados(registro, conteudo) if retificado else []),
             "erros": erros,
             "declaracoes": declaracoes,
-            # Cada fato com o que a pessoa digitou: uma recusa não pode custar o que já estava
-            # certo, pela mesma razão que as declarações voltam marcadas (SC-UX-007).
-            "fatos": [
-                {
-                    **fato,
-                    **fatos_do_edital.limites(fato["type"]),
-                    "valor": fatos_informados.get(str(fato["id"]), ""),
-                }
-                for fato in fatos_exigidos
-            ],
+            # Os dados exigidos, para conferir: eles se preenchem em "Sua inscrição" (280).
+            "fatos": fatos_para_conferir,
+            "falta_dado_do_edital": any(fato["falta"] for fato in fatos_para_conferir),
             "etapas": etapas_ate(1),
         },
     )
@@ -5269,10 +5323,23 @@ def comprovante(request, inscricao_id):
     )
 
 
-def _fatos_do_perfil(conteudo, inscricao):
-    """O que o Edital exige do candidato neste Perfil, na versão que o conteúdo carrega (D-2)."""
-    perfil = _perfil_do_conteudo(conteudo, inscricao.profile_id)
-    return list(perfil.get("declaredFacts") or [])
+def _fatos_para_conferir(conteudo, registro):
+    """O que está no rascunho, contra o que o Edital em vigor exige: o valor, ou o que falta."""
+    exigidos = fatos_do_edital.do_perfil(conteudo, registro.profile_id)
+    guardados = fatos_do_edital.ainda_valem(exigidos, registro.fatos_do_rascunho)
+    pendentes = {
+        str(fato["id"]): frase for fato, _, frase in pendencias_dos_fatos(conteudo, registro)
+    }
+    return [
+        {
+            "nome": fato.get("label", ""),
+            "falta": pendentes.get(str(fato["id"]), ""),
+            "valor": ""
+            if str(fato["id"]) in pendentes
+            else fatos_do_edital.em_palavras(guardados[str(fato["id"])]),
+        }
+        for fato in exigidos
+    ]
 
 
 def _fatos_informados(conteudo, inscricao):
@@ -5280,7 +5347,7 @@ def _fatos_informados(conteudo, inscricao):
 
     Era a única parte do ato que a conferência calava, e é ela que desempata.
     """
-    exigidos = _fatos_do_perfil(conteudo, inscricao)
+    exigidos = fatos_do_edital.do_perfil(conteudo, inscricao.profile_id)
     if not exigidos:
         return []  # Sem ir ao banco: a maior parte dos Editais não exige dado nenhum.
     valores = {str(valor.fato_id): valor for valor in inscricao.fatos.all()}

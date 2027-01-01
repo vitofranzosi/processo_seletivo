@@ -19,6 +19,10 @@
 
   var DE_NOVO_EM = 5000;
   var NOMES = ["telefone", "grupo", "residencia"];
+  /* Os dados que o Edital exige, um por um: cada Edital tem os seus (280). */
+  Array.prototype.forEach.call(formulario.elements, function (campo) {
+    if (campo.name.indexOf("fato-") === 0) NOMES.push(campo.name);
+  });
   var mudaram = new Set();
   var podem = {}; // por nome, o que pode estar guardado no servidor
   var lugares = {};
@@ -81,6 +85,15 @@
       /* As respostas que não são estado ("Moro fora do Brasil") não pedem município. */
       if (dito[0].length === 2 && !dito[1]) return "Ainda não guardado: falta dizer o município.";
     }
+    if (nome.indexOf("fato-") === 0) {
+      var campo = formulario.elements[nome];
+      if (!campo.validity.valid) {
+        /* `badInput` antes do vazio: a data pela metade e o número com letras também chegam vazios. */
+        return campo.validity.badInput || dito[0]
+          ? "Ainda não guardado: confira o que você escreveu."
+          : "Ainda não guardado: falta preencher.";
+      }
+    }
     return "";
   }
 
@@ -113,10 +126,13 @@
     }
     podem[nome] = [valores(nome)[0]];
     /* A recusa que o servidor pôs ao avançar já não vale para o que acabou de ser aceito. */
-    var recusa = nome === "telefone" && document.getElementById("telefone-recusa");
+    var deFato = nome.indexOf("fato-") === 0;
+    var recusa =
+      (deFato || nome === "telefone") &&
+      document.getElementById(deFato ? "recusa-" + nome.slice(5) : "telefone-recusa");
     if (recusa) {
       recusa.remove();
-      formulario.elements.telefone.removeAttribute("aria-invalid");
+      formulario.elements[nome].removeAttribute("aria-invalid");
     }
     if (!falta(nome)) dizer(nome, "Guardado.");
   }

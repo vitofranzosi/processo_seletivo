@@ -70,6 +70,10 @@ class Inscricao(ComNomeSocial):
     residencia_codigo_ibge = models.CharField(max_length=7, blank=True, default="")
     residencia_municipio = models.CharField(max_length=120, blank=True, default="")
     residencia_uf = models.CharField(max_length=2, blank=True, default="")
+    # **O que a pessoa já respondeu aos dados que o Edital exige, enquanto é rascunho** (280):
+    # `{identidade do dado: {"tipo", "valor"}}`. É só o meio do caminho: no envio o valor congela em
+    # `ValorDeFato`, e esta coluna fica vazia, para o mesmo dado não existir em dois lugares.
+    fatos_do_rascunho = models.JSONField(default=dict, blank=True)
     # O que o candidato viu e confirmou durante o preenchimento (FR-059a) e o que ele aceitou no
     # envio (FR-058). São duas coisas, e confundi-las faria o aviso de Retificação se repetir para
     # sempre ou nunca aparecer.
@@ -160,6 +164,11 @@ class Inscricao(ComNomeSocial):
                     residencia_uf="",
                 ),
                 name="ck_inscricao_residencia",
+            ),
+            # Enviada, o valor que vale é o congelado (280, FR-18505).
+            models.CheckConstraint(
+                condition=Q(status="RASCUNHO") | Q(fatos_do_rascunho={}),
+                name="ck_inscricao_fatos_so_no_rascunho",
             ),
         ]
         indexes = [models.Index(fields=["edital", "status"])]

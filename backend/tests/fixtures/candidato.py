@@ -53,6 +53,19 @@ MODALIDADE_AC = identificador(403, 0)
 MODALIDADE_PPP = identificador(404, 0)
 
 
+def informar(inscricao, fatos, *, identidade):
+    """Os dados que o Edital exige, guardados no rascunho como a tela os guarda (280)."""
+    from processo_seletivo.inscricoes.application.rascunho import guardar_campos
+
+    guardar_campos(
+        identidade=identidade,
+        inscricao=inscricao,
+        dados={"fatos": {str(chave): str(valor) for chave, valor in fatos.items()}},
+    )
+    inscricao.refresh_from_db()
+    return inscricao
+
+
 def pdf(nome="diploma.pdf", corpo=b"conteudo"):
     return SimpleUploadedFile(nome, b"%PDF-1.4\n" + corpo, content_type="application/pdf")
 
