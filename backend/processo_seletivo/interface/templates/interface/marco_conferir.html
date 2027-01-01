@@ -10,19 +10,19 @@ contagens: quem classificava não lia quem ficou em primeiro, e quem publicava, 
 Primeiro a lista que fica de fora, com o motivo, que é a que pode pedir outra providência; depois as
 pessoas, o que a confirmação produz e, no fim, um botão para todas.
 {% endcomment %}
-<h1>{% if operacao == "publicar" %}Confira o que será publicado{% elif operacao == "cortar" %}Confira antes de definir {% o_que_o_corte_define governa_etapa %}{% else %}Confira antes de classificar{% endif %}</h1>
+<h1>{% if operacao == "publicar" %}Confira o que será publicado{% elif operacao == "cortar" %}Confira antes de definir {% o_que_o_corte_define governa_etapa %}{% elif operacao == "apurar" %}Confira antes de definir quem ocupa cada vaga{% else %}Confira antes de classificar{% endif %}</h1>
 <p class="sub">{{ marco.name }} — {{ perfil.name }}, Edital {{ edital.number }}/{{ edital.year }}</p>
 {% if operacao == "publicar" %}<p><strong>{{ natureza_rotulo }}</strong>, assinado por <strong>{{ autoridade }}</strong>.</p>{% endif %}
 
 {% if impedidos %}
 <section aria-labelledby="impedidos-titulo" class="aviso listas-de-fora">
-  <h2 id="impedidos-titulo">{% if operacao == "publicar" %}Não podem ser publicadas agora{% elif operacao == "cortar" %}Ainda não dá para definir{% else %}Não podem ser classificadas agora{% endif %} ({{ impedidos|length }})</h2>
+  <h2 id="impedidos-titulo">{% if operacao == "publicar" %}Não podem ser publicadas agora{% elif operacao == "cortar" or operacao == "apurar" %}Ainda não dá para definir{% else %}Não podem ser classificadas agora{% endif %} ({{ impedidos|length }})</h2>
   <ul>{% for item in impedidos %}<li><strong>{{ item.rotulo }}</strong> — {{ item.razao }}{% if operacao == "cortar" %} <a href="{% url 'interface:corte' edital.id marco.id %}{% if item.lista_id %}?lista={{ item.lista_id }}{% endif %}">Abrir esta lista</a>{% elif operacao == "ordenar" %} <a href="{% url 'interface:ordenacao' edital.id marco.id %}{% if item.lista_id %}?lista={{ item.lista_id }}{% endif %}">Abrir esta lista</a>{% endif %}</li>{% endfor %}</ul>
 </section>
 {% endif %}
 {% if fora %}
 <section aria-labelledby="fora-titulo" class="nota listas-de-fora">
-  <h2 id="fora-titulo">{% if operacao == "publicar" %}Não entram nesta publicação{% elif operacao == "cortar" %}Já estão definidas{% else %}Já estão classificadas{% endif %} ({{ fora|length }})</h2>
+  <h2 id="fora-titulo">{% if operacao == "publicar" %}Não entram nesta publicação{% elif operacao == "cortar" or operacao == "apurar" %}Já estão definidas{% else %}Já estão classificadas{% endif %} ({{ fora|length }})</h2>
   <ul>{% for item in fora %}<li><strong>{{ item.rotulo }}</strong> — {{ item.razao }}{% if operacao == "cortar" %} <a href="{% url 'interface:corte' edital.id marco.id %}{% if item.lista_id %}?lista={{ item.lista_id }}{% endif %}">Abrir esta lista</a>{% endif %}</li>{% endfor %}</ul>
 </section>
 {% endif %}
@@ -31,17 +31,26 @@ pessoas, o que a confirmação produz e, no fim, um botão para todas.
 {% for espera in esperas %}<p class="aviso" role="note"><strong>Recomendação: aguarde{% if espera.listas %} em {{ espera.listas|join:", " }}{% endif %}.</strong> {{ espera.razao }}. Definir agora continua possível.</p>{% endfor %}
 {% if reingressos %}{% include "interface/_advertencias_do_corte.html" %}{% endif %}
 {% include "interface/_alertas_da_ordem.html" with alertas=alertas_das_listas %}
-<h2 id="praticar-titulo">{% if operacao == "publicar" %}Serão publicadas{% elif operacao == "cortar" %}Serão definidas{% else %}Serão classificadas{% endif %} ({{ a_praticar|length }})</h2>
+<h2 id="praticar-titulo">{% if operacao == "publicar" %}Serão publicadas{% elif operacao == "cortar" or operacao == "apurar" %}Serão definidas{% else %}Serão classificadas{% endif %} ({{ a_praticar|length }})</h2>
 {% if operacao == "publicar" %}
 <p>É isto que qualquer pessoa vai ler na página da seleção.</p>
 {% include "interface/_conteudo_a_publicar.html" %}
 {% elif operacao == "cortar" %}
 {% include "interface/_conteudo_a_definir.html" %}
+{% elif operacao == "apurar" %}
+{% include "interface/_vagas_a_definir.html" %}
+<section aria-labelledby="ao-confirmar" class="consequencias">
+  <h2 id="ao-confirmar">Ao definir</h2>
+  <ul>
+    <li>{% if a_praticar|length == 1 %}A definição fica registrada em seu nome e <strong>não se apaga</strong>{% else %}As {{ a_praticar|length }} definições ficam registradas em seu nome e <strong>não se apagam</strong>{% endif %}. Corrigir depois é definir de novo, com motivo.</li>
+    {% if a_praticar|length > 1 %}<li>As listas são gravadas uma a uma, nesta ordem, e uma pode mudar a conta da seguinte. Se isso acontecer, a lista que mudou não é gravada, e você a confere de novo.</li>{% endif %}
+  </ul>
+</section>
 {% else %}
 {% include "interface/_conteudo_a_classificar.html" %}
 {% endif %}
 {% else %}
-<p><strong>{% if operacao == "publicar" %}Não há lista a publicar.{% elif operacao == "cortar" %}Não há lista a definir.{% else %}Não há lista a classificar.{% endif %}</strong></p>
+<p><strong>{% if operacao == "publicar" %}Não há lista a publicar.{% elif operacao == "cortar" or operacao == "apurar" %}Não há lista a definir.{% else %}Não há lista a classificar.{% endif %}</strong></p>
 {% endif %}
 
 {% else %}

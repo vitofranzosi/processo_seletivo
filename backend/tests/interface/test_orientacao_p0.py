@@ -12,6 +12,7 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.interface import conducao_do_marco
+from tests.fixtures.ocupacao_da_tela import definir_pela_tela
 from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -347,12 +348,10 @@ def test_a_apuracao_vigente_traz_a_sucessao_recolhida_e_a_mensagem_nomeia_o_reco
     identificar(client, "carlos", ["gestor"])
     endereco = reverse("interface:ocupacao", args=[edital.id, MARCO])
     antes = client.get(endereco).content.decode()
-    assert _blocos_de_sucessao(antes) == [(False, "Refazer, com motivo")]
+    # O motivo saiu da tela para a conferência da lista (277): aqui fica só a porta dela.
+    assert _blocos_de_sucessao(antes) == [] and "Conferir e definir de novo</a>" in antes
 
-    client.post(
-        reverse("interface:emitir-apuracao", args=[edital.id, MARCO]),
-        {"lista": "", "chave": "orientacao-126-nova", "motivo": "Conferência da comissão."},
-    )
+    definir_pela_tela(client, edital, MARCO, motivo="Conferência da comissão.")
     texto = " ".join(client.get(endereco).content.decode().split())
 
     assert re.search(

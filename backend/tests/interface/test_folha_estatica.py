@@ -349,6 +349,7 @@ QUEM_CARREGA = {
     # A conferência com conteúdo (270): a de todas as listas e a prévia de publicar uma só.
     # E a página de uma lista, que é a conferência dela (273).
     "interface/telas/conferencia-do-marco.css": {
+        "ocupacao_conferir.html",
         "ordenacao.html",
         "marco_conferir.html",
         "previa_de_publicacao.html",
@@ -565,7 +566,12 @@ QUEM_CARREGA = {
     "interface/telas/compor-perfis.css": {"compor_perfis.html"},
     # O corte e a progressão numa coluna só (polish da 014); a conferência do corte (152) é a mesma
     # coluna, com a mesma faixa em números.
-    "interface/telas/corte.css": {"corte.html", "corte_confirmar.html", "marco_conferir.html"},
+    "interface/telas/corte.css": {
+        "ocupacao_conferir.html",
+        "corte.html",
+        "corte_confirmar.html",
+        "marco_conferir.html",
+    },
     # As publicações das inscrições (148): a escolha do ato e a conferência dos nomes.
     "interface/telas/publicacoes-das-inscricoes.css": {"publicacoes_das_inscricoes.html"},
     # A importação por arquivo (183): escolher, conferir e a orientação sobre o arquivo.

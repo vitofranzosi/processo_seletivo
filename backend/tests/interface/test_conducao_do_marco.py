@@ -820,7 +820,7 @@ def test_recorte_sem_quadro_e_impedido_na_apuracao(client, cenario, monkeypatch)
 
     pagina = conferir(client, edital, "apurar").content.decode()
 
-    assert "Impedidos (1)" in pagina
+    assert "Ainda não dá para definir (1)" in pagina
     assert "não publicou quadro de vagas para este recorte" in pagina
 
 

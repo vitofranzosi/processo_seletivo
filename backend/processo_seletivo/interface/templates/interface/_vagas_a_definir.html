@@ -1,0 +1,52 @@
+{% load interface_extras %}{% comment %}
+Quem ocupará cada vaga (277, segunda entrega): um parcial para a conferência de uma lista e para a de todas.
+Recebe `conteudo`, de `vagas_a_definir.das_listas`. O que não se desfaz vem antes dos nomes; a fila, quem fica
+de fora e quem conta pela ampla vêm recolhidos.
+{% endcomment %}
+<p class="frase-das-vagas"><strong>{{ conteudo.frase }}</strong></p>
+<p>Definir não convoca ninguém nem confirma matrícula: isso vem depois.</p>
+{% if conteudo.cedidas %}
+<section class="aviso" aria-labelledby="vagas-que-passam">
+  <h2 id="vagas-que-passam">{{ conteudo.cedidas|contagem:"vaga passará,vagas passarão" }} à ampla concorrência, e isso não se desfaz</h2>
+  <ul>{% for quantas, lista in conteudo.de_onde %}<li><strong>{{ quantas }}</strong> de {{ lista }}</li>{% endfor %}</ul>
+  <p>É a regra deste Edital para a vaga reservada que fica sem ocupante. A ampla concorrência conta {{ conteudo.cedidas|plural:"essa vaga,essas vagas" }} na próxima definição dela.</p>
+</section>
+{% endif %}
+{% if conteudo.esperam %}<p class="aviso" role="note"><strong>Recomendação: aguarde.</strong> {{ conteudo.esperam|contagem:"pessoa que teria vaga ainda não tem,pessoas que teriam vaga ainda não têm" }} resultado em {{ conteudo.etapa }}, e por isso não {{ conteudo.esperam|plural:"conta,contam" }} como ocupante. Quando {{ conteudo.esperam|plural:"o resultado sair,os resultados saírem" }}, será preciso atualizar, com motivo.</p>{% endif %}
+{% if conteudo.esperam_na_fila %}<p>{{ conteudo.esperam_na_fila|contagem:"outra pessoa ainda não tem,outras pessoas ainda não têm" }} resultado em {{ conteudo.etapa }}: isso não muda quem ocupa as vagas agora, e pode mudar a fila de suplentes.</p>{% endif %}
+{% if conteudo.sem_corte %}<p class="aviso" role="note"><strong>Ainda não se definiu quem avança</strong>{% if conteudo.listas|length > 1 %} em {{ conteudo.sem_corte|join:", " }}{% endif %}. Sem isso, ninguém conta como ocupante, e as vagas {% if conteudo.listas|length > 1 %}{{ conteudo.sem_corte|length|plural:"dessa lista,dessas listas" }} {% endif %}ficarão todas a ocupar.</p>{% endif %}
+{% if conteudo.sem_regra %}<p class="aviso" role="note">{{ conteudo.sem_regra }}</p>{% endif %}
+
+<div class="listas-da-conferencia vagas-a-definir">
+  {% for lista in conteudo.listas %}
+  <details class="lista-da-conferencia"{% if lista.aberta %} open{% endif %}>
+    <summary><h3>{{ lista.rotulo }}</h3> <span class="numeros-da-lista">{{ lista.ocupadas }} de {{ lista.de_hoje|contagem:"vaga,vagas" }} com ocupante{% if lista.a_ocupar %}, {{ lista.a_ocupar }} a ocupar{% endif %}{% if lista.cede %}, {{ lista.cede|contagem:"passa,passam" }} à ampla{% endif %}</span></summary>
+    {% if lista.ocupam %}
+    <h4>Quem ocupa</h4>
+    {% include "interface/_pessoas_das_vagas.html" with pessoas=lista.ocupam titulo="Quem ocupa" %}
+    {% if lista.alem %}<p class="nota-da-moldura">{{ lista.alem|contagem:"pessoa passa,pessoas passam" }} das vagas desta lista.</p>{% endif %}
+    {% else %}<p>Ninguém ocupa vaga por esta lista.</p>{% endif %}
+    {% if lista.nao_preenchidas %}<p>{{ lista.nao_preenchidas|contagem:"vaga declarada não preenchida,vagas declaradas não preenchidas" }}.</p>{% endif %}
+    {% if lista.fora %}
+    <details class="nao-chegaram"{% if lista.fora|length <= 5 %} open{% endif %}><summary>{{ lista.fora|length|contagem:"pessoa teria a vaga e não a ocupa,pessoas teriam a vaga e não a ocupam" }}</summary>
+    {% include "interface/_pessoas_das_vagas.html" with pessoas=lista.fora titulo="Quem teria a vaga e não a ocupa" com_causa=True %}</details>
+    {% endif %}
+    {% if lista.pela_ampla %}
+    <details class="nao-chegaram"><summary>{{ lista.pela_ampla|length|contagem:"pessoa é contada,pessoas são contadas" }} na ampla concorrência, e por isso não {{ lista.pela_ampla|length|plural:"entra,entram" }} nesta lista</summary>
+    {% include "interface/_pessoas_das_vagas.html" with pessoas=lista.pela_ampla titulo="Quem é contado na ampla concorrência" %}</details>
+    {% endif %}
+    {% if lista.suplentes %}
+    <details class="nao-chegaram"><summary>{{ lista.suplentes|length|contagem:"suplente habilitado,suplentes habilitados" }}, na ordem da fila</summary>
+    {% include "interface/_pessoas_das_vagas.html" with pessoas=lista.suplentes titulo="Suplentes" %}</details>
+    {% elif not lista.sem_corte %}<p class="nota-da-moldura">Não há suplente habilitado na fila.</p>{% endif %}
+    {% if lista.chamados %}
+    <details class="nao-chegaram"><summary>{{ lista.chamados|length|contagem:"suplente já chamado,suplentes já chamados" }}, sem desfecho</summary>
+    {% include "interface/_pessoas_das_vagas.html" with pessoas=lista.chamados titulo="Suplentes já chamados" %}</details>
+    {% endif %}
+    {% if lista.presos %}
+    <details class="nao-chegaram"><summary>{{ lista.presos|length|contagem:"suplente ainda não pode ser chamado,suplentes ainda não podem ser chamados" }} por esta lista</summary>
+    {% include "interface/_pessoas_das_vagas.html" with pessoas=lista.presos titulo="Suplentes que ainda não podem ser chamados por esta lista" %}</details>
+    {% endif %}
+  </details>
+  {% endfor %}
+</div>

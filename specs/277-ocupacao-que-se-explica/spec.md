@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: autorizada pelo usuário em 01/01/2027, com os refinamentos abaixo. É a quarta entrega do redesenho da Classificação, e o primeiro de dois PRs. O segundo, da conferência com os nomes antes de definir, espera aprovação.
+**Status**: autorizada pelo usuário em 01/01/2027, com os refinamentos abaixo. É a quarta entrega do redesenho da Classificação, em dois PRs: a leitura, e a conferência com os nomes antes de definir, autorizada no mesmo dia.
 
 > **Faixa de identificadores.** Abre em **FR-18200**, **SC-11200** e **UX-6700**. Em 01/01/2027, com as branches abertas, os maiores em uso eram os da `276`.
 
@@ -59,6 +59,18 @@ Helena abre a ocupação e lê quantas vagas há, quantas têm ocupante, quantas
 1. **Given** tudo definido, **When** abre, **Then** a ação é a que o Centro indica: publicar, convocar ou outra.
 2. **Given** quem só consulta, **Then** nenhum botão aparece, e a tela diz a quem pedir.
 
+### User Story 4 — Conferir antes de definir (Priority: P1)
+
+Helena lê quem ocupará cada vaga, quem fica de fora e por quê, e só então define. O que grava é o que leu.
+
+**Why this priority**: a definição não se apaga, e a passagem de vaga à ampla não se desfaz.
+
+**Independent Test**: abrir a conferência, trocar um ocupante por outro, e confirmar.
+
+1. **Given** uma lista pronta, **When** escolhe defini-la, **Then** lê os nomes antes do botão, sem gravar nada.
+2. **Given** que uma pessoa saiu e outra entrou depois da leitura, com a mesma quantidade, **When** confirma, **Then** nada é gravado, e a tela diz quem entrou e quem saiu.
+3. **Given** várias listas, **When** a definição de uma muda a conta da seguinte, **Then** a seguinte não é gravada, e volta com os nomes.
+
 ### Edge Cases
 
 - **Listas parcialmente definidas.** O total separa as vagas sem definição.
@@ -91,6 +103,15 @@ Helena abre a ocupação e lê quantas vagas há, quantas têm ocupante, quantas
 - **FR-18213**: O que impede definir MUST ser dito por inteiro uma vez só no alto da tela, e resumido à causa em cada linha.
 - **FR-18214**: A abertura da tela MUST ler cada ato uma vez, pela memória da página que a `247` criou. Nenhum comando MUST usá-la.
 
+### A conferência antes de definir
+
+- **FR-18220**: Definir, atualizar e definir de novo MUST passar pela conferência, numa lista ou em todas. Abrir MUST NOT gravar.
+- **FR-18221**: A conferência MUST dizer, antes dos nomes, quantas vagas terão ocupante e quantas ficam a ocupar, numa soma que fecha, e quantas passam à ampla, de que listas, e que isso não se desfaz. MUST dizer que definir não convoca nem confirma matrícula.
+- **FR-18222**: O que se grava MUST ser o que se leu, pessoa por pessoa: quem ocupa, a fila de suplentes, quem fica de fora e por quê, e as quantidades. A assinatura MUST ser feita do próprio conteúdo mostrado, e não de outra leitura. Qualquer diferença MUST impedir a gravação daquela lista, conferida sob a trava do comando, e a tela MUST nomear quem passou a ocupar e quem deixou, e dizer se a lista foi definida, classificada de novo ou se o Edital foi retificado no meio.
+- **FR-18223**: Por lista, MUST haver os nomes de quem ocupa, com lugar, protocolo e nota; de quem teria a vaga e não a ocupa, com a causa; de quem é contado na ampla, com a causa quando não a ocupa; e dos suplentes, pela fila da convocação, com os já chamados e os que ainda não podem ser chamados à parte. Os grupos depois do segundo vêm recolhidos. Ninguém contado MUST ficar sem nome.
+- **FR-18224**: Em várias listas, cada uma MUST ser gravada à parte, na ordem de antes. A que mudou por causa da anterior MUST NOT ser gravada, e a tela MUST avisar disso antes.
+- **FR-18225**: Definir de novo MUST continuar pedindo motivo, na conferência, e o motivo escrito MUST NOT se perder quando a conferência volta.
+
 ### Requisitos de experiência
 
 - **UX-6700**: Ordem: situação e ação; números; listas; outras ações. O detalhe da lista MUST abrir sozinho quando há o que fazer nele.
@@ -106,6 +127,7 @@ Helena abre a ocupação e lê quantas vagas há, quantas têm ocupante, quantas
 | FR-424 | `030` | "Termos desta tela" sai: a tela deixa de usar "recorte" e "faixa". |
 | D-006 | `247` | A memória da página vale também na ocupação, e reconhece dois instantes iguais como a mesma pergunta. |
 | FR-12761 | `225` | O convite para transcrever a sequência vai para "Precisa fazer outra coisa?". Registrada, ela continua à vista. |
+| FR-4010, FR-4011 | `126` | O motivo de definir de novo sai da tela da ocupação e vai para a conferência da lista. |
 
 ## Operação e ajuda *(mandatory)*
 
@@ -124,6 +146,9 @@ Helena abre a ocupação e lê quantas vagas há, quantas têm ocupante, quantas
 - **SC-11203**: O número de consultas não cresce com as pessoas, e o custo com muitas inscrições e muitas listas é medido e declarado.
 - **SC-11204**: Nenhuma ação, destino, aviso ou registro que a tela oferecia a cada papel se perde.
 
+- **SC-11205**: Com uma pessoa trocada por outra e a mesma quantidade, nada é gravado, numa lista e em todas.
+- **SC-11206**: Com 900 inscrições e nove listas, a conferência de todas abre em menos de um segundo.
+
 ## Fora do escopo
 
-A conferência com nomes antes de definir; a `268`; a automação de chamadas; o encerramento de suplências; a repartição de vagas novas; a palavra "faixa" em outras telas.
+A `268`; a ordem em que as listas são gravadas; a automação de chamadas; o encerramento de suplências; a repartição de vagas novas; a palavra "faixa" em outras telas.
