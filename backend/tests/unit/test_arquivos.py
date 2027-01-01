@@ -11,6 +11,7 @@ import pytest
 
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.arquivos import aceitar, resumo
+from tests.fixtures.arquivo_pdf import pdf_de
 
 LIMITE = 10 * 1024 * 1024
 
@@ -25,7 +26,7 @@ class Arquivo(io.BytesIO):
 
 
 def pdf(corpo=b"conteudo do documento"):
-    return Arquivo(b"%PDF-1.4\n" + corpo)
+    return Arquivo(pdf_de(corpo))
 
 
 def test_pdf_com_extensao_correta_passa():
@@ -33,7 +34,7 @@ def test_pdf_com_extensao_correta_passa():
 
 
 def test_arquivo_acima_do_limite_diz_o_tamanho_e_o_limite():
-    grande = Arquivo(b"%PDF-1.4\n" + b"x" * 2048, "diploma.pdf")
+    grande = Arquivo(pdf_de(b"x" * 2048), "diploma.pdf")
 
     with pytest.raises(DomainError) as recusa:
         aceitar(grande, nome_original="diploma.pdf", limite_em_bytes=1024)
@@ -44,7 +45,7 @@ def test_arquivo_acima_do_limite_diz_o_tamanho_e_o_limite():
 
 def test_o_limite_vem_da_configuracao_e_nao_do_codigo():
     """FR-046: mudar o limite não pode ser mexer em código."""
-    arquivo = Arquivo(b"%PDF-1.4\n" + b"x" * 500, "diploma.pdf")
+    arquivo = Arquivo(pdf_de(b"x" * 500), "diploma.pdf")
 
     aceitar(arquivo, nome_original="diploma.pdf", limite_em_bytes=10_000)
     with pytest.raises(DomainError):
@@ -102,7 +103,7 @@ def test_pdf_com_extensao_errada_e_recusado_dizendo_o_que_fazer():
 
 
 def test_o_resumo_e_do_conteudo_e_nao_do_nome():
-    mesmo_conteudo_outro_nome = Arquivo(b"%PDF-1.4\nigual", "outro.pdf")
+    mesmo_conteudo_outro_nome = Arquivo(pdf_de(b"igual"), "outro.pdf")
 
     assert resumo(pdf(b"igual")) == resumo(mesmo_conteudo_outro_nome)
     assert resumo(pdf(b"igual")) != resumo(pdf(b"diferente"))

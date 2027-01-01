@@ -62,6 +62,7 @@ exige.
            rel="noopener">{{ linha.enviado.nome_original }}</a>
         <span class="quando">anexado em {{ linha.enviado.uploaded_at|date:"d/m/Y H\hi" }}</span>
       </p>
+      {% if not fechada %}{% url 'portal:documento-do-candidato' inscricao.id linha.id as endereco %}{% aviso_do_arquivo linha.enviado endereco %}{% endif %}
       {% endif %}
 
       {% if requisito_recusado == linha.id and erro_do_envio %}

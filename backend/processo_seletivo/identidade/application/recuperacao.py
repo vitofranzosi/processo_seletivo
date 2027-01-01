@@ -52,6 +52,8 @@ _PECA_O_ORIGINAL = (
 _ARQUIVO_QUE_NAO_SERVE = {
     "file_is_an_image": f"Este arquivo é uma imagem. {_PECA_O_ORIGINAL}",
     "file_not_pdf": f"Este arquivo não é um PDF. {_PECA_O_ORIGINAL}",
+    "file_incomplete": f"Este arquivo está incompleto e não abre. {_PECA_O_ORIGINAL}",
+    "file_needs_password": f"Este arquivo pede senha para abrir. {_PECA_O_ORIGINAL} Sem senha.",
     "file_too_large": "Este arquivo passa do limite de {limite}. Não o reduza: a assinatura se "
     "perderia. Peça à pessoa um requerimento menor, assinado de novo, ou a prova presencial.",
 }
