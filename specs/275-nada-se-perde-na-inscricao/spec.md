@@ -46,6 +46,8 @@ E cada documento pedia um toque a mais, em "Anexar".
 - **Duas abas**: cada uma manda só o campo que mudou nela, e nenhuma desfaz a outra.
 - **Campo pela metade, ou celular com um dígito a menos**: não se guarda, não apaga o que havia, e a tela diz o que falta.
 - **Dois pedidos no ar**: o mais antigo, atrasado na rede, não vence o mais novo.
+- **A conexão pendura, sem cair**: depois de um minuto sem sinal, a tela diz que falhou e oferece tentar de novo.
+- **A janela de escolher aberta enquanto outro documento chega**: o arquivo escolhido nela também sobe.
 - **Prazo encerrado com a tela aberta**: nada se guarda, e a tela diz por quê.
 - **Retificação por reconhecer**: guardar um campo não a reconhece. Só avançar o faz.
 
@@ -61,7 +63,7 @@ E cada documento pedia um toque a mais, em "Anexar".
 - **FR-18007**: O telefone, o grupo de prioridade e onde a pessoa mora MUST ser guardados ao sair do campo e ao trocar de aplicativo, só com o campo que mudou.
 - **FR-18008**: Guardar um campo MUST NOT gravar a modalidade, descartar documento, nem reconhecer Retificação, e MUST NOT registrar na trilha o que não mudou.
 - **FR-18009**: O que está pela metade MUST NOT ser guardado, e MUST NOT apagar o que havia.
-- **FR-18011**: Um pedido que chega atrasado MUST NOT substituir um mais novo da mesma sessão.
+- **FR-18011**: Um pedido que chega atrasado MUST NOT substituir um mais novo, e MUST NOT descartar os outros campos que vieram com ele. Guardar MUST NOT escrever na sessão: "Sair" logo em seguida sai.
 - **FR-18010**: A tela MUST dizer que guardou, ou por que não guardou. Nada MUST ser guardado no navegador.
 - **UX-6500**: Depois de anexar, o foco MUST ficar no documento, e MUST NOT ser tirado de quem já foi a outro campo.
 - **UX-6501**: A tela MUST avisar, antes da escolha, que o arquivo é anexado na hora.

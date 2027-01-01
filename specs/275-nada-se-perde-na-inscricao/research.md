@@ -6,9 +6,13 @@ A primeira versão trocava só o item do documento e usava a fila do htmx. Uma r
 
 Agora a resposta traz o bloco inteiro, como sempre trouxe. O arquivo escolhido fica guardado no script, sobe um por vez, e o que espera ou falhou é redesenhado depois de cada troca.
 
-## D-005 — A hora do aparelho só se compara com ela mesma
+## D-005 — O pedido atrasado se reconhece pelo valor, e nada vai à sessão
 
-Ao trocar de aplicativo sai um pedido sem esperar o anterior. Cada um leva a hora em que a pessoa respondeu, e o servidor guarda na sessão a última de cada campo. Relógio errado não atrapalha: só se compara a mesma sessão, a mesma inscrição e o mesmo campo.
+Ao trocar de aplicativo, ou ao tocar em "Revisar", um pedido de guardar pode ainda estar em curso. A versão anterior comparava a hora do aparelho e a deixava na sessão. Uma segunda revisão independente a derrubou: a sessão é regravada inteira, e o pedido em curso devolvia à conta quem acabara de tocar em "Sair". E um relógio que volta fazia descartar a resposta certa.
+
+Agora cada campo leva os valores que a tela sabe poderem estar guardados. Encontrado outro, sob a trava da inscrição, o campo fica como está, e a resposta diz qual é. Se foi outra aba, a tela manda de novo, e vale a última resposta da pessoa.
+
+Resta um caso: a pessoa troca o número, volta ao de antes e toca em "Revisar" com o pedido do meio ainda no servidor. A revisão, que mostra o telefone, continua a ser a conferência.
 
 ## D-002 — Guardar não é avançar
 

@@ -288,6 +288,97 @@ def test_trocar_a_modalidade_com_algo_por_anexar_pergunta(abrir, continuar):
     assert len(perguntas) == 1 and "identidade.pdf" in perguntas[0]
 
 
+def test_o_arquivo_escolhido_com_a_janela_aberta_durante_a_troca_nao_se_perde(abrir, devagar):
+    """A janela de escolher fica aberta enquanto o primeiro chega, e o campo dela sai da página."""
+    pagina = abrir()
+    devagar(0.5)
+    segundo = pagina.locator(PENDENTES).nth(1).locator("input[type=file]").element_handle()
+    escolher(pagina, 0, "a-identidade.pdf")
+    contagem(pagina, 1)
+    assert not segundo.evaluate("c => c.isConnected")
+    segundo.evaluate(
+        """c => {
+          const levar = new DataTransfer();
+          levar.items.add(new File(['%PDF-1.4 x'], 'b-diploma.pdf', {type: 'application/pdf'}));
+          c.files = levar.files;
+          c.dispatchEvent(new Event('change', {bubbles: true}));
+        }"""
+    )
+    expect(pagina.locator("[data-nome-do-arquivo]").last).to_have_text("b-diploma.pdf")
+    expect(pagina.locator(".progresso:visible")).to_have_count(1)
+
+
+def test_o_arquivo_certo_apaga_a_falha_do_errado(abrir, devagar):
+    """ "Tentar de novo" com o errado substituía o certo, já anexado."""
+    pagina = abrir()
+    pagina.locator("#telefone").fill(TELEFONE)
+    devagar(0.6)
+    escolher(pagina, 0, "foto.jpg", b"\xff\xd8\xff\xe0" + b"0" * 2000, "image/jpeg")
+    escolher(pagina, 0, "certo.pdf")
+    contagem(pagina, 1)
+    expect(pagina.get_by_text("Este arquivo é uma imagem")).to_have_count(0)
+    revisar(pagina)
+    expect(pagina.get_by_role("heading", name=NA_REVISAO)).to_be_visible(timeout=10_000)
+
+
+def test_escolher_de_novo_o_mesmo_arquivo_depois_da_falha_tenta_de_novo(abrir):
+    """O campo guardava o arquivo, e escolher o mesmo não avisava ninguém."""
+    pagina = abrir()
+    sem_rede(pagina)
+    escolher(pagina, 0, "identidade.pdf")
+    expect(pagina.get_by_role("button", name="Tentar de novo")).to_be_visible()
+    campo = pagina.locator(PENDENTES).first.locator("input[type=file]")
+    assert campo.evaluate("c => c.files.length") == 0
+    pagina.unroute_all()
+    escolher(pagina, 0, "identidade.pdf")
+    contagem(pagina, 1)
+
+
+def test_a_conexao_que_pendura_nao_prende_ninguem(abrir):
+    pagina = abrir()
+    pagina.clock.install()
+    pagina.locator("#telefone").fill(TELEFONE)
+    presos = []
+    pagina.route(re.compile(r"/documentos/[0-9a-f-]+$"), lambda rota: presos.append(rota))
+    escolher(pagina, 0)
+    revisar(pagina)
+    expect(pagina.locator("#espera-do-anexo")).to_contain_text("Terminando de anexar 1 documento")
+    pagina.clock.run_for(61_000)
+    expect(pagina.get_by_text("a conexão falhou")).to_be_visible()
+    pagina.clock.run_for(1_000)
+    expect(pagina.locator("#espera-do-anexo")).to_contain_text("Um documento não foi anexado")
+
+
+def test_apagar_o_telefone_durante_a_espera_nao_solta_a_pagina(abrir, devagar):
+    pagina = abrir()
+    pagina.locator("#telefone").fill(TELEFONE)
+    devagar(1.0)
+    escolher(pagina, 0)
+    revisar(pagina)
+    pagina.locator("#telefone").fill("")
+    contagem(pagina, 1)
+    expect(pagina.get_by_role("heading", name="Sua inscrição", level=1)).to_be_visible()
+    pagina.locator("#telefone").fill(TELEFONE)
+    escolher(pagina, 0)
+    revisar(pagina)
+    expect(pagina.locator("#espera-do-anexo")).to_contain_text("Terminando de anexar 1 documento")
+    expect(pagina.get_by_role("heading", name=NA_REVISAO)).to_be_visible(timeout=10_000)
+    assert DocumentoSubmetido.objects.count() == 2
+
+
+def test_quem_abriu_outro_documento_continua_nele(abrir, devagar):
+    pagina = abrir()
+    escolher(pagina, 0)
+    contagem(pagina, 1)
+    devagar(0.8)
+    escolher(pagina, 0)
+    resumo = pagina.locator("li.requisito").first.locator("summary")
+    resumo.click()
+    contagem(pagina, 2)
+    expect(pagina.locator("li.requisito").first.locator("details")).to_have_attribute("open", "")
+    expect(pagina.locator("li.requisito").first.locator("summary")).to_be_focused()
+
+
 def test_recarregar_no_meio_pergunta_e_nao_deixa_meio_arquivo(abrir, devagar):
     pagina = abrir()
     devagar(2.0)
@@ -393,6 +484,70 @@ def test_o_pedido_atrasado_nao_vence_o_mais_novo(abrir, monkeypatch):
     assert Inscricao.objects.get().telefone == "(27) 98888-1111"
 
 
+def test_revisar_vence_o_pedido_que_ficou_lento_no_servidor(abrir, monkeypatch):
+    """A revisão mostrava o número novo, e o antigo, atrasado, ficava no banco."""
+    pagina = abrir()
+    verdadeiro = views.guardar_os_campos
+
+    def lento(**kwargs):
+        time.sleep(1.2)
+        return verdadeiro(**kwargs)
+
+    monkeypatch.setattr(views, "guardar_os_campos", lento)
+    telefone = pagina.locator("#telefone")
+    telefone.fill("(27) 99999-0000")
+    with pagina.expect_request(re.compile("/campos$")):
+        telefone.blur()
+    telefone.fill("(27) 98888-1111")
+    revisar(pagina)
+    expect(pagina.get_by_role("heading", name=NA_REVISAO)).to_be_visible(timeout=10_000)
+    time.sleep(1.5)
+    assert Inscricao.objects.get().telefone == "(27) 98888-1111"
+
+
+def test_sair_logo_depois_de_digitar_sai_de_verdade(abrir, tela, monkeypatch):
+    """O pedido de guardar, ainda em curso, regravava a sessão com a conta dentro."""
+    pagina = abrir(DESKTOP)
+    endereco = pagina.url
+    verdadeiro = views.guardar_os_campos
+
+    def lento(**kwargs):
+        time.sleep(0.6)
+        return verdadeiro(**kwargs)
+
+    monkeypatch.setattr(views, "guardar_os_campos", lento)
+    pagina.locator("#telefone").fill(TELEFONE)
+    with pagina.expect_request(re.compile("/campos$")):
+        pagina.get_by_role("button", name="Sair").click()
+    pagina.wait_for_load_state()
+    time.sleep(1.0)
+    pagina.goto(endereco)
+    expect(pagina.get_by_role("heading", name="Sua inscrição", level=1)).to_have_count(0)
+
+
+def test_o_aviso_nao_empurra_o_botao_de_quem_ja_vai_toca_lo(abrir):
+    """O clique se perdia: a página descia entre apertar e soltar o mouse."""
+    pagina = abrir(DESKTOP)
+    botao = pagina.get_by_role("button", name="Revisar inscrição")
+    antes = botao.bounding_box()["y"]
+    pagina.locator("#telefone").press_sequentially("27999990000")
+    pagina.locator("#telefone").blur()
+    expect(pagina.locator(".estado-do-campo")).to_have_text("Guardado.")
+    assert botao.bounding_box()["y"] == antes
+
+
+def test_com_sinal_ruim_se_tenta_de_novo_sozinho(abrir):
+    """Sem ficar de todo sem rede, o aparelho não avisa que ela voltou."""
+    pagina = abrir()
+    pagina.route(re.compile("/campos$"), lambda rota: rota.abort())
+    pagina.locator("#telefone").press_sequentially("27999990000")
+    pagina.locator("#telefone").blur()
+    expect(pagina.locator(".estado-do-campo")).to_contain_text("sem internet")
+    pagina.unroute_all()
+    expect(pagina.locator(".estado-do-campo")).to_have_text("Guardado.", timeout=9_000)
+    assert Inscricao.objects.get().telefone == TELEFONE
+
+
 def test_ao_trocar_de_aplicativo_o_pedido_sobrevive_a_pagina(abrir):
     pagina = abrir()
     pagina.evaluate(
@@ -414,7 +569,9 @@ def test_ao_trocar_de_aplicativo_o_pedido_sobrevive_a_pagina(abrir):
             }"""
         )
     # Só o campo que mudou: o formulário inteiro devolveria o que outra aba já trocou.
-    assert pagina.evaluate("window.pedidos") == [[True, "csrfmiddlewaretoken,serie,telefone"]]
+    assert pagina.evaluate("window.pedidos") == [
+        [True, "antes-telefone,csrfmiddlewaretoken,telefone"]
+    ]
 
 
 def test_sem_internet_o_telefone_espera_ela_voltar(abrir):

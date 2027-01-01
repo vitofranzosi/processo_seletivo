@@ -8,8 +8,8 @@
    por aqui: mudá-la pode descartar documento, e isso se confirma (`modalidade.js`). O que está pela
    metade não se guarda, e a tela diz. Nada fica guardado no navegador: o computador pode ser de todos.
 
-   Cada pedido leva a hora em que a pessoa respondeu (`serie`). Ao trocar de aplicativo sai um pedido
-   sem esperar o anterior, e sem ela o mais antigo, atrasado na rede, venceria o mais novo.
+   **Um pedido atrasado não vence o mais novo.** Cada um leva os valores que esta tela sabe poderem
+   estar guardados (`antes-…`). Se o servidor encontra outro, é porque já respondeu a algo mais novo.
 
    Sem este script, a gravação é a de sempre, ao avançar. */
 (function () {
@@ -17,143 +17,188 @@
   var formulario = document.getElementById("dados-da-inscricao");
   if (!formulario || !formulario.dataset.campos || typeof fetch !== "function") return;
 
-  var GRUPOS = {
-    telefone: ["telefone"],
-    grupo: ["grupo"],
-    "residencia-estado": ["residencia-estado", "residencia-municipio"],
-    "residencia-municipio": ["residencia-estado", "residencia-municipio"],
-  };
+  var DE_NOVO_EM = 5000;
+  var NOMES = ["telefone", "grupo", "residencia"];
   var mudaram = new Set();
-  var ultimo = null;
-  var enviando = false;
+  var podem = {}; // por nome, o que pode estar guardado no servidor
+  var lugares = {};
+  var noAr = 0;
+  var relogio = null;
 
-  /* Quem enxerga lê junto do campo; quem ouve, numa região que já estava na página — criada na hora,
-     ela não é anunciada. */
-  var visto = document.createElement("span");
-  visto.className = "dica estado-do-campo";
-  visto.setAttribute("aria-hidden", "true");
+  function nomeDe(campo) {
+    return campo.name.indexOf("residencia-") === 0 ? "residencia" : campo.name;
+  }
+
+  function valores(nome) {
+    var todos = new FormData(formulario);
+    return nome === "residencia"
+      ? [todos.get("residencia-estado") || "", todos.get("residencia-municipio") || ""]
+      : [todos.get(nome) || ""];
+  }
+
+  /* O aviso tem lugar reservado: inserido na hora, empurrava a página entre apertar e soltar o mouse,
+     e o clique em "Revisar inscrição" se perdia. */
+  NOMES.forEach(function (nome) {
+    var campo = formulario.querySelector(
+      nome === "residencia" ? "#residencia-municipio, #residencia-estado" : "[name=" + nome + "]"
+    );
+    if (!campo) return;
+    podem[nome] = [valores(nome)[0]];
+    var lugar = document.createElement("span");
+    lugar.className = "dica estado-do-campo";
+    lugar.setAttribute("aria-hidden", "true");
+    var onde = nome === "residencia" ? document.getElementById("onde-mora") : null;
+    (onde || campo.closest("fieldset") || campo.closest(".campo")).appendChild(lugar);
+    lugares[nome] = lugar;
+  });
+  /* Quem ouve, numa região que já estava na página: criada na hora, ela não é anunciada. */
   var ouvido = document.createElement("p");
   ouvido.className = "oculto";
   ouvido.setAttribute("role", "status");
   formulario.appendChild(ouvido);
 
-  function dizer(texto) {
-    var lugar = ultimo && (ultimo.closest("fieldset") || ultimo.closest(".campo"));
-    if (lugar && visto.parentNode !== lugar) lugar.appendChild(visto);
-    visto.textContent = texto;
-    ouvido.textContent = texto;
+  function dizer(nome, texto) {
+    if (lugares[nome].textContent === texto) return;
+    lugares[nome].textContent = texto;
+    if (texto) ouvido.textContent = texto;
   }
 
   /* O que falta para guardar, ou vazio. Celular com um dígito a menos tem o tamanho de um fixo: não
      se guarda em silêncio um número que provavelmente está errado. Quem decide se ele vale continua
      a ser "Revisar inscrição". */
   function falta(nome) {
+    var dito = valores(nome);
     if (nome === "telefone") {
-      var numero = formulario.elements.telefone.value.replace(/\D/g, "");
+      var numero = dito[0].replace(/\D/g, "");
+      if (!numero) return "Ainda não guardado: o telefone está vazio.";
+      if (numero.length < 10) return "Ainda não guardado: o telefone está incompleto.";
       if (numero.length === 10 && numero.charAt(2) >= "6") {
         return "Ainda não guardado: confira se falta um número.";
       }
     }
-    if (nome.indexOf("residencia") === 0) {
-      /* Pelo valor, e não pela validade do campo: `municipio.js` ainda vai trocá-lo pela lista do
-         estado. As respostas que não são estado ("Moro fora do Brasil") não pedem município. */
-      var dito = new FormData(formulario);
-      var estado = dito.get("residencia-estado") || "";
-      if (!estado) return "Ainda não guardado: falta dizer o estado.";
-      return estado.length === 2 && !dito.get("residencia-municipio")
-        ? "Ainda não guardado: falta dizer o município."
-        : "";
+    if (nome === "residencia") {
+      if (!dito[0]) return "Ainda não guardado: falta dizer o estado.";
+      /* As respostas que não são estado ("Moro fora do Brasil") não pedem município. */
+      if (dito[0].length === 2 && !dito[1]) return "Ainda não guardado: falta dizer o município.";
     }
-    var inteiro = GRUPOS[nome].every(function (n) {
-      var campo = formulario.elements[n];
-      return !campo || !campo.checkValidity || campo.checkValidity();
-    });
-    return inteiro ? "" : "Ainda não guardado: o telefone está incompleto.";
+    return "";
   }
 
-  function corpo(nomes) {
-    var todos = new FormData(formulario);
+  function corpo(vao) {
     var vai = new FormData();
-    vai.append("csrfmiddlewaretoken", todos.get("csrfmiddlewaretoken"));
-    vai.append("serie", String(Date.now()));
-    nomes.forEach(function (nome) {
-      GRUPOS[nome].forEach(function (n) {
-        if (todos.has(n)) vai.set(n, todos.get(n));
+    vai.append("csrfmiddlewaretoken", new FormData(formulario).get("csrfmiddlewaretoken"));
+    vao.forEach(function (nome) {
+      var dito = valores(nome);
+      if (nome === "residencia") {
+        vai.set("residencia-estado", dito[0]);
+        vai.set("residencia-municipio", dito[1]);
+        return;
+      }
+      vai.set(nome, dito[0]);
+      podem[nome].forEach(function (valor) {
+        vai.append("antes-" + nome, valor);
       });
+      if (podem[nome].indexOf(dito[0]) < 0) podem[nome].push(dito[0]);
     });
     return vai;
   }
 
-  function guardou(nomes) {
+  function guardou(nome, valor, superado) {
+    if (valores(nome).join("|") !== valor) return; // Já mudou de novo: quem responde é o pedido seguinte.
+    if (superado !== undefined) {
+      /* Outra aba respondeu antes. Vale o que a pessoa acabou de dizer nesta. */
+      podem[nome] = [superado];
+      mudaram.add(nome);
+      return;
+    }
+    podem[nome] = [valores(nome)[0]];
     /* A recusa que o servidor pôs ao avançar já não vale para o que acabou de ser aceito. */
-    var recusa = document.getElementById("telefone-recusa");
-    if (recusa && nomes.indexOf("telefone") >= 0) {
+    var recusa = nome === "telefone" && document.getElementById("telefone-recusa");
+    if (recusa) {
       recusa.remove();
       formulario.elements.telefone.removeAttribute("aria-invalid");
     }
-    dizer("Guardado.");
+    if (!falta(nome)) dizer(nome, "Guardado.");
   }
 
   function guardar(saindo) {
-    var nomes = Array.from(mudaram).filter(function (nome) {
-      return !falta(nome);
+    clearTimeout(relogio);
+    var vao = Array.from(mudaram).filter(function (nome) {
+      /* Onde mora não leva o que havia antes: não sai com outro pedido no ar. */
+      return !falta(nome) && !(noAr && nome === "residencia");
     });
-    if (!nomes.length || (enviando && !saindo)) return;
-    nomes.forEach(function (nome) {
+    if (!vao.length || (noAr && !saindo)) return;
+    var ditos = {};
+    vao.forEach(function (nome) {
       mudaram.delete(nome);
+      ditos[nome] = valores(nome).join("|");
     });
-    function voltar() {
-      nomes.forEach(function (nome) {
+    function tentarDeNovo(texto) {
+      vao.forEach(function (nome) {
         mudaram.add(nome);
+        dizer(nome, texto);
+      });
+      /* O `online` só avisa de quem ficou sem rede nenhuma; sinal ruim não o dispara. */
+      relogio = setTimeout(guardar, DE_NOVO_EM);
+    }
+    function recusar(texto) {
+      vao.forEach(function (nome) {
+        dizer(nome, texto);
       });
     }
-    enviando = true;
-    var chegou = false;
+    var deuCerto = false;
+    noAr += 1;
     fetch(formulario.dataset.campos, {
       method: "POST",
-      body: corpo(nomes),
+      body: corpo(vao),
       credentials: "same-origin",
       /* Trocar de aplicativo pode descartar a página: o pedido termina mesmo assim. */
       keepalive: Boolean(saindo),
     })
       .then(function (resposta) {
-        chegou = resposta.ok;
-        if (resposta.ok) return guardou(nomes);
+        if (resposta.ok) {
+          deuCerto = true;
+          return resposta.json().then(function (dito) {
+            var superados = dito.superados || {};
+            vao.forEach(function (nome) {
+              guardou(nome, ditos[nome], superados[nome === "grupo" ? "grupo_id" : nome]);
+            });
+          });
+        }
         if (resposta.status === 409 || resposta.status === 422) {
           return resposta.json().then(function (dito) {
-            dizer("Não foi guardado. " + dito.motivo);
+            recusar("Não foi guardado. " + dito.motivo);
           });
         }
         if (resposta.status >= 500) {
-          voltar();
-          return dizer("Ainda não foi guardado. Ao seguir, tentaremos de novo.");
+          return tentarDeNovo("Ainda não foi guardado. Vamos tentar de novo.");
         }
-        dizer("Não foi guardado: o seu acesso terminou. Recarregue a página e entre de novo.");
+        recusar("Não foi guardado: o seu acesso terminou. Recarregue a página e entre de novo.");
       })
       .catch(function () {
-        voltar();
-        dizer("Ainda não foi guardado: sem internet. Guardaremos quando ela voltar.");
+        tentarDeNovo("Ainda não foi guardado: sem internet. Guardaremos quando ela voltar.");
       })
       .finally(function () {
-        enviando = false;
-        /* O que mudou enquanto este pedido ia. Sem conexão, espera o `online`, e não insiste. */
-        if (chegou && mudaram.size) guardar();
+        noAr -= 1;
+        if (deuCerto && mudaram.size) guardar();
       });
   }
 
   function mudou(evento) {
-    if (!GRUPOS[evento.target.name]) return false;
-    mudaram.add(evento.target.name);
-    ultimo = evento.target;
-    return true;
+    var nome = evento.target.name && nomeDe(evento.target);
+    if (!lugares[nome]) return "";
+    mudaram.add(nome);
+    return nome;
   }
 
   formulario.addEventListener("input", function (evento) {
-    if (mudou(evento) && visto.textContent) dizer("");
+    var nome = mudou(evento);
+    if (nome) dizer(nome, "");
   });
   formulario.addEventListener("change", function (evento) {
-    if (!mudou(evento)) return;
-    dizer(falta(evento.target.name));
+    var nome = mudou(evento);
+    if (!nome) return;
+    dizer(nome, falta(nome));
     guardar();
   });
   /* Ir a outro aplicativo não tira o foco do campo, e por isso não há `change`. */

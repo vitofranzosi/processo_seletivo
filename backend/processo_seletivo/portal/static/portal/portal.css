@@ -493,7 +493,7 @@ details.como-converter li{margin-bottom:.4rem}
 .progresso[hidden]{display:none}
 /* Escolher já anexa (275): o botão só aparece sem script, ou para tentar de novo. */
 .envio button[hidden],#documentos [data-com-script][hidden]{display:none}
-.estado-do-campo:empty{display:none}
+.estado-do-campo{display:block;min-height:1.35rem}
 .progresso progress{width:100%;max-width:16rem}
 .campo{display:grid;gap:.35rem;margin:0 0 1rem;max-width:32rem}
 .campo label{font-weight:600}

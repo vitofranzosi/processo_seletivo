@@ -34,7 +34,7 @@ def relida(inscricao):
 
 def test_o_telefone_se_guarda_numa_forma_so(titular, inscricao_de_maria):
     resposta = guardar(titular, inscricao_de_maria, telefone="27999990000")
-    assert resposta.json() == {"guardado": True}
+    assert resposta.json() == {"guardado": True, "superados": {}}
     assert (
         resposta["Cache-Control"].startswith("private") or "no-store" in resposta["Cache-Control"]
     )
@@ -126,12 +126,31 @@ def test_com_o_prazo_fechado_a_pagina_nao_leva_os_scripts(titular, inscricao_de_
     assert "portal/anexar.js" not in fechada and "portal/guardar.js" not in fechada
 
 
-def test_o_pedido_atrasado_da_mesma_sessao_se_descarta(titular, inscricao_de_maria):
-    guardar(titular, inscricao_de_maria, telefone="27988881111", serie="2000")
-    atrasado = guardar(titular, inscricao_de_maria, telefone="27999990000", serie="1000")
-    assert atrasado.json() == {"guardado": True, "superado": True}
-    assert relida(inscricao_de_maria).telefone == "(27) 98888-1111"
-    # Sem a hora, ou com uma que não se lê, o pedido vale.
-    for serie in ("", "ontem"):
-        guardar(titular, inscricao_de_maria, telefone="27999990000", serie=serie)
-        assert relida(inscricao_de_maria).telefone == "(27) 99999-0000"
+def test_o_pedido_atrasado_nao_vence_e_diz_o_que_ficou(
+    titular, raiz_de_arquivos, api_client, manager_headers, process_payload
+):
+    """Campo a campo: o telefone atrasado fica para trás, e o grupo que veio junto se guarda."""
+    inscricao = abrir(publicar_selecao_com_grupos(api_client, manager_headers, process_payload))
+    novo = {"telefone": "27988881111", "antes-telefone": ["", "27999990000"]}
+    guardar(titular, inscricao, **novo)
+    atrasado = guardar(
+        titular,
+        inscricao,
+        **{"telefone": "27999990000", "antes-telefone": [""], "grupo": GRUPO_2, "antes-grupo": ""},
+    )
+    assert atrasado.json() == {"guardado": True, "superados": {"telefone": "(27) 98888-1111"}}
+    assert relida(inscricao).telefone == "(27) 98888-1111"
+    assert str(relida(inscricao).grupo_id) == GRUPO_2
+    # Sabendo o que está guardado, a resposta mais nova vale — também a de outra aba.
+    guardar(titular, inscricao, **{"telefone": "2733330000", "antes-telefone": "27988881111"})
+    assert relida(inscricao).telefone == "(27) 3333-0000"
+
+
+def test_guardar_nao_escreve_na_sessao(titular, inscricao_de_maria):
+    """A sessão é regravada inteira: escrevê-la aqui desfazia o "Sair" tocado logo em seguida."""
+    from django.contrib.sessions.models import Session
+
+    antes = list(Session.objects.values_list("session_key", "session_data", "expire_date"))
+    resposta = guardar(titular, inscricao_de_maria, telefone=TELEFONE)
+    assert resposta.status_code == 200 and "sessionid" not in resposta.cookies
+    assert list(Session.objects.values_list("session_key", "session_data", "expire_date")) == antes

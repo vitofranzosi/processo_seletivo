@@ -1109,8 +1109,6 @@ CHAVE_DO_TETO = "portal_acesso_teto"
 # portal, e não uma por tela: quatro atos mudavam a página em silêncio, e silêncio depois de uma
 # ação é indistinguível de falha.
 CHAVE_DO_AVISO = "portal_aviso"
-# A hora do último campo guardado em cada inscrição, para o pedido atrasado não vencer o novo (275).
-CHAVE_DAS_SERIES = "portal_series_dos_campos"
 CHAVE_DA_RECUSA = "portal_recusa"
 # **Sucesso não é aviso** (189, FR-9112): a confirmação de um ato saía na mesma moldura amarela da
 # pendência, e "enviado" e "ainda falta" tinham o mesmo peso na tela.
@@ -2491,7 +2489,6 @@ def sair(request):
         CHAVE_DO_ENVIO,
         CHAVE_DO_TETO,
         CHAVE_DA_VOLTA,
-        CHAVE_DAS_SERIES,
         CHAVE_DO_AVISO,
         CHAVE_DA_RECUSA,
     ):
@@ -3532,47 +3529,32 @@ def _grupos_ofertados(conteudo, marcado=""):
     ]
 
 
-def _chegou_atrasado(request, inscricao_id) -> bool:
-    """Um pedido mais novo desta tela já chegou (275, FR-18011).
-
-    A hora é a do aparelho, e só se compara com ela mesma: a da mesma sessão, na mesma inscrição, no
-    mesmo campo. Fora disso, ou sem ela, o pedido vale.
-    """
-    try:
-        serie = int(request.POST.get("serie", "")[:16])
-    except ValueError:
-        return False
-    campos = sorted(set(request.POST) & {"telefone", "grupo", "residencia-estado"})
-    ultimas = request.session.get(CHAVE_DAS_SERIES, {})
-    chaves = [f"{inscricao_id}:{campo}" for campo in campos]
-    if any(serie < ultimas.get(chave, 0) for chave in chaves):
-        return True
-    request.session[CHAVE_DAS_SERIES] = {**ultimas, **dict.fromkeys(chaves, serie)}
-    return False
-
-
 @require_http_methods(["POST"])
 @resposta_privada
 def guardar_campos(request, inscricao_id):
     """O que a pessoa respondeu em "Sua inscrição", guardado ao sair do campo (275).
 
-    Quem pede é `guardar.js`, e a resposta é dado, não página. Só entra o campo que veio. O que está
-    pela metade não se guarda e não é erro: a pessoa ainda está escrevendo, e quem confere é
-    "Revisar inscrição".
+    Quem pede é `guardar.js`, e a resposta é dado, não página. Só entra o campo que veio, e quem
+    confere a tela inteira continua a ser "Revisar inscrição".
+
+    **Nada daqui escreve na sessão.** Ela é lida e regravada inteira: um pedido destes, em curso
+    quando a pessoa toca em "Sair", a devolveria com a conta dentro (D-005).
     """
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
-    if _chegou_atrasado(request, inscricao_id):
-        return JsonResponse({"guardado": True, "superado": True})
-    dados = {}
+    dados, antes = {}, {}
     if "telefone" in request.POST:
         telefone = request.POST["telefone"].strip()
         if not telefone_valido(telefone):
             return JsonResponse(
                 {"guardado": False, "motivo": "Confira o telefone, com o DDD."}, status=422
             )
-        dados["telefone"] = formatar_telefone(telefone)[:LIMITE_DO_TELEFONE]
+        dados["telefone"] = _telefone_guardado(telefone)
+        antes["telefone"] = [
+            _telefone_guardado(valor) for valor in request.POST.getlist("antes-telefone")
+        ]
     if "grupo" in request.POST:
         dados["grupo_id"] = request.POST["grupo"].strip()
+        antes["grupo_id"] = request.POST.getlist("antes-grupo")
     if "residencia-estado" in request.POST:
         onde_mora = _onde_mora_nos_campos(request, versao.content, registro)
         if onde_mora is not None:
@@ -3584,15 +3566,21 @@ def guardar_campos(request, inscricao_id):
                 )
             dados["residencia"] = onde_mora
     try:
-        guardar_os_campos(
+        superados = guardar_os_campos(
             identidade=identidade,
             inscricao=registro,
             dados=dados,
+            antes=antes,
             correlation_id=getattr(request, "correlation_id", ""),
         )
     except DomainError as exc:
         return JsonResponse({"guardado": False, "motivo": exc.detail}, status=409)
-    return JsonResponse({"guardado": True})
+    return JsonResponse({"guardado": True, "superados": superados})
+
+
+def _telefone_guardado(telefone) -> str:
+    """Numa forma só, como o CPF: `(27) 99999-0000`, venha como vier."""
+    return formatar_telefone(telefone)[:LIMITE_DO_TELEFONE]
 
 
 @require_http_methods(["POST"])

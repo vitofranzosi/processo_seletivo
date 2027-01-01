@@ -130,11 +130,14 @@
     );
   });
 
-  document.body.addEventListener("htmx:sendError", function (evento) {
+  function semConexao(evento) {
     avisar(
       evento.target,
       "Não foi possível enviar: a conexão falhou. Verifique a internet e tente de novo — os " +
         "arquivos que já chegaram continuam guardados."
     );
-  });
+  }
+  document.body.addEventListener("htmx:sendError", semConexao);
+  /* Interrompido por não dar sinal (275): para a pessoa, é a mesma falta de conexão. */
+  document.body.addEventListener("htmx:sendAbort", semConexao);
 })();

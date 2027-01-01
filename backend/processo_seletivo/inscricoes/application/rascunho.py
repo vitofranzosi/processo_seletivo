@@ -393,13 +393,18 @@ def gravar_dados(*, identidade, inscricao, dados, descartes_confirmados=(), corr
         return travada
 
 
-def guardar_campos(*, identidade, inscricao, dados, correlation_id=""):
+def guardar_campos(*, identidade, inscricao, dados, antes=None, correlation_id="") -> dict:
     """Guarda o que a pessoa acabou de responder, sem ela avançar (275, FR-18007).
 
     **Não é `gravar_dados`.** Aquela confirma a tela inteira: reconhece a Retificação que está
     nela, grava a modalidade e leva junto o descarte. Nada disso pode acontecer enquanto a pessoa só
     passa de um campo a outro. Aqui entra o que veio, e mais nada: uma aba antiga não devolve ao
     banco o que outra já mudou.
+
+    `antes` diz, por campo, os valores que a tela sabia poderem estar guardados quando a pessoa
+    respondeu. Encontrado outro, alguém respondeu depois — este pedido é que se atrasou —, e o campo
+    fica como está. Devolve os que ficaram, com o valor guardado. Conferido sob a trava, e sem
+    relógio: o do aparelho anda para trás.
     """
     desconhecidos = set(dados) - {"telefone", "grupo_id", "residencia"}
     if desconhecidos:
@@ -407,6 +412,13 @@ def guardar_campos(*, identidade, inscricao, dados, correlation_id=""):
     conteudo = _versao_vigente(inscricao.edital_id).content
     with command_context() as agora:
         travada = _rascunho_travado(inscricao, conteudo, agora)
+        superados = {}
+        for campo, possiveis in (antes or {}).items():
+            guardado = str(getattr(travada, campo) or "")
+            # Sem nada guardado, não há resposta mais nova a proteger.
+            if guardado and possiveis and guardado not in {*possiveis, str(dados.get(campo) or "")}:
+                superados[campo] = guardado
+        dados = {campo: valor for campo, valor in dados.items() if campo not in superados}
         mudam = {
             campo: valor
             for campo, valor in {
@@ -417,11 +429,10 @@ def guardar_campos(*, identidade, inscricao, dados, correlation_id=""):
             if getattr(travada, campo) != valor
         }
         if not mudam:
-            return travada
+            return superados
         compare_and_swap(
             Inscricao.objects, pk=travada.pk, expected_revision=travada.revision, **mudam
         )
-        travada.refresh_from_db()
         record_event(
             actor=ator_do_candidato(identidade, travada.edital),
             permission=GRAVAR,
@@ -430,7 +441,7 @@ def guardar_campos(*, identidade, inscricao, dados, correlation_id=""):
             now=agora,
             correlation_id=correlation_id,
         )
-        return travada
+        return superados
 
 
 def _campos_informados(dados) -> dict:
