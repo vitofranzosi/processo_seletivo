@@ -164,9 +164,9 @@ def test_da_vitrine_ao_comprovante_sem_o_voltar(
     # opção fica marcada e a página não recarrega. No CI de 18/12 isso derrubou três PRs que não
     # tocavam o portal. Os scripts com `defer` rodam antes do DOMContentLoaded: é esse o sinal.
     pagina.wait_for_load_state("domcontentloaded")
-    modalidade = pagina.locator("select#modalidade")
-    if modalidade.count() and modalidade.input_value() == "":
-        modalidade.select_option(index=1)
+    modalidades = pagina.locator("#modalidade input[name=modalidade]")
+    if modalidades.count() and not pagina.locator("#modalidade input:checked").count():
+        modalidades.first.check()
         expect(pagina.get_by_text("Escolha guardada.")).to_be_visible()
     anexar_os_documentos(pagina)
 
