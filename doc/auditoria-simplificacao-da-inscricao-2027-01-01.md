@@ -104,6 +104,30 @@ Resolve o item 4 e torna verdadeira a promessa da tela. Até lá, a frase não d
 2. **Um estudo curto sobre foto**, antes do primeiro Edital em produção.
 3. **Ver três a cinco pessoas** usando o celular delas, antes e depois. Nenhum número acima substitui isso.
 
+## A sequência, depois da decisão de 01/01/2027
+
+O usuário decidiu priorizar os problemas daqui antes da escolha da modalidade, e deixar a inscrição guiada por perguntas para o futuro (estudo no PR 855). Uma entrega por PR, na ordem:
+
+| | Entrega | O que resolve | Depende de decisão? |
+|---|---|---|---|
+| 1 | **O código já continua a inscrição** | o segundo clique | não |
+| 2 | **Escolher o arquivo já anexa, e o telefone se guarda** | arquivos e telefone perdidos, o toque a mais, o foco | não |
+| 3 | **Modalidade em cartões, com explicação** | a lista de nomes sem explicação | uma, pequena: se a explicação sai no PDF |
+| 4 | **Aceitar foto** | a conversão para PDF no celular | **sim**: muda a regra "somente PDF" da `009` |
+
+**Entregas 1 e 2:** nenhuma muda o banco nem acrescenta etapa. Cada uma repete as medidas desta auditoria depois de pronta.
+
+**Entrega 3, sem mudar o banco nem a DP-14:**
+- O campo de descrição da modalidade já existe. Na composição ele viaja oculto; na Retificação já se edita. Falta mostrá-lo na composição e no portal.
+- Cartões de escolha única, como os que os grupos de prioridade já usam. Onde a ampla vem marcada hoje, continua marcada.
+- A frase "quem escolhe uma reserva também concorre à ampla" só aparece quando a vaga tem ampla concorrência.
+- A revisão diz a modalidade escolhida e a consequência dela.
+- Descrição vazia: o cartão mostra só o nome, e a composição avisa o gestor, sem impedir.
+- **Cuidado:** hoje trocar a modalidade recarrega a página. Em cartões, quem usa o teclado passaria por uma recarga a cada seta. A escolha precisa ser guardada sem recarregar.
+- Os três modelos do GPS com reserva precisam de texto revisado por quem conhece a regra.
+
+**Registrado à parte, sem prazo:** deixar de marcar a ampla (DP-14). O risco existe com qualquer número de modalidades, e resolvê-lo por inteiro pede um campo novo no banco.
+
 ## Como foi medido
 
 Os roteiros estão na [pasta da auditoria](auditoria-simplificacao-da-inscricao-2027-01-01/): `medir_jornada.py` (32 inscrições em cada variante), `perdas.py`, `seguranca_da_proposta.py` e `proposta.patch`, o rascunho usado para medir o "depois". O rascunho **não foi aplicado**. Com ele, 374 testes atuais que passam por essas telas continuaram verdes, e cinco jornadas de navegador falharam, todas à procura do botão "Entrar", que mudou de nome.
