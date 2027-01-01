@@ -65,10 +65,25 @@ def test_a_inscricao_completa_e_enviada_com_protocolo(inscricao_de_maria):
     enviada = _enviar(_completar(inscricao_de_maria))
 
     assert enviada.status == Inscricao.Status.SUBMETIDA
-    assert enviada.protocolo.startswith(f"INS-{timezone.now().year}-")
+    # O ano é o do envio como o comprovante o mostra: no horário de Brasília, e não em UTC.
+    assert enviada.protocolo.startswith(f"INS-{timezone.localtime(enviada.submitted_at).year}-")
     assert enviada.submitted_at is not None
     assert enviada.versao_aceita_id is not None, "a versão sob a qual ela se inscreveu (FR-058)"
     assert enviada.declaracoes_aceitas_em is not None
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.integration
+def test_o_protocolo_sai_do_instante_do_envio(inscricao_de_maria, monkeypatch):
+    from processo_seletivo.inscricoes.application import submissao
+
+    instantes = []
+    gerar = submissao.gerar
+    monkeypatch.setattr(submissao, "gerar", lambda i: instantes.append(i) or gerar(i))
+
+    enviada = _enviar(_completar(inscricao_de_maria))
+
+    assert instantes == [enviada.submitted_at]
 
 
 @pytest.mark.django_db(transaction=True)
