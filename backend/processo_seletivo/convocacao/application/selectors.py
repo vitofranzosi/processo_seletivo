@@ -414,6 +414,7 @@ def estado_de(convocacao, *, agora):
     )
 
 
+@uma_vez
 def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     """O que a fila e as recusas precisam saber, lido de uma vez só.
 

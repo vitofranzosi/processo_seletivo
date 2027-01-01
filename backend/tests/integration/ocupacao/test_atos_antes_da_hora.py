@@ -317,7 +317,7 @@ def test_a_tela_da_ocupacao_troca_o_botao_pela_razao(montar, client, seletor_lig
 
     pagina = client.get(reverse("interface:ocupacao", args=[c.edital.id, MARCO])).content.decode()
 
-    ampla, reserva = pagina.split('id="recorte-2"')
+    ampla, reserva = pagina.split('id="lista-2"')
     assert "Definir quem ocupa cada vaga desta lista" in ampla
     assert "Ainda não é possível definir quem ocupa cada vaga desta lista." in reserva
     assert "Definir quem ocupa cada vaga desta lista</button>" not in reserva
@@ -1146,6 +1146,25 @@ def test_as_telas_continuam_abrindo_com_o_empate(empatadas, client, seletor_liga
             resposta = client.get(reverse(rota, args=[c.edital.id, MARCO]) + lista)
             assert resposta.status_code == 200
             assert "2 pessoas estão empatadas no 1º lugar" in resposta.content.decode()
+
+
+def test_a_ocupacao_explica_o_empate_uma_vez_e_diz_a_causa_em_cada_lista(
+    empatadas, client, seletor_ligado
+):
+    """277: a saída se lê no alto; a linha diz só a causa, e o detalhe da lista, tudo."""
+    from tests.interface.conftest import identificar
+
+    c = empatadas
+    identificar(client, "carlos", ["gestor"])
+
+    vagas = client.get(reverse("interface:ocupacao", args=[c.edital.id, MARCO])).context["vagas"]
+
+    (explicacao,) = vagas["complemento"]
+    assert explicacao.startswith("Ampla concorrência: 2 pessoas estão empatadas no 1º lugar")
+    assert "A comissão precisa resolver o empate" in explicacao
+    for linha, onde in zip(vagas["linhas"], ("desta lista", "da ampla concorrência"), strict=True):
+        causa = f"2 pessoas estão empatadas no 1º lugar, e não há vaga {onde} para todas."
+        assert linha["motivos"] == [causa]
 
 
 @pytest.fixture

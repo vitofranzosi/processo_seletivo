@@ -1,0 +1,39 @@
+/* A ocupação de vagas (277): a situação, os números e uma tabela por lista no lugar dos cartões. */
+.situacao-das-vagas{background:var(--cinza-fundo);border-radius:var(--raio);padding:.9rem 1rem;margin:0 0 1.25rem}
+.situacao-das-vagas>p{margin:0 0 .35rem}
+.situacao-das-vagas .frase-da-situacao{font-size:1.125rem;font-weight:600}
+.situacao-das-vagas .acoes{margin:.75rem 0 0}
+.ocupacao-de-vagas .resumo{margin-bottom:.5rem}
+.vagas-por-lista{width:100%;margin:1.25rem 0}
+.vagas-por-lista :is(th,td){vertical-align:top}
+.vagas-por-lista tbody th{text-align:left;font-weight:600}
+.vagas-por-lista td.numero strong{font-size:1.125rem}
+.vagas-por-lista .desatualizada>*{background:var(--amarelo-fundo)}
+.conta-das-vagas{display:block;font-size:.8125rem;font-weight:400;color:var(--texto-fraco);white-space:normal}
+/* Três situações que não podem se parecer: o zero é número; estas duas são palavras. */
+.sem-definicao{display:inline-block;border:1px dashed var(--texto-fraco);border-radius:4px;padding:.05rem .45rem;
+  font-size:.8125rem;color:var(--texto-fraco);white-space:nowrap}
+.selo-de-espera{display:inline-block;background:var(--amarelo-fundo);color:var(--amarelo);border-radius:4px;
+  padding:.05rem .45rem;font-size:.8125rem;font-weight:600}
+.desatualizada .selo-de-espera{background:var(--branco)}
+.cada-lista>details,.outra-coisa{border:1px solid var(--linha);border-radius:var(--raio);background:var(--branco);
+  padding:.65rem 1rem;margin:0 0 .6rem}
+.cada-lista>h2{margin:1.5rem 0 .6rem}
+.cada-lista summary,.outra-coisa>summary{cursor:pointer;font-weight:600}
+.cada-lista summary>h3{display:inline;font-size:1rem;margin:0}
+.acoes-da-lista{padding-top:.6rem;scroll-margin-top:5rem}
+.outra-coisa{margin-top:1.25rem}
+.outra-coisa>section{margin-top:1rem}
+@media(max-width:700px){
+  .vagas-por-lista,.vagas-por-lista :is(tbody,tr,th,td){display:block;width:auto}
+  .vagas-por-lista thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .vagas-por-lista tr{border:1px solid var(--linha);border-radius:var(--raio);background:var(--branco);
+    padding:.6rem .85rem;margin:0 0 .6rem}
+  .vagas-por-lista tr.desatualizada{background:var(--amarelo-fundo)}
+  /* Os números lado a lado, com o nome da coluna em cima: um por linha fazia o cartão crescer demais. */
+  .vagas-por-lista tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.75rem,1fr));gap:.35rem .5rem}
+  .vagas-por-lista :is(th,td){border:0;padding:0;background:none}
+  .vagas-por-lista :is(th,.por-que){grid-column:1/-1}
+  .vagas-por-lista td.numero::before{content:attr(data-coluna);display:block;font-size:.8125rem;
+    color:var(--texto-fraco)}
+}

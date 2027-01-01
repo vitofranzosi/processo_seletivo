@@ -5,6 +5,8 @@ abrir a tela passaria a afirmar ocupação que ato nenhum sustenta. O domínio n
 ninguém abre tela.
 """
 
+import re
+
 import pytest
 from django.urls import reverse
 
@@ -45,18 +47,17 @@ def test_as_duas_rotas_da_ocupacao_sao_distintas():
     assert emissao.endswith("/ocupacao/apurar")
 
 
-def test_a_tela_diz_os_quatro_numeros_depois_de_apurar(client, seletor_ligado, cenario, gestor):
-    """Os quatro juntos, e **nunca um deles sozinho** (`UX-031`)."""
+def test_a_tela_diz_os_numeros_juntos_depois_de_apurar(client, seletor_ligado, cenario, gestor):
+    """Os três juntos, e **nunca um deles sozinho** (`UX-031`, revista pela 277)."""
     edital, _, _ = cenario
     apurar(edital, gestor)
     identificar(client, "carlos", ["gestor"])
 
     pagina = abrir(client, edital).content.decode()
 
-    assert "Publicadas" in pagina
-    assert "Efetivas" in pagina
-    assert "Ocupadas" in pagina
-    assert "A ocupar" in pagina
+    cabecalho = pagina[pagina.index("<thead") : pagina.index("</thead>")]
+    for coluna in ("Vagas", "Com ocupante", "A ocupar"):
+        assert f">{coluna}</th>" in cabecalho
 
 
 def test_sem_apuracao_a_tela_diz_que_nao_apurou_e_nao_mostra_zero(client, seletor_ligado, cenario):
@@ -71,12 +72,13 @@ def test_sem_apuracao_a_tela_diz_que_nao_apurou_e_nao_mostra_zero(client, seleto
 
     pagina = abrir(client, edital).content.decode()
 
-    assert "Ocupação ainda não apurada" in pagina
-    assert "Publicadas" in pagina
-    # As três de apuração não aparecem enquanto não há ato.
-    assert "Ocupadas" not in pagina
-    assert "A ocupar" not in pagina
-    assert "Efetivas" not in pagina
+    assert '<span class="sem-definicao">Sem definição</span>' in pagina
+    # As vagas do Edital, que são fato dele; e nenhum número nas colunas que só o registro preenche.
+    numeros = re.findall(
+        r'data-coluna="(Vagas|Com ocupante|A ocupar)">(?:<strong>(\d+)</strong>)?', pagina
+    )
+    assert {coluna for coluna, numero in numeros if numero} == {"Vagas"}
+    assert '<ul class="resumo"' not in pagina, "sem definição não há resumo de ocupantes"
 
 
 def test_sem_quadro_publicado_a_tela_o_diz_e_nao_mostra_zero(
@@ -108,8 +110,8 @@ def test_sem_quadro_publicado_a_tela_o_diz_e_nao_mostra_zero(
 
     pagina = abrir(client, edital).content.decode()
 
-    assert "não publicou quadro de vagas" in pagina
-    assert "Publicadas" not in pagina
+    assert "Este Edital não publicou vagas para esta classificação." in pagina
+    assert not re.search(r"<strong>\d+</strong>", pagina.split('class="cada-lista"')[0])
 
 
 def test_abrir_a_tela_nao_apura(client, seletor_ligado, cenario):
@@ -135,8 +137,8 @@ def test_a_tela_lista_um_bloco_por_recorte(client, seletor_ligado, cenario, gest
 
     pagina = abrir(client, edital).content.decode()
 
-    assert "Ampla concorrência (linha geral do quadro)" in pagina
-    assert "Pretos, pardos e indígenas (PPI)" in pagina
+    assert '<a href="#lista-1">Ampla concorrência</a>' in pagina
+    assert '<a href="#lista-2">Pretos, pardos e indígenas (PPI)</a>' in pagina
 
 
 def test_a_emissao_pela_tela_grava_e_volta_para_a_leitura(client, seletor_ligado, cenario, gestor):
@@ -155,24 +157,22 @@ def test_a_emissao_pela_tela_grava_e_volta_para_a_leitura(client, seletor_ligado
     assert apuracao.perfil_id == PROFILE_ID or str(apuracao.perfil_id) == PROFILE_ID
 
 
-def test_a_pagina_nao_tem_tabela_horizontal_a_375px(client, seletor_ligado, cenario, gestor):
-    """A 375 px nada rola na horizontal: os números vão em `dl`, e não em tabela larga.
-
-    É a mesma verificação que a `013` deixou pendente na `T063` e que a `020` passou a fazer por
-    teste: a estrutura é conferida aqui, e não no olho.
-    """
+def test_no_celular_a_tabela_vira_cartao_e_continua_anunciada(
+    client, seletor_ligado, cenario, gestor
+):
+    """A 375 px nada rola na horizontal (UX-6701): cada linha vira um cartão, e o nome da coluna
+    vai antes do número. Os papéis ficam ditos, porque a folha troca o desenho da tabela."""
     edital, _, _ = cenario
     apurar(edital, gestor)
     identificar(client, "carlos", ["gestor"])
 
     pagina = abrir(client, edital).content.decode()
 
-    assert "<table" not in pagina
-    # `ul.resumo`, os blocos com que a Convocação mostra os mesmos quatro números: o vocabulário
-    # que as telas irmãs já usam, e que quebra em linhas no celular. Era `dl.meta` até a `055`, que
-    # tirou os números da fileira em que cada um ficava entre dois rótulos (FR-1000). Classe nova
-    # exigiria regra nova na folha, e a varredura de CSS recusa classe sem desenho.
-    assert '<ul class="resumo"' in pagina
+    tabela = pagina[pagina.index("<table") : pagina.index("</table>")]
+    assert 'role="table"' in tabela and 'role="rowheader"' in tabela
+    for celula in re.findall(r"<td[^>]*>", tabela):
+        assert 'role="cell"' in celula
+        assert "data-coluna=" in celula or 'class="por-que"' in celula
 
 
 @pytest.fixture
@@ -193,16 +193,13 @@ def test_a_acao_da_faixa_seguinte_aparece_so_onde_ha_deficit(
     identificar(client, "carlos", ["gestor"])
 
     antes = abrir(client, edital).content.decode()
-    assert "Solicitar a próxima faixa de classificação" not in antes
+    assert "Pedir mais pessoas da lista para estas vagas" not in antes
 
     apurar(edital, gestor)
     depois = abrir(client, edital).content.decode()
 
-    assert "Solicitar a próxima faixa de classificação" in depois
-    # **Acentuado**, e a asserção anterior dizia `"O deficit apurado"`: ela prendia na tela a
-    # grafia sem acento que o percurso conduzido encontrou. A varredura de
-    # `tests/test_vocabulario_da_ocupacao.py` é quem guarda a regra; aqui fica o caso concreto.
-    assert "O déficit apurado de 3 vaga(s) será a causa do ato" in depois
+    assert "Pedir mais pessoas da lista para estas vagas" in depois
+    assert "3 vagas a ocupar. Quem já avançava continua avançando" in depois
 
 
 def test_as_tres_rotas_da_ocupacao_sao_distintas():
@@ -286,7 +283,7 @@ def test_a_tela_nomeia_a_reversao_e_explica_a_divergencia(
     assert "Reversão de cota" in pagina
     assert "da lista reservada para a ampla concorrência" in pagina
     # E a divergência entre publicada e efetiva é explicada, em vez de o número mudar calado.
-    assert "As efetivas divergem das publicadas" in pagina
+    assert "menos 1 passada à ampla concorrência" in pagina
 
 
 def test_o_historico_do_recorte_e_alcancavel_e_lista_as_apuracoes(
@@ -346,12 +343,12 @@ def test_o_link_do_historico_so_aparece_onde_ha_apuracao(client, seletor_ligado,
     identificar(client, "carlos", ["gestor"])
 
     antes = abrir(client, edital).content.decode()
-    assert "Ver o histórico deste recorte" not in antes
+    assert "Ver o registro e o histórico desta lista" not in antes
 
     apurar(edital, gestor)
     depois = abrir(client, edital).content.decode()
 
-    assert "Ver o histórico deste recorte" in depois
+    assert "Ver o registro e o histórico desta lista" in depois
 
 
 def test_a_convocacao_do_recorte_so_e_oferecida_onde_ha_apuracao(
@@ -366,13 +363,13 @@ def test_a_convocacao_do_recorte_so_e_oferecida_onde_ha_apuracao(
     identificar(client, "carlos", ["gestor"])
 
     antes = abrir(client, edital).content.decode()
-    assert "Abrir a convocação deste recorte" not in antes
+    assert "Abrir a convocação desta lista" not in antes
 
     apurar(edital, gestor)
     depois = abrir(client, edital).content.decode()
 
     destino = reverse("interface:convocacao", args=[edital.id, MARCO])
-    assert f'<a href="{destino}">Abrir a convocação deste recorte</a>' in depois
+    assert f'<a href="{destino}">Abrir a convocação desta lista</a>' in depois
     # A mesma porta: quem vê a ocupação abre a convocação, e o link não leva a uma negativa.
     assert client.get(destino).status_code == 200
 
@@ -463,7 +460,7 @@ def test_as_duas_acoes_da_tela_confirmam_coisas_diferentes(
     ).content.decode()
 
     assert "Definido quem ocupa cada vaga" in depois_de_apurar
-    assert "Faixa seguinte emitida" not in depois_de_apurar
+    assert "Mais pessoas da lista foram alcançadas" not in depois_de_apurar
 
     depois_da_faixa = client.post(
         reverse("interface:causar-faixa", args=[edital.id, MARCO]),
@@ -471,7 +468,7 @@ def test_as_duas_acoes_da_tela_confirmam_coisas_diferentes(
         follow=True,
     ).content.decode()
 
-    assert "Faixa seguinte emitida com o déficit apurado como causa" in depois_da_faixa
+    assert "Mais pessoas da lista foram alcançadas" in depois_da_faixa
     assert "Definido quem ocupa cada vaga" not in depois_da_faixa, (
         "nenhuma apuração foi emitida nesta ação"
     )
@@ -507,7 +504,7 @@ def test_sem_regra_de_corte_a_faixa_seguinte_nao_e_oferecida(
     pagina = abrir(client, edital).content.decode()
 
     assert "A ocupar" in pagina, "a premissa: o recorte foi apurado e tem déficit"
-    assert "Solicitar a próxima faixa de classificação" not in pagina
+    assert "Pedir mais pessoas da lista para estas vagas" not in pagina
 
 
 def test_no_lugar_da_faixa_a_tela_diz_por_que_a_acao_nao_existe_ali(
@@ -520,8 +517,8 @@ def test_no_lugar_da_faixa_a_tela_diz_por_que_a_acao_nao_existe_ali(
 
     pagina = abrir(client, edital).content.decode()
 
-    assert "regra de corte" in pagina, "a causa, e não o sintoma"
-    assert "não há faixa" in pagina
+    assert "O Edital não diz até quem pode ser chamado" in pagina, "a causa, e não o sintoma"
+    assert "é ato de Retificação do Edital" in pagina
 
 
 def test_com_regra_de_corte_e_continuacao_a_faixa_continua_sendo_oferecida(
@@ -532,7 +529,7 @@ def test_com_regra_de_corte_e_continuacao_a_faixa_continua_sendo_oferecida(
     apurar(edital, gestor, chave="ocupacao-032-com-corte")
     identificar(client, "carlos", ["gestor"])
 
-    assert "Solicitar a próxima faixa de classificação" in abrir(client, edital).content.decode()
+    assert "Pedir mais pessoas da lista para estas vagas" in abrir(client, edital).content.decode()
 
 
 def test_sem_continuacao_publicada_a_faixa_seguinte_da_lugar_a_razao(
@@ -550,8 +547,8 @@ def test_sem_continuacao_publicada_a_faixa_seguinte_da_lugar_a_razao(
     pagina = abrir(client, edital).content.decode()
 
     assert "A ocupar" in pagina, "a premissa: o recorte foi apurado e tem déficit"
-    assert "Solicitar a próxima faixa de classificação" not in pagina
-    assert "não publicou que admite chamar além da faixa" in pagina
+    assert "Pedir mais pessoas da lista para estas vagas" not in pagina
+    assert "Edital não admite chamar mais pessoas da lista" in pagina
 
 
 # --- A apuração volta a ser oferecida no recorte reservado (034, FR-502, SC-170) ---------------
@@ -603,7 +600,9 @@ def test_recorte_reservado_com_ordem_emitida_oferece_apuracao_e_ela_conclui(
 
     assert resposta.status_code == 302
     depois = abrir(client, edital).content.decode()
-    assert "Não foi possível apurar" not in depois, "a ação oferecida concluiu"
+    assert "Não foi possível definir quem ocupa cada vaga" not in depois, (
+        "a ação oferecida concluiu"
+    )
     assert ApuracaoDeOcupacao.objects.filter(edital=edital, lista_id=MODALIDADE_PPI).exists(), (
         "e o ato do recorte existe"
     )
@@ -625,7 +624,7 @@ def test_recorte_sem_ordem_nao_oferece_apuracao_e_diz_onde_emiti_la(
     assert pagina.count("Definir quem ocupa cada vaga desta lista") == 1, (
         "só a ampla, que tem ordem"
     )
-    assert "ainda não tem ordem emitida, e a apuração conta sobre a ordem" in pagina
+    assert "Esta lista ainda não foi classificada" in pagina
     destino = reverse("interface:ordenacao", args=[edital.id, MARCO])
     assert f'href="{destino}?lista={MODALIDADE_PPI}"' in pagina, "o caminho para emiti-la"
 
@@ -646,7 +645,7 @@ def test_a_acao_oferecida_no_recorte_sem_ordem_seria_recusada(
         {"lista": MODALIDADE_PPI, "chave": "ocupacao-034-recusa-ppi"},
     )
 
-    assert "Não foi possível apurar" in abrir(client, edital).content.decode()
+    assert "Não foi possível definir quem ocupa cada vaga" in abrir(client, edital).content.decode()
     assert not ApuracaoDeOcupacao.objects.filter(edital=edital, lista_id=MODALIDADE_PPI).exists()
 
 
@@ -675,8 +674,8 @@ def test_o_recorte_da_ampla_continua_apuravel(client, seletor_ligado, cenario, g
 
     pagina = abrir(client, edital).content.decode()
 
-    assert "Ampla concorrência (linha geral do quadro)" in pagina
-    assert "A ocupar" in pagina, "e ela apurou, com os quatro números"
+    assert '<a href="#lista-1">Ampla concorrência</a>' in pagina
+    assert "A ocupar" in pagina, "e ela foi definida, com os números"
 
 
 def test_quem_le_e_nao_apura_sabe_a_quem_pedir(client, seletor_ligado, cenario):

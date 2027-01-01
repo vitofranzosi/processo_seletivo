@@ -74,12 +74,12 @@ def test_a_sequencia_so_vem_antes_das_listas_depois_de_registrada(client, seleto
 
     antes = client.get(ocupacao).content.decode()
     assert antes.count('id="sequencia"') == 1
-    assert antes.index('id="recorte-1"') < antes.index('id="sequencia"')
+    assert antes.index("Precisa fazer outra coisa?") < antes.index('id="sequencia"')
 
     transcrever(client, bolsista, "AC\nPPI")
     depois = client.get(ocupacao).content.decode()
     assert depois.count('id="sequencia"') == 1
-    assert depois.index('id="sequencia"') < depois.index('id="recorte-1"')
+    assert depois.index('id="sequencia"') < depois.index('id="lista-1"')
 
 
 def test_a_transcricao_mostra_a_sequencia_lida_e_registra(client, seletor_ligado, bolsista):

@@ -41,6 +41,7 @@ from processo_seletivo.ocupacao.models import (
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 
 def apuracao_vigente(*, edital, perfil_id, marco_id, lista_id=None):
@@ -153,6 +154,7 @@ def com_o_restante(acrescimos):
     ]
 
 
+@uma_vez
 def causas_de_obsolescencia(apuracao, *, at=None):
     """As **sete** causas, nomeadas (`FR-263`; a quinta veio com a `019`, a sexta com a `097`, a
     sétima com a `155`).
@@ -496,6 +498,7 @@ def recortes_do_marco(*, edital, perfil_id, marco_id, at=None):
     ]
 
 
+@uma_vez
 def progrediram_em_ordem(*, edital, perfil_id, marco_id, lista_id=None):
     """`(sequência ordenada, corte, empates residuais)` do recorte (019, `R-001`, `R-002`).
 

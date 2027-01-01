@@ -108,7 +108,7 @@ def test_confirmar_grava_e_volta_a_ocupacao_com_o_numero_e_a_lista(client, selet
     assert AcrescimoDeVagas.objects.count() == 1
     assert "Vaga acrescida: 1 vaga." in depois
     assert "A apuração seguinte foi emitida por este ato, em seu nome." in depois
-    assert "Acrescidas depois da publicação" in depois
+    assert "1 vaga: 0 do Edital, mais 1 acrescida depois." in depois
     assert f"Origem: {ORIGEM}." in depois
     assert "Registrado por carlos." in depois
 
@@ -152,7 +152,7 @@ def test_perfil_sem_cadastro_de_reserva_nao_oferece_o_acrescimo(client, seletor_
     pagina = abrir(client, edital)
 
     assert "Conferir o acréscimo" not in pagina
-    assert "Acrescidas depois da publicação" not in pagina
+    assert "acrescida depois" not in pagina
 
 
 def test_nada_fora_da_gestao_le_a_vaga_acrescida():

@@ -77,7 +77,7 @@ def test_o_historico_do_corte_separa_numeros_de_proveniencia(cliente_no_corte): 
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
-def test_a_ocupacao_apurada_mostra_os_quatro_blocos(client, seletor_ligado, cenario, gestor):
+def test_a_ocupacao_definida_mostra_os_numeros_em_blocos(client, seletor_ligado, cenario, gestor):
     from tests.fixtures.corte import MARCO
     from tests.integration.ocupacao.test_emissao import apurar
     from tests.interface.conftest import identificar
@@ -88,14 +88,14 @@ def test_a_ocupacao_apurada_mostra_os_quatro_blocos(client, seletor_ligado, cena
 
     corpo = client.get(reverse("interface:ocupacao", args=[edital.id, MARCO])).content.decode()
 
-    for rotulo in ("Publicadas", "Efetivas", "Ocupadas", "A ocupar"):
-        assert re.search(rf"<li><strong>\d+</strong>{rotulo}</li>", corpo), rotulo
+    for rotulo in ("Vagas?", "Com ocupante", "A ocupar"):
+        assert re.search(rf"<li><strong>\d+</strong>{rotulo}\s*</li>", corpo), rotulo
     assert not re.search(r"<section[^>]*class=\"resumo\"", corpo)
 
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
-def test_sem_apuracao_so_a_publicada_vai_ao_bloco(client, seletor_ligado, cenario):
+def test_sem_definicao_nao_ha_bloco_de_ocupantes(client, seletor_ligado, cenario):
     """FR-1001: o bloco é o mesmo, e as três quantidades de apuração continuam sem desenho."""
     from tests.fixtures.corte import MARCO
     from tests.interface.conftest import identificar
@@ -105,8 +105,7 @@ def test_sem_apuracao_so_a_publicada_vai_ao_bloco(client, seletor_ligado, cenari
 
     corpo = client.get(reverse("interface:ocupacao", args=[edital.id, MARCO])).content.decode()
 
-    assert re.search(r"<li><strong>\d+</strong>Publicadas</li>", corpo)
-    assert "Ocupadas" not in corpo
+    assert '<ul class="resumo"' not in corpo and "Sem definição" in corpo
 
 
 # --- G2 e G3 — tabelas (FR-1004, FR-1005) --------------------------------------------------------

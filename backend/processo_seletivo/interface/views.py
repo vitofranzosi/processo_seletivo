@@ -259,6 +259,7 @@ from processo_seletivo.interface import (
     quem_avanca,
     relatorio_do_edital,
     revisao,
+    vagas_explicadas,
     versao_base,
 )
 from processo_seletivo.interface import agenda as agenda_dos_editais
@@ -348,6 +349,7 @@ from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.arquivos import aceitar, tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada
+from processo_seletivo.shared.leitura_unica import leitura_unica
 from processo_seletivo.shared.politica_de_conteudo import (
     CABECALHO as CABECALHO_DA_POLITICA,
 )
@@ -9952,6 +9954,12 @@ def ocupacao(request, edital_id, marco_id):
     **Quantidade que nenhum ato produziu chega nula, e o template não a desenha.** Zero é afirmação
     — quer dizer "não há vaga a ocupar" —, e sem apuração emitida ninguém a fez (UX-032a).
     """
+    # A orientação, as listas e a prévia de cada uma releem os mesmos atos: aqui, uma vez (247).
+    with leitura_unica():
+        return _pagina_da_ocupacao(request, edital_id, marco_id)
+
+
+def _pagina_da_ocupacao(request, edital_id, marco_id):
     from processo_seletivo.interface import destinacao_da_vaga
     from processo_seletivo.ocupacao.application.selectors import recortes_do_marco
 
@@ -9959,11 +9967,13 @@ def ocupacao(request, edital_id, marco_id):
     if ator is None:
         return identidade.pedir_identificacao(request)
     perfil_id = _perfil_do_marco(edital, marco_id)
+    # Uma hora só para a página inteira: as listas e a orientação perguntam o mesmo.
+    momento = timezone.now()
     recortes = recortes_do_marco(edital=edital, perfil_id=perfil_id, marco_id=marco_id)
     _com_o_acrescimo(edital, perfil_id, recortes)
     # A vaga sem quem a ocupe, com a mesma conta do Centro e da convocação (155, R-008).
     destinacao_da_vaga.anotar_recortes(
-        edital=edital, perfil_id=perfil_id, marco_id=marco_id, recortes=recortes
+        edital=edital, perfil_id=perfil_id, marco_id=marco_id, recortes=recortes, at=momento
     )
     # **O marco intermediário não apura** (133, FR-4538): nenhum formulário, e o aviso leva à
     # ocupação do marco que apura. O que já existe continua legível.
@@ -9978,13 +9988,39 @@ def ocupacao(request, edital_id, marco_id):
         recorte["semInscrito"] = (
             str(recorte["listaId"]) if recorte.get("listaId") else None
         ) in sem_inscrito
-        if pode_emitir and recorte.get("temOrdem") and not recorte["semInscrito"]:
+        # Para todos os papéis: é leitura, e quem só consulta lia "pronta" onde o comando recusa.
+        if intermediario is None and recorte.get("temOrdem") and not recorte["semInscrito"]:
             _com_o_que_a_apuracao_faria(edital, perfil_id, marco_id, recorte)
+    versao = effective_version(edital_id=edital.id)
+    conteudo, perfil, marco_publicado = conducao_do_marco.marco_publicado(edital, marco_id)
+    vagas = vagas_explicadas.ler(
+        edital,
+        versao,
+        perfil,
+        marco_publicado,
+        recortes,
+        agora=(
+            _agora_nas_vagas(
+                edital, ator, conteudo, perfil, marco_publicado, recortes, pode_emitir, momento
+            )
+            if intermediario is None
+            else None
+        ),
+        pode_emitir=pode_emitir,
+        define_em=intermediario["nome_do_marco_que_le"] if intermediario else "",
+        momento=momento,
+    )
+    for recorte, linha in zip(recortes, vagas["linhas"], strict=True):
+        recorte["linha"] = linha
     return marcar_como_privada(
         render(
             request,
             "interface/ocupacao.html",
             {
+                "marco": marco_publicado,
+                "perfil": perfil,
+                # A conta que fecha, os motivos e o próximo passo (277).
+                "vagas": vagas,
                 "processo": edital.processo,
                 "edital": edital,
                 "marco_id": marco_id,
@@ -10051,6 +10087,58 @@ def ocupacao(request, edital_id, marco_id):
     )
 
 
+def _agora_nas_vagas(
+    edital, ator, conteudo, perfil, marco_publicado, recortes, pode_emitir, momento
+):
+    """A orientação da condução, lida para a tela da ocupação: o que se espera e o que vem depois.
+
+    É a mesma da `267`, para as duas telas e o Centro dizerem o mesmo (277, D-005).
+    """
+    pode = {
+        "emitir": pode_emitir,
+        "classificar": True,
+        "publicar": ator.can("resultado:publicar"),
+    }
+    indicador = conducao_do_marco.indicador_do_marco(
+        edital,
+        conteudo,
+        perfil,
+        marco_publicado,
+        pode_classificar=pode["classificar"],
+        pode_publicar=pode["publicar"],
+    )
+    definitivo = pode["publicar"] and conducao_do_marco.ha_definitivo_a_publicar(edital, indicador)
+
+    def aceitaria(operacao):
+        """As listas em que o comando definiria as vagas agora: a tela já o perguntou a ele, e as
+        outras operações não se antecipam daqui."""
+        if operacao != conducao_do_marco.APURAR:
+            return set()
+        return {
+            recorte["listaId"]
+            for recorte in recortes
+            if recorte["estado"] == vagas_explicadas.SEM_DEFINICAO
+            and recorte["temOrdem"]
+            and not recorte["semInscrito"]
+            and not recorte.get("impedimentoDaApuracao")
+        }
+
+    return _agora_na_classificacao(
+        edital,
+        ator,
+        conteudo,
+        perfil,
+        marco_publicado,
+        indicador,
+        _gestos_oferecidos(
+            conteudo, perfil, marco_publicado, pode, indicador, definitivo=definitivo
+        ),
+        conducao_do_marco.sorteia(conteudo, perfil, marco_publicado),
+        aceitaria=aceitaria,
+        momento=momento,
+    )
+
+
 def _com_o_que_a_apuracao_faria(edital, perfil_id, marco_id, recorte):
     """A recusa que o comando daria, ou quantas vagas ele passaria à ampla (265).
 
@@ -10058,6 +10146,7 @@ def _com_o_que_a_apuracao_faria(edital, perfil_id, marco_id, recorte):
     dele, e o que ele recusaria toma o lugar dele.
     """
     from processo_seletivo.ocupacao.application.emissao import conferir_apuracao
+    from processo_seletivo.ocupacao.domain.nomes import EMPATE_NA_FRONTEIRA_DO_ALVO
 
     if recorte["estado"] == "NO_VACANCY_TABLE":
         return
@@ -10067,8 +10156,10 @@ def _com_o_que_a_apuracao_faria(edital, perfil_id, marco_id, recorte):
         )
     except DomainError as recusa:
         recorte["impedimentoDaApuracao"] = recusa.detail
+        recorte["empate"] = recusa.code == EMPATE_NA_FRONTEIRA_DO_ALVO
     else:
         recorte["cederia"] = conta.cede
+        recorte["ocupariam"] = conta.ocupadas
 
 
 def _sequencia_do_perfil(edital, perfil_id, marco_id):
@@ -15161,7 +15252,17 @@ def marco(request, edital_id, marco_id):
 
 
 def _agora_na_classificacao(
-    edital, ator, conteudo, perfil, marco_publicado, indicador, gestos, sorteia
+    edital,
+    ator,
+    conteudo,
+    perfil,
+    marco_publicado,
+    indicador,
+    gestos,
+    sorteia,
+    *,
+    aceitaria=None,
+    momento=None,
 ):
     """A situação e a ação da vez, pela derivação do Centro, e só a deste Perfil (267).
 
@@ -15172,7 +15273,7 @@ def _agora_na_classificacao(
 
     if indicador["nada_a_conduzir"]:
         return None
-    lido = andamento.do_edital(edital, ator, perfis=[perfil["id"]])
+    lido = andamento.do_edital(edital, ator, perfis=[perfil["id"]], agora=momento)
     if lido is None or not lido.perfis:
         return None
     governada = etapa_governada(marco_publicado.get("cutRule"))
@@ -15186,8 +15287,11 @@ def _agora_na_classificacao(
             gestos,
             sorteia=sorteia,
             nome_da_etapa=nomes.get(governada, ""),
-            aceitaria=lambda operacao: conducao_do_marco.listas_que_aceitam(
-                edital, conteudo, perfil, marco_publicado, operacao
+            aceitaria=aceitaria
+            or (
+                lambda operacao: conducao_do_marco.listas_que_aceitam(
+                    edital, conteudo, perfil, marco_publicado, operacao
+                )
             ),
             estado_final=edital.processo.get_status_display().lower(),
         )
