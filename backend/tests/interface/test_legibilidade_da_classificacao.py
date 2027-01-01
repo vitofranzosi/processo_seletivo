@@ -112,7 +112,7 @@ def test_a_ordem_calculada_nomeia_a_modalidade_em_vez_de_imprimir_o_uuid(
 ):
     _como_presidente(client)
 
-    ordem = _secao(client.get(_ordenacao(cenario)).content.decode(), "Ordem calculada")
+    ordem = _secao(client.get(_ordenacao(cenario)).content.decode(), "A classificação</h2>")
 
     assert MODALIDADE_NOME in ordem
     assert str(cenario["modalidade"]) not in ordem
@@ -124,7 +124,7 @@ def test_o_diff_identifica_a_inscricao_pelo_protocolo_como_as_outras_tabelas(
     _dobrar_o_peso(api_client, cenario)
     _como_presidente(client)
 
-    diff = _secao(client.get(_ordenacao(cenario)).content.decode(), "Mudanças posição a posição")
+    diff = _secao(client.get(_ordenacao(cenario)).content.decode(), "Mudanças pessoa a pessoa")
 
     for inscricao in cenario["inscricoes"]:
         assert inscricao.protocolo in diff
@@ -240,7 +240,7 @@ def test_o_diff_traz_a_pontuacao_de_antes_e_a_de_agora(client, seletor_ligado, c
     _dobrar_o_peso(api_client, cenario)
     _como_presidente(client)
 
-    diff = _secao(client.get(_ordenacao(cenario)).content.decode(), "Mudanças posição a posição")
+    diff = _secao(client.get(_ordenacao(cenario)).content.decode(), "Mudanças pessoa a pessoa")
     celulas = [
         re.sub(r"<[^>]+>", "", celula).strip()
         for celula in re.findall(r"<td>(.*?)</td>", diff, re.DOTALL)
@@ -256,7 +256,7 @@ def test_sem_divergencia_de_regra_nao_ha_tabela_de_mudancas(client, seletor_liga
 
     corpo = client.get(_ordenacao(cenario)).content.decode()
 
-    assert "Mudanças posição a posição" not in corpo
+    assert "Mudanças pessoa a pessoa" not in corpo
 
 
 # ---------------------------------------------------------------------------

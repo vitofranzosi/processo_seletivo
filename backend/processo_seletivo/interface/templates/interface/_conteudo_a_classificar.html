@@ -9,28 +9,13 @@ rola dentro da moldura: a página não cresce com o número de inscrições.
   {% for lista in conteudo.listas %}
   <details class="lista-da-conferencia"{% if lista.aberta %} open{% endif %}>
     <summary><h3>{{ lista.rotulo }}</h3> <span class="numeros-da-lista">{% if lista.vazia %}sem ninguém{% else %}{{ lista.numeros|join:" · " }}{% endif %}</span></summary>
-    {% if lista.vazia %}
-    <p>A lista será classificada vazia, e isso fica registrado: {{ lista.vazia }}.</p>
-    {% elif lista.posicoes %}
-    {% if not lista.explicada %}<p class="aviso" role="note">Não foi possível explicar esta ordem: refeita com o motivo de cada posição, ela não saiu igual. A ordem abaixo é a calculada; antes de classificar, avise o suporte.</p>{% endif %}
-    {% include "interface/_tabela_da_ordem.html" with posicoes=lista.posicoes explicada=lista.explicada tem_grupos_na_ordem=lista.tem_grupos colunas_da_ordem=lista.colunas marca_da_faixa=lista.marca_da_faixa moldura=lista.rotulo sufixo=lista.sufixo em_outra_aba=True %}
-    {% if lista.conta %}<p class="nota-da-moldura">São {{ lista.posicoes|length }} pessoas ao todo.{% if lista.rola %} Role o quadro para ver as outras.{% endif %}</p>{% endif %}
-    {% else %}
-    <p>Nenhuma pessoa recebe posição nesta lista.</p>
-    {% endif %}
-    {% if lista.de_fora %}
-    <h4>Quem fica de fora desta lista: {{ lista.quantas_de_fora }}</h4>
-    {% for grupo in lista.de_fora %}
-    <details class="nao-chegaram"{% if grupo.pessoas|length <= 5 %} open{% endif %}><summary>{{ grupo.motivo }}: {{ grupo.pessoas|length|contagem:"pessoa,pessoas" }}</summary>
-      <ul>{% for pessoa in grupo.pessoas %}<li><a href="{% url 'interface:percurso' edital.id pessoa.id %}" target="_blank" rel="noopener">{{ pessoa.nome }}</a> <span class="protocolos">{{ pessoa.protocolo }}</span>{% if pessoa.motivo %} — {{ pessoa.motivo }}{% endif %}</li>{% endfor %}</ul></details>
-    {% endfor %}
-    {% endif %}
+    {% include "interface/_pessoas_da_lista.html" with em_outra_aba=True %}
   </details>
   {% endfor %}
 </div>
 {% if em_duas_faixas %}
-{% comment %} As faixas somam mais lugares do que pessoas, e a soma se lia como vagas preenchidas (228, FR-13032). {% endcomment %}
-<p>A <dfn>faixa</dfn> é o trecho da ordem que poderá seguir adiante, e estar nela não é ter vaga. São <strong>{{ em_duas_faixas.pessoas|contagem:"pessoa diferente,pessoas diferentes" }}</strong> nas faixas previstas, e {{ em_duas_faixas.repetidas|contagem:"aparece,aparecem" }} em mais de uma: quem concorre pela reserva está também na ampla, e ocupa no máximo uma vaga.</p>
+{% comment %} Somadas as listas, há mais lugares do que pessoas, e a soma se lia como vagas preenchidas (228, FR-13032). {% endcomment %}
+<p>Até o limite de cada lista são <strong>{{ em_duas_faixas.pessoas|contagem:"pessoa diferente,pessoas diferentes" }}</strong>, e {{ em_duas_faixas.repetidas|contagem:"aparece,aparecem" }} em mais de uma: quem concorre pela reserva está também na ampla, e ocupa no máximo uma vaga.</p>
 {% endif %}
 {% if conteudo.regras %}
 <details class="regras-recolhidas"><summary>Como a nota e o desempate se formam</summary>

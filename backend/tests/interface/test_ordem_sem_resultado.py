@@ -16,8 +16,8 @@ from tests.interface.conftest import identificar
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
-# O botão da tela da ordem abre a conferência, e o rótulo o diz desde o polimento de 11/11; o da
-# conferência continua "Emitir a ordem". A ausência de qualquer dos dois é o que os casos provam.
+# A página da lista é a conferência dela (273): o botão dela confirma, e é a ausência dele que os
+# casos provam.
 BOTAO_DE_EMITIR = re.compile(
     r"<button[^>]*>\s*(Classificar a lista|Conferir antes de classificar)\s*</button>"
 )
@@ -95,7 +95,7 @@ def test_a_tela_nao_oferece_emitir_e_leva_a_distribuicao(client, sem_avaliacao):
 
     assert not BOTAO_DE_EMITIR.search(pagina)
     assert 'name="confirmacao_do_calculo"' not in pagina
-    assert "A lista ainda não pode ser classificada" in pagina
+    assert "Esta lista ainda não pode ser classificada." in pagina
     assert _frase(edital) in pagina
     distribuicao = reverse("interface:distribuicao", args=[edital.id, pontuada["id"]])
     assert f'<a href="{distribuicao}">Distribuir {pontuada["name"]}</a>' in pagina
@@ -129,28 +129,8 @@ def test_a_ordem_do_acervo_nao_traz_o_bloco_de_sucessao(client, sem_avaliacao, g
 
     assert 'class="sucessao"' not in pagina
     assert 'name="motivo"' not in pagina
-    assert "A ordem vigente ainda não pode ser sucedida" in pagina, "existe ordem; falta suceder"
+    assert "Ainda não dá para refazer" in pagina, "existe ordem; falta suceder"
     assert _frase(edital) in pagina
-
-
-def test_a_confirmacao_nao_abre(client, sem_avaliacao):
-    """FR-4215: a rota volta à tela, e a tela não repete a frase como erro (R-4)."""
-    from tests.fixtures.corte import MARCO
-
-    edital, _, _ = sem_avaliacao
-    identificar(client, "carlos", ["gestor"])
-
-    resposta = client.post(
-        reverse("interface:emitir-ordenacao", args=[edital.id, MARCO]),
-        {"lista": "", "chave_idempotencia": "128-confirmar", "confirmacao_do_calculo": "x"},
-    )
-
-    assert resposta.status_code == 302
-    assert resposta["Location"] == reverse("interface:ordenacao", args=[edital.id, MARCO])
-    pagina = _texto(client.get(resposta["Location"]))
-    assert pagina.count(_frase(edital)) == 1
-    assert "Não foi possível emitir" not in pagina
-    assert re.search(r'<section class="aviso" aria-labelledby="sem-resultado" role="alert"', pagina)
 
 
 def test_o_formulario_antigo_e_recusado_pelo_comando(client, sem_avaliacao):
@@ -172,30 +152,21 @@ def test_o_formulario_antigo_e_recusado_pelo_comando(client, sem_avaliacao):
 
     assert resposta.status_code == 302
     assert ato_vigente(edital=edital, marco_id=MARCO) is None
-    assert _texto(client.get(resposta["Location"])).count(_frase(edital)) == 1
+    pagina = _texto(client.get(resposta["Location"]))
+    assert pagina.count(_frase(edital)) == 1, "a tela não repete a frase como erro (R-4)"
+    assert "Não foi possível classificar" not in pagina
+    assert re.search(r'<section class="aviso" aria-labelledby="sem-resultado" role="alert"', pagina)
 
 
-def test_a_ordem_parcial_continua_com_formulario_e_confirmacao(client, parcial):
-    """FR-4204, US2 cenário 5: a confirmação da `126` continua no caso parcial."""
-    from tests.fixtures.corte import MARCO
-
+def test_a_ordem_parcial_continua_com_formulario_e_aviso(client, parcial):
+    """FR-4204, US2 cenário 5: no caso parcial se classifica, e a página diz quem falta."""
     identificar(client, "carlos", ["gestor"])
     antes = _texto(_tela(client, parcial))
     assert BOTAO_DE_EMITIR.search(antes)
-    assert "A lista ainda não pode ser classificada" not in antes
+    assert "ainda não pode ser classificada" not in antes
 
-    confirmacao = _texto(
-        client.post(
-            reverse("interface:emitir-ordenacao", args=[parcial.id, MARCO]),
-            {
-                "lista": "",
-                "chave_idempotencia": _campo(antes, "chave_idempotencia"),
-                "confirmacao_do_calculo": _campo(antes, "confirmacao_do_calculo"),
-            },
-        )
-    )
-    assert "1 das 2 inscrições consideradas está sem resultado" in confirmacao
-    assert "Classificar a lista</button>" in confirmacao
+    assert "ainda não tem resultado" in antes, "quem falta é dito pelo nome, antes do botão"
+    assert "Classificar a lista</button>" in antes
 
 
 # --- US3 · a conferência do gesto -----------------------------------------------------------------

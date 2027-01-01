@@ -63,7 +63,11 @@ from processo_seletivo.avaliacoes.domain.previsao import (
 from processo_seletivo.avisos.application import lembretes
 from processo_seletivo.avisos.application import pendencias as avisos_pendencias
 from processo_seletivo.classificacao.application import explicacao as explicacao_da_ordem
-from processo_seletivo.classificacao.application import lista_vazia, ordem_sem_resultado
+from processo_seletivo.classificacao.application import (
+    lista_vazia,
+    ordem_antes_da_verificacao,
+    ordem_sem_resultado,
+)
 from processo_seletivo.classificacao.application.calculo import calcular_ordem
 from processo_seletivo.classificacao.application.corte import (
     calcular_corte,
@@ -8997,11 +9001,23 @@ def ordenacao(request, edital_id, marco_id):
     if _e_marco_de_sorteio(edital, marco_id):
         return redirect(reverse("interface:sorteio", args=[edital_id, marco_id]))
     lista_id = _recorte_pedido(edital, marco_id, request.GET.get("lista"))
+    return _pagina_da_lista(request, ator, edital, marco_id, lista_id, pode_emitir)
+
+
+def _pagina_da_lista(
+    request, ator, edital, marco_id, lista_id, pode_emitir, *, recusa=None, status=200
+):
+    """A lista, e a conferência dela: o conteúdo, as consequências e o botão que confirma (273).
+
+    **Uma página só para ler e para a recusa.** Quando o cálculo muda entre a leitura e o clique, o
+    envio volta aqui, sem gravar: `recusa` traz o retrato que a pessoa tinha lido, o motivo e as
+    decisões que tinha informado (FR-17702). A assinatura e a chave são sempre as desta página.
+    """
     try:
         estado = estado_do_marco(edital=edital, marco_id=marco_id, lista_id=lista_id)
-    except DomainError as recusa:
-        if recusa.status == 404:
-            raise Http404 from recusa
+    except DomainError as erro_da_leitura:
+        if erro_da_leitura.status == 404:
+            raise Http404 from erro_da_leitura
         raise
     proposta = estado["proposta"] or {"posicoes": [], "sem_posicao": []}
     navegacao = _navegacao_do_recorte(edital, marco_id, rota="interface:ordenacao", atual=lista_id)
@@ -9020,16 +9036,13 @@ def ordenacao(request, edital_id, marco_id):
                 "marco": estado["marco"],
                 "lista_id": lista_id,
                 **navegacao,
-                # **Ninguém concorreu aqui**, e é diferente de "ainda não emitiram" (`FR-492a`). Sem
-                # esta distinção a tela do recorte vazio parece pendência, e a diferença entre as
-                # duas frases é quem tem trabalho a fazer. Só faz sentido no recorte reservado: a
-                # ampla vazia é um Edital sem inscrição nenhuma, que é outro assunto.
-                # E só quando ninguém mais pode chegar (265): com gente à espera, a tela diz o que
-                # falta, e não que a lista é vazia.
-                "recorte_sem_ninguem": (
-                    lista_vazia.por_extenso(vazia)
-                    if lista_id and vazia is not None and vazia.motivo != lista_vazia.ESPERAM
-                    else ""
+                # Em que pé a lista está, em uma frase (273, FR-17703).
+                "avanca": conducao_do_marco.avanca(estado["marco"]),
+                "url_de_quem_avanca": _url_no_recorte(
+                    edital, marco_id, rota="interface:corte", lista_id=lista_id
+                ),
+                "situacao": conteudo_da_conferencia.situacao_da_lista(
+                    estado, vazia=vazia, sem_resultado=sem_resultado
                 ),
                 # **A ordem única que já existe neste marco, quando este recorte não tem a sua**
                 # (`FR-504`, `T032`). O ato da ampla não é corrigido nem substituído: emitir a
@@ -9041,16 +9054,9 @@ def ordenacao(request, edital_id, marco_id):
                     if lista_id and estado["vigente"] is None
                     else None
                 ),
-                "posicoes": proposta["posicoes"],
-                "sem_posicao": _com_a_consequencia_por_extenso(proposta["sem_posicao"]),
-                "tem_grupos_na_ordem": grupos_de_prioridade.prioriza(estado["marco"]),
-                # Por que cada um está onde está, as regras, a faixa e o que olhar antes (228).
-                **_porque_da_lista(edital, estado, lista_id, corte, pode_emitir, sem_resultado),
-                # O que se esgotou quando a ordem deixa gente empatada. Vem do marco e não da
-                # linha, e por isso é uma leitura só para a tela inteira (015, FR-072).
-                "criterios_do_desempate": estado.get("criterios_do_desempate") or [],
-                "tem_empate_residual": any(
-                    item.get("empate_residual") for item in proposta["posicoes"]
+                # As pessoas, o porquê, as regras, o limite e o que olhar antes (228; 273).
+                **_porque_da_lista(
+                    edital, estado, lista_id, corte, pode_emitir, sem_resultado, vazia=vazia
                 ),
                 "ato_vigente": estado["vigente"],
                 "obsoleto": estado["obsoleto"],
@@ -9081,6 +9087,21 @@ def ordenacao(request, edital_id, marco_id):
                 # As providências a jusante pendentes deste marco: a emissão as oferece para que o
                 # ato as cite, e é a citação **publicada** que prova o cumprimento (FR-089, T-015).
                 "decisoes_a_citar": _decisoes_a_citar(edital, marco_id, estado["marco"]),
+                # O que a pessoa tinha informado, e o que mudou desde o que ela leu: só na volta do
+                # envio recusado (273, FR-17702).
+                "recusada": recusa is not None,
+                # Outra pessoa praticou o ato antes, e ele está em dia: pedir que se confirme de
+                # novo faria refazer, com motivo, uma classificação igual.
+                "ja_classificada": (
+                    recusa is not None and estado["vigente"] is not None and not estado["obsoleto"]
+                ),
+                "motivo": (recusa or {}).get("motivo", ""),
+                "decisoes_marcadas": (recusa or {}).get("decisoes", []),
+                "mudanca_desde_a_leitura": (
+                    _o_que_mudou_desde_a_leitura(edital, estado, lista_id, recusa["retrato"])
+                    if recusa and recusa["retrato"]
+                    else None
+                ),
                 "resultado": request.session.pop("resultado_da_ordenacao", None),
                 "proximo_nesta_lista": _proximo_nesta_lista(edital, ator, marco_id, lista_id),
                 # **A recusa da `128` não é dita duas vezes** (R-4): o bloco que fica no lugar do
@@ -9109,20 +9130,12 @@ def ordenacao(request, edital_id, marco_id):
                 # trabalho em vez de na tela que existe para conferir o marco.
                 **corte,
             },
+            status=status,
         )
     )
 
 
-def _com_a_consequencia_por_extenso(sem_posicao):
-    """O rótulo, e não o nome interno: a tabela imprimia `ELIMINADA` (228, UX-4000)."""
-    for item in sem_posicao:
-        item["consequencia_por_extenso"] = conferencia_da_ordem.rotulo_da_consequencia(
-            item["consequencia"]
-        )
-    return sem_posicao
-
-
-def _porque_da_lista(edital, estado, lista_id, corte, pode_emitir, sem_resultado):
+def _porque_da_lista(edital, estado, lista_id, corte, pode_emitir, sem_resultado, *, vazia):
     """O que a página da lista diz além da ordem (228, FR-13000 a FR-13023, FR-13050).
 
     Nada recalcula a ordem: a explicação confere-se com a proposta que a página já tem, e a faixa é
@@ -9157,21 +9170,18 @@ def _porque_da_lista(edital, estado, lista_id, corte, pode_emitir, sem_resultado
     )
     participantes = {str(item) for item in proposta["universo"]["participants"]}
     a_classificar = estado["vigente"] is None or estado["obsoleto"]
-    porques = porque_da_ordem.explicar(proposta, lida, explicada, textos)
-    nao_chegaram = explicacao_da_ordem.quem_nao_chegou(
-        edital=edital,
-        conteudo=conteudo,
-        perfil_id=perfil["id"],
-        marco=marco,
-        lista_id=lista_id,
-        participantes=participantes,
+    campo = conducao_do_marco.lista_para_o_formulario(lista_id)
+    lista = conteudo_da_conferencia.pessoas_da_lista(
+        edital,
+        proposta,
+        {"faixa": lida, "explicada": explicada, "textos": textos},
+        campo=campo,
+        rotulo=_rotulo_do_recorte(conteudo, perfil["id"], lista_id),
+        vazia=vazia,
     )
+    nao_chegaram = lista["quantas_de_fora"] - len(proposta["sem_posicao"])
     return {
-        "explicada": explicada is not None,
-        "colunas_da_ordem": 4 + (explicada is not None) + grupos_de_prioridade.prioriza(marco),
-        "numeros_da_ordem": porque_da_ordem.numeros(proposta, porques, lida)
-        if proposta["posicoes"]
-        else [],
+        "lista": lista,
         "regras_da_ordem": porque_da_ordem.regras(
             conteudo=conteudo,
             perfil=perfil,
@@ -9181,12 +9191,11 @@ def _porque_da_lista(edital, estado, lista_id, corte, pode_emitir, sem_resultado
             textos=textos,
             lida=lida if proposta["posicoes"] else None,
             tem_reservas=len(recortes_do_perfil(conteudo, perfil_id=perfil["id"])) > 1,
-            de_fora=sum(len(pessoas) for _, pessoas in nao_chegaram),
+            de_fora=nao_chegaram,
         )
         if participantes
         else [],
-        "faixa": lida,
-        # O que a tela mostra, para a conferência dizer o que mudou desde ela (229).
+        # O que a tela mostra, para a recusa dizer o que mudou desde ela (229).
         "retrato": mudanca_do_calculo.compor(proposta, lida, ato_vigente=vigente)
         if pode_emitir
         else "",
@@ -9196,14 +9205,27 @@ def _porque_da_lista(edital, estado, lista_id, corte, pode_emitir, sem_resultado
         )
         if estado["obsoleto"]
         else None,
-        "marca_da_faixa": porque_da_ordem.marca_da_faixa(lida),
         "alertas_da_ordem": porque_da_ordem.alertas(
             proposta, lida, explicada, textos, edital=edital, pode_distribuir=pode_emitir
         )
         if a_classificar and not sem_resultado
         else [],
-        "nao_chegaram": nao_chegaram,
     }
+
+
+def _rotulo_do_recorte(conteudo, perfil_id, lista_id):
+    return dict(recortes_do_perfil(conteudo, perfil_id=perfil_id)).get(lista_id, "")
+
+
+def _o_que_mudou_desde_a_leitura(edital, estado, lista_id, retrato):
+    """Quem mudou entre a página que a pessoa leu e a de agora (229, FR-13104)."""
+    proposta = estado["proposta"]
+    if proposta is None:
+        return None
+    _, lida = conducao_do_marco.o_que_olhar(edital, proposta, lista_id)
+    return mudanca_do_calculo.desde_a_leitura(
+        edital, retrato, proposta, lida, ato_vigente=estado["vigente"]
+    )
 
 
 def _fim_da_faixa(corte, vigente):
@@ -9339,11 +9361,10 @@ def _perfil_do_marco(edital, marco_id):
 def emitir_ordenacao(request, edital_id, marco_id):
     """Constitui o cálculo do servidor e volta à leitura pelo padrão POST-redirect-GET.
 
-    **Confirmação em dois passos**, como a inclusão na comissão e a ocorrência da 013. O primeiro
-    declara o alcance — quantos recebem posição, quantos ficam sem, o que este ato sucede e quais
-    decisões ele executa — e o segundo pratica. A tela anterior mostra a ordem inteira, e é a razão
-    de a confirmação não repeti-la: o que faltava não era ver as linhas, era ler, num lugar só, o
-    que o clique constitui. O ato é imutável, e corrigi-lo é sucedê-lo.
+    **A página da lista é a conferência** (273, D-001). Ela mostra a ordem inteira, quem fica de
+    fora e as consequências, e o botão dela confirma; a tela do meio, que repetia as contagens,
+    saiu. O envio continua precisando de `confirmar=1`: o de uma página aberta antes disso, que
+    pedia a conferência, não grava e volta à lista.
     """
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
     if ator is None:
@@ -9364,7 +9385,7 @@ def emitir_ordenacao(request, edital_id, marco_id):
     decisoes = request.POST.getlist("decisao")
     confirmacao_do_calculo = request.POST.get("confirmacao_do_calculo", "")
     if request.POST.get("confirmar") != "1":
-        return _conferir_a_ordenacao(request, edital, marco_id, lista_id, destino, chave)
+        return redirect(destino)
     try:
         resultado = emitir_ordem(
             actor=ator,
@@ -9385,10 +9406,21 @@ def emitir_ordenacao(request, edital_id, marco_id):
         if recusa.status == 404:
             raise Http404 from recusa
         if recusa.code in mudanca_do_calculo.RECUSAS:
-            # **A recusa mostra o que mudou, na própria conferência** (229, FR-13104). Voltar
-            # à lista com uma frase obrigava a reler a ordem inteira para achar a diferença.
-            return _conferir_a_ordenacao(
-                request, edital, marco_id, lista_id, destino, uuid4().hex, recusada=True
+            # **A recusa mostra o que mudou, na própria página** (229, FR-13104; 273, FR-17702),
+            # com o que a pessoa tinha escrito: redirecionar perderia os dois.
+            return _pagina_da_lista(
+                request,
+                ator,
+                edital,
+                marco_id,
+                lista_id,
+                True,
+                recusa={
+                    "motivo": motivo,
+                    "decisoes": decisoes,
+                    "retrato": request.POST.get("retrato", ""),
+                },
+                status=recusa.status,
             )
         request.session["erro_da_ordenacao"] = recusa.detail
         return redirect(destino)
@@ -9397,112 +9429,6 @@ def emitir_ordenacao(request, edital_id, marco_id):
         **_posicoes_do_ato_emitido(resultado),
     }
     return redirect(destino)
-
-
-def _conferir_a_ordenacao(request, edital, marco_id, lista_id, destino, chave, *, recusada=False):
-    """O primeiro passo da emissão: declara o alcance e não grava nada (126; 229).
-
-    `recusada` é a volta do segundo passo, quando o cálculo mudou entre a conferência e o clique: a
-    mesma tela, com o alcance de agora e o que mudou.
-    """
-    motivo = request.POST.get("motivo", "")
-    decisoes = request.POST.getlist("decisao")
-    confirmacao_do_calculo = request.POST.get("confirmacao_do_calculo", "")
-    try:
-        estado = estado_do_marco(edital=edital, marco_id=marco_id, lista_id=lista_id)
-    except DomainError as recusa:
-        if recusa.status == 404:
-            raise Http404 from recusa
-        request.session["erro_da_ordenacao"] = recusa.detail
-        return redirect(destino)
-    proposta = estado["proposta"] or {"posicoes": [], "sem_posicao": []}
-    # **A confirmação não abre para o que o comando recusaria** (128, FR-4215). Ela é o segundo
-    # passo de um ato; aberta aqui, ofereceria "Emitir a ordem" sobre um recorte sem nenhum
-    # Resultado, e o clique voltaria recusado.
-    impedimento = _ordem_sem_resultado(edital, estado, False)
-    if impedimento is not None:
-        request.session["erro_da_ordenacao"] = impedimento["frase"]
-        return redirect(destino)
-    # As decisões chegam como identificadores; a confirmação precisa dizer **quais** são, e o
-    # nome delas já está na lista que a tela anterior ofereceu. Citar por UUID na tela que
-    # pergunta "confirma?" seria perguntar sobre o que não se pode ler.
-    oferecidas = _decisoes_a_citar(edital, marco_id, estado["marco"])
-    escolhidas = [item for item in oferecidas if str(item.id) in set(decisoes)]
-    # **A assinatura é recomposta aqui**, e é a mesma razão que `_renderizar_previa` escreve:
-    # o que a autoridade confirma é o que **esta** tela declarou, e não o que a anterior
-    # calculou. Repassar a assinatura recebida faria a conferência declarar o alcance de agora
-    # e enviar o token de antes — a emissão seria recusada por `proposta_mudou` depois de a
-    # pessoa ter lido, e confirmado, números que estavam certos.
-    recomposta = (
-        assinatura_da_proposta(proposta, ato_vigente=estado["vigente"])
-        if estado["proposta"] is not None
-        else ""
-    )
-    calculo_mudou = bool(confirmacao_do_calculo and confirmacao_do_calculo != recomposta)
-    return marcar_como_privada(
-        render(
-            request,
-            "interface/ordenacao_confirmar.html",
-            {
-                "processo": edital.processo,
-                "edital": edital,
-                "perfil": estado["perfil"],
-                "marco": estado["marco"],
-                "lista_id": lista_id,
-                **_navegacao_do_recorte(
-                    edital, marco_id, rota="interface:ordenacao", atual=lista_id
-                ),
-                "quantas_com_posicao": len(proposta["posicoes"]),
-                "sem_posicao": proposta["sem_posicao"],
-                # **Por que ficam sem posição, dito onde se decide** (126, FR-4035 a FR-4037).
-                "conferencia": conferencia_da_ordem.resumo(proposta),
-                # Quem falta avaliar, pelo nome, e até onde iria a faixa (228, FR-13030).
-                **_o_que_a_conferencia_antecipa(
-                    edital,
-                    estado["proposta"],
-                    lista_id,
-                    ato_vigente=estado["vigente"],
-                    retrato=request.POST.get("retrato", "") if calculo_mudou else None,
-                ),
-                "ato_vigente": estado["vigente"],
-                "obsoleto": estado["obsoleto"],
-                "decisoes": escolhidas,
-                "motivo": motivo,
-                "chave_idempotencia": chave,
-                "confirmacao_do_calculo": recomposta,
-                # **Recompor não é esconder.** Quem abriu a tela anterior conferiu outra coisa,
-                # e confirmar em silêncio sobre um cálculo que mudou no caminho é o que a
-                # assinatura existe para impedir. A divergência é dita, e o alcance ao lado
-                # dela é o de agora.
-                "calculo_mudou": calculo_mudou,
-                "recusada": recusada,
-            },
-        )
-    )
-
-
-def _o_que_a_conferencia_antecipa(edital, proposta, lista_id, *, ato_vigente, retrato):
-    """Os alertas, o último da faixa prevista e o que mudou desde a leitura (228, FR-13030; 229).
-
-    `retrato` é o que a tela anterior mostrou, e só chega quando o cálculo já não é aquele.
-    """
-    if proposta is None:
-        return {}
-    alertas, lida = conducao_do_marco.o_que_olhar(edital, proposta, lista_id)
-    return {
-        "alertas_da_ordem": alertas,
-        # O de avaliação pendente já tem bloco próprio nesta página (126), e sai nele, com o nome.
-        "outros_alertas": [
-            item for item in alertas if item.get("especie") != porque_da_ordem.SEM_RESULTADO
-        ],
-        "ultimo_da_faixa": porque_da_ordem.ultimo_da_faixa(proposta, lida),
-        "retrato": mudanca_do_calculo.compor(proposta, lida, ato_vigente=ato_vigente),
-        "mudanca": mudanca_do_calculo.desde_a_leitura(
-            edital, retrato, proposta, lida, ato_vigente=ato_vigente
-        )
-        if retrato
-        else None,
-    }
 
 
 def _ordem_sem_resultado(edital, estado, pode_emitir, *, vazia=None):
@@ -9516,6 +9442,18 @@ def _ordem_sem_resultado(edital, estado, pode_emitir, *, vazia=None):
         return None
     achado = ordem_sem_resultado.impedimento(estado["proposta"])
     if achado is None:
+        # **O cotista à espera da verificação também impede** (225), e a frase é a do comando: sem
+        # ela, a página diria "pronta" do que ele recusa. Em dia, não há o que prever.
+        if estado["vigente"] is None or estado["obsoleto"]:
+            try:
+                ordem_antes_da_verificacao.recusar(
+                    edital=edital,
+                    conteudo=estado["proposta"]["versao"].content,
+                    perfil_id=estado["proposta"]["perfil"]["id"],
+                    marco_id=estado["proposta"]["marco"]["id"],
+                )
+            except DomainError as recusa:
+                return {"frase": recusa.detail, "etapas": [], "distribuicoes": []}
         # **A lista vazia com alguém ainda à espera é a mesma situação** (265): falta resultado, e o
         # caminho é a Etapa que o deve.
         vazia = vazia or lista_vazia.da_proposta(estado["proposta"])

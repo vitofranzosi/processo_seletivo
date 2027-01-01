@@ -35,19 +35,6 @@
 .ficha-do-ato .resumo li{min-width:7.5rem}
 .protocolos{color:var(--texto-fraco);font-size:.875rem}
 
-/* O recorte é a primeira linha do que será gravado, e não um parágrafo solto entre o bloco e o botão. */
-.recorte-do-ato{margin:0 0 .85rem;font-size:.9375rem}
-
-/* A situação do recorte: o ato e a divulgação lado a lado, cada um com a sua palavra. São dois
-   estados distintos, e a tela os mostrava como dois avisos empilhados de cores diferentes. Linha
-   flexível: os dois dividem a coluna ao meio, e quebram para baixo quando não cabem lado a lado. */
-.situacao-do-recorte{display:flex;flex-wrap:wrap;gap:.75rem}
-.situacao-do-recorte>h2{flex:1 1 100%;margin:0}
-.estado-do-recorte{flex:1 1 min(100%,22rem);display:flex;flex-direction:column;margin:0}
-.estado-do-recorte>h3{margin:0 0 .3rem;font-size:.75rem;font-weight:700;text-transform:uppercase;
-  letter-spacing:.05em;color:var(--texto-fraco)}
-.estado-do-recorte>p{flex:1;margin:0}
-
 /* O histórico de atos, uma linha por ato, como as demais listas da coluna. */
 .historico-de-atos{list-style-position:inside;margin:0;padding:0;background:var(--branco);
   border:1px solid var(--borda);border-radius:6px}

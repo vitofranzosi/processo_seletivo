@@ -330,8 +330,8 @@ def test_depois_de_emitir_a_ordem_a_sucessao_vem_recolhida_com_as_contagens(
     )
     depois = client.get(endereco).content.decode()
 
-    assert _blocos_de_sucessao(depois) == [(False, "Suceder esta ordem (exige motivo)")]
-    assert "Lista classificada</strong>: 1 com posição, 1 sem posição." in " ".join(depois.split())
+    assert _blocos_de_sucessao(depois) == [(False, "Refazer a classificação, com motivo")]
+    assert "Lista classificada</strong>, 1 com posição e 1 sem posição." in " ".join(depois.split())
 
 
 def test_a_apuracao_vigente_traz_a_sucessao_recolhida_e_a_mensagem_nomeia_o_recorte(
@@ -360,36 +360,21 @@ def test_a_apuracao_vigente_traz_a_sucessao_recolhida_e_a_mensagem_nomeia_o_reco
     )
 
 
-# --- A6 · a confirmação da ordem --------------------------------------------------------------
+# --- A6 · quem está sem resultado, antes de classificar ----------------------------------------
 
 
-def test_a_confirmacao_da_ordem_diz_quem_esta_sem_resultado_e_em_qual_etapa(
-    client, ordem_por_emitir
-):
-    """FR-4035, FR-4037, FR-4039, SC-1216."""
+def test_a_pagina_da_ordem_diz_quem_esta_sem_resultado_e_em_qual_etapa(client, ordem_por_emitir):
+    """FR-4035, FR-4037, FR-4039, SC-1216 — na página da lista, que é a conferência (273)."""
     from tests.fixtures.corte import MARCO
 
     edital, _ = ordem_por_emitir
     identificar(client, "carlos", ["gestor"])
-    antes = client.get(reverse("interface:ordenacao", args=[edital.id, MARCO])).content.decode()
+    pagina = _texto(client.get(reverse("interface:ordenacao", args=[edital.id, MARCO])))
 
-    pagina = _texto(
-        client.post(
-            reverse("interface:emitir-ordenacao", args=[edital.id, MARCO]),
-            {
-                "lista": "",
-                "chave_idempotencia": _campo(antes, "chave_idempotencia"),
-                "confirmacao_do_calculo": _campo(antes, "confirmacao_do_calculo"),
-            },
-        )
-    )
-
-    assert "Inscrições sem resultado nas Etapas deste marco" in pagina
-    assert "1 das 2 inscrições consideradas está sem resultado" in pagina
-    assert re.search(r"<li>[^<]+: 1 sem resultado</li>", pagina)
-    assert "esta ordem ficará obsoleta, e sucedê-la exigirá motivo" in pagina
+    assert re.search(r"ainda não tem resultado</strong>\s*na Etapa", pagina)
+    assert "esta lista precisa ser classificada de novo, com motivo" in pagina
     assert "Sem pontuação nas Etapas enumeradas" in pagina, "o motivo, e não só a contagem"
-    assert "Classificar a lista</button>" in pagina, "a emissão continua possível (D-004)"
+    assert pagina.index("ainda não tem resultado") < pagina.index("Classificar a lista</button>")
 
 
 def test_a_relacao_publicada_nomeia_o_recorte_e_a_sucessao_vem_recolhida(

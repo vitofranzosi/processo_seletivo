@@ -409,7 +409,7 @@ def test_a_tela_de_ordenacao_diz_de_quem_e_o_ato_de_divulgar(client, seletor_lig
 
     corpo = client.get(reverse("interface:ordenacao", args=[edital.id, marco])).content.decode()
 
-    assert "Este ato ainda não foi divulgado" in corpo, (
+    assert "O resultado ainda não foi divulgado." in corpo, (
         "o cenário precisa de um ato emitido e não divulgado para o aviso existir"
     )
     assert "permissão de publicar" in corpo, (

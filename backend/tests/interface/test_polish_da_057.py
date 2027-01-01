@@ -175,9 +175,9 @@ def test_a_lista_nao_tem_mais_a_coluna_nem_o_contador_da_linha():
 
 # --- D2 — o glossário recolhido (FR-1051 a FR-1053) --------------------------------------------
 
-#: A condução saiu na `267` (FR-1051, revista): a palavra que o bloco explicava deixou de ser usada.
+#: A condução saiu na `267`, e a página da lista na `273` (FR-1051, revista): as palavras que o
+#: bloco explicava deixaram de ser usadas.
 GLOSSARIOS = [
-    "ordenacao.html",
     "corte.html",
     "corte_historico.html",
     "ocupacao.html",

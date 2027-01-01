@@ -333,18 +333,18 @@ QUEM_CARREGA = {
         "nao_atendimento_conferir.html",
         "confirmar_vagas.html",
         "ordenacao.html",
-        "ordenacao_confirmar.html",
     },
     # O porquê da ordem (228): a lista, o ato e as duas conferências antes de classificar.
     "interface/grupos/porque-da-ordem.css": {
         "ordenacao.html",
-        "ordenacao_confirmar.html",
         "ato_ordenacao.html",
         "marco_conferir.html",
         "percurso.html",
     },
     # A conferência com conteúdo (270): a de todas as listas e a prévia de publicar uma só.
+    # E a página de uma lista, que é a conferência dela (273).
     "interface/telas/conferencia-do-marco.css": {
+        "ordenacao.html",
         "marco_conferir.html",
         "previa_de_publicacao.html",
     },

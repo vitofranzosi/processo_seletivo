@@ -35,8 +35,8 @@ TAG = re.compile(r"{%\s*passo_a_passo\b")
 INCLUDE = re.compile(r'{%\s*include\s+"interface/([\w-]+\.html)"[^%]*%}')
 
 #: Os blocos recolhidos de ajuda em 21/12/2026. Um bloco novo é decisão da spec da tela, e não do
-#: Guia.
-BLOCOS = 21
+#: Guia. A página de uma lista perdeu o glossário na 273: a tela diz as coisas sem o termo.
+BLOCOS = 20
 #: Os arquivos que receberam a linha, e o bloco escolhido (FR-10732). As prévias da classificação e
 #: do sorteio ficam de fora: são fragmentos que a tela pede por conta própria, e a tela delas já
 #: tem a linha no bloco de "Como preencher".
@@ -54,7 +54,6 @@ COM_A_LINHA = {
     "marco.html": "Ajuda desta tela",
     "matriculas.html": "Termos desta tela",
     "ocupacao.html": "Termos desta tela",
-    "ordenacao.html": "Termos desta tela",
     "resultados_da_etapa.html": "Entenda o ato",
     "sorteio.html": "Entenda os passos do sorteio",
 }

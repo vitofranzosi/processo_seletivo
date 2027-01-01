@@ -1,44 +1,24 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
-{% block titulo %}Classificação — {{ marco.name }}{% endblock %}
+{% block titulo %}{% if lista.rotulo %}{{ lista.rotulo }} — {% endif %}{{ marco.name }}{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">{{ marco.name }}</span></nav>{% endblock %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}">{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/conferencia-do-marco.css' %}">{% endblock %}
 {% block conteudo %}
 <h1>{{ marco.name }}</h1>
-<div class="conducao">
-<p class="sub">{{ perfil.name }} — ordem calculada conforme a versão normativa vigente.</p>
-
 {% comment %}
-Os termos do domínio definidos no primeiro uso desta tela (030, FR-424, SC-141). Fora de qualquer
-ramo, porque uma definição que só aparece em um dos ramos não é "no primeiro uso" — é "às vezes".
-Nenhum termo novo: são os do domínio, e o que muda é onde eles se explicam (FR-425).
+**A página da lista é a conferência dela** (273, D-001). Ela mostrava a ordem inteira e, no fim, um botão
+que abria outra tela com as contagens do que já se tinha lido. Agora a ordem é a da UX-6200: em que pé a
+lista está, o que pede atenção, o que muda, as pessoas, quem fica de fora e o botão que confirma, com as
+consequências. As regras, o registro e o histórico ficam a um clique.
+
+**É aqui também que o envio recusado volta** (FR-17702): com o que mudou no alto, a ordem de agora e o que a
+pessoa tinha escrito.
 {% endcomment %}
-{% comment %} Recolhido, no mesmo lugar e com o mesmo texto (057, FR-1051, D-009): serve ao primeiro contato e
-   ficava na frente da ação em todos os outros. O rótulo não usa os termos que o bloco define — senão
-   ele seria o primeiro uso, fora do `dfn`. {% endcomment %}
-<details class="como-preencher">
-  <summary>Termos desta tela</summary>
-  <p class="definicoes"><dfn>Recorte</dfn> é a lista em que a pessoa concorre — a ampla
-    concorrência, ou uma Modalidade de Concorrência declarada —, e cada um tem a sua ordem.
-    <dfn>Faixa</dfn> é o trecho da ordem que um ato publicou — do primeiro
-    colocado ao último que o alvo alcançou. <dfn>Geração</dfn> é o conjunto de faixas emitido de uma vez: a
-    seguinte sucede a anterior, que continua íntegra e legível.</p>
-{% passo_a_passo %}</details>
+<div class="conducao">
+<p class="sub">{{ perfil.name }}, Edital {{ edital.number }}/{{ edital.year }}{% if recomputavel %} · <a href="{% url 'interface:marco' edital.id marco.id %}">Todas as listas</a>{% endif %}</p>
 
 {% if recortes %}
-{% comment %}
-A navegação entre os recortes do marco (034, FR-497). **A lista vem da view**, já com o endereço de
-cada um: derivá-la aqui criaria uma segunda verdade sobre quais são os recortes, e as duas divergem
-na primeira Retificação — é a lição que a `033` pagou.
-
-O recorte em que se está é dito **e** marcado com `aria-current`: quem lê a tela por voz precisa da
-mesma informação que quem a lê com os olhos. E ele não é link para si mesmo — um caminho que volta
-ao lugar onde já se está é ruído.
-
-Aparece só quando há mais de um recorte. Edital sem reserva não ganha navegação nova, que é a
-contraprova da `FR-493` vista na tela.
-{% endcomment %}
-<nav aria-label="Recortes deste marco" class="recortes">
-  <p class="sub">Recorte: <strong>{{ recorte_atual.rotulo }}</strong></p>
+{% comment %} A lista vem da view, já com o endereço de cada uma, e a atual não é link (034, FR-497). Sem reserva, não há navegação (FR-493). {% endcomment %}
+<nav aria-label="Listas desta classificação" class="recortes">
   <ul class="abas">
     {% for recorte in recortes %}
     <li>{% if recorte.atual %}<span aria-current="true">{{ recorte.rotulo }}</span>{% else %}<a href="{{ recorte.href }}">{{ recorte.rotulo }}</a>{% endif %}</li>
@@ -48,139 +28,70 @@ contraprova da `FR-493` vista na tela.
 {% endif %}
 
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível classificar a lista:</strong> {{ erro }}</p>{% endif %}
-{% comment %} O que foi gravado, e em qual recorte (126, FR-4015); sem o próximo passo, que é da orientação da jornada. {% endcomment %}
-{% if resultado %}<p class="sucesso" role="status" tabindex="-1"><strong>Lista classificada</strong>{% if recorte_atual %} para {{ recorte_atual.rotulo }}{% endif %}{% if resultado.comPosicao is not None %}: {{ resultado.comPosicao }} com posição, {{ resultado.semPosicao }} sem posição{% endif %}. O ato é imutável e já pode ser consultado.</p>{% endif %}
+{% comment %} O que foi gravado, e em qual lista (126, FR-4015). {% endcomment %}
+{% if resultado %}<p class="sucesso" role="status" tabindex="-1"><strong>Lista classificada</strong>{% if recorte_atual %}: {{ recorte_atual.rotulo }}{% endif %}{% if resultado.comPosicao is not None %}, {{ resultado.comPosicao }} com posição e {{ resultado.semPosicao }} sem posição{% endif %}.</p>{% endif %}
 {% if resultado %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
 
-{% comment %}
-**O ato e a divulgação, lado a lado** (polimento de 11/11). Eram dois avisos empilhados, de larguras
-e cores diferentes, e o ato vigente divulgado em dia não dizia nada da divulgação — o silêncio era a
-única marca de que ela estava em dia. Cada estado tem agora o seu rótulo, e as frases são as mesmas.
-{% endcomment %}
-<section class="situacao-do-recorte" aria-labelledby="titulo-situacao">
-<h2 id="titulo-situacao">Situação desta lista</h2>
-<div class="estado-do-recorte">
-<h3>Ato vigente</h3>
-{% if ato_vigente %}
-{% comment %}
-**O terceiro caminho para a mesma tela, e o único que existe quando não há aviso de divulgação**
-(033, `FR-477`). O bloco da divulgação, ao lado, diz o estado da publicação e a quem pedir; este link aparece
-sempre que há ato vigente, e é por ele que a presidência chega à tela do ato no caso comum — o do
-ato já divulgado e em dia. Deixá-lo mudo diria "consulte" a quem vai lá para divulgar e não pode.
-
-A frase segue a formulação que `detalhe.html` já pratica em *"Peça a alguém com a permissão de
-publicar que conclua o ato"*, e não inventa uma segunda (`FR-486`).
-
-**E segue-a por inteiro** (037, `FR-543a`): o modelo citado acima termina em *"que conclua o ato"*, e
-esta dizia só a quem pedir. Dizer o destinatário sem dizer o pedido entrega meio endereço — quem lê
-sabe a quem se dirigir e não sabe pedir o quê.
-{% endcomment %}
-<p class="imutavel"><strong>Ato vigente emitido em {{ ato_vigente.emitido_em|date:"d/m/Y H:i" }}</strong> por {% nome_de_pessoa ato_vigente.emitido_por %}. Abrir esta tela não o altera. <a href="{% url 'interface:ato-de-ordenacao' edital.id marco.id ato_vigente.id %}">Consultar ato e proveniência</a>.</p>
-{% else %}
-{% comment %}
-Três ausências diferentes, e elas pedem providências diferentes (034, FR-492a, FR-498, FR-504).
-
-1. **Ninguém concorreu por este recorte.** A tela não pode parecer pendência: a diferença entre
-   "ninguém se inscreveu por esta cota" e "ainda não emitiram" é quem tem trabalho a fazer. A ordem
-   vazia continua sendo **ato de quem conduz** — o botão está abaixo, e nada é emitido sozinho.
-2. **Este recorte não tem ordem, e o marco já tem a da ampla.** É o Edital que emitiu antes da ordem
-   por recorte, e também o que está no meio do caminho. A ordem da ampla **não é corrigida nem
-   substituída**: emitir a deste recorte é ato novo, e o dela continua vigente. Oferecer um conserto
-   que a imutabilidade não permite seria pior do que não oferecer nada.
-3. **Ainda não emitiram.** O caso comum, e a frase diz onde se emite: aqui mesmo.
-{% endcomment %}
-{% if recorte_sem_ninguem %}
-<p class="aviso"><strong>Ninguém concorre por esta lista:</strong> {{ recorte_sem_ninguem }}. Por isso a ordem dela é vazia, e emiti-la registra esse fato. Emitir continua sendo ato seu — nada foi constituído automaticamente. Para levar esta lista junto com as outras, numa confirmação só em cada passo, use <a href="{% url 'interface:marco' edital.id marco.id %}">conduzir o marco inteiro</a>.</p>
-{% elif ordem_unica_do_marco %}
-<p class="aviso"><strong>Este recorte ainda não tem ordem própria.</strong> O que este marco tem é a ordem da ampla concorrência, emitida em {{ ordem_unica_do_marco.emitido_em|date:"d/m/Y H:i" }}, e ela alcança <em>todos</em> os inscritos do Perfil — inclusive quem se autodeclarou nesta Modalidade. Ela não é corrigida nem substituída por esta: emitir a ordem deste recorte é ato novo, e a da ampla continua vigente. <a href="{% url 'interface:ato-de-ordenacao' edital.id marco.id ordem_unica_do_marco.id %}">Consultar a ordem da ampla concorrência</a>.</p>
-{% elif sem_resultado %}
-{% comment %}"É aqui que ele se emite" contradiria o bloco da 128, adiante: sem nenhum Resultado, não se emite ainda.{% endcomment %}
-<p class="aviso">Ainda não existe ato emitido para este recorte. A lista abaixo é uma proposta calculada agora, e abrir esta tela não constitui ato algum.</p>
-{% else %}
-<p class="aviso">Ainda não existe ato emitido para este recorte, e é aqui que ele se emite. A lista abaixo é uma proposta calculada agora, e abrir esta tela não constitui ato algum.</p>
-{% endif %}
-{% endif %}
-</div>
-{% comment %}
-O estado da divulgação, logo abaixo do ato — porque é aqui que a diferença entre **emitir** e
-**publicar** importa, e era aqui que ela não existia. Sucedido o ato por um recurso deferido, esta
-tela dizia "Ordem emitida. O ato é imutável e já pode ser consultado" enquanto a página do candidato
-continuava afirmando "Este é o resultado vigente" com a ordem anterior.
-
-**Estado, e não ação.** A `017`, SC-002, declara que "a ação de publicar existe apenas a partir do
-ato emitido; a tela de cálculo não a oferece". O que faltava aqui nunca foi o botão — era o
-operador não ter como saber que o ato e a divulgação tinham se separado. O caminho continua sendo o
-do ato, que é onde o critério o coloca.
-{% endcomment %}
-{% if divulgacao %}
-<div class="estado-do-recorte">
-<h3>Divulgação</h3>
-{% if divulgacao.nunca_divulgado %}
-<p class="aviso">
-  <strong>Este ato ainda não foi divulgado.</strong> O público não lê esta ordem enquanto a
-  publicação não acontecer. A divulgação é ato do próprio ato emitido, e sai de lá — em
-  <em>Consultar ato e proveniência</em>, no bloco do ato.{% if not pode_divulgar %} Ela não é sua: peça a
-  alguém com a permissão de publicar resultado que a conclua.{% endif %}
-</p>
-{% elif divulgacao.defasadas %}
-<p class="aviso">
-  <strong>A divulgação pública ficou para trás.</strong>
-  {% for publicacao in divulgacao.defasadas %}
-  O que está público é {{ publicacao.get_natureza_display|lower }}, de
-  {{ publicacao.publicado_em|date:"d/m/Y H:i" }}, e corresponde a uma ordem anterior.
-  {% endfor %}
-  Divulgar o ato vigente é ato dele, e sai de <em>Consultar ato e proveniência</em>, no bloco do ato.{% if not pode_divulgar %}
-  Ela não é sua: peça a alguém com a permissão de publicar resultado que a conclua.{% endif %}
-</p>
-{% else %}
-{% comment %}
-**O que está público, e o pedido a quem não divulga** (polimento de 11/11). "Divulgado" sozinho
-dizia o mesmo do preliminar e do definitivo; e o pedido da `FR-477` — divulgá-lo não é ato seu —
-morava no bloco do ato, onde contradizia este ("peça que o divulgue" ao lado de "Divulgado"). Aqui
-ele fala do que ainda pode vir, como o definitivo depois do preliminar.
-{% endcomment %}
-<p class="imutavel"><strong>Divulgado.</strong> O que o público lê é deste ato:
-  {% for publicacao in divulgacao.vigentes %}{{ publicacao.get_natureza_display|lower }}, de
-  {{ publicacao.publicado_em|date:"d/m/Y H:i" }}{% if not forloop.last %}; {% else %}.{% endif %}{% endfor %}{% if not pode_divulgar %}
-  Divulgá-lo de novo não é ato seu: peça a alguém com a permissão de publicar resultado que o divulgue.{% endif %}</p>
-{% endif %}
-</div>
-{% endif %}
+{% if recusada %}
+<section class="aviso" role="alert" tabindex="-1" autofocus aria-labelledby="mudou-desde-a-leitura">
+  <h2 id="mudou-desde-a-leitura">Nada foi gravado: {% if ja_classificada %}esta lista já está classificada{% else %}a lista mudou depois que você a abriu{% endif %}</h2>
+  {% if mudanca_desde_a_leitura %}{% include "interface/_o_que_mudou.html" with mudanca=mudanca_desde_a_leitura quando="Quando você leu" %}{% endif %}
+  <p>{% if ja_classificada and decisoes_a_citar %}A classificação está em dia, mas ainda há decisão de recurso a cumprir. Para cumpri-la, marque-a abaixo e refaça, com motivo.{% elif ja_classificada %}A classificação está em dia, e você não precisa fazer nada aqui.{% else %}O que está abaixo é a lista de agora. Confira e, se estiver certo, confirme de novo.{% endif %}</p>
 </section>
+{% endif %}
 
-{% if corte_obsoleto %}
-{% comment %}
-A `UX-027` pede que a obsolescência do corte seja **vista ao abrir**, e não descoberta ao tentar
-conduzir a Etapa governada. As causas são nomeadas — ordem sucedida, regra alterada, quadro
-alterado, participante reingressou —, e nunca "divergência": a `018` já pagou o preço da
-divergência genérica uma vez.
-{% endcomment %}
-<section class="consequencias irreversivel" aria-labelledby="titulo-corte-obsoleto">
-  <h2 id="titulo-corte-obsoleto">A faixa emitida está obsoleta</h2>
-  <p>Ela continua vigente e produzindo efeito até que a geração sucessora seja emitida. Enquanto
-    isso, a Etapa governada não admite trabalho novo.</p>
+<section class="situacao-da-classificacao" aria-label="Situação desta lista">
+  <p><strong>{{ situacao.frase }}</strong>{% if ato_vigente and recomputavel and not obsoleto %} Por {% nome_de_pessoa ato_vigente.emitido_por %}.{% endif %}{% if ato_vigente %} <a href="{% url 'interface:ato-de-ordenacao' edital.id marco.id ato_vigente.id %}">Abrir o registro</a>{% endif %}</p>
+  {% if situacao.complemento %}<p>{{ situacao.complemento }}</p>{% endif %}
+  {% if obsoleto %}<ul>{% for item in divergencias %}<li>{{ item.descricao }}</li>{% endfor %}</ul>{% endif %}
+  {% if ordem_unica_do_marco %}
+  {% comment %} A lista reservada sem classificação, no marco que já tem a da ampla (034, FR-504): esta é ato novo, e a da ampla não muda. {% endcomment %}
+  <p>A ampla concorrência já <a href="{% url 'interface:ato-de-ordenacao' edital.id marco.id ordem_unica_do_marco.id %}">foi classificada em {{ ordem_unica_do_marco.emitido_em|date:"d/m/Y" }}</a> e não muda com esta.</p>
+  {% endif %}
+  {% comment %}
+  **O que o público lê**, e de quem é publicar (033, FR-477; 037, FR-543a). Estado, e não ação: publicar
+  não é desta página (017, SC-002).
+  {% endcomment %}
+  {% if divulgacao %}
+  <p>{% if divulgacao.nunca_divulgado %}O resultado ainda não foi divulgado.{% elif divulgacao.defasadas %}{% for publicacao in divulgacao.defasadas %}O público ainda lê o {{ publicacao.get_natureza_display|lower }} de {{ publicacao.publicado_em|date:"d/m/Y" }}, de uma classificação anterior. {% endfor %}{% else %}O público lê esta classificação: {% for publicacao in divulgacao.vigentes %}{{ publicacao.get_natureza_display|lower }} de {{ publicacao.publicado_em|date:"d/m/Y" }}{% if not forloop.last %}; {% endif %}{% endfor %}.{% endif %}{% if not pode_divulgar %} {% if divulgacao.nunca_divulgado or divulgacao.defasadas %}Peça a alguém com a permissão de publicar resultado que publique esta classificação.{% else %}Uma nova publicação é de quem tem a permissão de publicar resultado.{% endif %}{% elif divulgacao.nunca_divulgado or divulgacao.defasadas %} Publica-se pelo registro desta classificação.{% endif %}</p>
+  {% endif %}
+  {% if corte_obsoleto %}
+  {% comment %} A obsolescência do corte, vista ao abrir e com as causas nomeadas (014, UX-027). {% endcomment %}
+  <p><strong>{% nome_do_ato "corte" avanca %} de novo.</strong> Até lá, a definição anterior continua valendo{% if avanca %}, e a Etapa seguinte não recebe trabalho novo{% endif %}. <a href="{{ url_de_quem_avanca }}">Abrir</a></p>
   <ul>{% for causa in causas_do_corte %}<li>{{ causa.descricao }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+{% if sem_resultado %}
+{% comment %}
+**No lugar do botão, por que não há o que classificar** (128, FR-4212, FR-4213, UX-261), e o caminho até a
+Etapa, só a quem a alcança. A ordem calculada continua abaixo (FR-4214).
+{% endcomment %}
+<section class="aviso" aria-labelledby="sem-resultado"{% if sem_resultado_em_destaque %} role="alert" tabindex="-1" autofocus{% endif %}>
+  <h2 id="sem-resultado">{% if ato_vigente %}Ainda não dá para refazer{% else %}O que falta{% endif %}</h2>
+  <p>{{ sem_resultado.frase }}</p>
+  {% if sem_resultado.distribuicoes %}<ul>{% for nome, url in sem_resultado.distribuicoes %}<li><a href="{{ url }}">Distribuir {{ nome }}</a></li>{% endfor %}</ul>{% endif %}
 </section>
 {% endif %}
 
-{% if obsoleto %}
-<section class="consequencias irreversivel" aria-labelledby="titulo-divergencia">
-  <h2 id="titulo-divergencia">O ato vigente está obsoleto{% if not recomputavel %} e não é recomputável{% endif %}</h2>
-  {% if recomputavel %}<p>A norma ou o universo atual produzem uma proposta diferente. O ato continua vigente e produzindo efeito até que um sucessor seja emitido.</p>
-  {% else %}<p>Não há regra vigente com que comparar. O ato permanece íntegro, vigente e reproduzível pela versão histórica que o governou.</p>{% endif %}
-  <ul>{% for item in divergencias %}<li>{{ item.descricao }}</li>{% endfor %}</ul>
-  {% if mudanca_no_ato %}{% include "interface/_o_que_mudou.html" with mudanca=mudanca_no_ato quando="No ato vigente" %}{% endif %}
+{% include "interface/_alertas_da_ordem.html" with alertas=alertas_da_ordem %}
+
+{% if obsoleto and recomputavel %}
+{% if mudanca_no_ato or posicoes_divergentes %}
+<section aria-labelledby="titulo-o-que-muda">
+  <h2 id="titulo-o-que-muda">O que muda ao refazer</h2>
+  {% if mudanca_no_ato %}{% include "interface/_o_que_mudou.html" with mudanca=mudanca_no_ato quando="Na classificação atual" %}{% endif %}
   {% if posicoes_divergentes %}
-  <details class="nao-chegaram"><summary>Ver posição a posição</summary>
+  <details class="nao-chegaram"><summary>Ver pessoa a pessoa</summary>
   <div class="tabela-rolavel">
   <table>
-    <caption>Mudanças posição a posição</caption>
-    <thead><tr><th scope="col">Inscrição</th><th scope="col">No ato</th><th scope="col">Pontuação no ato</th><th scope="col">Agora</th><th scope="col">Pontuação agora</th></tr></thead>
+    <caption>Mudanças pessoa a pessoa</caption>
+    <thead><tr><th scope="col">Pessoa</th><th scope="col">Antes</th><th scope="col">Nota antes</th><th scope="col">Agora</th><th scope="col">Nota agora</th></tr></thead>
     <tbody>{% for item in posicoes_divergentes %}<tr>
       <td>{{ item.nome }}<span class="protocolo">{{ item.protocolo|default:item.inscricao_id }}</span></td>
-      <td>{% if item.antes.posicao %}{{ item.antes.posicao }}º{% elif item.antes %}Sem posição — {{ item.antes.motivo }}{% else %}<span class="nenhuma">Fora do ato</span>{% endif %}</td>
+      <td>{% if item.antes.posicao %}{{ item.antes.posicao }}º{% elif item.antes %}Sem posição — {{ item.antes.motivo }}{% else %}<span class="nenhuma">Não estava</span>{% endif %}</td>
       <td>{% if item.antes %}{{ item.antes.pontuacao|pontuacao }}{% else %}<span class="nenhuma">—</span>{% endif %}</td>
-      <td>{% if item.agora.posicao %}{{ item.agora.posicao }}º{% elif item.agora %}Sem posição — {{ item.agora.motivo|default:"fora do universo" }}{% else %}<span class="nenhuma">Fora do universo</span>{% endif %}</td>
+      <td>{% if item.agora.posicao %}{{ item.agora.posicao }}º{% elif item.agora %}Sem posição — {{ item.agora.motivo|default:"não está mais na lista" }}{% else %}<span class="nenhuma">Não está mais</span>{% endif %}</td>
       <td>{% if item.agora %}{{ item.agora.pontuacao|pontuacao }}{% else %}<span class="nenhuma">—</span>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table>
@@ -188,184 +99,81 @@ divergência genérica uma vez.
   {% endif %}
 </section>
 {% endif %}
+{% endif %}
 
-{% if numeros_da_ordem %}<ul class="resumo" aria-label="Esta lista, em números">{% for quantos, oque in numeros_da_ordem %}<li><strong>{{ quantos }}</strong>{{ oque }}</li>{% endfor %}</ul>{% endif %}
-{% include "interface/_alertas_da_ordem.html" with alertas=alertas_da_ordem %}
-{% include "interface/_regras_da_ordem.html" %}
-
-<section aria-labelledby="titulo-ordem">
-  <h2 id="titulo-ordem">Ordem calculada{% if recorte_atual %} — {{ recorte_atual.rotulo }}{% endif %}</h2>
-  {% if posicoes %}
-  {% if explicada is False %}<p class="aviso" role="note">Não foi possível explicar esta ordem: refeita com o motivo de cada posição, ela não saiu igual. A ordem abaixo é a calculada; antes de classificar, avise o suporte.</p>{% endif %}
-  <div class="ordem-explicada">
-  {% if explicada %}
-  {% comment %}
-  **O operador decide se quer o motivo de cada posição** (228, FR-13014). A chave começa desligada e só
-  esconde a coluna e o detalhe: os alertas, as regras e a marca da faixa ficam, porque o que falta avaliar
-  não é detalhe. Sem JavaScript ela funciona, e só não é lembrada.
-  {% endcomment %}
+{% if lista %}
+<section aria-labelledby="titulo-ordem" class="ordem-explicada listas-da-conferencia">
+  <h2 id="titulo-ordem">{% if ato_vigente and not obsoleto %}A classificação{% else %}Como a lista fica{% endif %}</h2>
+  {% if lista.posicoes %}<p class="numeros-da-lista">{{ lista.numeros|join:" · " }}</p>{% endif %}
+  {% if lista.explicada and lista.posicoes %}
+  {% comment %} A chave começa desligada e só esconde a razão de cada posição (228, FR-13014). {% endcomment %}
   <label class="chave"><input type="checkbox" role="switch" data-explicar-a-ordem autocomplete="off"> Mostrar por que cada pessoa está na posição</label>
   <script src="{% estatico 'interface/explicacao-da-ordem.js' %}"></script>
   {% endif %}
-  {% include "interface/_tabela_da_ordem.html" with sobre_o_empate="sobre-o-que-sobrou" %}
-  </div>
-  {% comment %}
-  **A pastilha dizia que sobrou empate, e não dizia o que se esgotou.** Quem emite a ordem lia
-  "Empate residual" e não sabia distinguir três situações que pedem providências diferentes: o
-  Edital não declarou critério, os declarados foram todos aplicados e não bastaram, ou alguém
-  esqueceu de publicar o que pretendia. As três terminam na mesma pastilha.
-
-  O portal já dizia o que o empate é — "(posição compartilhada)", em texto e sem marca visual —, e
-  é a tela de gestão que ficara para trás. Aqui a pastilha continua, porque quem confere a ordem
-  antes de emiti-la procura a exceção com os olhos; o que ela ganha é a frase que a explica.
-
-  A nota fica fora da tabela e é apontada pelas pastilhas: repetida em cada linha, ela diria
-  dezenas de vezes a mesma coisa sobre o mesmo marco — o que se esgotou é do marco, e não da
-  linha (FR-072).
-  {% endcomment %}
-  {% if tem_empate_residual %}
-  <p class="nota" id="sobre-o-que-sobrou">
-    {% if criterios_do_desempate %}
-    Os critérios de desempate que este Edital publica para o marco foram oferecidos na ordem, e
-    nenhum separou quem ficou na mesma posição:
-    {% for criterio in criterios_do_desempate %}<strong>{{ criterio }}</strong>{% if not forloop.last %}; {% else %}. {% endif %}{% endfor %}
-    Nenhum outro é aplicado para desfazer o que sobrou.
-    {% else %}
-    Este Edital não publica critério de desempate para o marco: quem tem a mesma pontuação
-    combinada compartilha a posição, e nenhum critério é aplicado para desfazê-la.
-    {% endif %}
-  </p>
-  {% endif %}
-  {% else %}{% if recorte_sem_ninguem %}<p class="vazio">Ninguém concorre por esta lista.</p>{% else %}<p class="vazio">Nenhum participante recebeu posição neste recorte.</p>{% endif %}{% endif %}
+  <div class="lista-da-conferencia so-uma">{% include "interface/_pessoas_da_lista.html" with sozinha=True sem_ato=ato_vigente em_outra_aba=recusada %}</div>
 </section>
-
-{% if sem_posicao %}
-<section aria-labelledby="titulo-sem-posicao">
-  <h2 id="titulo-sem-posicao">Participantes considerados sem posição</h2>
-  <div class="tabela-rolavel">
-  <table>
-    <caption class="oculto">Participantes do universo sem posição classificatória</caption>
-    <thead><tr><th scope="col">Inscrição</th><th scope="col">Participante</th><th scope="col">Consequência</th><th scope="col">Motivo</th></tr></thead>
-    <tbody>{% for item in sem_posicao %}<tr><td>{{ item.protocolo|default:item.inscricao_id }}</td><td><a href="{% url 'interface:percurso' edital.id item.inscricao_id %}">{{ item.nome }}</a></td><td>{{ item.consequencia_por_extenso|default:"Sem pontuação" }}</td><td>{{ item.motivo }}</td></tr>{% endfor %}</tbody>
-  </table>
-  </div>
-</section>
-{% endif %}
-
-{% include "interface/_nao_chegaram.html" %}
-
-{% if sem_resultado %}
-{% comment %}
-**No lugar do formulário, por que não há o que emitir** (128, FR-4212, FR-4213, UX-261). Com nenhum
-Resultado nas Etapas do marco, o comando recusa a emissão, e oferecer o botão, a sucessão ou o pedido
-"peça a alguém que a emita" seria oferecer o que se vai recusar (FR-476 da 033). A ordem calculada
-continua acima: prever a recusa não esconde a prévia. O caminho até a distribuição vai só a quem a
-alcança, que é quem gere a comissão.
-{% endcomment %}
-<section class="aviso" aria-labelledby="sem-resultado"{% if sem_resultado_em_destaque %} role="alert" tabindex="-1" autofocus{% endif %}>
-  <h2 id="sem-resultado">{% if ato_vigente %}A ordem vigente ainda não pode ser sucedida{% else %}A lista ainda não pode ser classificada{% endif %}</h2>
-  <p>{{ sem_resultado.frase }}</p>
-  {% if sem_resultado.distribuicoes %}<ul>{% for nome, url in sem_resultado.distribuicoes %}<li><a href="{{ url }}">Distribuir {{ nome }}</a></li>{% endfor %}</ul>{% endif %}
-</section>
-{% elif not pode_emitir %}
-{% comment %}
-**Quem lê e não emite sabe a quem pedir** (033, `FR-484`, `FR-485`, `FR-479`).
-
-Esta tela simplesmente escondia o formulário de emissão para quem não tem a base, e o silêncio é o
-mesmo beco do ato: a auditoria abre o marco, confere a ordem calculada e não descobre por que não
-há como constituí-la.
-
-**O que falta aqui não é uma capacidade, é uma base** — e ela é composta: a permissão sistêmica de
-gerir a comissão **ou** a presidência deste Processo, cada uma suficiente sozinha. Nomear só uma
-mandaria pedir metade do que resolve.
-
-E as duas se pedem de maneiras diferentes, que é o ponto da `FR-485`. A primeira é papel, e se pede
-como papel. A segunda **não é papel nenhum**: a presidência vem da composição da comissão, e
-nenhum papel a concede — mandar pedir "o papel de presidente" mandaria pedir o que não existe.
-
-**A frase passou a vir do mecanismo** (037, `FR-486`, `FR-543`, `FR-543a`). Ela era escrita aqui à
-mão e **reproduzia**, palavra por palavra, o que `frase_do_aviso` já produz a partir das mesmas
-bases — que é a segunda formulação que a `FR-486` existe para não deixar nascer, com o agravante de
-ser indistinguível da primeira até alguém melhorar uma das duas. Junto veio a oração do ato, que a
-versão à mão não tinha: dizia a quem pedir, e não o quê.
-
-O que **continua** escrito aqui é a única coisa que o mecanismo não sabe: que a presidência não é
-papel. É explicação sobre a natureza da base, e não formulação do pedido.
-{% endcomment %}
-<p class="ajuda">{{ conducao_para_emitir }} A presidência não é papel: ela vem da composição da
-comissão.</p>
 {% endif %}
 
 {% if pode_emitir and recomputavel and not sem_resultado %}
-{% if ato_vigente %}
 {% comment %}
-**A sucessão, recolhida** (126, FR-4010, FR-4011, UX-223). Logo depois de "Ordem emitida" vinha,
-aberto, o formulário que a sucede. Fechado enquanto o ato vigente está íntegro; aberto quando ele
-diverge do cálculo de agora, ou quando há decisão de recurso a cumprir — a ordem que a executa é a
-sucessora, e as citações vão com ela.
+**Refazer, recolhido enquanto a lista está em dia** (126, FR-4010, FR-4011): é exceção, com motivo. Abre
+quando ela precisa ser refeita, quando há decisão de recurso a cumprir e quando um motivo já foi escrito.
 {% endcomment %}
-<details class="sucessao"{% if obsoleto or decisoes_a_citar %} open{% endif %}>
-  <summary>Suceder esta ordem (exige motivo)</summary>
-{% else %}
-<section aria-labelledby="titulo-emissao">
-<h2 id="titulo-emissao">{% nome_do_ato "ordem" %}</h2>
-<p class="meta">no GPS: {% termo_do_ato "ordem" %}</p>
-{% endif %}
+{% if ato_vigente %}<details class="sucessao"{% if obsoleto or decisoes_a_citar or motivo %} open{% endif %}><summary>Refazer a classificação, com motivo</summary>{% endif %}
 <form method="post" action="{% url 'interface:emitir-ordenacao' edital.id marco.id %}" class="confirmar">
   {% csrf_token %}
   {% comment %}
-  **O recorte viaja no POST** (034, FR-490). Sem ele, confirmar a ordem de PPI recomporia a
-  assinatura sobre a ampla e emitiria no recorte errado — que é o que a FR-495 existe para impedir.
+  **A posição, a nota e o desempate nunca vêm do navegador.** O envio leva a confirmação explícita, a lista
+  (034, FR-490), a assinatura do que esta página mostrou, o retrato para dizer o que mudou (229) e a chave que
+  faz do segundo clique o mesmo pedido. O comando recalcula sob a trava e recusa o que já não confere.
   {% endcomment %}
+  <input type="hidden" name="confirmar" value="1">
   <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   <input type="hidden" name="confirmacao_do_calculo" value="{{ confirmacao_do_calculo }}">
   <input type="hidden" name="retrato" value="{{ retrato }}">
-  {% comment %}A posição, a nota e o desempate nunca vêm do navegador. O POST só confirma que o servidor deve recalcular e constituir o ato.{% endcomment %}
-  {% comment %}
-  **O botão abre a conferência, e o rótulo o diz** (polimento de 11/11) — como o gesto dos titulares
-  na convocação (140, FR-4816). Ele dizia "Emitir ordem", e o que abria era "Confira antes de
-  emitir": a irreversibilidade é dita aqui, e praticada só lá.
-  {% endcomment %}
-  <p><strong>Classificar é irreversível.</strong> O sistema recalcula a ordem e grava um ato imutável; esta tela não envia posição, pontuação nem desempate. O botão abre a conferência do que será gravado, e nada é gravado antes de você confirmar nela.</p>
-  {% if ato_vigente %}<p class="campo"><label for="motivo">Motivo da sucessão</label><textarea id="motivo" name="motivo" rows="3" required></textarea><span class="ajuda">O ato vigente permanece íntegro; este motivo explica por que uma nova ordem o sucede.</span></p>{% endif %}
+  {% if ato_vigente %}<p class="campo"><label for="motivo">Por que a classificação está sendo refeita</label><textarea id="motivo" name="motivo" rows="3" required>{{ motivo }}</textarea></p>{% endif %}
   {% if decisoes_a_citar %}
-  {% comment %}
-  **Citar é declarar que este ato executa aquela decisão** (FR-089, T-015). A providência a jusante
-  nomeia o remédio e não o executa; quem executa é quem emite o ato, e é a citação — depois de
-  publicada — que prova o cumprimento. Sem ela, o cumprimento só poderia ser presumido por "houve
-  ato novo", e um ato emitido por razão alheia encerraria a pendência sem que ninguém tivesse
-  corrigido o vício.
-
-  Um mesmo ato cita quantas decisões cumprir: dois deferimentos sobre o mesmo marco se resolvem
-  numa emissão só.
-  {% endcomment %}
+  {% comment %} A citação é o que prova o cumprimento da decisão (FR-089, T-015); uma classificação pode cumprir várias. {% endcomment %}
   <fieldset class="citacoes">
-    <legend>Decisões de recurso que este ato executa</legend>
-    {% for decisao in decisoes_a_citar %}
+    <legend>Decisões de recurso que esta classificação cumpre</legend>
+    {% for decisao in decisoes_a_citar %}{% with identidade=decisao.id|stringformat:"s" %}
     <p class="campo escolha">
-      <input type="checkbox" id="decisao-{{ decisao.id }}" name="decisao" value="{{ decisao.id }}">
-      <label for="decisao-{{ decisao.id }}">Recurso {{ decisao.recurso.protocolo }} —
-        {{ decisao.motivacao }}</label>
+      <input type="checkbox" id="decisao-{{ decisao.id }}" name="decisao" value="{{ decisao.id }}"{% if identidade in decisoes_marcadas %} checked{% endif %}>
+      <label for="decisao-{{ decisao.id }}">Recurso {{ decisao.recurso.protocolo }} — {{ decisao.motivacao }}</label>
     </p>
-    {% endfor %}
+    {% endwith %}{% endfor %}
+    <p class="ajuda">A decisão que ficar sem marcar continua pendente.</p>
   </fieldset>
   {% endif %}
-  <p class="acoes"><button type="submit" class="botao">Conferir antes de classificar</button></p>
+  <h2 id="ao-classificar">{% if ato_vigente %}Ao refazer{% else %}Ao classificar{% endif %}</h2>
+  <ul aria-labelledby="ao-classificar">
+    {% if ato_vigente %}
+    <li>Esta classificação substitui a de {{ ato_vigente.emitido_em|date:"d/m/Y" }}, que continua no registro.</li>
+    {% if geracao_do_corte %}<li>{% nome_do_ato "corte" avanca %} precisará ser feito de novo nesta lista.</li>{% endif %}
+    {% endif %}
+    <li>A classificação fica registrada em seu nome e <strong>não se apaga</strong>. Corrigir depois é refazer, com motivo.</li>
+    <li>O público só vê o resultado quando ele for publicado.</li>
+  </ul>
+  <p class="acoes"><button type="submit" class="botao">{% if ato_vigente %}Refazer a classificação{% else %}{% nome_do_ato "ordem" %}{% endif %}</button></p>
+  <p class="meta">no GPS: {% termo_do_ato "ordem" %}</p>
 </form>
-{% if ato_vigente %}</details>{% else %}</section>{% endif %}
+{% if ato_vigente %}</details>{% endif %}
+{% elif not pode_emitir and recomputavel and not sem_resultado %}
+{% comment %} Quem lê e não pratica sabe a quem pedir, pelo mecanismo único; a presidência não é papel (033, FR-484, FR-485; 037). {% endcomment %}
+<p class="ajuda">{{ conducao_para_emitir }} A presidência não é papel: ela vem da composição da comissão.</p>
 {% endif %}
 
+{% if regras_da_ordem %}
+<details class="regras-recolhidas"><summary>Como a nota e o desempate se formam</summary>
+  <dl class="regras-da-ordem">{% for rotulo, texto in regras_da_ordem %}<div><dt>{{ rotulo }}:</dt> <dd>{{ texto }}</dd></div>{% endfor %}</dl>
+</details>
+{% endif %}
 {% if historico %}
-{% comment %}
-O histórico é **do recorte**, e a frase de fecho também (034, FR-490). A lista já vem filtrada pela
-view — três cadeias num histórico só mostrariam três raízes como se fossem uma —, e "primeiro ato do
-marco" mentiria sobre a raiz de uma cota emitida depois da ampla.
-{% endcomment %}
-<section aria-labelledby="titulo-historico">
-  <h2 id="titulo-historico">Histórico de atos{% if recorte_atual %} — {{ recorte_atual.rotulo }}{% endif %}</h2>
-  <ol class="historico-de-atos">{% for ato in historico %}<li><a href="{% url 'interface:ato-de-ordenacao' edital.id marco.id ato.id %}">{{ ato.emitido_em|date:"d/m/Y H:i" }} — {% nome_de_pessoa ato.emitido_por %}</a>{% if ato.ato_anterior_id %}: sucede o ato de {{ ato.ato_anterior.emitido_em|date:"d/m/Y H:i" }} — {{ ato.motivo_da_sucessao }}{% else %}: primeiro ato deste recorte{% endif %}</li>{% endfor %}</ol>
-</section>
+{% comment %} O histórico é da lista, e não da classificação inteira (034, FR-490). {% endcomment %}
+<details class="regras-recolhidas"{% if not recomputavel %} open{% endif %}><summary>Registro e histórico</summary>
+  <ol class="historico-de-atos">{% for ato in historico %}<li><a href="{% url 'interface:ato-de-ordenacao' edital.id marco.id ato.id %}">{{ ato.emitido_em|date:"d/m/Y H:i" }} — {% nome_de_pessoa ato.emitido_por %}</a>{% if ato.ato_anterior_id %}: refaz a de {{ ato.ato_anterior.emitido_em|date:"d/m/Y H:i" }} — {{ ato.motivo_da_sucessao }}{% else %}: a primeira desta lista{% endif %}</li>{% endfor %}</ol>
+</details>
 {% endif %}
 </div>
 {% endblock %}
