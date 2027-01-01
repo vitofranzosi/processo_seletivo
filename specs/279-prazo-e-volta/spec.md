@@ -10,11 +10,12 @@
 
 ## Por que esta feature existe
 
-Percorrendo a inscrição num navegador, três coisas deixavam a pessoa sem saber onde estava:
+Percorrendo a inscrição num navegador, quatro coisas deixavam a pessoa sem saber onde estava:
 
 1. **O prazo não aparecia para quem preenche.** "Sua inscrição" dizia que os dados ficam guardados "enquanto as inscrições estiverem abertas", sem a data. A revisão não dizia nada.
 2. **Quem recarregava a inscrição depois de a sessão acabar lia "Recurso não encontrado".** Parecia que a inscrição tinha sumido. O mesmo no acompanhamento e na revisão.
 3. **O link do e-mail de confirmação não chegava ao comprovante.** A `181` promete essa volta (FR-8357, SC-2924). Depois do código, a pessoa caía em "Minhas inscrições".
+4. **O toque em "Enviar inscrição" parecia não funcionar.** Numa conexão lenta, a tela passou cinco segundos igual, e o segundo toque mandou outro pedido.
 
 ## User Scenarios
 
@@ -26,6 +27,10 @@ Percorrendo a inscrição num navegador, três coisas deixavam a pessoa sem sabe
 
 1. **Given** quem não tem sessão, **When** abre ou recarrega uma página da própria inscrição, **Then** vai ao acesso e, depois do código, volta à mesma página.
 2. **Given** a mensagem de confirmação, **When** segue o link e informa o código, **Then** chega ao comprovante.
+
+### US3 — Sei que o envio está em curso (P1)
+
+1. **When** a pessoa toca em "Enviar inscrição", **Then** a tela diz que está enviando, e outro toque não manda outro pedido.
 
 ### Edge Cases
 
@@ -44,6 +49,7 @@ Percorrendo a inscrição num navegador, três coisas deixavam a pessoa sem sabe
 - **FR-18403**: O envio feito sem sessão MUST NOT enviar nada, nem antes nem depois do acesso.
 - **FR-18404**: Com as inscrições abertas, "Sua inscrição" e a revisão MUST dizer a data e a hora do término em vigor.
 - **FR-18405**: A revisão MUST dizer que a inscrição ainda não foi enviada, enquanto puder ser.
+- **FR-18406**: Depois do toque em "Enviar inscrição", a tela MUST dizer que está enviando até a resposta chegar, e um segundo toque MUST NOT mandar outro pedido. Com o formulário incompleto, MUST NOT dizê-lo.
 - **UX-6900**: A recusa de uma página da inscrição MUST lembrar a pessoa de conferir o e-mail com que entrou, com a mesma frase para a alheia e para a inexistente.
 
 ## Success Criteria

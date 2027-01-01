@@ -192,7 +192,7 @@ está no aviso acima. O formulário de envio não aparece: os campos exigidos v�
 governar o envio, e mostrá-los antes faria a pessoa preencher o que perderia ao reconhecer.
 {% endcomment %}
 {% else %}
-<form method="post">
+<form method="post" data-uma-vez>
   {% csrf_token %}
   {% if fatos %}
   <section aria-labelledby="fatos-exigidos">
@@ -234,8 +234,11 @@ governar o envio, e mostrá-los antes faria a pessoa preencher o que perderia ao
     </p>
   </section>
   <button type="submit" class="principal">Enviar inscrição</button>
+  {% comment %} Na conexão lenta, nada mudava depois do toque, e a pessoa tocava de novo (279). {% endcomment %}
+  <p class="situacao" role="status" data-enquanto-envia="Enviando sua inscrição… Não feche esta página."></p>
   <p class="ajuda">Depois de enviada, a inscrição não pode ser alterada.{% if teto %} {{ teto }}{% endif %}</p>
 </form>
 {% endif %}
 {% load static %}<script src="{% static 'portal/recusa.js' %}" defer></script>
+<script src="{% static 'portal/uma-vez.js' %}" defer></script>
 {% endblock %}
