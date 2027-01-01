@@ -51,7 +51,8 @@ def test_o_ato_sem_as_palavras_gravadas_diz_as_do_dia_em_que_foi_publicado():
 @pytest.mark.parametrize(
     "modelo",
     [
-        "portal/templates/portal/resultado.html",
+        # A tabela do resultado, que a página e as prévias da gestão incluem (270).
+        "portal/templates/portal/_tabela_do_resultado.html",
         "portal/templates/portal/publicacao_das_inscricoes.html",
     ],
 )

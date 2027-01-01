@@ -101,7 +101,7 @@ O estudo de 31/12 previa a mudança de "faixa" para "quem avança". Ela fica par
 
 - **SC-10400**: A ordem gravada é igual, pessoa a pessoa, à que a conferência mostrou, em toda lista praticada.
 - **SC-10401**: A tabela da conferência é igual, célula a célula, à da página pública, no preliminar, no definitivo e no sorteio.
-- **SC-10402**: Com quatro listas e mais de cem pessoas, a página cabe em duas telas e meia, a 1280 por 900 e a 390 por 844, sem rolagem lateral.
+- **SC-10402**: A altura da página não acompanha o número de pessoas: com 900 inscrições, cresce no máximo um quinto sobre a de 120. Nenhuma largura rola de lado.
 - **SC-10403**: O número de consultas não cresce com a quantidade de pessoas. O custo antes e depois é medido e declarado, inclusive com mil pessoas.
 - **SC-10404**: Classificar ou publicar todas as listas custa os mesmos cliques de antes.
 

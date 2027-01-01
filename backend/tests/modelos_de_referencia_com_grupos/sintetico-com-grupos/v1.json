@@ -5,10 +5,6 @@
     "callVenue": "GPS",
     "callVenueAddress": "",
     "coincidentCpfRule": null,
-    "contactEmail": "selecao@exemplo.test",
-    "contactHours": "",
-    "contactPhone": "",
-    "contactPhoneIsWhatsapp": false,
     "documentRequirements": [],
     "matriculationRequest": null,
     "maxInscricoesPorCandidato": null,
@@ -180,11 +176,11 @@
         "type": "ETAPA"
       }
     ],
-    "schemaVersion": 34,
+    "schemaVersion": 31,
     "sections": [
       {
         "content": "",
-        "id": "920782cf-9122-5e33-ad43-5564e81bd9f3",
+        "id": "0dbf64f9-db7b-5a68-9db9-cc4a998bb2f4",
         "key": "apresentacao",
         "order": 1,
         "title": "Apresentação",
@@ -192,7 +188,7 @@
       },
       {
         "content": "",
-        "id": "1e841b3c-2959-5c6c-94a4-f73745fb9a57",
+        "id": "c9984a05-ce76-5115-97d2-da7d07d37474",
         "key": "disposicoes-preliminares",
         "order": 2,
         "title": "Disposições preliminares",
@@ -200,7 +196,7 @@
       },
       {
         "content": "",
-        "id": "fe09d314-6eec-558d-90fc-6f08604ed08a",
+        "id": "faafd013-0b84-5202-bdd8-a572d3c3940a",
         "key": "informacoes-gerais",
         "order": 3,
         "title": "Informações gerais",
@@ -208,7 +204,7 @@
       },
       {
         "content": "",
-        "id": "274b41d6-b1a6-5fff-a516-fb2165e57801",
+        "id": "e3845580-7ad3-54f0-b93e-5b576fecb04f",
         "key": "publico-alvo",
         "order": 4,
         "title": "Público-alvo",
@@ -216,14 +212,14 @@
       },
       {
         "content": "",
-        "id": "30b2899e-6841-5021-bed7-800ade602793",
+        "id": "8aba7065-2189-5c93-ab13-2c94037dae83",
         "key": "requisitos-gerais",
         "order": 5,
         "title": "Requisitos gerais",
         "type": "TEXT"
       },
       {
-        "id": "968fd72b-47f9-5644-80c8-ac7c9935f3ef",
+        "id": "d109e044-d7ac-5f7a-88a4-10e3ec1b868d",
         "key": "perfis",
         "order": 6,
         "source": "profiles",
@@ -231,7 +227,7 @@
         "type": "GENERATED"
       },
       {
-        "id": "3a8d758f-b7ed-537c-bcd3-8477e5062b9d",
+        "id": "6fe4be5c-88fa-5c46-8325-58598dd52447",
         "key": "cronograma",
         "order": 7,
         "source": "schedule",
@@ -240,7 +236,7 @@
       },
       {
         "content": "",
-        "id": "0d48ea3e-4e0f-545f-93ca-ef367b75f361",
+        "id": "7ad128d1-f34a-5720-ae67-b8890a6680dd",
         "key": "inscricao",
         "order": 8,
         "title": "Como se inscrever?",
@@ -248,14 +244,14 @@
       },
       {
         "content": "",
-        "id": "cc7df573-2562-5423-b06e-d0b5311099a4",
+        "id": "ece6c7b8-a4ca-5b1a-8ae9-b3069645f301",
         "key": "atendimento-pcd",
         "order": 9,
         "title": "Atendimento à pessoa com deficiência",
         "type": "TEXT"
       },
       {
-        "id": "5fac3efd-f9ce-5337-8bef-622e36d04e46",
+        "id": "e8368b44-73d1-5bd7-b4ac-c60b3019ad28",
         "key": "documentos-exigidos",
         "order": 10,
         "source": "documentRequirements",
@@ -264,14 +260,14 @@
       },
       {
         "content": "",
-        "id": "5ffa783d-c4e1-5bbf-81ad-c2305c732498",
+        "id": "d9cce735-7bd6-5c64-b543-3fc7daeb1157",
         "key": "classificacao",
         "order": 11,
         "title": "Como será a seleção?",
         "type": "TEXT"
       },
       {
-        "id": "5d5c1172-2436-5c85-a9bc-12533889a6c8",
+        "id": "98e71a11-2648-5b28-ae1e-868c6e60353a",
         "key": "etapas",
         "order": 12,
         "source": "stages",
@@ -280,7 +276,7 @@
       },
       {
         "content": "",
-        "id": "afbac9a0-61d7-5daa-b44d-d2fb2a96975d",
+        "id": "fc42c701-75bd-542c-897a-fa05fa8d3cfa",
         "key": "verificacao-autodeclaracao",
         "order": 13,
         "title": "Verificação da autodeclaração",
@@ -288,7 +284,7 @@
       },
       {
         "content": "",
-        "id": "94880e53-d373-540a-88af-4335d0807d68",
+        "id": "eaeeea9a-8940-5456-a9b1-9a9f4deecf03",
         "key": "recursos",
         "order": 14,
         "title": "Como recorrer?",
@@ -296,7 +292,7 @@
       },
       {
         "content": "",
-        "id": "05e3d436-25d2-5e6b-8951-a0138d90bf61",
+        "id": "65e177f5-660e-5a34-8355-03e850a9b2d4",
         "key": "convocacao",
         "order": 15,
         "title": "Como será a convocação?",
@@ -304,7 +300,7 @@
       },
       {
         "content": "",
-        "id": "38e00929-d5e0-5dd1-af6c-07a1f63263ee",
+        "id": "6bc5dbc4-2b87-50a5-b7e3-2b7c609699de",
         "key": "matricula",
         "order": 16,
         "title": "Como será a matrícula?",
@@ -312,7 +308,7 @@
       },
       {
         "content": "",
-        "id": "9f9b139e-5c00-5815-9f62-2b99c2d8eac1",
+        "id": "64db9b96-cdaa-5d30-b85f-ec8aa302948f",
         "key": "acesso-ao-curso",
         "order": 17,
         "title": "Acesso ao curso",
@@ -320,7 +316,7 @@
       },
       {
         "content": "",
-        "id": "cde333e9-3d13-534d-bd9d-08b222b59666",
+        "id": "1b363cd8-a9c3-5095-8923-8a3862609174",
         "key": "homologacao-matricula",
         "order": 18,
         "title": "Homologação da matrícula",
@@ -328,7 +324,7 @@
       },
       {
         "content": "",
-        "id": "a1b9b98a-bd70-5ec6-90ab-a3de0deb0a38",
+        "id": "8b84cce1-51ee-5360-bdff-adf804b20c66",
         "key": "certificado",
         "order": 19,
         "title": "Certificado",
@@ -336,14 +332,14 @@
       },
       {
         "content": "",
-        "id": "08f95f41-70ff-5492-b95c-d3d93b8730a7",
+        "id": "7c6a3dbf-cd68-5219-8108-cc52662b10ca",
         "key": "prazo-de-validade",
         "order": 20,
         "title": "Prazo de validade",
         "type": "TEXT"
       },
       {
-        "id": "821dff18-058e-5e71-81bf-a6b9db99d036",
+        "id": "68ab7788-9384-5004-b660-973cc054bb23",
         "key": "anexos",
         "order": 21,
         "source": "attachments",
@@ -352,7 +348,7 @@
       },
       {
         "content": "",
-        "id": "a23bb6d5-cb0d-52b8-b99b-5fcd63b06ccc",
+        "id": "881ad6d2-1ee0-501c-8472-2eb7572c10e0",
         "key": "disposicoes-finais",
         "order": 22,
         "title": "Disposições finais",

@@ -10,10 +10,12 @@
 .lista-da-conferencia>summary h3{display:inline;margin:0;font-size:1.0625rem}
 .numeros-da-lista{color:var(--texto-fraco);margin-left:.35rem}
 .lista-da-conferencia h4{margin:1rem 0 .35rem;font-size:1rem}
+.lista-da-conferencia .protocolos{color:var(--texto-fraco);font-size:.875rem;white-space:nowrap}
 .lista-da-conferencia .nao-chegaram ul{margin:.25rem 0 .5rem}
 
 /* A moldura. O cabeçalho fica à vista enquanto ela rola, e a tabela não repete a borda dela. */
-.lista-da-conferencia .tabela-rolavel,.previa-publica .tabela-rolavel{max-height:24rem;overflow:auto;
+.lista-da-conferencia .tabela-rolavel,.previa-publica .tabela-rolavel{position:relative;max-height:24rem;
+  overflow:auto;
   background:var(--branco);border:1px solid var(--borda);border-radius:4px}
 .lista-da-conferencia .tabela-rolavel thead th,.previa-publica .tabela-rolavel thead th{position:sticky;top:0;
   z-index:1}

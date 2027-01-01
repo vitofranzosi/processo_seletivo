@@ -11,10 +11,6 @@
     "callVenue": "GPS",
     "callVenueAddress": "",
     "coincidentCpfRule": null,
-    "contactEmail": "selecao@exemplo.test",
-    "contactHours": "",
-    "contactPhone": "",
-    "contactPhoneIsWhatsapp": false,
     "documentRequirements": [
       {
         "attachmentId": null,
@@ -48,7 +44,6 @@
     },
     "matriculationRequest": null,
     "maxInscricoesPorCandidato": null,
-    "priorityGroups": [],
     "profiles": [
       {
         "callAttendance": "NOTHING",
@@ -73,7 +68,6 @@
               "tieOutcome": "STRICT"
             },
             "drawMethod": null,
-            "groupPriority": false,
             "id": "00000000-0000-4000-8201-000000000004",
             "name": "Classificação pela análise de títulos",
             "normalization": "NENHUMA",
@@ -145,7 +139,6 @@
               "tieOutcome": "STRICT"
             },
             "drawMethod": null,
-            "groupPriority": false,
             "id": "00000000-0000-4000-8201-000000000003",
             "name": "Classificação por sorteio",
             "normalization": "NENHUMA",
@@ -248,11 +241,11 @@
         "type": "RESULTADO"
       }
     ],
-    "schemaVersion": 34,
+    "schemaVersion": 30,
     "sections": [
       {
         "content": "",
-        "id": "5ba28447-890b-5dcc-9ddb-0c409b29f16f",
+        "id": "745cef63-38b2-5bd0-9647-23d93b8b577e",
         "key": "apresentacao",
         "order": 1,
         "title": "Apresentação",
@@ -260,7 +253,7 @@
       },
       {
         "content": "",
-        "id": "cbc569ba-4f1a-5e40-8936-5ef45634e920",
+        "id": "2a0cf14b-fb60-5ae1-8b99-7a9d0cc8f98b",
         "key": "disposicoes-preliminares",
         "order": 2,
         "title": "Disposições preliminares",
@@ -268,7 +261,7 @@
       },
       {
         "content": "",
-        "id": "6a82d377-7278-5de5-924a-29caf522ac7c",
+        "id": "ac886957-b29c-59ac-9df6-c79cd2110422",
         "key": "informacoes-gerais",
         "order": 3,
         "title": "Informações gerais",
@@ -276,7 +269,7 @@
       },
       {
         "content": "",
-        "id": "9c5da799-27ee-5a0f-9207-7d2d6bb4628d",
+        "id": "8169df8d-9906-5fe5-a14c-8df3d62dbd7d",
         "key": "publico-alvo",
         "order": 4,
         "title": "Público-alvo",
@@ -284,14 +277,14 @@
       },
       {
         "content": "",
-        "id": "89b4db1d-1e90-51c4-9abb-b9e956634d1d",
+        "id": "e97efe61-0194-5b5f-b561-c20ba7ee2ccf",
         "key": "requisitos-gerais",
         "order": 5,
         "title": "Requisitos gerais",
         "type": "TEXT"
       },
       {
-        "id": "ac47c441-3f7c-586a-8d43-278b949365ba",
+        "id": "61c1e9c1-ae56-50de-a35c-975f54cd23bc",
         "key": "perfis",
         "order": 6,
         "source": "profiles",
@@ -299,7 +292,7 @@
         "type": "GENERATED"
       },
       {
-        "id": "42d3dc9c-1a6a-5f45-b150-9af90c738d02",
+        "id": "9c973dfd-5f73-573d-a239-a3a5aa785b08",
         "key": "cronograma",
         "order": 7,
         "source": "schedule",
@@ -308,7 +301,7 @@
       },
       {
         "content": "As inscrições serão feitas na página exemplo.ifes.edu.br, no período do Cronograma. A reserva de vagas segue a Resolução do Conselho Superior do Ifes nº 1/2020. Quem precisar de atendimento especializado apresenta o requerimento do ANEXO II.",
-        "id": "51eda421-9fe6-5992-a247-54d8f8e6c530",
+        "id": "3dab7424-ae6d-599d-8edd-e8a1d3329fa6",
         "key": "inscricao",
         "order": 8,
         "title": "Como se inscrever?",
@@ -316,14 +309,14 @@
       },
       {
         "content": "",
-        "id": "3ea68274-8395-5add-9fda-53e08f52d561",
+        "id": "3fdef890-8e03-5728-8f3f-a977552f1a2f",
         "key": "atendimento-pcd",
         "order": 9,
         "title": "Atendimento à pessoa com deficiência",
         "type": "TEXT"
       },
       {
-        "id": "c8a919d2-b582-534f-a5af-ec8b2326c3cf",
+        "id": "a5a9e0ea-4398-515b-b064-ed546c62acd3",
         "key": "documentos-exigidos",
         "order": 10,
         "source": "documentRequirements",
@@ -332,14 +325,14 @@
       },
       {
         "content": "",
-        "id": "227b355e-8819-5aa2-8d7a-17b6a360d1f1",
+        "id": "573aa723-bce0-5886-a2de-bb18a9a5afaf",
         "key": "classificacao",
         "order": 11,
         "title": "Como será a seleção?",
         "type": "TEXT"
       },
       {
-        "id": "5c4221e1-42d7-52cc-a2d4-1a74f1ce06e5",
+        "id": "c7855fe2-5aaa-507d-9ff7-4dcd147de1a8",
         "key": "etapas",
         "order": 12,
         "source": "stages",
@@ -348,7 +341,7 @@
       },
       {
         "content": "",
-        "id": "223bbaf8-c5b8-568f-ba2a-5674eeb681ed",
+        "id": "d88dffff-1b56-56b0-b97d-792e8a587ced",
         "key": "verificacao-autodeclaracao",
         "order": 13,
         "title": "Verificação da autodeclaração",
@@ -356,7 +349,7 @@
       },
       {
         "content": "",
-        "id": "5acc2084-cdae-5137-a3b9-ba4fa13623c1",
+        "id": "ed716ef4-f803-5c62-92cd-571646ddea31",
         "key": "recursos",
         "order": 14,
         "title": "Como recorrer?",
@@ -364,7 +357,7 @@
       },
       {
         "content": "",
-        "id": "8549039e-7bdc-5eef-af28-58e931241f5b",
+        "id": "af627533-be09-5ef7-800a-bc3d3446c56e",
         "key": "convocacao",
         "order": 15,
         "title": "Como será a convocação?",
@@ -372,7 +365,7 @@
       },
       {
         "content": "",
-        "id": "9d478dc8-010e-517e-a49a-9217fa6f640d",
+        "id": "242c8847-58d9-50d8-936a-2ff3b39c855f",
         "key": "matricula",
         "order": 16,
         "title": "Como será a matrícula?",
@@ -380,7 +373,7 @@
       },
       {
         "content": "",
-        "id": "f39bd0ed-7c01-5141-94ed-4fdbee3f5cdb",
+        "id": "27cbeb6a-bf11-5e34-a687-515b680366a8",
         "key": "acesso-ao-curso",
         "order": 17,
         "title": "Acesso ao curso",
@@ -388,7 +381,7 @@
       },
       {
         "content": "",
-        "id": "01578448-3b0a-5366-8eec-68b2fb510543",
+        "id": "2dc5d777-8294-565c-bb9d-fa0ee1c79874",
         "key": "homologacao-matricula",
         "order": 18,
         "title": "Homologação da matrícula",
@@ -396,7 +389,7 @@
       },
       {
         "content": "",
-        "id": "8fa389c4-9315-5a42-bd6e-dabca004c8de",
+        "id": "af7aa778-c39c-5b46-879d-95ec633f8637",
         "key": "certificado",
         "order": 19,
         "title": "Certificado",
@@ -404,14 +397,14 @@
       },
       {
         "content": "",
-        "id": "c6c51f26-bd9c-5589-abb2-8f6a6f33983f",
+        "id": "6490e8a6-823b-51b0-91ba-ee167a20a2dc",
         "key": "prazo-de-validade",
         "order": 20,
         "title": "Prazo de validade",
         "type": "TEXT"
       },
       {
-        "id": "f071df18-eded-59c9-8225-5c5757c83186",
+        "id": "6c8c491c-ff69-54c2-aeeb-8af4519a3481",
         "key": "anexos",
         "order": 21,
         "source": "attachments",
@@ -420,7 +413,7 @@
       },
       {
         "content": "",
-        "id": "87304931-3726-5d10-89f1-862707c2947b",
+        "id": "3f4b3037-729e-59bc-8c19-1f6573d73b20",
         "key": "disposicoes-finais",
         "order": 22,
         "title": "Disposições finais",
@@ -443,7 +436,6 @@
         "name": "Análise de títulos",
         "order": 1,
         "ownResultPublication": false,
-        "provesPriorityGroup": false,
         "rotuloDesfavoravel": null,
         "rotuloFavoravel": null,
         "scheduleEventId": "00000000-0000-4000-8201-000000000013",

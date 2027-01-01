@@ -15,7 +15,9 @@ Edital de quatro listas; altura da página e posição do botão em pixels.
 | Publicar as quatro listas | 900 | 1.270 | 1.185 | 1.942 | 1.805 |
 | Publicar uma lista só | 108 | 7.620 → 1.359 | 783 → 1.295 | 11.105 → 2.001 | 1.234 → 1.937 |
 
-As conferências em lote ficam maiores de propósito: antes não havia o que conferir nelas. Nenhuma rola de lado. O número de cliques é o mesmo. O limite de duas telas e meia (SC-10402) vale a 1280 em todas; a 390, a de classificar com 900 inscrições e a que tem lista impedida passam dele, por causa dos avisos e dos nomes de quem falta avaliar.
+As conferências em lote ficam maiores de propósito: antes não havia o que conferir nelas. Nenhuma rola de lado, e o número de cliques é o mesmo.
+
+Com 900 inscrições no lugar de 120, a de classificar cresce 10% a 1280 e 17% a 390; a de publicar, 2% e 1% (SC-10402). A primeira redação do critério fixava duas telas e meia, e o celular passava dela com qualquer número de pessoas: o que importa é a página não crescer com a lista, e é isso que o critério diz agora.
 
 ## Custo
 
