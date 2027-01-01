@@ -7,8 +7,6 @@ mão. Dez eixos, e a lista está escrita como lista de propósito: uma verifica�
 aparece como erro, aparece como inscrição aceita que não devia ter sido.
 """
 
-from datetime import date
-
 from django.conf import settings
 from django.db import IntegrityError, connection, transaction
 
@@ -25,6 +23,7 @@ from processo_seletivo.inscricoes.application.rascunho import (
     ator_do_candidato,
     requisitos_da_inscricao,
 )
+from processo_seletivo.inscricoes.domain import fatos as fatos_do_edital
 from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.domain.pessoais import telefone_serve_para_enviar
 from processo_seletivo.inscricoes.domain.protocolo import gerar
@@ -469,16 +468,21 @@ def _valores_dos_fatos(conteudo, inscricao, informados):
                 422,
             )
         try:
-            if fato["type"] == "DATA":
-                valores.append((fato["id"], date.fromisoformat(bruto), None))
-            else:
-                valores.append((fato["id"], None, int(bruto)))
+            valor = fatos_do_edital.ler(fato["type"], bruto)
+        except fatos_do_edital.ForaDoLimite as exc:
+            raise DomainError(
+                "declared_fact_out_of_range",
+                f"Confira {fato.get('label', 'o dado exigido')}: {exc}",
+                422,
+            ) from exc
         except ValueError as exc:
             raise DomainError(
                 "declared_fact_invalid",
                 f"{fato.get('label', 'O dado exigido')} não está na forma que o Edital declarou.",
                 422,
             ) from exc
+        eh_data = fato["type"] == "DATA"
+        valores.append((fato["id"], valor if eh_data else None, None if eh_data else valor))
     return valores
 
 
