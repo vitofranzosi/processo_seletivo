@@ -1,0 +1,25 @@
+{% load arquivos_do_candidato %}
+{% comment %}
+A conferência da foto que vira PDF (284). Fora do bloco de documentos, que volta inteiro do servidor a
+cada envio: a pessoa pode estar aqui enquanto outro arquivo sobe. Quem abre é `foto.js`; sem ele, nada
+disto aparece.
+
+Os dois campos ficam escondidos, com o rótulo deles, porque ninguém os toca: o botão do documento é que
+os aciona. São dois porque `capture` leva direto à câmera e tira a galeria do caminho.
+{% endcomment %}
+<label for="foto-da-camera" hidden>Foto da câmera</label>
+<input type="file" id="foto-da-camera" accept="image/*" capture="environment" hidden>
+<label for="foto-do-aparelho" hidden>Foto do aparelho</label>
+<input type="file" id="foto-do-aparelho" accept="image/*" hidden>
+<dialog id="foto-do-documento" class="foto-do-documento" aria-labelledby="foto-titulo" data-limite="{% limite_de_arquivo_em_bytes %}">
+  <h2 id="foto-titulo" data-foto-nome></h2>
+  <p class="pergunta-da-foto" data-foto-pergunta hidden>O documento está inteiro, e dá para ler até a letra pequena? Toque na página para ampliar.</p>
+  <p class="recado-da-foto" role="status" data-foto-recado></p>
+  <ol class="paginas-da-foto" data-foto-paginas></ol>
+  <div class="botoes-da-foto">
+    <button type="button" class="principal" data-foto-anexar hidden>Sim, anexar</button>
+    <button type="button" class="secundario" data-foto-mais>Acrescentar o verso ou outra página</button>
+    <button type="button" class="acao-da-foto" data-foto-cancelar>Cancelar</button>
+  </div>
+  <p class="ajuda">Se o documento já é um PDF, ou tem assinatura digital, cancele e escolha o PDF original.</p>
+</dialog>

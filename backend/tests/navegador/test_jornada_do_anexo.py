@@ -88,7 +88,7 @@ def sem_rede(pagina):
 @pytest.mark.parametrize("viewport", [CELULAR, DESKTOP], ids=["375", "1280"])
 def test_escolher_ja_anexa_e_da_para_trocar_e_remover(tela, abrir, viewport):
     pagina = abrir(viewport)
-    expect(pagina.get_by_text("O arquivo é anexado assim que você o escolhe.")).to_be_visible()
+    expect(pagina.get_by_text("O PDF é anexado assim que você o escolhe.")).to_be_visible()
     expect(pagina.get_by_role("button", name="Anexar")).to_have_count(0)
     tela.capturar(pagina, "pendentes")
     escolher(pagina, 0, "identidade.pdf")
@@ -251,10 +251,11 @@ def test_revisar_com_algo_por_anexar_avisa_e_o_segundo_toque_segue(abrir):
 
 
 def test_a_foto_recusada_diz_o_motivo_e_o_caminho(abrir, devagar):
+    """A foto renomeada para .pdf: a que se escolhe como foto vira PDF no aparelho (284)."""
     pagina = abrir()
     pagina.locator("#telefone").fill(TELEFONE)
     devagar(0.6)
-    escolher(pagina, 0, "foto.jpg", b"\xff\xd8\xff\xe0" + b"0" * 2000, "image/jpeg")
+    escolher(pagina, 0, "foto.pdf", b"\xff\xd8\xff\xe0" + b"0" * 2000)
     escolher(pagina, 1, "diploma.pdf")
     revisar(pagina)
     expect(pagina.locator("#espera-do-anexo")).to_contain_text(
@@ -314,7 +315,7 @@ def test_o_arquivo_certo_apaga_a_falha_do_errado(abrir, devagar):
     pagina = abrir()
     pagina.locator("#telefone").fill(TELEFONE)
     devagar(0.6)
-    escolher(pagina, 0, "foto.jpg", b"\xff\xd8\xff\xe0" + b"0" * 2000, "image/jpeg")
+    escolher(pagina, 0, "foto.pdf", b"\xff\xd8\xff\xe0" + b"0" * 2000)
     escolher(pagina, 0, "certo.pdf")
     contagem(pagina, 1)
     expect(pagina.get_by_text("Este arquivo é uma imagem")).to_have_count(0)

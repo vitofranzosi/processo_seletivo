@@ -30,7 +30,7 @@ exige.
       {{ documentos.total|pluralize:"anexado,anexados" }}.
     </p>
   </div>
-  {% if not fechada %}<p class="ajuda" data-com-script hidden>O arquivo é anexado assim que você o escolhe.</p>{% endif %}
+  {% if not fechada %}<p class="ajuda" data-com-script hidden data-com-foto="O PDF é anexado assim que você o escolhe. A foto, depois que você a confere.">O arquivo é anexado assim que você o escolhe.</p>{% endif %}
   <ul class="requisitos-lista">
     {% for linha in documentos.linhas %}
     {% comment %} Com o envio da inscrição fechado, arquivo anexado não é etapa concluída (211, FR-11562). {% endcomment %}
@@ -113,8 +113,10 @@ exige.
           {% endcomment %}
           <div class="escolher">
             <input type="file" id="arquivo-{{ linha.id }}" name="arquivo" accept="application/pdf"
-                   aria-describedby="ajuda-envio-{{ linha.id }}" data-arquivo>
-            <label class="botao-arquivo" for="arquivo-{{ linha.id }}">
+                   aria-describedby="ajuda-envio-{{ linha.id }}" data-arquivo data-documento="{{ linha.nome }}">
+            {% comment %} Aparece com `foto.js`, em tela de toque: a foto vira PDF no aparelho (284). {% endcomment %}
+            <button type="button" class="botao-arquivo" data-tirar-foto="arquivo-{{ linha.id }}" hidden>Tirar foto<span class="oculto"> de {{ linha.nome }}</span></button>
+            <label class="botao-arquivo" for="arquivo-{{ linha.id }}" data-com-foto="{% if linha.enviado %}Escolher outro arquivo{% else %}Escolher arquivo{% endif %}">
               {% if linha.enviado %}Escolher outro PDF{% else %}Escolher arquivo PDF{% endif %}
             </label>
             <span class="nome-do-arquivo" data-nome-do-arquivo>Nenhum arquivo escolhido</span>
@@ -128,7 +130,7 @@ exige.
             {% endcomment %}
             <button type="submit" class="acao">Anexar</button>
           </div>
-          <span class="ajuda limite" id="ajuda-envio-{{ linha.id }}">Somente PDF, até {% limite_de_arquivo %}.</span>
+          <span class="ajuda limite" id="ajuda-envio-{{ linha.id }}" data-com-foto="PDF de até {% limite_de_arquivo %}, ou foto.">Somente PDF, até {% limite_de_arquivo %}.</span>
           {% comment %}
           O progresso e o aviso de não fechar a página aparecem enquanto o envio corre (FR-048):
           dez megabytes em rede móvel levam dezenas de segundos, e é nesse silêncio que a pessoa
