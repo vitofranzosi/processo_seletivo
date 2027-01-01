@@ -96,6 +96,7 @@
 .barra-da-jornada{width:34%;min-width:8rem}
 .barra-da-jornada svg{display:block;width:100%;height:14px}
 .barra-da-jornada rect{fill:var(--verde)}
+.tempo-ate-o-envio tbody th{white-space:nowrap}
 .jornada-de-inscricao details{margin-top:.9rem}
 .jornada-de-inscricao summary{cursor:pointer;font-weight:600}
 .jornada-de-inscricao details>:not(summary){margin-top:.5rem}

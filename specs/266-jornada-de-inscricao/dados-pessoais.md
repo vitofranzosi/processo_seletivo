@@ -15,7 +15,7 @@ Quem clica em "Inscrever-se" e para no caminho passa a deixar um registro de qua
 | Quando clicou, informou o e-mail, confirmou o código, completou os dados e deu o último sinal | sim | **não** |
 | Até que etapa chegou | sim | sim |
 | Se já tinha conta e cadastro | sim | sim |
-| Quanto tempo levou até abrir e até enviar | — | só de quem se inscreveu, arredondado para 5 minutos, 1 hora ou 1 dia |
+| Quanto tempo levou até abrir e até enviar | — | só de quem se inscreveu, sempre arredondado para cima: até enviar, de 1 em 1 minuto até 5, e depois de 5 em 5 minutos, 1 hora ou 1 dia; até abrir, nunca menos de 5 minutos |
 
 Não se guarda nome, CPF, e-mail, aparelho, endereço de rede, página visitada nem de onde a pessoa veio. O identificador do pedido de código leva ao e-mail enquanto o pedido existir, que é um prazo da `235`: até 60 dias para quem nunca entrou.
 
@@ -57,7 +57,7 @@ A ligação serve só para reconhecer que quem voltou é a mesma pessoa. Sem ela
 
 Retirada a ligação, o registro **deixa de apontar para alguém por si só**. Reconhecer uma pessoa ainda pode ser possível cruzando dados, sobretudo para quem tem acesso ao banco:
 
-- **Quem se inscreveu, em vaga pequena.** A duração guardada pode ser comparada com as datas das inscrições. Revelaria a hora aproximada do clique e se a pessoa já tinha conta. O arredondamento reduz isso, e não elimina.
+- **Quem se inscreveu, em vaga pequena.** A duração guardada pode ser comparada com as datas das inscrições. Revelaria a hora aproximada do clique e se a pessoa já tinha conta. O arredondamento reduz isso, e não elimina. Abaixo de cinco minutos ele é menor (`272`): o GPS precisa saber quantas inscrições terminam em 2 ou 3 minutos, que é onde está quem já tem cadastro. Para conter o efeito, o tempo até abrir o formulário continua de cinco em cinco.
 - **Quem não se inscreveu, em vaga com um ou dois interessados.** Não há duração nem data, mas quem já souber que alguém tentou se inscrever ali pode deduzir até onde essa pessoa chegou.
 - **Pelas cópias de segurança**, enquanto existirem.
 
@@ -78,6 +78,7 @@ Proposta, a aprovar ou reescrever:
 2. Confirmar os 30 dias sem movimento e a exceção de quem abriu e não enviou, ou dizer outro prazo. Ele está num lugar só no código.
 3. Dizer se o prazo das cópias de segurança é compatível.
 4. Dizer se o aviso de privacidade do portal precisa do texto acima, e com que palavras.
-5. Opinar sobre a regra do Edital com poucas inscrições, descrita em "Quem lê": se cinco basta também para quem parou no caminho, de quem nenhum documento publica o nome.
+5. Dizer se aceita a precisão de um minuto abaixo de cinco, ou se ela deve voltar a cinco.
+6. Opinar sobre a regra do Edital com poucas inscrições, descrita em "Quem lê": se cinco basta também para quem parou no caminho, de quem nenhum documento publica o nome.
 
 A resposta, quando vier, é citada em `JORNADA_DE_INSCRICAO_VALIDACAO` pelo número do processo ou do documento.

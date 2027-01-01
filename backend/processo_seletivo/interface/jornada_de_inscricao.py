@@ -106,6 +106,25 @@ class LinhaDaEtapa:
 
 
 @dataclass(frozen=True)
+class LinhaDaFaixa:
+    rotulo: str
+    jornadas: int
+    largura: str
+    das_concluidas: str
+    #: Uma por começo, na ordem de `Tempo.colunas`.
+    por_comeco: tuple
+
+
+@dataclass(frozen=True)
+class Tempo:
+    frase: str
+    metade: str
+    colunas: tuple
+    faixas: tuple
+    notas: tuple
+
+
+@dataclass(frozen=True)
 class LinhaDoGrupo:
     rotulo: str
     iniciadas: int = 0
@@ -127,6 +146,7 @@ class Secao:
     coluna: str = ""
     notas: tuple = ()
     depois_do_envio: tuple = ()
+    ate_o_envio: Tempo | None = None
     tempos: tuple = ()
     comecos: tuple = ()
     #: Há quem não se identificou, e a nota explica o que não se sabe dele.
@@ -203,6 +223,7 @@ def montar(relatorio):
             _sem_o_clique(sem_clique),
         ),
         depois_do_envio=_depois_do_envio(lido, aberto or cancelado),
+        ate_o_envio=_ate_o_envio(lido, aberto),
         tempos=_tempos(lido),
         comecos=_por_comeco(lido),
         ha_sem_identificar=bool(lido.por_comeco[""].iniciadas),
@@ -362,14 +383,80 @@ def _tempo_mediano(minutos):
 
 
 def duracao(minutos):
-    """O arredondado (`leitura.arredondar`) em palavras, e por isso sempre "cerca de"."""
-    if not minutos:
-        return "menos de 3 minutos"
+    """O `leitura.minutos_ate` em palavras: é um limite, e por isso sempre "até"."""
     if minutos < 60:
-        return f"cerca de {minutos} minutos"
-    if minutos < 48 * 60:
-        return f"cerca de {_n(round(minutos / 60), 'hora', 'horas')}"
-    return f"cerca de {round(minutos / (24 * 60))} dias"
+        return f"até {_n(minutos, 'minuto', 'minutos')}"
+    if minutos <= leitura.UM_DIA:
+        return f"até {_n(minutos // 60, 'hora', 'horas')}"
+    return f"até {minutos // leitura.UM_DIA} dias"
+
+
+def _ate_o_envio(lido, aberto):
+    """Em até quanto tempo as concluídas chegaram ao envio (272).
+
+    Novos e recorrentes se separam porque o cadastro único poupa um deles. As duas colunas só
+    aparecem quando nenhum dos três começos precisa ser omitido: com um fora, o total o entregaria.
+    """
+    from processo_seletivo.interface.relatorio_do_edital import MINIMO_PARA_DETALHAR
+
+    minutos = lido.minutos_ate_enviar
+    if len(minutos) < MINIMO_PARA_MEDIANA:
+        return None
+    grupos = {c: lido.por_comeco[c].minutos_ate_enviar for c in lido.por_comeco}
+    pequeno = any(0 < len(dele) < MINIMO_PARA_DETALHAR for dele in grupos.values())
+    colunas = tuple(
+        (nome, grupos[comeco])
+        for comeco, nome in (
+            (Comeco.PRIMEIRO_ACESSO, "Primeiro acesso"),
+            (Comeco.COMPLETO, "Cadastro completo"),
+        )
+        if grupos.get(comeco) and not pequeno
+    )
+    if len(colunas) < 2:
+        colunas = ()
+    couberam = leitura.em_ate(minutos)
+    por_coluna = [leitura.em_ate(dele) for _, dele in colunas]
+    parte = dict(zip(leitura.FAIXAS, couberam, strict=True))
+    fora = lido.enviadas - len(minutos)
+    alem = len(minutos) - couberam[-1]
+    notas = [
+        "Cada linha inclui as anteriores. "
+        + (
+            f"{_n(alem, 'jornada levou', 'jornadas levaram')} mais de 24 horas."
+            if alem
+            else "Nenhuma levou mais de 24 horas."
+        ),
+        "O tempo é o do relógio, do primeiro clique em “Inscrever-se” ao envio, com todas as "
+        "pausas. Ler o Edital antes disso não entra.",
+    ]
+    if fora > 0:
+        notas.append(
+            f"{_n(fora, 'jornada concluída não teve', 'jornadas concluídas não tiveram')} o clique "
+            f"medido, e {'fica' if fora == 1 else 'ficam'} fora desta conta."
+        )
+    return Tempo(
+        frase=(
+            f"{_percentual_justo(parte[5], len(minutos))} das jornadas concluídas"
+            f"{' até agora' if aberto else ''} chegaram ao envio em até 5 minutos, e "
+            f"{_percentual_justo(parte[15], len(minutos))}, em até 15."
+        ),
+        metade=f"Metade levou {duracao(leitura.mediana(minutos))}.",
+        colunas=tuple(f"{nome} ({len(dele)})" for nome, dele in colunas),
+        faixas=tuple(
+            LinhaDaFaixa(
+                duracao(limite).capitalize(),
+                quantas,
+                f"{100 * quantas / len(minutos):.1f}",
+                _percentual_justo(quantas, len(minutos)),
+                tuple(
+                    _percentual_justo(coube[n], len(dele))
+                    for coube, (_, dele) in zip(por_coluna, colunas, strict=True)
+                ),
+            )
+            for n, (limite, quantas) in enumerate(zip(leitura.FAIXAS, couberam, strict=True))
+        ),
+        notas=tuple(notas),
+    )
 
 
 def _por_comeco(lido):

@@ -114,7 +114,7 @@ Ferramenta de analytics, visita a páginas, aparelho, origem do clique, mensagem
 - **FR-17031**: A seção MUST destacar jornadas iniciadas, jornadas concluídas e taxa de conclusão, com o total ao lado da taxa, e MUST dizer que concluída é a que chegou ao envio, ainda que cancelada depois.
 - **FR-17032**: A seção MUST chamar jornada de jornada, e MUST NOT afirmar número de pessoas nem prometer que cada uma conta uma vez só.
 - **FR-17033**: A seção MUST seguir a omissão da `099` e da `100` no grupo de começo com menos de cinco jornadas, com o complemento. Na vaga e no Edital pequenos vale a `271`.
-- **FR-17034**: Os tempos MUST ser medianas, ditas como medianas: "Identificação e cadastro" (do clique à abertura), "Preenchimento da inscrição" (da abertura ao envio) e "Tempo total de inscrição" (do clique ao envio). A página MUST dizer que o tempo inclui todas as pausas e que as partes não precisam somar o total. MUST NOT aparecer com menos de cinco.
+- **FR-17034**: Os tempos MUST ser medianas, ditas como medianas: "Identificação e cadastro" (do clique à abertura), "Preenchimento da inscrição" (da abertura ao envio) e "Tempo total de inscrição" (do clique ao envio). A página MUST dizer que o tempo inclui todas as pausas e que as partes não precisam somar o total. MUST NOT aparecer com menos de cinco. Arredondamento e palavras: FR-17606 da `272`.
 - **FR-17035**: A seção MUST aparecer só na página, e o PDF MUST NOT ler a jornada.
 - **FR-17036**: A retomada MUST ser a inscrição que ficou doze horas sem ato e teve outro depois, dita só em soma.
 - **FR-17037**: Sem medição, a seção MUST dizer que não houve. Com a chave desligada e nada medido, MUST NOT aparecer.

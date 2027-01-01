@@ -12,7 +12,8 @@ aparelho, conta duas. É a imprecisão que se aceita para não identificar apare
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
-from statistics import median
+from math import ceil
+from statistics import median_low
 
 from django.db.models import Count, F, Max, Min, Window
 from django.db.models.functions import Lag
@@ -29,6 +30,10 @@ from processo_seletivo.jornada_de_inscricao.models import (
 
 #: Quanto tempo sem ato nenhum na inscrição faz da volta uma retomada.
 PAUSA = timedelta(hours=12)
+UM_DIA = 24 * 60
+#: Em até quanto tempo se pergunta quantas chegaram ao envio. Abaixo de cinco minutos porque quem já
+#: tem cadastro pode terminar em um ou dois, e uma faixa só misturaria os dois públicos.
+FAIXAS = (2, 3, 5, 10, 15, 30, 60, UM_DIA)
 #: Com menos do que isto medido, a taxa não se calcula: faltariam começos. Vale para as duas
 #: provas: as inscrições abertas que têm o clique, e os passos que se conseguiu gravar.
 COBERTURA_MINIMA = 0.95
@@ -74,17 +79,22 @@ class Jornada:
         return self.etapa >= Etapa.INSCRICAO
 
 
-def _minutos(de, ate):
-    return max(0, int((ate - de).total_seconds() // 60))
+def minutos_ate(de, ate, *, um_a_um=False):
+    """Em até quantos minutos, **sempre para cima** e a partir dos segundos (272).
 
-
-def arredondar(minutos):
-    """De cinco em cinco minutos, de hora em hora depois da primeira, e de dia em dia no terceiro.
+    De cinco em cinco minutos até uma hora, de hora em hora até um dia, e depois em dias. Com
+    `um_a_um`, de minuto em minuto até o quinto. Para cima porque o número responde "em até quanto":
+    o mais próximo guardava 7min59s como 5, e jogar fora os segundos antes fazia 5min59s caber em
+    cinco. Todo limite de `FAIXAS` é um destes valores, e por isso a contagem de cada uma é exata.
 
     É assim que a fechada guarda, e por isso a aberta se lê do mesmo jeito.
     """
-    passo = 5 if minutos < 60 else 60 if minutos < 48 * 60 else 24 * 60
-    return (minutos + passo // 2) // passo * passo
+    # Divisão inteira de durações: teto exato, sem passar por ponto flutuante.
+    minutos = max(1, -((de - ate) // timedelta(minutes=1)))
+    if um_a_um and minutos <= 5:
+        return minutos
+    passo = 5 if minutos <= 60 else 60 if minutos <= UM_DIA else UM_DIA
+    return ceil(minutos / passo) * passo
 
 
 def das_inscricoes(edital_ids):
@@ -167,8 +177,8 @@ def _juntada(perfil, linhas, dela):
         Etapa.ENVIO if dela.enviada_em else Etapa.INSCRICAO,
         comeco,
         dispensada,
-        arredondar(_minutos(primeira.clicou_em, dela.aberta_em)),
-        arredondar(_minutos(primeira.clicou_em, dela.enviada_em)) if dela.enviada_em else None,
+        minutos_ate(primeira.clicou_em, dela.aberta_em),
+        minutos_ate(primeira.clicou_em, dela.enviada_em, um_a_um=True) if dela.enviada_em else None,
         ids,
         max(movimento, dela.ultima),
         dela.em_rascunho,
@@ -330,7 +340,7 @@ def numeros(edital_id) -> Numeros:
         medidas_vigentes=min(vigentes, sum(jornada.vigente for jornada in medidas)),
         minutos_ate_abrir=tuple(j.minutos_ate_abrir for j in com_envio),
         minutos_de_preenchimento=tuple(
-            arredondar(_minutos(par.aberta_em, par.enviada_em)) for par in enviados
+            minutos_ate(par.aberta_em, par.enviada_em) for par in enviados
         ),
         minutos_ate_enviar=tuple(j.minutos_ate_enviar for j in com_envio),
     )
@@ -396,16 +406,23 @@ def houve_medicao(edital_id) -> bool:
 
 
 def mediana(minutos):
-    return int(median(minutos)) if minutos else None
+    """O menor tempo em que pelo menos metade coube, e por isso sempre um valor que se mediu."""
+    return median_low(minutos) if minutos else None
+
+
+def em_ate(minutos):
+    """Quantas couberam em cada uma das `FAIXAS`, cada uma somando as anteriores."""
+    return tuple(sum(m <= limite for m in minutos) for limite in FAIXAS)
 
 
 __all__ = [
     "Numeros",
-    "arredondar",
     "das_inscricoes",
+    "em_ate",
     "houve_medicao",
     "juntar",
     "mediana",
+    "minutos_ate",
     "numeros",
     "retomadas",
 ]

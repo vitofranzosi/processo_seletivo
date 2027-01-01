@@ -249,9 +249,10 @@ def test_os_tres_tempos_e_a_retomada(edital, relogio):
     Pessoa(edital).ate_abrir()
 
     lido = numeros(edital.pk)
-    assert lido.minutos_ate_abrir == (10,)
-    assert lido.minutos_de_preenchimento == (2 * 24 * 60,)
-    assert lido.minutos_ate_enviar == (2 * 24 * 60,), "arredondado: ver `arredondar`"
+    # O relógio do teste também anda sozinho: passa um instante de cada limite, e vai ao seguinte.
+    assert lido.minutos_ate_abrir == (15,)
+    assert lido.minutos_de_preenchimento == (3 * 24 * 60,)
+    assert lido.minutos_ate_enviar == (3 * 24 * 60,)
     assert retomadas(edital.pk) == (1, 1)
 
 
