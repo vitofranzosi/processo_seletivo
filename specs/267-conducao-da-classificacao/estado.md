@@ -4,4 +4,4 @@
 
 Medidas em [verificacao.md](verificacao.md).
 
-Falta: Novidades, Guia e Visão do Sistema, depois do merge; e três pessoas do Cefor usarem a tela (SC-10106). As entregas seguintes são a conferência com conteúdo, a tela de uma lista com "Quem avança" e a das vagas.
+Falta: três pessoas do Cefor usarem a tela (SC-10106). As entregas seguintes são a conferência com conteúdo, a tela de uma lista com "Quem avança" e a das vagas.
