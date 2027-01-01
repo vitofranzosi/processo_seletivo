@@ -585,24 +585,27 @@ def test_regravar_os_perfis_pela_tela_preserva_os_marcos(client, seletor_ligado,
 def test_regravar_os_perfis_pela_tela_preserva_a_descricao_da_modalidade(
     client, seletor_ligado, edital
 ):
-    """A descrição da Modalidade atravessa a tela que não a oferece (ED-18, auditoria de 15/10).
+    """A descrição da Modalidade atravessa a tela (ED-18, auditoria de 15/10), que a oferece (276).
 
     `ler_perfis` lê `modalidade-…-description`, e `_modalidade.html` não desenhava o campo: corrigir
     qualquer coisa na etapa dos Perfis gravava a descrição como "". O envio aqui é o que a tela
-    desenha — o oculto vem da própria página, e não do teste —, e por isso a ausência dele na
+    desenha — o valor vem da própria página, e não do teste —, e por isso a ausência dele na
     página reprova o caso em vez de passar por omissão.
     """
     identificar(client, "ana.elaboradora", ["elaborador"])
 
     pagina = client.get(_etapa(edital, "perfis")).content.decode()
-    oculto = re.search(
-        r'<input type="hidden" name="modalidade-0-1-description" value="([^"]*)">', pagina
+    desenhado = re.search(
+        r'<textarea[^>]*name="modalidade-0-1-description"[^>]*>([^<]*)</textarea>', pagina
     )
-    assert oculto, "a tela dos Perfis precisa levar a descrição da Modalidade no envio"
+    assert desenhado, "a tela dos Perfis precisa levar a descrição da Modalidade no envio"
 
     resposta = client.post(
         _etapa(edital, "perfis"),
-        {**_perfil_como_a_tela_o_envia(), "modalidade-0-1-description": html.unescape(oculto[1])},
+        {
+            **_perfil_como_a_tela_o_envia(),
+            "modalidade-0-1-description": html.unescape(desenhado[1]),
+        },
     )
     assert resposta.status_code == 302, resposta.content
 

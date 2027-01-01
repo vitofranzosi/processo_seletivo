@@ -133,13 +133,14 @@ def test_prefiro_nao_informar_esconde_o_municipio_e_basta(tela, pronta):
 
 @pytest.mark.parametrize("largura", list(LARGURAS))
 def test_trocar_a_modalidade_no_meio_do_municipio(tela, pronta, largura):
-    """O seletor se envia sozinho: a escolha vale, a lista muda e o estado escolhido fica."""
+    """A escolha se envia sozinha: a escolha vale, a lista muda e o estado escolhido fica."""
     pagina = _abrir_a_inscricao(tela, pronta, largura)
     pagina.get_by_label("Em qual estado você reside?").select_option("ES")
-    pagina.locator("#modalidade").select_option(MODALIDADE_PPP)
+    pagina.locator(f'[name=modalidade][value="{MODALIDADE_PPP}"]').check()
 
-    expect(pagina.get_by_text("Escolha guardada.")).to_be_visible()
-    expect(pagina.locator("#modalidade")).to_have_value(MODALIDADE_PPP)
+    # Na tela, e não só na página: esta resposta não redireciona, e voltava ao alto.
+    expect(pagina.get_by_text("Escolha guardada.")).to_be_in_viewport()
+    expect(pagina.locator(f'[name=modalidade][value="{MODALIDADE_PPP}"]')).to_be_checked()
     expect(pagina.get_by_label("Em qual estado você reside?")).to_have_value("ES")
     expect(pagina.get_by_label("Em qual município?").locator("option")).to_have_count(79)
     expect(pagina.get_by_text("2 de 3 documentos obrigatórios anexados.")).to_be_visible()

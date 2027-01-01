@@ -53,6 +53,7 @@ from processo_seletivo.editais.domain import cadastro_de_reserva
 from processo_seletivo.editais.domain import contato as contato_do_edital
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
+from processo_seletivo.editais.domain.alcance import explicacao_da_modalidade
 from processo_seletivo.editais.domain.documentos import (
     NA_CONVOCACAO,
     NA_INSCRICAO,
@@ -1109,6 +1110,9 @@ CHAVE_DO_TETO = "portal_acesso_teto"
 # portal, e não uma por tela: quatro atos mudavam a página em silêncio, e silêncio depois de uma
 # ação é indistinguível de falha.
 CHAVE_DO_AVISO = "portal_aviso"
+# A modalidade acabou de ser guardada. Não é `CHAVE_DO_AVISO`: dita no alto, a frase ficava fora da
+# tela de quem escolheu no meio da página (276).
+CHAVE_DA_ESCOLHA = "portal_escolha_guardada"
 CHAVE_DA_RECUSA = "portal_recusa"
 # **Sucesso não é aviso** (189, FR-9112): a confirmação de um ato saía na mesma moldura amarela da
 # pendência, e "enviado" e "ainda falta" tinham o mesmo peso na tela.
@@ -2840,11 +2844,13 @@ def inscricao(request, inscricao_id):
                     # terceiro na revisão, quando já se considerava pronta; quem saía e voltava
                     # reencontrava o campo em branco. Guardar na hora e recarregar resolve as duas
                     # coisas, e o redirecionamento evita que atualizar a página reenvie o POST.
-                    _avisar(request, "Escolha guardada. A lista de documentos foi atualizada.")
+                    request.session[CHAVE_DA_ESCOLHA] = True
                     # Com o município pela metade, a página sai daqui mesmo: o redirecionamento
                     # leria o banco e apagaria o que a pessoa estava escrevendo (SC-UX-007).
                     if not onde_mora_pela_metade:
-                        return redirect(reverse("portal:inscricao", args=[registro.id]))
+                        # De volta ao ponto em que ela escolheu, e não ao alto da página (276).
+                        inscricao_dela = reverse("portal:inscricao", args=[registro.id])
+                        return redirect(f"{inscricao_dela}#concorrencia")
                 elif telefone and not falta_o_grupo:
                     return redirect(reverse("portal:revisao", args=[registro.id]))
             except DomainError as exc:
@@ -2885,6 +2891,10 @@ def inscricao(request, inscricao_id):
             "grupos": _grupos_ofertados(conteudo, grupo_marcado),
             "falta_o_grupo": falta_o_grupo,
             "modalidades": modalidades,
+            "concorre_tambem_a_ampla": any(m["ampla"] for m in modalidades)
+            and any(not m["ampla"] for m in modalidades),
+            "alguma_explicada": any(m["explicada"] for m in modalidades),
+            "escolha_guardada": request.session.pop(CHAVE_DA_ESCOLHA, False),
             # Sem a ampla sem Modalidade entre as opções, o vazio é recusa, e não resposta.
             "escolha_obrigatoria": all(modalidade["id"] for modalidade in modalidades),
             "modalidade_unica": _modalidade_unica(conteudo, perfil),
@@ -3591,13 +3601,53 @@ def _modalidades_ofertadas(conteudo, perfil, inscricao=None):
     que ele é.
     """
     atual = "" if inscricao is None or inscricao.modality_id is None else str(inscricao.modality_id)
+    geral = str(perfil.get("generalCompetitionModalityId") or "")
     declaradas = [
-        {"id": str(modalidade.get("id")), "nome": modalidade.get("name", "")}
+        {
+            "id": str(modalidade.get("id")),
+            "nome": modalidade.get("name", ""),
+            # A que o Perfil aponta. O nome decide só onde nada foi apontado, como no Apoio.
+            "ampla": str(modalidade.get("id")) == geral
+            if geral
+            else (modalidade.get("name") or "").strip().casefold() == NOME_DA_AMPLA.casefold(),
+            "explicacao": explicacao_da_modalidade(modalidade),
+        }
         for modalidade in perfil.get("competitionModalities") or []
     ]
     if declaradas and oferece_a_ampla_sem_modalidade(conteudo, perfil.get("id")):
-        declaradas = [{"id": "", "nome": NOME_DA_AMPLA}, *declaradas]
-    return [{**opcao, "selecionada": opcao["id"] == atual} for opcao in declaradas]
+        sem_modalidade = {"id": "", "nome": NOME_DA_AMPLA, "ampla": True, "explicacao": ""}
+        declaradas = [sem_modalidade, *declaradas]
+    return [
+        {
+            **opcao,
+            "selecionada": opcao["id"] == atual,
+            "explicacao": opcao["explicacao"] or (PARA_TODOS if opcao["ampla"] else ""),
+            "explicada": bool(opcao["explicacao"]),
+        }
+        for opcao in declaradas
+    ]
+
+
+#: O que a ampla é, quando o Edital não a explicou: não depende dele.
+PARA_TODOS = "Para todos os candidatos."
+
+
+def _consequencia_da_modalidade(modalidades):
+    """O que a escolha decide, dita na revisão (276, FR-18105) — ou vazio, onde não houve escolha.
+
+    Quem concorre a uma reserva concorre também à ampla, quando a vaga a tem: a lista geral reúne
+    todas as inscrições do Perfil (`classificacao/application/calculo.py`).
+    """
+    escolhida = next((m for m in modalidades if m["selecionada"]), None)
+    reservas = [m for m in modalidades if not m["ampla"]]
+    tem_ampla = len(reservas) < len(modalidades)
+    if escolhida is None or not reservas:
+        return ""
+    if escolhida["ampla"]:
+        return "Você não vai concorrer às vagas reservadas."
+    if tem_ampla:
+        return "Você concorre pela lista reservada e também pela ampla concorrência."
+    return ""
 
 
 def _grupos_ofertados(conteudo, marcado=""):
@@ -4864,6 +4914,11 @@ def revisao(request, inscricao_id):
             **_fechamento_para_a_tela(registro, conteudo, agora),
             "perfil": _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id)),
             "modalidade": _modalidade_da_inscricao(conteudo, registro),
+            "consequencia": _consequencia_da_modalidade(
+                _modalidades_ofertadas(
+                    conteudo, _perfil_do_conteudo(conteudo, registro.profile_id), registro
+                )
+            ),
             "grupo": grupos_de_prioridade.nome(conteudo, registro.grupo_id),
             "falta_o_grupo": not grupos_de_prioridade.escolha_valida(conteudo, registro.grupo_id),
             "identidade": identidade,

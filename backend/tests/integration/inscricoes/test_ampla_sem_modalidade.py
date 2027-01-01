@@ -17,6 +17,7 @@ passaram pela porta que as recusava. O último caso daqui fecha essa distância:
 comando produz tem a forma que a projeção do sorteio já lê.
 """
 
+import re
 from datetime import timedelta
 
 import pytest
@@ -267,6 +268,23 @@ def test_a_inscricao_na_ampla_tem_a_forma_que_o_sorteio_ja_le(publicar):
 # ---------------------------------------------------------------------------
 
 
+def _opcoes(corpo):
+    """`[(valor, nome, marcada, obrigatória)]` das opções de modalidade, na ordem da tela."""
+    opcao = r'name="modalidade" value="([^"]*)"([^>]*)>\s*<span><strong>([^<]*)'
+    return [
+        (valor, nome, " checked" in atributos, " required" in atributos)
+        for valor, atributos, nome in re.findall(opcao, corpo)
+    ]
+
+
+def _pergunta(corpo):
+    """A frase da pergunta, com o asterisco, e se o leitor de tela diz "obrigatória"."""
+    grupo, frase = re.search(
+        r'<fieldset([^>]*id="modalidade"[^>]*)>\s*<legend>(.*?)</legend>', corpo, re.S
+    ).groups()
+    return frase, 'aria-required="true"' in grupo
+
+
 def test_a_tela_oferece_a_ampla_marcada_ao_lado_da_cota(client, publicar):
     edital = publicar(_so_cotas())
     rascunho = abrir_inscricao(identidade=JOAO, edital_id=edital.id, profile_id=PERFIL_DOCENTE)
@@ -274,10 +292,10 @@ def test_a_tela_oferece_a_ampla_marcada_ao_lado_da_cota(client, publicar):
 
     corpo = client.get(reverse("portal:inscricao", args=[rascunho.id])).content.decode()
 
-    assert '<option value="" selected>Ampla concorrência</option>' in corpo
-    assert f'<option value="{MODALIDADE_PPP}" >' in corpo
-    assert "Selecione a modalidade" not in corpo, "o vazio é a ampla, e não um convite"
-    assert 'name="modalidade" required' not in corpo
+    assert _opcoes(corpo) == [
+        ("", "Ampla concorrência", True, False),
+        (MODALIDADE_PPP, "Pessoas pretas, pardas e indígenas", False, False),
+    ], "o vazio é a ampla, já marcada, e não uma escolha por fazer"
 
 
 def test_a_tela_com_a_ampla_declarada_continua_pedindo_a_escolha(client, publicar):
@@ -287,8 +305,10 @@ def test_a_tela_com_a_ampla_declarada_continua_pedindo_a_escolha(client, publica
 
     corpo = client.get(reverse("portal:inscricao", args=[rascunho.id])).content.decode()
 
-    assert "Selecione a modalidade" in corpo
-    assert corpo.count("Ampla concorrência</option>") == 1, "a declarada, e nenhuma ao lado"
+    assert _opcoes(corpo) == [
+        (MODALIDADE_AC, "Ampla concorrência", False, True),
+        (MODALIDADE_PPP, "Pessoas pretas, pardas e indígenas", False, True),
+    ], "nada marcado, escolha obrigatória, e a ampla é só a declarada"
 
 
 def test_voltar_da_cota_para_a_ampla_pela_tela(client, publicar):
@@ -298,12 +318,15 @@ def test_voltar_da_cota_para_a_ampla_pela_tela(client, publicar):
     identificar(client, MARIA)
     endereco = reverse("portal:inscricao", args=[rascunho.id])
     client.post(endereco, {"modalidade": MODALIDADE_PPP, "telefone": "", "acao": "guardar"})
+    marcadas = [opcao[0] for opcao in _opcoes(client.get(endereco).content.decode()) if opcao[2]]
+    assert marcadas == [MODALIDADE_PPP], "a premissa: a cota ficou guardada, e só ela"
 
     client.post(endereco, {"modalidade": "", "telefone": "", "acao": "guardar"})
 
     rascunho.refresh_from_db()
     assert rascunho.modality_id is None
-    assert '<option value="" selected>' in client.get(endereco).content.decode()
+    marcadas = [opcao[0] for opcao in _opcoes(client.get(endereco).content.decode()) if opcao[2]]
+    assert marcadas == [""], "a ampla, e só ela"
 
 
 def test_a_revisao_nomeia_a_ampla(client, publicar):
@@ -314,7 +337,7 @@ def test_a_revisao_nomeia_a_ampla(client, publicar):
 
     corpo = client.get(reverse("portal:revisao", args=[rascunho.id])).content.decode()
 
-    assert "<dt>Concorrência</dt><dd>Ampla concorrência</dd>" in corpo
+    assert "<dt>Concorrência</dt><dd><strong>Ampla concorrência</strong>" in corpo
 
 
 @pytest.mark.parametrize(
@@ -345,15 +368,13 @@ def test_a_revisao_nao_nomeia_a_ampla_onde_o_nulo_e_escolha_por_fazer(client, pu
 
 def test_o_asterisco_so_acompanha_a_escolha_obrigatoria(client, publicar):
     """Com a ampla sem Modalidade já marcada, o campo não é `required`, e o rótulo não o finge."""
-    rotulo = '<label for="modalidade">Modalidade <span class="obrigatorio"'
     identificar(client, JOAO)
     so_cotas = publicar(_so_cotas())
     rascunho = abrir_inscricao(identidade=JOAO, edital_id=so_cotas.id, profile_id=PERFIL_DOCENTE)
 
     corpo = client.get(reverse("portal:inscricao", args=[rascunho.id])).content.decode()
 
-    assert '<label for="modalidade">Modalidade</label>' in corpo
-    assert rotulo not in corpo
+    assert _pergunta(corpo) == ("Como você deseja concorrer?", False)
 
 
 def test_o_asterisco_continua_onde_o_vazio_e_recusa(client, publicar):
@@ -363,7 +384,8 @@ def test_o_asterisco_continua_onde_o_vazio_e_recusa(client, publicar):
 
     corpo = client.get(reverse("portal:inscricao", args=[rascunho.id])).content.decode()
 
-    assert '<label for="modalidade">Modalidade <span class="obrigatorio"' in corpo
+    frase, obrigatoria = _pergunta(corpo)
+    assert '<span class="obrigatorio"' in frase and obrigatoria
 
 
 def test_a_pagina_da_selecao_anuncia_a_ampla(client, publicar):

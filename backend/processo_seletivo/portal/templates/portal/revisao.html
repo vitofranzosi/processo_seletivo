@@ -73,7 +73,7 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
   <dl class="dados">
     <dt>Perfil</dt><dd>{{ perfil.nome }}</dd>
     {% if grupo %}<dt>Grupo</dt><dd>{{ grupo }}</dd>{% endif %}
-    {% if modalidade %}<dt>Concorrência</dt><dd>{{ modalidade }}</dd>{% endif %}
+    {% if modalidade %}<dt>Concorrência</dt><dd><strong>{{ modalidade }}</strong>{% if consequencia %}<br>{{ consequencia }}{% endif %}</dd>{% endif %}
   </dl>
   <p><a href="{% url 'portal:inscricao' inscricao.id %}">Editar</a></p>
 </section>

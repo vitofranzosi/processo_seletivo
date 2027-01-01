@@ -281,18 +281,19 @@
   }
 
   function terminar() {
-    var seguir = esperando;
+    var pedido = esperando;
     esperando = null;
-    if (!seguir) return;
+    if (!pedido) return;
     dizer("");
-    seguir();
+    pedido.seguir();
   }
 
   /* Uma coisa por vez, e a última pedida vale: quem trocou a modalidade e tocou em "Revisar" quer
      revisar, e a revisão grava a modalidade também. */
-  function depois(seguir) {
+  function depois(seguir, trocada) {
     if (!quantos()) return seguir();
-    esperando = seguir;
+    if (esperando && esperando.trocada) esperando.trocada();
+    esperando = { seguir: seguir, trocada: trocada };
     dizer(daEspera());
   }
 
@@ -340,8 +341,9 @@
   });
 
   window.anexosDaInscricao = {
-    /* A página vai recarregar: espera o que sobe, e pergunta antes de perder o que falhou. */
-    antesDeRecarregar: function (seguir, desistir) {
+    /* A página vai recarregar: espera o que sobe, e pergunta antes de perder o que falhou. `trocada`
+       avisa que outro gesto tomou o lugar deste. */
+    antesDeRecarregar: function (seguir, desistir, trocada) {
       depois(function () {
         var nomes = [];
         problemas.forEach(function (problema) {
@@ -358,7 +360,7 @@
         }
         saindo = true;
         seguir();
-      });
+      }, trocada);
     },
   };
   desenhar();

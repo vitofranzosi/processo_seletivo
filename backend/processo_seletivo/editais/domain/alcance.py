@@ -112,6 +112,15 @@ def alcanca_a_inscricao(conteudo, etapa, modality_id) -> bool:
     return alcanca(etapa, codigo_da_modalidade(conteudo, modality_id))
 
 
+def explicacao_da_modalidade(modalidade) -> str:
+    """Quem pode concorrer, como o Edital explicou — ou vazio, se ninguém explicou (276).
+
+    A descrição que só repete o nome é o que o catálogo grava quando ninguém escreveu outra.
+    """
+    texto = (modalidade.get("description") or "").strip()
+    return "" if texto == (modalidade.get("name") or "").strip() else texto
+
+
 def nome_da_modalidade(conteudo, perfil_id, modalidade_id) -> str:
     """O nome publicado da Modalidade de uma inscrição, ou o código, ou vazio.
 
