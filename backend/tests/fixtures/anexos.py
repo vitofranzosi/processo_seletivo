@@ -14,6 +14,7 @@ import hashlib
 from django.utils import timezone
 
 from processo_seletivo.editais.models import AnexoEdital, ArtefatoAnexo
+from tests.fixtures.arquivo_pdf import pdf_de
 
 ANEXO = {
     "A": "00000000-0000-0000-0000-000000000901",
@@ -23,7 +24,7 @@ ANEXO = {
 
 def pdf_de_teste(marca: str = "A") -> bytes:
     """Bytes que começam com a assinatura de PDF, porque é o que o domínio confere."""
-    return b"%PDF-1.4\n% anexo de teste " + marca.encode("utf-8") + b"\n%%EOF\n"
+    return pdf_de(b"anexo de teste " + marca.encode("utf-8"))
 
 
 def criar_artefato(*, marca="A", congelado=False, nome="anexo.pdf"):

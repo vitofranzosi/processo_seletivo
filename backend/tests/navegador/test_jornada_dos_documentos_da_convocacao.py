@@ -25,6 +25,7 @@ from processo_seletivo.convocacao.models import (  # noqa: E402
     DesfechoDaConvocacao,
 )
 from tests.fixtures import documentos_da_convocacao as cenarios  # noqa: E402
+from tests.fixtures.arquivo_pdf import pdf_de  # noqa: E402
 from tests.fixtures.atendimento import endereco_da_pessoa  # noqa: E402
 from tests.fixtures.corte import MARCO  # noqa: E402
 from tests.fixtures.documentos_da_convocacao import (  # noqa: E402
@@ -58,7 +59,7 @@ def tela(navegador, live_server, settings, request, raiz_de_arquivos):
 def pdfs(tmp_path):
     def criar(nome, corpo=None):
         caminho = tmp_path / f"{nome}.pdf"
-        caminho.write_bytes(b"%PDF-1.4\n" + (corpo or nome.encode()))
+        caminho.write_bytes(pdf_de(corpo or nome.encode()))
         return str(caminho)
 
     return criar

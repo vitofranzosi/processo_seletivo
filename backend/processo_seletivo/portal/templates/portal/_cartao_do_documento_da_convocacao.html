@@ -63,6 +63,7 @@ O motivo da pendencia e o de quem conferiu, sem o nome de quem conferiu (FR-3584
   {% if item.lido.vigente %}
   <div class="acoes-do-documento">
   <a class="ver-o-arquivo" href="{% url 'portal:documento-da-convocacao' inscricao.id item.lido.vigente.id %}" target="_blank" rel="noopener">Ver o arquivo recebido<span class="oculto">: {{ item.nome }}</span></a>
+  {% if item.pode_enviar %}{% url 'portal:documento-da-convocacao' inscricao.id item.lido.vigente.id as endereco %}{% aviso_do_arquivo item.lido.vigente endereco %}{% endif %}
   {% endif %}
 
   {% if item.pode_enviar and not item.lido.pede_o_requerimento_antes %}

@@ -75,7 +75,7 @@
       });
       var subindo = atual && atual.id === c.id && !atual.trocado;
       var problema = problemas.get(c.id);
-      var botao = formulario.querySelector("button");
+      var botao = formulario.querySelector(".acao"); // e não o primeiro: há também "Tirar foto"
       var deNovo = Boolean(problema && problema.arquivo && !naFila && !subindo);
       botao.hidden = !deNovo;
       botao.type = deNovo ? "button" : "submit";
@@ -126,7 +126,10 @@
     var arquivo = c.files[0];
     if (!arquivo) return;
     c.value = ""; // Com ele no campo, escolher o mesmo de novo não avisaria.
-    if (campo(c.id)) enfileirar(c.id, arquivo);
+    if (!campo(c.id)) return;
+    /* A foto vira PDF antes de entrar na fila, e é `foto.js` que a devolve (284). */
+    if (window.fotoDoDocumento && window.fotoDoDocumento.receber(c.id, arquivo)) return;
+    enfileirar(c.id, arquivo);
   }
 
   function enfileirar(id, arquivo) {
@@ -267,7 +270,7 @@
   /* --- Os gestos ------------------------------------------------------------------------------ */
 
   document.body.addEventListener("click", function (evento) {
-    var botao = evento.target.closest && evento.target.closest("#documentos form[data-envio] button");
+    var botao = evento.target.closest && evento.target.closest("#documentos form[data-envio] .acao");
     if (!botao || botao.type !== "button") return;
     var id = botao.form.querySelector("[data-arquivo]").id;
     var problema = problemas.get(id);
@@ -290,10 +293,10 @@
 
   /* Uma coisa por vez, e a última pedida vale: quem trocou a modalidade e tocou em "Revisar" quer
      revisar, e a revisão grava a modalidade também. */
-  function depois(seguir, trocada) {
+  function depois(seguir, trocada, desistir) {
     if (!quantos()) return seguir();
     if (esperando && esperando.trocada) esperando.trocada();
-    esperando = { seguir: seguir, trocada: trocada };
+    esperando = { seguir: seguir, trocada: trocada, desistir: desistir };
     dizer(daEspera());
   }
 
@@ -334,13 +337,23 @@
   });
 
   window.addEventListener("beforeunload", function (evento) {
-    if (quantos() && !saindo) evento.preventDefault();
+    /* O que falhou também conta: o PDF montado de uma foto só existe aqui (284). */
+    var falhou = Array.from(problemas.values()).some(function (p) {
+      return p.arquivo;
+    });
+    if ((quantos() || falhou) && !saindo) evento.preventDefault();
   });
   window.addEventListener("pageshow", function () {
     saindo = false;
   });
 
   window.anexosDaInscricao = {
+    /* O PDF montado no aparelho entra na fila como qualquer outro. */
+    anexar: function (id, arquivo) {
+      if (!item(id)) return false;
+      enfileirar(id, arquivo);
+      return true;
+    },
     /* A página vai recarregar: espera o que sobe, e pergunta antes de perder o que falhou. `trocada`
        avisa que outro gesto tomou o lugar deste. */
     antesDeRecarregar: function (seguir, desistir, trocada) {
@@ -360,7 +373,17 @@
         }
         saindo = true;
         seguir();
-      }, trocada);
+      }, trocada, desistir);
+    },
+    /* Começar uma foto é ficar (284): a página que ia seguir sozinha levaria a conferência junto. */
+    ficar: function () {
+      var pedido = esperando;
+      esperando = null;
+      if (!pedido) return;
+      dizer("");
+      if (!pedido.desistir) return;
+      pedido.desistir();
+      dizer("A modalidade não mudou. Escolha de novo depois de anexar a foto.");
     },
   };
   desenhar();

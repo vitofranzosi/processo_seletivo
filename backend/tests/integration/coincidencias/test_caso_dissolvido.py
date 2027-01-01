@@ -29,6 +29,7 @@ from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.shared.api.problems import DomainError
 from tests.builders.coincidencias import acrescentar_inscricao, caso_com_solicitacao
 from tests.conftest import ator_institucional
+from tests.fixtures.arquivo_pdf import pdf_de
 from tests.fixtures.cancelamento import cancelar
 from tests.fixtures.candidato import JOAO, MARIA
 from tests.fixtures.candidato import identificar as entrar_no_portal
@@ -186,9 +187,7 @@ def test_o_envio_do_documento_e_recusado(cenario):
             solicitacao=cenario.solicitacao,
             identity_subject=MARIA.subject,
             tipo=evidencias.EvidenciaDeIdentificacao.Tipo.values[0],
-            arquivo=SimpleUploadedFile(
-                "documento.pdf", b"%PDF-1.4\n%%EOF\n", content_type="application/pdf"
-            ),
+            arquivo=SimpleUploadedFile("documento.pdf", pdf_de(), content_type="application/pdf"),
         )
     )
     assert not cenario.solicitacao.evidencias.exists()

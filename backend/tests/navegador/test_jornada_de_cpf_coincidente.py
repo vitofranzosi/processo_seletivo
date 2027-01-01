@@ -9,6 +9,7 @@ from django.urls import reverse  # noqa: E402
 
 from processo_seletivo.coincidencias.models import EvidenciaDeIdentificacao  # noqa: E402
 from tests.builders.coincidencias import acrescentar_inscricao  # noqa: E402
+from tests.fixtures.arquivo_pdf import pdf_de  # noqa: E402
 from tests.fixtures.candidato import MARIA, identificar  # noqa: E402
 from tests.seguranca.apoio import pessoa, vincular  # noqa: E402
 
@@ -48,7 +49,7 @@ def test_candidato_envia_e_comissao_visualiza_sem_vazamento_entre_as_telas(
         {
             "name": "identidade-sintetica.pdf",
             "mimeType": "application/pdf",
-            "buffer": b"%PDF-1.4\nevidencia sintetica sem dado pessoal real",
+            "buffer": pdf_de(b"evidencia sintetica sem dado pessoal real"),
         }
     )
     candidata.get_by_role("button", name="Enviar documento").click()
