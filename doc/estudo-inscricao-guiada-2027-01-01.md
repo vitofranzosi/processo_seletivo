@@ -10,6 +10,8 @@
 >
 > **Próximo passo:** as explicações de cada modalidade, em cartões, seguem como entrega própria, depois dos problemas apontados na auditoria da inscrição (PR #856). A dissertação lembrada foi identificada pelo usuário no mesmo dia, e a seção 4 foi corrigida com ela.
 >
+> **Ponto de partida, se as perguntas forem retomadas:** o trabalho de Jeane de Almeida Alves (Ifes, 2020), indicado pelo usuário como possível base. Antes de usar, é preciso ler a dissertação e atualizar o quadro do e-book: o limite de renda mudou de 1,5 para 1 salário mínimo, falta a reserva para quilombolas e uma das siglas está trocada (seção 4).
+>
 > O texto abaixo é o do estudo, como foi escrito antes da decisão. Só a seção 4 e as referências a ela mudaram depois.
 
 ## 1. Resposta
