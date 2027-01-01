@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo: a inscrição, hoje e como poderia ser</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1b1b1b;background:#eef1ef}
+header{max-width:90rem;margin:0 auto;padding:1rem 1rem .25rem}
+h1{font-size:1.3rem;margin:0 0 .25rem}
+header p{margin:.25rem 0;max-width:60rem}
+.opcoes{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}
+button{font:inherit;padding:.45rem .85rem;border:1px solid #767676;border-radius:.4rem;background:#fff;color:#1b1b1b;cursor:pointer;min-height:44px}
+button[aria-pressed=true]{background:#14532d;color:#fff;border-color:#14532d}
+.lados{display:flex;gap:1.25rem;justify-content:center;align-items:flex-start;padding:.5rem 1rem 2rem;flex-wrap:wrap}
+.lado{width:min(100%,391px)}
+.computador .lado{width:min(100%,calc(50% - .75rem))}
+.lado h2{font-size:1.05rem;margin:0}
+.lado p{margin:0 0 .35rem}
+.moldura{border:8px solid #222;border-radius:1.2rem;overflow:hidden;background:#fff;height:70vh;min-height:460px}
+iframe{display:block;border:0;width:100%;height:100%}
+.computador iframe{width:200%;height:200%;transform:scale(.5);transform-origin:0 0}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>A inscrição, hoje e como poderia ser</h1>
+  <p>Páginas reais do portal, com dados fictícios, no modelo de ingresso por títulos com reserva. “Hoje” já inclui os
+    entregas 275, 276, 278 e 279. Role cada lado. Os botões das páginas não fazem nada.</p>
+  <div class="opcoes" role="group" aria-label="Tela" id="telas"></div>
+  <div class="opcoes" role="group" aria-label="Tamanho">
+    <button data-onde="celular" aria-pressed="true">Celular</button>
+    <button data-onde="computador" aria-pressed="false">Computador</button>
+  </div>
+  <p id="porque" role="status"></p>
+</header>
+<div class="lados">
+  <section class="lado"><h2>Hoje</h2><p data-altura="hoje"></p><div class="moldura"><iframe title="Hoje" data-lado="hoje"></iframe></div></section>
+  <section class="lado"><h2>Proposta</h2><p data-altura="proposta"></p><div class="moldura"><iframe title="Proposta" data-lado="proposta"></iframe></div></section>
+</div>
+<script>
+const TELAS = /*TELAS*/, FOLHAS = /*FOLHAS*/, MEDIDAS = /*MEDIDAS*/, ROTEIRO = /*ROTEIRO*/;
+let tela = ROTEIRO[0][0], onde = "celular";
+const area = document.getElementById("telas");
+ROTEIRO.forEach(([nome, titulo]) => {
+  const b = document.createElement("button");
+  b.textContent = titulo; b.dataset.tela = nome;
+  b.onclick = () => { tela = nome; mostrar(); };
+  area.append(b);
+});
+document.querySelectorAll("[data-onde]").forEach(b => b.onclick = () => { onde = b.dataset.onde; mostrar(); });
+function mostrar() {
+  document.body.className = onde;
+  document.querySelectorAll("[data-tela]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tela === tela));
+  document.querySelectorAll("[data-onde]").forEach(b => b.setAttribute("aria-pressed", b.dataset.onde === onde));
+  document.getElementById("porque").textContent = ROTEIRO.find(r => r[0] === tela)[2];
+  document.querySelectorAll("iframe").forEach(f => {
+    const lado = f.dataset.lado;
+    f.srcdoc = TELAS[`${lado}/${tela}`].replace("</head>", () => `<style>${FOLHAS[lado]}</style></head>`);
+    f.onload = () => f.contentDocument.addEventListener("click", e => { if (e.target.closest("a,button[type=submit]")) e.preventDefault(); });
+    f.contentWindow.name = lado;
+    const m = MEDIDAS[`${lado}/${onde}/${tela}`];
+    document.querySelector(`[data-altura=${lado}]`).textContent = `${String(m).replace(".", ",")} telas de altura`;
+  });
+}
+mostrar();
+</script>
+</body>
+</html>
