@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from processo_seletivo.convocacao.application.selectors import contexto_do_recorte
 from processo_seletivo.convocacao.domain import nomes as da_convocacao
-from processo_seletivo.interface import vagas_a_definir
+from processo_seletivo.interface import conducao_do_marco, vagas_a_definir
 from processo_seletivo.ocupacao.application.efeitos import registrar_efeito
 from processo_seletivo.ocupacao.domain import nomes as dominio
 from processo_seletivo.ocupacao.models import ApuracaoDeOcupacao
@@ -23,6 +23,7 @@ from tests.fixtures import ocupacao_da_tela
 from tests.fixtures.edital import PROFILE_ID
 from tests.fixtures.ocupacao_da_tela import campos_da_conferencia as campos_de
 from tests.integration.resultados.test_espera_pela_verificacao import (  # noqa: F401 — fixture
+    ETAPAS,
     MARCO,
     PCD,
     PPI,
@@ -503,3 +504,98 @@ def test_quem_ocupa_sem_lugar_na_classificacao_e_nomeado(client, classificado): 
     (lista,) = lida.context["conteudo"]["listas"]
     assert lista["ocupadas"] == len(lista["ocupam"]) == 2
     assert certame.ampla[1].nome in texto(lida) and "Sem lugar" in texto(lida)
+
+
+# --- Os refinamentos pedidos na avaliação do PR ---------------------------------------------------
+
+
+def botoes(resposta):
+    """`{texto: classe}` dos botões e links de ação da página."""
+    corpo = resposta.content.decode().split("<main", 1)[1]
+    achados = re.findall(
+        r'<(?:button type="submit"|a) class="(botao|acao)"[^>]*>(.*?)</', corpo, re.S
+    )
+    return {re.sub(r"\s+", " ", dito).strip(): classe for classe, dito in achados}
+
+
+@pytest.mark.parametrize("lote", [False, True])
+def test_com_resultado_pendente_o_botao_principal_leva_a_avaliacao(client, classificado, lote):  # noqa: F811
+    """A tela recomendava aguardar, e o verde era o de definir. Os dois continuam, e o principal é
+    o que se recomenda."""
+    certame = classificado()
+    identificar(client, "carlos", ["gestor"])
+    gesto = reverse("interface:gesto-do-marco", args=[certame.edital.id, MARCO, "apurar"])
+
+    lida = client.post(gesto, {}) if lote else individual(client, certame)
+
+    definir_ = "Definir mesmo assim em 2 listas" if lote else "Definir mesmo assim"
+    desenho = botoes(lida)
+    assert desenho["Abrir a Etapa G"] == "botao" and desenho[definir_] == "acao"
+    assert [dito for dito, classe in desenho.items() if classe == "botao"] == ["Abrir a Etapa G"]
+    etapa = reverse("interface:distribuicao", args=[certame.edital.id, ETAPAS["G"]])
+    assert f'href="{etapa}"' in lida.content.decode()
+    assert client.get(etapa).status_code == 200
+    # A permissão e a regra não mudam: quem quer definir, define.
+    if lote:
+        client.post(gesto, campos_de(lida.content.decode()))
+    else:
+        enviar(client, certame, campos_de(lida.content.decode()))
+    assert ApuracaoDeOcupacao.objects.count() == (2 if lote else 1)
+
+
+def test_sem_pendencia_o_botao_principal_e_definir(client, um_por_outro):
+    certame, _ = um_por_outro
+
+    assert botoes(individual(client, certame, PPI))["Definir quem ocupa cada vaga"] == "botao"
+
+
+def test_a_operacao_feita_em_parte_diz_o_que_falta_e_leva_ate_la(client, um_por_outro):
+    """Dizia "1 feito, 1 recusado", e o link era o da tela inteira."""
+    certame, trocar = um_por_outro
+    identificar(client, "carlos", ["gestor"])
+    gesto = reverse("interface:gesto-do-marco", args=[certame.edital.id, MARCO, "apurar"])
+    campos = campos_de(client.post(gesto, {}).content.decode())
+    trocar()
+
+    depois = client.post(gesto, campos, follow=True)
+
+    dito = texto(depois)
+    assert "1 de 2 listas foi definida." in dito
+    assert "Ampla concorrência ficou pendente. A conta mudou depois da conferência" in dito
+    assert "Já feitas: Pretos, pardos e indígenas (PPI)." in dito
+    assert "recusado" not in dito and "feitos" not in dito
+    conferencia = reverse("interface:emitir-apuracao", args=[certame.edital.id, MARCO])
+    assert f'<a class="botao" href="{conferencia}">Conferir a lista pendente</a>' in (
+        depois.content.decode()
+    )
+    assert client.get(conferencia).status_code == 200
+
+
+def test_a_lista_que_outra_pessoa_definiu_no_meio_nao_pede_nova_conferencia(client, um_por_outro):
+    certame, _ = um_por_outro
+    identificar(client, "carlos", ["gestor"])
+    gesto = reverse("interface:gesto-do-marco", args=[certame.edital.id, MARCO, "apurar"])
+    campos = campos_de(client.post(gesto, {}).content.decode())
+    definir(certame, None)
+
+    dito = texto(client.post(gesto, campos, follow=True))
+
+    assert "1 de 2 listas foi definida." in dito
+    assert "Ampla concorrência ficou pendente. Esta lista foi definida depois que você" in dito
+    assert "Conferir a lista pendente" not in dito and "precisa ser conferida" not in dito
+
+
+@pytest.mark.parametrize(
+    "operacao,feitas,total,frase",
+    [
+        ("apurar", 3, 4, "3 de 4 listas foram definidas."),
+        ("apurar", 1, 4, "1 de 4 listas foi definida."),
+        ("apurar", 4, 4, "As 4 listas foram definidas."),
+        ("apurar", 0, 4, "Nenhuma das 4 listas foi definida."),
+        ("ordenar", 1, 1, "A lista foi classificada."),
+        ("cortar", 0, 1, "A lista não foi definida."),
+        ("publicar", 2, 3, "2 de 3 listas tiveram o resultado publicado."),
+    ],
+)
+def test_a_frase_do_desfecho(operacao, feitas, total, frase):
+    assert conducao_do_marco.frase_do_desfecho(operacao, feitas, total) == frase

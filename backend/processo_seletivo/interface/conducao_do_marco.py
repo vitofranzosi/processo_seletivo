@@ -135,7 +135,7 @@ SEM_ORDEM = "Este recorte não tem ordem vigente: emita a ordem dele antes."
 #: A mesma falta, na conferência e na recusa de publicar (270, UX-5903).
 NAO_CLASSIFICADA = "Ainda não foi classificada, e por isso não há resultado a publicar."
 MUDOU_DESDE_A_CONFERENCIA = (
-    "A conta desta lista mudou desde a conferência. Confira de novo antes de definir."
+    "A conta mudou depois da conferência, e a lista precisa ser conferida de novo."
 )
 
 
@@ -951,6 +951,30 @@ RECORTE_AUSENTE = (
 )
 
 
+#: As recusas de uma lista que mudou entre a conferência e a gravação: confere-se de novo.
+MUDARAM = frozenset({"stale_occupancy_reading", "stale_ordering_calculation", "calculo_divergente"})
+
+#: `operação → (uma, várias)`: o que aconteceu com as listas, no particípio.
+_FEITAS = {
+    ORDENAR: ("foi classificada", "foram classificadas"),
+    CORTAR: ("foi definida", "foram definidas"),
+    APURAR: ("foi definida", "foram definidas"),
+    PUBLICAR: ("teve o resultado publicado", "tiveram o resultado publicado"),
+}
+
+
+def frase_do_desfecho(operacao, feitas, total):
+    """ "3 de 4 listas foram definidas.", no lugar de "3 feitos, 1 recusado"."""
+    uma, varias = _FEITAS[operacao]
+    if total == 1:
+        return f"A lista {'' if feitas else 'não '}{uma}."
+    if feitas == total:
+        return f"As {total} listas {varias}."
+    if not feitas:
+        return f"Nenhuma das {total} listas {uma}."
+    return f"{feitas} de {total} listas {uma if feitas == 1 else varias}."
+
+
 def recortes_ausentes(campos):
     """Os pedidos que a derivação de agora não conhece, como desfechos recusados (`FR-824`).
 
@@ -1023,7 +1047,9 @@ def praticar(
                     "feito": False,
                     "razao": recusa.detail,
                     "codigo": recusa.code,
-                    "url": _tela_do_recorte(edital, marco_id, operacao, lista_id),
+                    # Mudou depois de lida: o caminho é a conferência dela, com o que há agora.
+                    "conferir": recusa.code in MUDARAM,
+                    "url": _tela_do_recorte(edital, marco_id, operacao, lista_id, recusa.code),
                 }
             )
             continue
@@ -1044,7 +1070,10 @@ def lista_para_a_sessao(lista_id):
     return str(lista_id) if lista_id else None
 
 
-def _tela_do_recorte(edital, marco_id, operacao, lista_id):
+def _tela_do_recorte(edital, marco_id, operacao, lista_id, codigo=""):
+    if operacao == APURAR and codigo in MUDARAM:
+        conferencia = reverse("interface:emitir-apuracao", args=[edital.id, marco_id])
+        return _com_lista(conferencia, lista_id)
     rota = {
         ORDENAR: "interface:ordenacao",
         CORTAR: "interface:corte",

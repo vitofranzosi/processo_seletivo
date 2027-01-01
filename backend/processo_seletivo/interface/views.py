@@ -15534,6 +15534,9 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
     request.session[_chave_do_desfecho(marco_id)] = {
         "operacao": operacao,
         "nome": conducao_do_marco.nome_do_gesto(operacao, marco_publicado),
+        "frase": conducao_do_marco.frase_do_desfecho(
+            operacao, sum(1 for item in desfechos if item["feito"]), len(desfechos)
+        ),
         "feitos": sum(1 for item in desfechos if item["feito"]),
         "recusados": sum(1 for item in desfechos if not item["feito"]),
         # **Os recusados primeiro** (`UX-093`): o que pede ação vem antes do que já está feito.
@@ -15574,6 +15577,7 @@ def _dizer_quem_mudou_de_vaga(request, edital, perfil, marco, desfechos):
     """Na lista recusada porque a conta mudou, quem passou a ocupar e quem deixou (277)."""
     from processo_seletivo.ocupacao.application.emissao import conferir_apuracao
 
+    ocupacao = reverse("interface:ocupacao", args=[edital.id, marco["id"]])
     for item in desfechos:
         if item.get("codigo") != "stale_occupancy_reading":
             continue
@@ -15586,10 +15590,15 @@ def _dizer_quem_mudou_de_vaga(request, edital, perfil, marco, desfechos):
                 lista_id=item["lista_id"],
             )
         except DomainError as impedimento:
-            item["razao"] = impedimento.detail
+            item.update(razao=impedimento.detail, conferir=False, url=ocupacao)
             continue
         lido = request.POST.get(f"retrato_{campo}", "")
-        frase = vagas_a_definir.em_uma_frase(vagas_a_definir.desde_a_leitura(edital, lido, conta))
+        mudanca = vagas_a_definir.desde_a_leitura(edital, lido, conta)
+        frase = vagas_a_definir.em_uma_frase(mudanca)
+        if mudanca and mudanca["definida"]:
+            # Outra pessoa a definiu no meio: não há o que conferir de novo, e a razão já diz tudo.
+            item.update(razao=frase, conferir=False, url=ocupacao)
+            continue
         item["razao"] = f"{item['razao']} {frase}".strip()
 
 

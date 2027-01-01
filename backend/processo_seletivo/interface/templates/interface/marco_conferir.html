@@ -114,7 +114,7 @@ está feito, e o que o domínio impede agora. Esta tela não grava nada.
   <input type="hidden" name="autoridade" value="{{ autoridade.pk }}">
   {% endif %}
   <p class="salvar">
-    <button type="submit" class="botao">{{ verbo }}</button>
+    <button type="submit" class="{% if operacao == "apurar" and conteudo.esperam %}acao{% else %}botao{% endif %}">{% if operacao == "apurar" and conteudo.esperam %}Definir mesmo assim em {{ a_praticar|length|contagem:"lista,listas" }}{% else %}{{ verbo }}{% endif %}</button>
     <a href="{% url 'interface:marco' edital.id marco.id %}" class="acao">Cancelar e voltar</a>
   </p>
 </form>

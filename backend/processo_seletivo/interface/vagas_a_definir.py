@@ -223,6 +223,7 @@ def das_listas(edital, itens):
         "frase": _frase(listas),
         "esperam": len(esperam),
         "esperam_na_fila": len(na_fila - esperam),
+        "etapa_id": next((str(i["conta"].etapa) for i in itens if i["conta"].etapa), ""),
         "etapa": next((_nome_da_etapa(i["conta"]) for i in itens if i["conta"].etapa), ""),
         "sem_corte": [x["rotulo"] for x in listas if x["sem_corte"] and not x["sem_regra"]],
         "sem_regra": SEM_A_REGRA if any(x["sem_regra"] for x in listas) else "",
@@ -303,7 +304,8 @@ def desde_a_leitura(edital, lido, conta):
     except signing.BadSignature:
         return None
     razoes = []
-    if conta.vigente and str(conta.vigente.id) != antes["vigente"]:
+    definida = bool(conta.vigente and str(conta.vigente.id) != antes["vigente"])
+    if definida:
         quando = conta.vigente.emitida_em.astimezone(ZONA).strftime("%d/%m/%Y, às %Hh%M")
         razoes.append(f"Esta lista foi definida depois que você abriu a página, em {quando}.")
     if str(conta.ato.id) != antes["ato"]:
@@ -323,7 +325,7 @@ def desde_a_leitura(edital, lido, conta):
             if razoes
             else "As mesmas pessoas ocupariam as vagas; mudou a fila, ou a razão de alguém de fora."
         )
-    return {**mudou, "razoes": razoes}
+    return {**mudou, "razoes": razoes, "definida": definida}
 
 
 def em_uma_frase(mudanca):

@@ -40,6 +40,6 @@ e a lista que mudou volta para cá dizendo quem entrou e quem saiu.
     {% if vigente %}<li>A definição de {{ vigente.emitida_em|date:"d/m/Y, à\s H\hi" }} deixa de valer, e continua no registro.</li>{% endif %}
     <li>A definição fica registrada em seu nome e <strong>não se apaga</strong>. Corrigir depois é definir de novo, com motivo.</li>
   </ul>
-  <p class="acoes"><button type="submit" class="botao">{% if vigente %}Atualizar a ocupação{% else %}{% nome_do_ato "apuracao" %}{% endif %}</button> <a href="{{ voltar }}" class="acao">Cancelar e voltar</a></p>
+  <p class="acoes">{% comment %} Com resultado pendente, o caminho recomendado é o botão de cima, e este fica em segundo plano (FR-18226). {% endcomment %}<button type="submit" class="{% if conteudo.esperam %}acao{% else %}botao{% endif %}">{% if vigente %}Atualizar a ocupação{% elif conteudo.esperam %}Definir{% else %}{% nome_do_ato "apuracao" %}{% endif %}{% if conteudo.esperam %} mesmo assim{% endif %}</button> <a href="{{ voltar }}" class="acao">Cancelar e voltar</a></p>
 </form>
 {% endblock %}

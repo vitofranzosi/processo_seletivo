@@ -112,6 +112,9 @@ Helena lê quem ocupará cada vaga, quem fica de fora e por quê, e só então d
 - **FR-18224**: Em várias listas, cada uma MUST ser gravada à parte, na ordem de antes. A que mudou por causa da anterior MUST NOT ser gravada, e a tela MUST avisar disso antes.
 - **FR-18225**: Definir de novo MUST continuar pedindo motivo, na conferência, e o motivo escrito MUST NOT se perder quando a conferência volta.
 
+- **FR-18226**: Com titular sem resultado, o botão principal MUST ser o que leva à Etapa pendente, e definir mesmo assim MUST continuar disponível, como ação secundária, com as mesmas regras e permissões.
+- **FR-18227**: Depois de praticar em várias listas, a tela MUST dizer quantas foram feitas ("3 de 4 listas foram definidas"), quais ficaram pendentes e por quê, e quais já estão feitas. A que só mudou depois da conferência MUST ter o caminho direto à conferência dela. Vale também para classificar, definir quem avança e publicar, que usam a mesma mensagem.
+
 ### Requisitos de experiência
 
 - **UX-6700**: Ordem: situação e ação; números; listas; outras ações. O detalhe da lista MUST abrir sozinho quando há o que fazer nele.
@@ -127,6 +130,7 @@ Helena lê quem ocupará cada vaga, quem fica de fora e por quê, e só então d
 | FR-424 | `030` | "Termos desta tela" sai: a tela deixa de usar "recorte" e "faixa". |
 | D-006 | `247` | A memória da página vale também na ocupação, e reconhece dois instantes iguais como a mesma pergunta. |
 | FR-12761 | `225` | O convite para transcrever a sequência vai para "Precisa fazer outra coisa?". Registrada, ela continua à vista. |
+| UX-093 | `049` | A contagem deixa de ser "3 feitos, 1 recusado". As pendentes continuam antes das feitas. |
 | FR-4010, FR-4011 | `126` | O motivo de definir de novo sai da tela da ocupação e vai para a conferência da lista. |
 
 ## Operação e ajuda *(mandatory)*
