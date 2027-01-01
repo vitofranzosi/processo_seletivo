@@ -999,7 +999,7 @@ CENARIOS = (
         ),
         precondicoes=(
             "Empate no total resolvido pela prova (candidatos 01 e 02).",
-            "Empate residual (03 e 04).",
+            "Empate que os critérios não desfazem: 03 e 04 dividem a posição.",
             "Eliminado na prova (08).",
             "Quatro vagas: três na ampla e uma na cota.",
         ),

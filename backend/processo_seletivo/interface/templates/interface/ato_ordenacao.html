@@ -4,7 +4,8 @@
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}">{% endblock %}
 {% block conteudo %}
 <h1>Ato de classificação</h1>
-<p class="sub">{{ nomes.edital }}{% if nomes.perfil %} — {{ nomes.perfil }}{% endif %}{% if nomes.marco %} — {{ nomes.marco }}{% endif %}. Emitido por {% nome_de_pessoa ato.emitido_por %} em {{ ato.emitido_em|date:"d/m/Y H:i" }}.</p>
+{% if not do_sorteio %}<p class="meta">no GPS: {% termo_do_ato "ordem" %}</p>
+{% endif %}<p class="sub">{{ nomes.edital }}{% if nomes.perfil %} — {{ nomes.perfil }}{% endif %}{% if nomes.marco %} — {{ nomes.marco }}{% endif %}. Emitido por {% nome_de_pessoa ato.emitido_por %} em {{ ato.emitido_em|date:"d/m/Y H:i" }}.</p>
 <p class="imutavel"><strong>Este registro não muda.</strong> As posições{% if not do_sorteio %} e as notas{% endif %} abaixo são as gravadas{% if explicada %}, e o motivo de cada uma sai das regras e dos dados que o ato guardou{% endif %}.</p>
 
 {% comment %}
@@ -72,8 +73,8 @@ contagem de quem foi empurrado. Uma nota corrigida desloca dezenas, e listar tod
     <thead><tr><th scope="col">Participante</th><th scope="col">Na anterior</th><th scope="col">Nesta</th></tr></thead>
     <tbody>{% for pessoa in mudancas.pessoas %}<tr>
       <td>{{ pessoa.nome }}<span class="protocolo">{{ pessoa.protocolo }}</span></td>
-      <td>{% if pessoa.antes.posicao %}{{ pessoa.antes.posicao }}º{% if pessoa.antes.pontuacao is not None %}, com {{ pessoa.antes.pontuacao|pontuacao }}{% endif %}{% elif pessoa.antes %}Sem posição — {{ pessoa.antes.motivo }}{% else %}Não estava{% endif %}</td>
-      <td>{% if pessoa.nesta.posicao %}{{ pessoa.nesta.posicao }}º{% if pessoa.nesta.pontuacao is not None %}, com {{ pessoa.nesta.pontuacao|pontuacao }}{% endif %}{% elif pessoa.nesta %}Sem posição — {{ pessoa.nesta.motivo }}{% else %}Não está mais{% endif %}</td>
+      <td>{% if pessoa.antes.posicao %}{{ pessoa.antes.posicao }}º{% if pessoa.antes.pontuacao is not None %}, com {{ pessoa.antes.pontuacao|pontuacao }}{% endif %}{% elif pessoa.antes %}Sem posição — {{ pessoa.antes.motivo|motivo_sem_jargao }}{% else %}Não estava{% endif %}</td>
+      <td>{% if pessoa.nesta.posicao %}{{ pessoa.nesta.posicao }}º{% if pessoa.nesta.pontuacao is not None %}, com {{ pessoa.nesta.pontuacao|pontuacao }}{% endif %}{% elif pessoa.nesta %}Sem posição — {{ pessoa.nesta.motivo|motivo_sem_jargao }}{% else %}Não está mais{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
   {% endif %}
@@ -90,13 +91,13 @@ contagem de quem foi empurrado. Uma nota corrigida desloca dezenas, e listar tod
     <thead><tr><th scope="col">Posição</th><th scope="col">Participante</th>{% if tem_grupos_na_ordem %}<th scope="col">Grupo</th>{% endif %}<th scope="col">Modalidade</th>{% if not do_sorteio %}<th scope="col" class="numero">Pontuação</th>{% endif %}{% if explicada %}<th scope="col">Por que nesta posição</th>{% endif %}</tr></thead>
     <tbody>
     {% for linha in linhas %}<tr{% if linha.empate_residual %} class="grupo-empatado"{% endif %}>
-      <td>{% if linha.posicao %}{{ linha.posicao }}º{% if linha.empate_residual %}<span class="situacao s-EM_REVISAO">Empate residual</span>{% endif %}{% else %}Sem posição{% endif %}</td>
+      <td>{% if linha.posicao %}{{ linha.posicao }}º{% if linha.empate_residual %}<span class="situacao s-EM_ELABORACAO">Posição dividida</span>{% endif %}{% else %}Sem posição{% endif %}</td>
       <td><a href="{% url 'interface:percurso' edital.id linha.inscricao_id %}">{{ linha.inscricao.nome }}</a><span class="protocolo">{{ linha.inscricao.protocolo|default:linha.inscricao_id }}</span></td>
       {% if tem_grupos_na_ordem %}<td>{{ linha.grupo|default:"—" }}</td>{% endif %}
       <td>{% if linha.modalidade_id %}{{ linha.modalidade|default:"Modalidade fora da versão deste ato" }}{% else %}<span class="nenhuma">Não declarada</span>{% endif %}</td>
       {% if not do_sorteio %}<td class="numero">{% if linha.pontuacao_combinada is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ linha.pontuacao_combinada|pontuacao }}{% endif %}</td>{% endif %}
-      {% if linha.posicao %}{% include "interface/_porque_da_posicao.html" %}{% elif explicada %}<td class="razao">{% if linha.consequencia %}{{ linha.consequencia_por_extenso }}: {% endif %}{{ linha.motivo }}</td>{% endif %}
-    </tr>{% if not linha.posicao and not explicada %}<tr><td colspan="{{ colunas_da_ordem }}">{{ linha.motivo }}</td></tr>{% endif %}
+      {% if linha.posicao %}{% include "interface/_porque_da_posicao.html" %}{% elif explicada %}<td class="razao">{% if linha.consequencia %}{{ linha.consequencia_por_extenso }}: {% endif %}{{ linha.motivo|motivo_sem_jargao }}</td>{% endif %}
+    </tr>{% if not linha.posicao and not explicada %}<tr><td colspan="{{ colunas_da_ordem }}">{{ linha.motivo|motivo_sem_jargao }}</td></tr>{% endif %}
     {% include "interface/_detalhe_da_posicao.html" with colunas=colunas_da_ordem %}{% endfor %}
     </tbody>
   </table></div></div>
@@ -150,7 +151,7 @@ antes e entre as posições, e quem abre a página para responder a um recurso p
     <thead><tr><th scope="col">Posição</th><th scope="col">Inscrição</th>{% if tem_grupos_na_ordem %}<th scope="col">Grupo</th>{% endif %}<th scope="col">Pontuação</th><th scope="col">Desempate</th></tr></thead>
     <tbody>
     {% for linha in linhas %}<tr{% if linha.empate_residual %} class="grupo-empatado"{% endif %}>
-      <td>{% if linha.posicao %}{{ linha.posicao }}º{% else %}Sem posição — {{ linha.motivo }}{% endif %}</td>
+      <td>{% if linha.posicao %}{{ linha.posicao }}º{% else %}Sem posição — {{ linha.motivo|motivo_sem_jargao }}{% endif %}</td>
       <td>{{ linha.inscricao.protocolo|default:linha.inscricao_id }} — {{ linha.inscricao.nome }}</td>
       {% if tem_grupos_na_ordem %}<td>{{ linha.grupo|default:"—" }}</td>{% endif %}
       <td>{% if linha.pontuacao_combinada is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ linha.pontuacao_combinada|pontuacao }}{% endif %}</td>

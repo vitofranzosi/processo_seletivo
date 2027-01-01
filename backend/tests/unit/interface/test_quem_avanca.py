@@ -133,3 +133,11 @@ def test_o_empate_no_limite_e_de_todos_os_que_o_dividem():
     assert quem_avanca._sobre(lida["itens"]) == dict.fromkeys(
         ["1", "2", "3"], "empatada no último lugar"
     )
+
+
+def test_o_motivo_gravado_se_le_sem_jargao():
+    from processo_seletivo.interface.templatetags.interface_extras import motivo_sem_jargao
+
+    gravado = "Sem pontuação nas Etapas enumeradas: Prova, Títulos."
+    assert motivo_sem_jargao(gravado) == "Sem nota em: Prova, Títulos."
+    assert motivo_sem_jargao("Reprovada.") == "Reprovada." and motivo_sem_jargao(None) == ""

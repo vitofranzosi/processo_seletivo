@@ -62,6 +62,19 @@ def termo_do_ato(natureza):
     return CONCEITOS[natureza]["termo"]
 
 
+#: Como o cálculo grava a falta de nota. O registro não muda; só a leitura dele (273).
+SEM_NOTA_GRAVADO = "Sem pontuação nas Etapas enumeradas:"
+
+
+@register.filter
+def motivo_sem_jargao(motivo):
+    """O motivo gravado de quem ficou sem posição, sem "Etapas enumeradas" (273)."""
+    motivo = motivo or ""
+    if motivo.startswith(SEM_NOTA_GRAVADO):
+        return "Sem nota em:" + motivo.removeprefix(SEM_NOTA_GRAVADO)
+    return motivo
+
+
 @register.filter
 def reenviados(quantos, forma=""):
     """A contagem do reenviado, com o nome da `154` (FR-6212, D-004), e não um terceiro nome.

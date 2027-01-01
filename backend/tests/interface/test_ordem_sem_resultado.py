@@ -100,7 +100,7 @@ def test_a_tela_nao_oferece_emitir_e_leva_a_distribuicao(client, sem_avaliacao):
     distribuicao = reverse("interface:distribuicao", args=[edital.id, pontuada["id"]])
     assert f'<a href="{distribuicao}">Distribuir {pontuada["name"]}</a>' in pagina
     assert client.get(distribuicao).status_code == 200, "o link não leva a uma recusa (FR-476)"
-    assert "Sem pontuação nas Etapas enumeradas" in pagina, "a prévia continua (FR-4214)"
+    assert "Sem nota em" in pagina, "a prévia continua (FR-4214)"
     assert "é aqui que ele se emite" not in pagina, "o aviso do topo não contradiz o bloco"
 
 

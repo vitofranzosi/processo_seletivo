@@ -373,7 +373,7 @@ def test_a_pagina_da_ordem_diz_quem_esta_sem_resultado_e_em_qual_etapa(client, o
 
     assert re.search(r"ainda não tem resultado</strong>\s*na Etapa", pagina)
     assert "esta lista precisa ser classificada de novo, com motivo" in pagina
-    assert "Sem pontuação nas Etapas enumeradas" in pagina, "o motivo, e não só a contagem"
+    assert "Sem nota em" in pagina, "o motivo, e não só a contagem"
     assert pagina.index("ainda não tem resultado") < pagina.index("Classificar a lista</button>")
 
 

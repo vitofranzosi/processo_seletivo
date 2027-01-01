@@ -79,8 +79,36 @@ def frase(proposta):
     return f"{verbo} {contagem(quantas, 'pessoa,pessoas')}: {_juntar(partes)}."
 
 
-def frase_da_definicao(geracao, itens_por_faixa):
-    """O que está definido hoje: a primeira definição e as chamadas depois dela."""
+def _como_se_chegou(definicao, itens):
+    """Como a definição chegou ao número, do que ela gravou, ou vazio quando ela não o diz.
+
+    A conta é a de `frase`, sobre a regra, o número e os suplentes que o ato guardou: a norma de
+    hoje pode ter mudado, e a explicação é a de quando se definiu.
+    """
+    universo = definicao.universo or {}
+    alvo = (universo.get("target") or {}).get("count")
+    regra = universo.get("cutRule") or {}
+    if alvo is None or "surplus" not in universo or not regra.get("targetKind"):
+        return ""
+    limite = int(alvo) + int(universo["surplus"] or 0)
+    partes = _do_edital(regra, int(alvo), int(universo["surplus"] or 0))
+    dela = [item for item in itens if item["corte_id"] == definicao.id]
+    if len(dela) < limite:
+        # Só fica abaixo do número quem esgotou a lista: o empate que impedia teria sido recusado.
+        # Com data, porque a lista pode ter sido classificada de novo depois.
+        quem = "a única pessoa" if len(dela) == 1 else "todas as pessoas"
+        return (
+            f"{quem} com posição quando se definiu. O Edital permitia até {limite}: "
+            f"{_juntar(partes)}"
+        )
+    pelo_empate = sum(1 for item in dela if item["excedente_por_empate"])
+    if pelo_empate:
+        partes.append(f"{pelo_empate} a mais pelo empate no {definicao.ultima_posicao}º lugar")
+    return _juntar(partes)
+
+
+def frase_da_definicao(geracao, itens_por_faixa, itens):
+    """O que está definido hoje, como se chegou ao número, e as chamadas depois dela."""
     avanca = palavras_da_regra((geracao[0].universo or {}).get("cutRule"))
     parcelas = [itens_por_faixa.get(item.id, 0) for item in geracao]
     total = sum(parcelas)
@@ -89,10 +117,12 @@ def frase_da_definicao(geracao, itens_por_faixa):
     verbo = avanca["verbo_um"] if total == 1 else avanca["verbo"]
     ultima = max(item.ultima_posicao or 0 for item in geracao)
     inicio = f"{verbo} {contagem(total, 'pessoa,pessoas')}, até o {ultima}º lugar"
+    como = _como_se_chegou(geracao[0], itens)
     if len(geracao) == 1:
-        return f"{inicio}."
+        return f"{inicio}: {como}." if como else f"{inicio}."
     depois = contagem(total - parcelas[0], "chamada depois,chamadas depois")
-    return f"{inicio}: {parcelas[0]} na definição e {depois}."
+    na_definicao = f"{parcelas[0]} na definição" + (f" ({como})" if como else "")
+    return f"{inicio}: {na_definicao} e {depois}."
 
 
 def frase_da_chamada(proposta, pedidas):
@@ -375,7 +405,8 @@ def _itens_da_definicao(geracao):
 
 def frase_de_hoje(geracao):
     """O que está definido, sem as pessoas: para a tela que já mostra como ficaria ao refazer."""
-    return frase_da_definicao(geracao, _itens_da_definicao(geracao)[1])
+    itens, por_chamada = _itens_da_definicao(geracao)
+    return frase_da_definicao(geracao, por_chamada, itens)
 
 
 def da_chamada(proposta, *, campo):
@@ -403,7 +434,7 @@ def da_definicao(geracao, *, campo, outra_lista=None):
             sobre=_sobre(itens),
             outra_lista=outra_lista,
         ),
-        "frase": frase_da_definicao(geracao, por_chamada),
+        "frase": frase_da_definicao(geracao, por_chamada, itens),
         "quantas": len(itens),
     }
 

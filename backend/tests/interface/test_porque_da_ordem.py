@@ -334,7 +334,7 @@ def test_com_a_lista_classificada_e_em_dia_nao_ha_o_que_olhar(presidencia, trio,
     [
         (
             "STRICT",
-            "Um empate sem solução cai no último lugar que avançaria. 2 pessoas dividem",
+            "Um empate cai no último lugar que avançaria. 2 pessoas dividem",
         ),
         ("ADMITS_SURPLUS", "Um empate no último lugar traria mais gente do que o previsto."),
     ],
@@ -356,7 +356,7 @@ def test_o_empate_sem_solucao_na_ultima_posicao_da_faixa(
 
     assert frase in lido
     if desfecho == "STRICT":
-        assert "não dá para prever: um empate sem solução cai no último lugar" in lido
+        assert "não dá para prever: um empate cai no último lugar, e o Edital manda esperar" in lido
     else:
         assert "1 pessoa entra a mais pelo empate na última posição" in lido
 

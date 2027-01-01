@@ -252,7 +252,7 @@ def test_a_tela_nomeia_o_grupo_empatado(cenario, client, seletor_ligado):
     ):
         corpo = client.get(reverse("interface:ordenacao", args=[edital.id, MARCO])).content.decode()
 
-    assert corpo.count("Empate residual") == len(empatadas)
+    assert corpo.count("Posição dividida") == len(empatadas)
     assert corpo.count('class="grupo-empatado"') == len(empatadas)
 
 

@@ -98,7 +98,9 @@ Helena vai definir quem avança. Lê "Avançam 33 pessoas: as 20 vagas da lista,
 
 ### Terminologia (a leitura comum no PR 1; o resto no PR 2)
 
-- **FR-17730**: Nas telas de uma lista, de quem avança, nas conferências delas, no Guia e no treinamento, MUST NOT aparecer "faixa", "corte", "progressão", "alvo" nem "geração". A única exceção é a linha pequena "no GPS: emitir o corte", junto do botão, que dá o nome técnico do ato a quem o procura na documentação (decisão de 22/12/2026), como "no GPS: emitir a ordem" na página da lista.
+- **FR-17730**: Nas telas de uma lista, de quem avança, nas conferências delas, no Guia e no treinamento, MUST NOT aparecer "faixa", "corte", "progressão", "alvo" nem "geração". O nome técnico ("no GPS: emitir o corte", "emitir a ordem") fica no registro do ato, e não na página que se confere (pedido do usuário de 01/01/2027, que revê a decisão de 22/12/2026 para estes dois atos).
+- **FR-17733**: O empate que os critérios não desfazem MUST ser dito como "posição dividida", sem cor de alerta. Só o que impede definir é aviso. O motivo de quem não tem nota MUST ser lido como "Sem nota em…", sem mudar o que está gravado.
+- **FR-17734**: Depois de definida, a frase MUST continuar dizendo como se chegou ao número, do que o registro guardou; sem os dados, diz só o número.
 - **FR-17731**: O nome do ato MUST ser "Definir quem avança" com Etapa seguinte e "Definir até quem pode ser convocado" sem ela, do mesmo lugar único (`267`).
 - **FR-17732**: O documento do Edital, a composição, a Retificação, as vagas, a convocação, a trilha e as notas já publicadas MUST NOT mudar de palavra nesta feature, salvo o nome do ato, que é um só.
 
@@ -120,7 +122,7 @@ Helena vai definir quem avança. Lê "Avançam 33 pessoas: as 20 vagas da lista,
 | FR-1051 | `057` | O bloco "Termos desta tela" sai da página da lista e da de quem avança: as palavras dele deixam de ser usadas. |
 | FR-5825 a FR-5828, UX-531 | `152` | A definição e a sucessão se conferem na própria página. A faixa seguinte mantém a conferência dela. |
 | FR-1002 | `055` | Os seis números dão lugar à frase da FR-17720. |
-| FR-424 | `030` | A definição no primeiro uso sai da página da lista: a frase da situação e as regras recolhidas dizem o mesmo. "No GPS: emitir a ordem" continua junto do botão. |
+| FR-424 | `030` | A definição no primeiro uso sai da página da lista: a frase da situação e as regras recolhidas dizem o mesmo. "No GPS: emitir a ordem" passa ao registro do ato. |
 | FR-17108 | `267` | O nome sem Etapa seguinte muda para "Definir até quem pode ser convocado". |
 
 ## Operação e ajuda *(mandatory)*
