@@ -9,6 +9,13 @@ import copy
 
 import pytest
 
+# Estes três módulos não se usam aqui: são importados **antes** de a *fixture* `respostas` trocar as
+# funções. A conferência os importa durante o caso e, importados ali pela primeira vez, ficariam com
+# a função falsa pelo resto do processo: testes de outros arquivos liam um marco sem ordem, e
+# falhavam só quando o xdist os punha depois destes.
+import processo_seletivo.interface.supervisao  # noqa: F401
+import processo_seletivo.ocupacao.application.acrescimo  # noqa: F401
+import processo_seletivo.ocupacao.application.destinacao  # noqa: F401
 from processo_seletivo.interface import aplicacao_na_retificacao as gesto
 from tests.unit.publicacoes.test_aplicacao_na_retificacao import _conteudo, _id, _marco
 
