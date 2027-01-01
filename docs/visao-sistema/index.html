@@ -7124,7 +7124,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <dt>O que posso fazer</dt><dd>Declarar <span class="rotulo-ui">Código</span>,
           <span class="rotulo-ui">Denominação</span>, <span class="rotulo-ui">Percentual (%)</span>,
           <span class="rotulo-ui">Fundamento normativo</span>, <span class="rotulo-ui">Versão do fundamento</span>
-          e <span class="rotulo-ui">Arredondamento da reserva</span>. Aplicá-la aos demais Perfis pelo
+          e <span class="rotulo-ui">Arredondamento da reserva</span>. Escrever a
+          <a href="#modalidade-explicada">Explicação para o candidato</a> (276). Aplicá-la aos demais Perfis pelo
           código. Exigir documentos só de quem concorre por ela, inclusive pelo código, em todos os Perfis
           que a têm.</dd>
         <dt>O que não posso</dt><dd>Declarar a Modalidade uma vez no Edital: ela é sempre do Perfil, e
@@ -7154,6 +7155,28 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <p>Os percentuais de Modalidades diferentes <strong>não precisam somar 100%</strong>, e o sistema não
       os soma: PPI 25% e PcD 5% convivem.</p>
 
+    <h3 id="modalidade-explicada">A explicação que o candidato lê ao escolher (276) <span class="selo selo-impl">Implementado</span></h3>
+    <p>Até 01/01/2027, a inscrição mostrava as modalidades numa lista só de nomes. Quem podia concorrer a uma reserva
+      precisava conhecer a sigla, e nada dizia que escolher a reserva não tira ninguém da ampla concorrência.</p>
+    <ul>
+      <li><strong>Na elaboração</strong>, cada Modalidade tem o campo <span class="rotulo-ui">Explicação para o candidato</span>: quem
+        pode concorrer, em uma ou duas frases, sem siglas. Ele vai aos demais Perfis pelo mesmo <a href="#padroes">aplicar</a> da
+        Modalidade. Não é obrigatório: a Revisão diz qual reserva está <em>“sem explicação para o candidato”</em>, e nada é impedido.</li>
+      <li><strong>Na inscrição</strong>, a pergunta <em>“Como você deseja concorrer?”</em> traz um cartão por modalidade, com a explicação. Sem
+        ela, o cartão mostra só o nome. Onde há ampla concorrência e reserva, a tela diz que quem escolhe uma reserva também concorre à
+        ampla. Diz também que as explicações são um resumo, e que vale o Edital, com o link.</li>
+      <li><strong>Na revisão da inscrição</strong>, a modalidade escolhida aparece em destaque, com a consequência: <em>“Você concorre pela
+        lista reservada e também pela ampla concorrência”</em> ou <em>“Você não vai concorrer às vagas reservadas”</em>.</li>
+      <li><strong>Depois de publicado</strong>, a explicação se corrige por Retificação, no campo de mesmo nome.</li>
+      <li><strong>O que não muda</strong>: a opção que vem marcada, as etapas da inscrição e o enquadramento. O GPS não pergunta nada a mais
+        nem diz a ninguém em qual modalidade deve concorrer.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que falta na explicação das modalidades</span>
+      <p>Os modelos do GPS com reserva ainda vêm sem esses textos: a proposta espera quem conhece a regra
+        (<code>specs/276-modalidades-explicadas/estado.md</code>). A explicação não sai no documento do Edital. E a tela não foi
+        mostrada a pessoas de fora do projeto.</p>
+    </div>
+
     <div class="aviso aviso-confunda"><span class="titulo">Não confunda</span>
       <h4>Perfil ≠ Modalidade</h4>
       <div class="par">
@@ -7179,9 +7202,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         sem aviso; a tabela da etapa só as põe lado a lado.
         <strong>A composição não exige fundamento e versão quando só o percentual é digitado</strong>,
         embora a ajuda diga que a versão é exigida. A API e a Retificação exigem.
-        <span class="selo selo-infer">Inferido</span>.
-        <strong>A descrição da Modalidade</strong> não aparece na etapa; a que vier pela API ou por
-        reaproveitamento viaja oculta e, desde 15/10, não se perde na gravação seguinte.</p>
+        <span class="selo selo-infer">Inferido</span>.</p>
     </div>
 
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
@@ -14051,7 +14072,7 @@ Em paralelo, se o Edital pede:
       <li><strong>As vencidas de fora têm grupo próprio</strong>, <span class="rotulo-ui">Decidir uma a uma</span>, com a razão ao lado da ação e o nome levando à página da pessoa.</li>
       <li><strong>O aceite e a regularização exigem o Requerimento de Matrícula enviado</strong>, quando o Edital o pede. Rascunho não basta. Vencido o prazo, o caminho é <a href="#correcao-da-convocacao">corrigir a convocação</a>, que reabre o envio.</li>
       <li><strong>Em <a href="#minhas-atividades">Minhas atividades</a>, a conferência vem antes do não atendimento</strong>, e as vencidas a decidir uma a uma ganharam providência própria. Cada convocação é contada uma vez.</li>
-      <li><strong>Na inscrição, arquivo anexado não é inscrição enviada.</strong> O botão do documento passou de <em>Enviar</em> a <span class="rotulo-ui">Anexar</span>, e o resumo diz <em>“Todos os N documentos obrigatórios estão anexados. A inscrição ainda não foi enviada.”</em></li>
+      <li><strong>Na inscrição, arquivo anexado não é inscrição enviada.</strong> O botão do documento passou de <em>Enviar</em> a <span class="rotulo-ui">Anexar</span> (desde a <a href="#inscricao-que-guarda">275</a>, escolher o arquivo já o anexa), e o resumo diz <em>“Todos os N documentos obrigatórios estão anexados. A inscrição ainda não foi enviada.”</em></li>
       <li><strong>O que já foi registrado não muda.</strong> <code>manage.py inventariar_desfechos_sem_lastro</code> lista, sem gravar nada, os aceites sem Requerimento e os não atendimentos de quem tinha enviado algo, menos os que a comissão já releu.</li>
     </ul>
     <div class="aviso aviso-lacuna"><span class="titulo">O papel não aparece para o GPS</span>
@@ -15327,11 +15348,22 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <p>Tudo derivado da versão vigente, no instante da leitura — nenhum texto mantido à mão. Ver <a href="#pagina-publica-do-edital">o que a página mostra</a>.</p></li>
       <li><span class="passo">3 · Início</span><span class="titulo"><span class="rotulo-ui">Inscrever-se nesta vaga</span> pede o endereço de e-mail <span class="selo selo-impl">Implementado</span></span>
         <p>Não há senha e não há cadastro. O sistema envia um código de seis dígitos e responde sempre a mesma frase — <em>“Se este endereço puder ser utilizado, enviaremos um código de acesso.”</em> —, exista ou não conta associada. Na primeira vez, <span class="rotulo-ui">Seus dados</span> pede nome, CPF e <strong>data de nascimento</strong> uma única vez (<a href="#data-de-nascimento">180</a>). Ver <a href="#area-do-candidato">Área do candidato</a>.</p>
-        <p>A caminho de uma vaga (072), a tela se chama <span class="rotulo-ui">Confirme seu e-mail para se inscrever</span>, e todas as telas do acesso repetem <em>“Inscrição em {Perfil} · Edital NN/AAAA — {título}”</em>, tirado do destino e nunca do e-mail. A do código diz <em>“Não chegou? Confira a caixa de spam ou de promoções.”</em>, e <span class="rotulo-ui">Seus dados</span> diz para que nome e CPF servem: <em>“Seu nome completo e seu CPF identificam você nas inscrições e nos resultados.”</em> Quem já tem o cadastro completo volta à página da vaga, com <em>“Você entrou como {e-mail}”</em> e o convite a tocar em <span class="rotulo-ui">Inscrever-se nesta vaga</span>.</p>
+        <p>A caminho de uma vaga (072), a tela se chama <span class="rotulo-ui">Confirme seu e-mail para se inscrever</span>, e todas as telas do acesso repetem <em>“Inscrição em {Perfil} · Edital NN/AAAA — {título}”</em>, tirado do destino e nunca do e-mail. A do código diz <em>“Não chegou? Confira a caixa de spam ou de promoções.”</em>, e <span class="rotulo-ui">Seus dados</span> diz para que nome e CPF servem: <em>“Seu nome completo e seu CPF identificam você nas inscrições e nos resultados.”</em></p>
+        <p id="a-jornada-codigo-que-continua"><strong>O código continua a inscrição (274).</strong> Desde 01/01/2027, quem já tem o cadastro completo não volta mais à página da vaga para tocar outra vez. A tela do código nomeia a vaga, diz <em>“Ela ainda não será enviada”</em>, e o botão <span class="rotulo-ui">Confirmar código e continuar a inscrição</span> a abre. Quem ainda não tem cadastro toca no mesmo botão e vai a <span class="rotulo-ui">Seus dados</span>: a tela é igual para os dois, e não revela quem tem conta. A vaga aberta é a que a tela nomeou, mesmo que outra aba tenha escolhido outra, e nada se abre sem o código certo. Se a vaga deixou de receber, se o limite foi atingido ou se a inscrição já foi enviada, a pessoa lê o motivo. Quem entra sem ir a uma vaga, ou ainda vai confirmar uma participação anterior pelo CPF, segue como antes.</p>
         <p id="a-jornada-seus-dados"><strong>“Seus dados” abre a inscrição (269).</strong> Desde 01/01/2027, quem ainda não tinha o cadastro completo não volta mais à página da vaga para tocar outra vez. A tela diz para qual vaga a pessoa está se inscrevendo e que a inscrição <em>“ainda não será enviada”</em>, e o botão <span class="rotulo-ui">Salvar dados e continuar a inscrição</span> guarda os dados e a abre. Abrir a tela não abre nada: só o toque. Se a vaga deixou de receber, os dados ficam guardados e a página da vaga explica. A tela aberta com uma conta não grava nada na conta de quem entrou depois, no mesmo computador. Falta mostrar a tela a pessoas de fora do projeto.</p>
         <p class="miudo"><strong>Pendente de validação humana.</strong> O texto de finalidade de nome e CPF (FR-1627) é proposta que aguarda quem responde pela proteção de dados — base legal, controlador, encarregado, e se <em>“resultados”</em> sugere que o CPF é publicado. O percurso com cinco pessoas de fora do projeto, no celular (SC-605), tem roteiro e não foi feito. A própria 072 se declara <em>“não validada nem pronta para publicação”</em> (<code>specs/072-jornada-publica-do-portal/validacao-humana.md</code>).</p></li>
       <li><span class="passo">4 · Preenchimento</span><span class="titulo">O rascunho é dele, e pode ser retomado <span class="selo selo-impl">Implementado</span></span>
-        <p>O <strong>telefone</strong>, que o envio exige e que já vem preenchido para quem se inscreveu antes (<a href="#telefone-do-candidato">206</a>), e a <strong>concorrência</strong>: o Perfil sem Modalidade não pergunta nada; o que declara só cotas, com vaga na linha geral, oferece também <span class="rotulo-ui">Ampla concorrência</span> <em>sem Modalidade</em> — e ela vem marcada, porque é o que um rascunho sem escolha é. Trocar de Modalidade depois de anexar documento pede confirmação do descarte. Os <strong>fatos declarados</strong> que o Edital pedir (uma data, um inteiro) vêm na revisão e servem ao <a href="#desempate">desempate</a>. Encerrado o período, o rascunho vira <span class="rotulo-ui">Consultar inscrição</span>, e não “continuar”.</p></li>
+        <p>O <strong>telefone</strong>, que o envio exige e que já vem preenchido para quem se inscreveu antes (<a href="#telefone-do-candidato">206</a>), e a <strong>concorrência</strong>: o Perfil sem Modalidade não pergunta nada; o que declara só cotas, com vaga na linha geral, oferece também <span class="rotulo-ui">Ampla concorrência</span> <em>sem Modalidade</em> — e ela vem marcada, porque é o que um rascunho sem escolha é. Desde 01/01/2027, a escolha se faz em cartões, com <a href="#modalidade-explicada">a explicação de cada modalidade</a> (276). Trocar de Modalidade depois de anexar documento pede confirmação do descarte. Os <strong>fatos declarados</strong> que o Edital pedir (uma data, um inteiro) vêm na revisão e servem ao <a href="#desempate">desempate</a>. Encerrado o período, o rascunho vira <span class="rotulo-ui">Consultar inscrição</span>, e não “continuar”.</p>
+        <p id="inscricao-que-guarda"><strong>O que se responde e se anexa fica guardado (275).</strong> Desde 01/01/2027:</p>
+        <ul>
+          <li><strong>Escolher o arquivo já o anexa.</strong> Dois documentos escolhidos em seguida sobem um de cada vez, e os dois chegam. <span class="rotulo-ui">Revisar inscrição</span> espera o que está subindo e segue sozinha.</li>
+          <li><strong>Se o envio falhar</strong>, o arquivo continua escolhido, com o motivo e <span class="rotulo-ui">Tentar de novo</span>. Uma conexão parada por um minuto conta como falha. Arquivo que não chegou inteiro não conta como anexado, e fechar a página no meio pergunta antes.</li>
+          <li><strong>O telefone, o grupo de prioridade e onde a pessoa mora</strong> se guardam ao sair do campo ou ao trocar de aplicativo, e a tela diz <em>“Guardado.”</em> ou o que falta. O que está pela metade não se guarda e não apaga o que havia.</li>
+          <li><strong>Guardar um campo não avança a inscrição</strong>: não muda a modalidade, não descarta documento e não reconhece Retificação. Nada fica guardado no navegador, porque o computador pode ser de todos.</li>
+          <li><strong>Na conexão lenta</strong>, o que se escolhe ou se digita antes de a página terminar de carregar também se guarda.</li>
+          <li><strong>Sem JavaScript</strong>, o botão <span class="rotulo-ui">Anexar</span> continua na tela, e os campos se gravam ao avançar.</li>
+        </ul>
+        <div class="aviso aviso-lacuna"><span class="titulo">O que ainda se perde</span><p>Os dados que alguns Editais pedem na revisão, como o tempo de experiência, somem se a página recarregar antes do envio. E a tela ainda não foi usada por pessoas de fora do projeto, no próprio celular.</p></div></li>
       <li><span class="passo">5 · Documentos</span><span class="titulo">Um arquivo por requisito aplicável <span class="selo selo-impl">Implementado</span></span>
         <p>Só PDF, com a assinatura do arquivo conferida — não basta a extensão; foto de celular é reconhecida e a recusa diz o que fazer. O limite dito na tela é o que o servidor aplica (10 MB por padrão, configurável). Quais documentos se aplicam depende do Perfil e da Modalidade, inclusive a Modalidade <em>em todos os Perfis</em> (ver <a href="#documentos-exigidos">Documentos exigidos</a>); o facultativo vem marcado <span class="rotulo-ui">(facultativo)</span>. Os arquivos nunca são servidos por endereço direto: a entrega passa por rota que confere a titularidade e a integridade. Se o arquivo se perdeu ou não confere, a pessoa lê que ele não pôde ser aberto e com quem falar, e a falha vai à trilha.</p></li>
       <li><span class="passo">6 · Envio</span><span class="titulo">Tudo conferido de novo no servidor, e nada herdado da tela <span class="selo selo-impl">Implementado</span></span>
@@ -20079,6 +20111,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>01/01/2027</td><td>O código que continua a inscrição (274, #859), o que se responde e se anexa fica guardado (275, #861) e as modalidades explicadas (276, #862)</td><td><a href="#modalidade-explicada">A explicação que o candidato lê ao escolher</a>, seção nova; e, na jornada do candidato, <a href="#a-jornada-codigo-que-continua">o código</a> e <a href="#inscricao-que-guarda">o que fica guardado</a>. Também a ficha da Modalidade e as lacunas dela. Registro em <code>CHANGELOG-2027-01-01-inscricao-sem-perdas.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>A jornada de inscrição no relatório (266, 271, 272; #844, #850, #852, #854), a conferência com as pessoas (270, #853) e “Seus dados” que abre a inscrição (269, #846)</td><td><a href="#jornada-de-inscricao">A jornada de inscrição</a> e <a href="#conferencia-com-conteudo">a conferência mostra as pessoas</a>, seções novas; e o passo 3 da <a href="#a-jornada-seus-dados">jornada do candidato</a>. Registro em <code>CHANGELOG-2027-01-01-inscricao-e-conferencia.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>A condução da classificação que orienta (267, #848), a vaga reservada e a lista vazia que esperam quem falta (265, #841), o texto do sorteio que cita outro concurso (#840) e o ano do protocolo (#842)</td><td><a href="#conducao-que-orienta">A situação, a ação da vez e o que vem depois</a> e <a href="#vaga-e-lista-que-esperam">a vaga reservada e a lista vazia esperam quem falta</a>, seções novas. Também o nome do corte que alimenta uma Etapa, a lacuna da 128, o aviso sobre a ordem das apurações e o tutorial. Registro em <code>CHANGELOG-2027-01-01-classificacao-e-vagas.md</code>.</td></tr>
           <tr><td>31/12/2026</td><td>A Convocação (263, #835) e o Sorteio (264, #837) que orientam sem repetir, e congelar antes da semente (#836)</td><td><a href="#convocacao-que-orienta">A situação da lista, a ação do momento e o resto a pedido</a> e <a href="#sorteio-que-orienta">a situação, a ação da vez e uma história por lista</a>, seções novas. Também a tela do sorteio, os rótulos da fila e da espécie, a correção da relação e o aviso de pendência. Registro em <code>CHANGELOG-2026-12-31-convocacao-e-sorteio.md</code>.</td></tr>

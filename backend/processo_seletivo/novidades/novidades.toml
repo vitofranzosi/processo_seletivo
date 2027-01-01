@@ -15,6 +15,61 @@
 # ---- janeiro de 2027 -----------------------------------------------------------------------------
 
 [[nota]]
+id = "modalidades-explicadas"
+data = 2027-01-01
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Explique a cada candidato quem pode concorrer à reserva"
+resumo = """
+Você agora escreve, no Edital, uma explicação simples para cada modalidade. O candidato a lê na hora de escolher como
+concorre, e antes de enviar vê com clareza o que escolheu.
+"""
+exemplo = """
+Você escreve: “Para quem tem deficiência, comprovada por laudo médico.” Na inscrição, a pessoa lê essa frase no cartão
+da modalidade, e também que quem escolhe uma reserva concorre à ampla concorrência.
+"""
+onde = "Na elaboração do Edital, em Perfis de Vaga, no campo Explicação para o candidato de cada modalidade."
+documentacao = "modalidade-explicada"
+prs = [862]
+specs = ["276"]
+
+[[nota]]
+id = "documento-anexado-ao-escolher"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Na inscrição, escolher o documento já anexa"
+resumo = """
+O candidato escolhe o arquivo, e ele já fica anexado, sem outro toque. O telefone também se guarda sozinho, e por isso
+trocar de aplicativo no celular não o apaga mais.
+"""
+exemplo = """
+Uma candidata escolhe a identidade e o diploma, um depois do outro, com internet lenta. Os dois chegam. Se a conexão
+cair no meio, a tela avisa e oferece “Tentar de novo”.
+"""
+documentacao = "inscricao-que-guarda"
+prs = [861]
+specs = ["275"]
+
+[[nota]]
+id = "codigo-que-continua-a-inscricao"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Quem já tem cadastro confirma o código e cai na inscrição"
+resumo = """
+Ao confirmar o código enviado por e-mail, quem já tem cadastro vai direto para a inscrição da vaga que escolheu. Antes,
+voltava à página da vaga e precisava tocar de novo em “Inscrever-se nesta vaga”.
+"""
+exemplo = """
+Um candidato que já participou de outra seleção escolhe a vaga e informa o e-mail. Ele toca em “Confirmar código e
+continuar a inscrição”, e o formulário já está aberto.
+"""
+documentacao = "a-jornada-codigo-que-continua"
+prs = [859]
+specs = ["274"]
+
+[[nota]]
 id = "quem-avanca-explicado"
 data = 2027-01-01
 categoria = "melhoria"

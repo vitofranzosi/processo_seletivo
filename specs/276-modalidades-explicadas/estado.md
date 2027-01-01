@@ -1,6 +1,6 @@
 # Estado da 276
 
-**Implementada em 01/01/2027, em PR próprio, sobre a `275`, sem merge.**
+**Na `main` desde 01/01/2027 (#862).** Novidades e Visão do Sistema escritas.
 
 ## O que falta
 
@@ -15,4 +15,3 @@
 
 2. Decidir se a explicação sai também no documento do Edital (D-002).
 3. Mostrar a tela a pessoas de fora do projeto.
-4. Novidades e Visão do Sistema, depois do merge.
