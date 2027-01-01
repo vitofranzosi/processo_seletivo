@@ -82,7 +82,7 @@ def test_escolher_na_lista_ate_o_envio(tela, pronta, largura):
     pagina.locator("#veracidade").check()
     pagina.locator("#ciencia").check()
     pagina.get_by_role("button", name="Enviar inscrição").click()
-    expect(pagina.get_by_role("heading", name="Comprovante de inscrição")).to_be_visible()
+    expect(pagina.get_by_role("heading", name="Sua inscrição foi enviada")).to_be_visible()
     pronta.refresh_from_db()
     assert lugar(pronta) == ("MUNICIPIO", "Vila Velha", "ES", "3205200")
 

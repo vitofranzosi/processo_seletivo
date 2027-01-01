@@ -3085,7 +3085,10 @@ def _conferencia(request, registro, versao):
         "portal/inscricao_enviada.html",
         {
             "inscricao": registro,
-            "dados_exigidos": _fatos_informados(conteudo, registro),
+            # Nas enviadas antes da `282`: nas outras, eles já vêm entre os campos do comprovante.
+            "dados_exigidos": []
+            if registro.comprovante_com_dados
+            else _fatos_informados(conteudo, registro),
             # **O começo da tela sai da versão vigente** (177, FR-8110, D-008), como o do
             # Acompanhamento: as duas telas são irmãs e levam o mesmo cabeçalho, e depois de uma
             # Retificação que renomeie o Perfil ou o Processo, ler a aceita aqui e a vigente lá
@@ -5193,6 +5196,7 @@ def _dados_do_comprovante(request, registro, conteudo, versao, *, nomes=None):
             ("Perfil de Vaga", perfil["nome"]),
             *([("Grupo", grupo)] if grupo else []),
             ("Concorrência", modalidade),
+            *_fatos_do_comprovante(conteudo, registro),
             *(nomes or _nome_no_ato(registro, registro.submitted_at)),
             ("CPF", formatar_cpf(registro.cpf)),
             ("E-mail", registro.email),
@@ -5265,6 +5269,7 @@ def comprovante(request, inscricao_id):
     # O comprovante é a prova de um ato, e o ato aconteceu sob uma versão. Ler a vigente faria o
     # Perfil e a modalidade impressos mudarem depois de uma Retificação — um comprovante que se
     # reescreve não prova nada (FR-058, FR-063).
+    vigente = versao
     versao = registro.versao_aceita or versao
     conteudo = versao.content
     from processo_seletivo.coincidencias.application.evidencias import acoes_por_inscricao
@@ -5288,6 +5293,9 @@ def comprovante(request, inscricao_id):
             "selecao": _selecao(versao),
             "unidade": _unidade_da_versao(versao),
             "perfil": _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id)),
+            "localidade": _perfil_do_conteudo(conteudo, registro.profile_id).get("locality", ""),
+            "agora_para_a_pessoa": _o_que_acontece_agora(registro, vigente, timezone.now()),
+            "dados_exigidos": _fatos_do_comprovante(conteudo, registro),
             "modalidade": _modalidade_da_inscricao(conteudo, registro),
             "grupo": grupos_de_prioridade.nome(conteudo, registro.grupo_id),
             "identidade": identidade,
@@ -5368,6 +5376,42 @@ def _fatos_para_conferir(conteudo, registro, identidade):
         }
         for fato in exigidos
     ]
+
+
+def _fatos_do_comprovante(conteudo, registro):
+    """`[(nome, valor)]` para o papel. Nada, no que já foi mostrado sem eles (282, FR-18706)."""
+    if not registro.comprovante_com_dados:
+        return []
+    return [
+        (nome, f"{valor.valor_data:%d/%m/%Y}" if valor.valor_data else str(valor.valor_inteiro))
+        for nome, valor in _fatos_informados(conteudo, registro)
+    ]
+
+
+def _o_que_acontece_agora(registro, vigente, agora):
+    """O que vem depois do envio, **pelo que este Edital configurou** (282, FR-18703).
+
+    Da mesma leitura de "Minhas inscrições" e da página da seleção, na versão em vigor: quem volta
+    meses depois não pode ler a próxima data que já passou. Nada é inventado: sem passo, sem
+    convocação e sem data adiante, a tela só diz onde acompanhar.
+    """
+    if registro.status != Inscricao.Status.SUBMETIDA:
+        return None
+    conteudo = vigente.content
+    item = _item_da_lista(
+        registro,
+        conteudo,
+        agora,
+        convocacao=_convocacoes_da_lista([registro]).get(registro.id),
+        passo=_passo_pendente_na_lista(registro, conteudo, agora),
+    )
+    terminou = registro.edital.status in (Edital.Status.ENCERRADO, Edital.Status.CANCELADO)
+    proximos = []
+    if not terminou:
+        proximos = leitura.agora_e_proximo(
+            conteudo, agora, suspensao=suspensao_aberta(registro.edital_id)
+        )["proximos"]
+    return {**item, "proximos": proximos, "terminou": terminou}
 
 
 def _fatos_informados(conteudo, inscricao):

@@ -1190,7 +1190,7 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # coluna existente muda de nome, com os valores que tem, e `nome` volta calculada pelo
         # banco. O gatilho da enviada passa a admitir só a cópia do nome social da conta
         # (FR-14502).
-        "inscricoes": 15,
+        "inscricoes": 16,
         # **Sobe para 3 com a 029**, e a justificativa é própria: a `processos/0003` dá ao Edital a
         # declaração do Requerimento de Matrícula — se o certame o exige, em que momento, e com que
         # texto de veracidade. Não é a 022 tocando o que lê: é outra feature, dizendo o que o

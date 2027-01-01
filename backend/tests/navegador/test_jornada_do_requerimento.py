@@ -220,8 +220,7 @@ def test_da_vitrine_ao_comprovante_sem_o_voltar(
     pagina.locator("#ciencia").check()
     pagina.get_by_role("button", name="Enviar inscrição").click()
 
-    expect(pagina.get_by_role("heading", name="Comprovante de inscrição")).to_be_visible()
-    expect(pagina.get_by_text("✓ Inscrição enviada")).to_be_visible()
+    expect(pagina.get_by_role("heading", name="Sua inscrição foi enviada")).to_be_visible()
     tela.capturar(pagina, "comprovante")
     assert pagina.evaluate("document.documentElement.scrollWidth") <= LARGURAS[largura]["width"]
 

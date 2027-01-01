@@ -182,6 +182,7 @@ def test_o_codigo_de_verificacao_muda_quando_o_comprovante_muda():
             edital_id="e1",
             profile_id="p1",
             modality_id=modalidade,
+            comprovante_com_dados=False,
         )
 
     documento = SimpleNamespace(requirement_id="r1", content_hash="a" * 64)

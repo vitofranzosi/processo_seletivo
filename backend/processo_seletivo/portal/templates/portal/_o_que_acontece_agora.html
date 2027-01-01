@@ -1,0 +1,24 @@
+{% comment %}
+**O que vem depois do envio, pelo que este Edital configurou** (282). Uma coisa por vez, da que pede a pessoa à
+que só informa: a convocação aberta, o passo que falta, a próxima data do Cronograma. Nenhuma frase diz que
+a pessoa foi aceita, classificada ou convocada: o envio não afirma nada disso (UX-7201).
+{% endcomment %}
+{% with agora=agora_para_a_pessoa %}{% if agora %}
+<section class="depois-do-envio nao-imprime" aria-labelledby="depois-do-envio">
+  <h2 id="depois-do-envio">O que acontece agora</h2>
+  {% if agora.convocacao_aberta %}
+  <p><strong>Há uma convocação aberta para você.</strong> <a href="{% url 'portal:convocacao' inscricao.id %}">Ver a convocação{% if not agora.convocacao_vencida %} e o prazo{% endif %}</a>.</p>
+  {% elif agora.passo_pendente %}
+  <p><strong>Falta um passo seu:</strong> {{ agora.passo_pendente }}{% if agora.prazo %}, até {{ agora.prazo|date:"d/m/Y \à\s H\hi" }}{% endif %}.
+    <a href="{% url 'portal:acompanhamento' inscricao.id %}">Ver o que fazer</a>.</p>
+  {% elif agora.terminou %}
+  <p>Este Edital já terminou. <a href="{% url 'portal:acompanhamento' inscricao.id %}">Ver a situação da sua inscrição</a>.</p>
+  {% else %}
+  <p>Enviar a inscrição não garante a vaga. As próximas etapas seguem o Edital.</p>
+  {% for evento in agora.proximos|slice:":1" %}
+  <p><strong>Próxima data, {{ evento.inicio|date:"d/m/Y" }}{% if evento.a_confirmar %} (a confirmar){% endif %}:</strong> {{ evento.nome }}</p>
+  {% endfor %}
+  <p>Acompanhe as etapas pelo portal: é lá que aparece qualquer passo que o Edital pedir a você.</p>
+  {% endif %}
+</section>
+{% endif %}{% endwith %}

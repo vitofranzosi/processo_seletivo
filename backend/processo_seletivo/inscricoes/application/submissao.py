@@ -539,6 +539,7 @@ def _gravar_o_ato(inscricao, *, modalidade, grupo, versao, agora, data_nasciment
                     # resumo do comprovante lhe foi mostrado: é no envio que o escritor se fixa
                     # (FR-8163), e daí em diante a enviada não muda.
                     comprovante_em_pdfa=True,
+                    comprovante_com_dados=True,
                     # A data do cadastro no instante do ato, e só aqui (180, FR-8308): é a única
                     # escrita que o gatilho da enviada deixa passar, porque `OLD.status` ainda é
                     # RASCUNHO.

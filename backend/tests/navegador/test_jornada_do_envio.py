@@ -15,7 +15,7 @@ from processo_seletivo.portal.identidade import contrato_de  # noqa: E402
 from tests.fixtures.candidato import MODALIDADE_AC, TELEFONE, pdf  # noqa: E402
 from tests.fixtures.jornada_de_inscricao import Pessoa  # noqa: E402
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL  # noqa: E402
-from tests.fixtures.tela_do_navegador import CELULAR, Tela  # noqa: E402
+from tests.fixtures.tela_do_navegador import CELULAR, DESKTOP, Tela  # noqa: E402
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -91,3 +91,36 @@ def test_sem_as_declaracoes_nada_se_diz_enviado(revisao):
 
     expect(revisao.locator("[data-enquanto-envia]")).to_have_text("")
     expect(revisao.get_by_role("heading", name="Revisar e enviar")).to_be_visible()
+
+
+@pytest.mark.parametrize("viewport", [CELULAR, DESKTOP], ids=["375", "1280"])
+def test_a_conclusao_cabe_na_primeira_tela_e_a_impressao_leva_a_prova(tela, revisao, viewport):
+    revisao.set_viewport_size(viewport)
+    revisao.get_by_role("button", name="Enviar inscrição").click()
+    titulo = revisao.get_by_role("heading", name="Sua inscrição foi enviada", level=1)
+    expect(titulo).to_be_in_viewport()
+    expect(revisao.get_by_text(Inscricao.objects.get().protocolo).first).to_be_in_viewport()
+    expect(revisao.get_by_role("link", name="Baixar comprovante em PDF")).to_be_in_viewport()
+    expect(revisao.get_by_role("link", name="Acompanhar minha inscrição")).to_be_in_viewport()
+    tela.capturar(revisao, f"conclusao-{viewport['width']}")
+    prova = revisao.get_by_role("heading", name="Documentos apresentados")
+    expect(prova).to_be_hidden()
+
+    # O navegador avisa a página antes de imprimir, e é aí que o recolhido se abre.
+    revisao.emulate_media(media="print")
+    revisao.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    expect(prova).to_be_visible()
+    expect(revisao.get_by_role("heading", name="Comprovante de inscrição")).to_be_visible()
+    expect(titulo).to_be_hidden()
+    expect(revisao.get_by_text("Ver dados, documentos e códigos")).to_be_hidden()
+    tela.capturar(revisao, f"impressao-{viewport['width']}")
+    revisao.emulate_media(media="screen")
+    revisao.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    expect(prova).to_be_hidden()
+
+    revisao.get_by_text("Ver dados, documentos e códigos de conferência").click()
+    expect(prova).to_be_visible()
+    with revisao.expect_download() as baixado:
+        revisao.get_by_role("link", name="Baixar comprovante em PDF").click()
+    assert baixado.value.suggested_filename.startswith("Comprovante INS-")
+    assert revisao.evaluate("document.documentElement.scrollWidth") <= viewport["width"]

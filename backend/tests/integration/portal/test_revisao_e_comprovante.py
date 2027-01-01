@@ -73,7 +73,7 @@ def test_o_envio_leva_ao_comprovante(client, inscricao_de_maria):
     corpo = client.get(resposta["Location"]).content.decode()
     enviada = Inscricao.objects.get()
     assert enviada.protocolo in corpo
-    assert "Inscrição enviada" in corpo
+    assert "Sua inscrição foi enviada" in corpo
     assert "Professor de Informática" in corpo
     assert "rg.pdf" in corpo
 
@@ -231,7 +231,7 @@ def test_o_comprovante_pode_ser_baixado_e_reencontrado(client, inscricao_de_mari
 
     corpo = client.get(reverse("portal:comprovante", args=[enviada.id])).content.decode()
 
-    assert "Baixar o comprovante em PDF" in corpo, "e é a única ação"
+    assert "Baixar comprovante em PDF" in corpo, "a ação principal, e a primeira"
     assert reverse("portal:comprovante-pdf", args=[enviada.id]) in corpo
     assert "Imprimir esta página" not in corpo, "duas ações dividiam a mesma decisão"
     assert 'class="principal"' in corpo and "a.principal{display:inline-block" in folha_aplicada(

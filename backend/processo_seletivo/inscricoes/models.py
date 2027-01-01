@@ -105,6 +105,9 @@ class Inscricao(ComNomeSocial):
     # conhece quando o código é escrito, e uma constante errada por um dia trocaria o comprovante
     # de alguém.
     comprovante_em_pdfa = models.BooleanField(default=True)
+    # Se o comprovante traz os dados que o Edital exigiu (282). Falso só nas enviadas antes da
+    # `282`, pela razão do campo acima: o resumo e o código do papel delas já foram mostrados.
+    comprovante_com_dados = models.BooleanField(default=True)
     created_at = models.DateTimeField()
 
     class Meta:
