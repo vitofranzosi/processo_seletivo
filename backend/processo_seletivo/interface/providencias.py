@@ -233,6 +233,13 @@ _PLURAL_DA_LISTA_VAZIA = {
 }
 
 
+#: Os atos cuja tela mostra **uma lista por vez**, e que se praticam em todas na condução do marco.
+#: Tirar a lista do endereço deles abria a ampla: com ela pronta e as cotas por fazer, o Centro
+#: mandava à única lista sem nada a fazer, e de volta ao mesmo lugar (FR-4766, emendada). O sorteio
+#: e a ocupação mostram todas as listas, e continuam indo à tela delas.
+DE_TODAS_NA_CONDUCAO = (a.ORDEM, a.CORTE)
+
+
 def _juntar(primeira, outra):
     if primeira.grupo == EM_ESPERA and (primeira.ato != outra.ato or primeira.lugar != outra.lugar):
         mais_cedo = min(
@@ -267,6 +274,11 @@ def _juntar(primeira, outra):
     # tinha dois endereços de pessoa, e caía na condução do marco.
     url = primeira.url
     if _de_convocadas(primeira.url) and _de_convocadas(outra.url):
+        pass
+    elif primeira.natureza in DE_TODAS_NA_CONDUCAO and outra.url != primeira.url:
+        url = primeira.url_do_marco or primeira.url
+    elif primeira.natureza == a.CONVOCACAO:
+        # A convocação mostra uma lista por vez, e não tem tela de todas: vai à primeira que falta.
         pass
     elif outra.url and _sem_lista(outra.url) != _sem_lista(primeira.url):
         url = primeira.url_do_marco or primeira.url
