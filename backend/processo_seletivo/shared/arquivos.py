@@ -1,14 +1,15 @@
 """O que o sistema aceita como PDF — e como ele recusa o que não aceita.
 
-Duas regras, e nenhuma além: é PDF, e cabe no limite. O resto que se poderia querer aqui — OCR,
-conferência de conteúdo, antivírus, extração — está fora de escopo por decisão declarada, e a
-recusa em implementá-lo é o que mantém esta camada pequena o bastante para ser confiável.
+Três regras, e nenhuma além: é PDF, cabe no limite e abre (285). O resto que se poderia querer
+aqui — OCR, conferência de conteúdo, antivírus, extração — está fora de escopo por decisão
+declarada, e a recusa em implementá-lo é o que mantém esta camada pequena o bastante para ser
+confiável.
 
 **A recusa ensina.** Um arquivo que o celular produziu ao fotografar um documento é o caso mais
 provável de todos, e "arquivo inválido" não diz à pessoa o que fazer com ele. Reconhecer as
 assinaturas de imagem custa uma tabela e transforma um beco numa instrução (FR-047 da `009`).
 
-**Mora em `shared` desde a `020`, e não em `inscricoes`.** As duas regras valem igual para o
+**Mora em `shared` desde a `020`, e não em `inscricoes`.** As três regras valem igual para o
 documento privado do candidato e para o anexo público do Edital; o que difere entre os dois é o
 **regime** — quem pode ler, e por quanto tempo os bytes vivem —, não o que se aceita como arquivo.
 O limite chega por parâmetro justamente por isso: cada regime tem o seu, declarado em `settings`, e
@@ -16,11 +17,29 @@ uma cópia desta função para o outro lado criaria duas fontes da mesma regra (
 """
 
 import hashlib
+from functools import lru_cache
 
+from processo_seletivo.shared import pdf_que_abre
 from processo_seletivo.shared.api.problems import DomainError
 
 ASSINATURA_PDF = b"%PDF-"
 BLOCO = 64 * 1024
+
+# **A recusa do que nenhum leitor abre** (285): o código, e a frase que diz o que fazer.
+NAO_ABRE = {
+    pdf_que_abre.INCOMPLETO: (
+        "file_incomplete",
+        "Este arquivo está incompleto e não abre. O download ou a cópia pode ter sido "
+        "interrompido. Baixe ou copie o documento de novo, abra-o no seu aparelho e, se ele abrir, "
+        "envie outra vez.",
+    ),
+    pdf_que_abre.PEDE_SENHA: (
+        "file_needs_password",
+        "Este arquivo pede senha para abrir, e quem vai conferir não tem a senha. Peça uma via sem "
+        "senha a quem emitiu. Ou abra o arquivo, escolha Imprimir e salve como PDF. Se ele tiver "
+        "assinatura digital, prefira a via sem senha: imprimir apaga a assinatura.",
+    ),
+}
 
 # As assinaturas que um celular produz ao fotografar ou capturar tela. Não é catálogo de formatos:
 # é a lista do que se sabe explicar. O que não estiver aqui recebe a recusa genérica, que continua
@@ -77,6 +96,7 @@ def aceitar(arquivo, *, nome_original: str, limite_em_bytes: int) -> None:
                 "Renomeie o arquivo e envie novamente.",
                 422,
             )
+        _recusar_o_que_nao_abre(arquivo)
         return
     imagem = _formato_de_imagem(cabecalho)
     if imagem:
@@ -91,6 +111,35 @@ def aceitar(arquivo, *, nome_original: str, limite_em_bytes: int) -> None:
         "O arquivo enviado não é um PDF. Envie o documento em PDF.",
         422,
     )
+
+
+def _recusar_o_que_nao_abre(arquivo) -> None:
+    """Recusa o que nenhum leitor abre (285). O duvidoso passa, e a tela pede que se abra."""
+    posicao = arquivo.tell() if hasattr(arquivo, "tell") else 0
+    arquivo.seek(0)
+    situacao = pdf_que_abre.conferir(arquivo.read())
+    arquivo.seek(posicao)
+    if situacao in NAO_ABRE:
+        codigo, frase = NAO_ABRE[situacao]
+        raise DomainError(codigo, frase, 422)
+
+
+def situacao_do_guardado(arquivo, content_hash: str) -> str:
+    """A situação de um arquivo já guardado, ou `""` se ele não pôde ser lido (285).
+
+    O resumo identifica o conteúdo, e por isso a resposta se lembra por ele: a tela é redesenhada a
+    cada anexo, e reler dez arquivos a cada vez seria trabalho à toa.
+    """
+    try:
+        return _situacao(content_hash, arquivo.name, arquivo.storage)
+    except OSError:
+        return ""
+
+
+@lru_cache(maxsize=2048)
+def _situacao(content_hash, caminho, storage):
+    with storage.open(caminho, "rb") as guardado:
+        return pdf_que_abre.conferir(guardado.read())
 
 
 def resumo(arquivo) -> str:

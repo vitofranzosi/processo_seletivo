@@ -17,6 +17,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 
 from processo_seletivo.portal.identidade import IdentidadeDoCandidato
+from tests.fixtures.arquivo_pdf import pdf_de
 from tests.fixtures.edital import identificador
 
 CPF_MARIA = "123.456.789-09"
@@ -54,7 +55,7 @@ MODALIDADE_PPP = identificador(404, 0)
 
 
 def pdf(nome="diploma.pdf", corpo=b"conteudo"):
-    return SimpleUploadedFile(nome, b"%PDF-1.4\n" + corpo, content_type="application/pdf")
+    return SimpleUploadedFile(nome, pdf_de(corpo), content_type="application/pdf")
 
 
 def imagem(nome="foto.pdf"):

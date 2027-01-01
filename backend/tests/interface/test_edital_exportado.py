@@ -20,6 +20,7 @@ from processo_seletivo.editais.application.reaproveitamento import rascunho_vazi
 from processo_seletivo.editais.models.anexos import AnexoEdital, ArtefatoAnexo
 from processo_seletivo.processos.models import Edital
 from tests.conftest import ator_institucional
+from tests.fixtures.arquivo_pdf import pdf_de
 from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("seletor_ligado")]
@@ -785,7 +786,7 @@ def test_dez_anexos_e_mais_de_vinte_megabytes_passam_pela_tela(
     def engordar(edital):
         _vincular_anexo_e_fechar_cronograma(edital)
         for anexo in AnexoEdital.objects.filter(edital=edital).select_related("artefato"):
-            corpo = b"%PDF-1.4\n" + os.urandom(2_200_000)
+            corpo = pdf_de(os.urandom(2_200_000))
             ArtefatoAnexo.objects.filter(pk=anexo.artefato_id).update(
                 bytes=corpo, tamanho=len(corpo), document_hash=hashlib.sha256(corpo).hexdigest()
             )

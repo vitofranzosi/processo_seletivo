@@ -43,6 +43,8 @@ MOTIVOS = {
     "file_too_large": "O arquivo passava do limite de tamanho",
     "file_is_an_image": "O arquivo era uma imagem, e não um PDF",
     "file_not_pdf": "O arquivo não era um PDF",
+    "file_incomplete": "O arquivo estava incompleto e não abria",
+    "file_needs_password": "O arquivo pedia senha para abrir",
     "file_extension_mismatch": "O nome do arquivo não terminava em .pdf",
     "stored_file_missing": "Um arquivo já enviado não pôde ser lido",
     "stored_file_corrupted": "Um arquivo já enviado não conferia com o recebido",

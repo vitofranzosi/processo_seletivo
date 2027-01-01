@@ -1,4 +1,4 @@
-{% extends "portal/base.html" %}
+{% extends "portal/base.html" %}{% load arquivos_do_candidato %}
 {% block titulo %}Revisar e enviar{% endblock %}
 {% block conteudo %}
 {% include "portal/_etapas.html" %}
@@ -128,6 +128,7 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
       {% if linha.enviado %}
       <p class="arquivo"><a href="{% url 'portal:documento-do-candidato' inscricao.id linha.id %}"
         target="_blank" rel="noopener">{{ linha.enviado.nome_original }}</a></p>
+      {% if not fechada %}{% url 'portal:documento-do-candidato' inscricao.id linha.id as endereco %}{% aviso_do_arquivo linha.enviado endereco %}{% endif %}
       {% elif linha.obrigatorio %}
       <p class="recusa">Ainda não anexado.</p>
       {% else %}

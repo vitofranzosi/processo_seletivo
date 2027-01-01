@@ -24,6 +24,7 @@ expect = pytest.importorskip("playwright.sync_api", reason="sem o grupo opcional
 from django.core import mail  # noqa: E402
 
 from tests.fixtures import jornada_do_convocado as jornada  # noqa: E402
+from tests.fixtures.arquivo_pdf import pdf_de  # noqa: E402
 from tests.fixtures.requerimento import publicar_com_requerimento  # noqa: E402
 from tests.fixtures.tela_do_navegador import CELULAR, DESKTOP, Tela  # noqa: E402
 
@@ -32,7 +33,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 CONFERIR = "Conferir o Requerimento de Matrícula enviado"
 INTERMEDIARIO = {"width": 768, "height": 1024}
 LARGURAS = {"375": CELULAR, "768": INTERMEDIARIO, "1280": DESKTOP}
-PDF = {"name": "documento.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4\nteste"}
+PDF = {"name": "documento.pdf", "mimeType": "application/pdf", "buffer": pdf_de(b"teste")}
 CAMPOS = {
     "data_de_nascimento": "1990-03-14",
     "nacionalidade": "BRASIL",

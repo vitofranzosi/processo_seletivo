@@ -21,6 +21,7 @@ from django.urls import reverse  # noqa: E402
 
 from tests.fixtures import documentos_da_convocacao as cenarios  # noqa: E402
 from tests.fixtures import jornada_do_convocado as jornada  # noqa: E402
+from tests.fixtures.arquivo_pdf import pdf_de  # noqa: E402
 from tests.navegador.test_jornada_dos_documentos_da_convocacao import (  # noqa: E402
     CELULAR,
     DESKTOP,
@@ -95,7 +96,7 @@ def fx(gestor, api_client, manager_headers, process_payload):
 def pdfs(tmp_path):
     def criar(nome, corpo=None, extensao="pdf"):
         caminho = tmp_path / f"{nome}.{extensao}"
-        caminho.write_bytes(corpo if corpo is not None else b"%PDF-1.4\n" + nome.encode())
+        caminho.write_bytes(corpo if corpo is not None else pdf_de(nome.encode()))
         return str(caminho)
 
     return criar

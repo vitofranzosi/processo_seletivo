@@ -13,6 +13,7 @@ from processo_seletivo.identidade.application import recuperacao
 from processo_seletivo.identidade.models import RecuperacaoDeAcesso
 from processo_seletivo.interface.identidade import PAPEIS
 from processo_seletivo.shared.api.problems import DomainError
+from tests.fixtures.arquivo_pdf import pdf_de
 from tests.fixtures.candidato import imagem, pdf
 from tests.fixtures.formalizacao import servido
 from tests.fixtures.recuperacao import (
@@ -35,6 +36,11 @@ FALHA = "RECUPERACAO_REQUERIMENTO_FALHA"
 @pytest.fixture
 def conta(selecao):
     return conta_com_inscricao(selecao)[0]
+
+
+def com_senha():
+    caminho = Path(__file__).resolve().parents[2] / "fixtures/pdfs_protegidos/r4-pede-senha.pdf"
+    return SimpleUploadedFile("requerimento.pdf", caminho.read_bytes())
 
 
 def no_disco(raiz):
@@ -86,14 +92,14 @@ def test_lucia_anexa_e_paulo_recebe_o_original(equipe, conta):
     envio = formulario(requerimento=pdf("ana-de-souza.pdf", CONTEUDO))
     assert lucia.post(pagina(conta), envio).status_code == 302
     feito = RecuperacaoDeAcesso.objects.get()
-    assert "ana" not in feito.arquivo.name and feito.tamanho == len(b"%PDF-1.4\n" + CONTEUDO)
+    assert "ana" not in feito.arquivo.name and feito.tamanho == len(pdf_de(CONTEUDO))
 
     paulo = equipe("gestor", subject="paulo.gestor")
     dele = texto(paulo.get(pagina(conta)))
     assert dele.index("abra o requerimento") < dele.index("Aprovar o e-mail novo")
     assert endereco(feito) + "?baixar=1" in dele
     resposta = abrir(paulo, feito, baixar="1")
-    assert resposta.recebido == b"%PDF-1.4\n" + CONTEUDO
+    assert resposta.recebido == pdf_de(CONTEUDO)
     assert resposta["Content-Disposition"] == 'attachment; filename="requerimento.pdf"'
     assert "no-store" in resposta["Cache-Control"]
     assert abrir(paulo, feito)["Content-Disposition"].startswith("inline")
@@ -105,6 +111,8 @@ def test_lucia_anexa_e_paulo_recebe_o_original(equipe, conta):
         (None, "Anexe o requerimento assinado"),
         (imagem(), "Este arquivo é uma imagem. Peça à pessoa o PDF original"),
         (pdf("requerimento.p7s"), "não termina em .pdf"),
+        # Nunca "imprima e salve": a assinatura, que é a prova, se perderia (285).
+        (com_senha(), "Este arquivo pede senha para abrir. Peça à pessoa o PDF original"),
     ],
 )
 def test_o_que_nao_serve_e_recusado_na_pagina(equipe, conta, arquivo, frase, raiz_de_arquivos):
