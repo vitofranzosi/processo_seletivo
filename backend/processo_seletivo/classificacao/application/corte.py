@@ -19,6 +19,7 @@ from processo_seletivo.classificacao.models import Corte, ItemDoCorte
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 SEM_POSICAO = "considerado sem posição na ordem"
 # Como o convocado entrou na faixa, no Edital com grupos de prioridade (204, FR-10818).
@@ -26,6 +27,7 @@ PELA_PRIORIDADE = "pela prioridade"
 PARA_COMPLETAR = "para completar"
 
 
+@uma_vez
 def geracao_vigente(*, edital, perfil_id, marco_id, lista_id=None):
     """As faixas da geração que ninguém sucedeu, da mais antiga para a mais nova.
 

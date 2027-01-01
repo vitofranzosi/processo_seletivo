@@ -249,7 +249,7 @@ def test_a_ocupacao_da_lista_sem_inscrito_nao_manda_emitir_a_ordem(client, cotas
     )
 
     assert pagina.count("Não se aplica.") == 1
-    assert pagina.count("classifique a lista deste recorte") == 2, "a ampla e a PPI continuam"
+    assert pagina.count("classifique a lista") == 2, "a ampla e a PPI continuam"
 
 
 # --- A1 · a sucessão recolhida ----------------------------------------------------------------
@@ -347,7 +347,7 @@ def test_a_apuracao_vigente_traz_a_sucessao_recolhida_e_a_mensagem_nomeia_o_reco
     identificar(client, "carlos", ["gestor"])
     endereco = reverse("interface:ocupacao", args=[edital.id, MARCO])
     antes = client.get(endereco).content.decode()
-    assert _blocos_de_sucessao(antes) == [(False, "Suceder esta apuração (exige motivo)")]
+    assert _blocos_de_sucessao(antes) == [(False, "Refazer, com motivo")]
 
     client.post(
         reverse("interface:emitir-apuracao", args=[edital.id, MARCO]),
@@ -356,7 +356,7 @@ def test_a_apuracao_vigente_traz_a_sucessao_recolhida_e_a_mensagem_nomeia_o_reco
     texto = " ".join(client.get(endereco).content.decode().split())
 
     assert re.search(
-        r"Definido quem ocupa cada vaga</strong> para [^:]+: \d+ vagas? efetivas?, ", texto
+        r"Definido quem ocupa cada vaga</strong> para [^:]+: \d+ vagas?, \d+ com ocupante, ", texto
     )
 
 

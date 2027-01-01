@@ -54,6 +54,9 @@ DO_ATENDIMENTO = (
     "confirmar_vagas.html",
 )
 #: Onde moram, desde a 264, os da tela do sorteio.
+#: As ações de cada lista da ocupação, desde a 277.
+DA_OCUPACAO = ("_vagas_da_lista.html",)
+#: E as da tela do sorteio.
 DO_SORTEIO = (
     "_formulario_da_relacao.html",
     "_formulario_da_semente.html",
@@ -105,7 +108,9 @@ def test_a_trilha_mora_no_bloco_do_cabecalho(tela):
     assert "Trilha de navegação" not in corpo
     assert 'class="trilha"' not in corpo
     # O contêiner de escopo do piloto do design system (172) é moldura, sem texto.
-    assert corpo.lstrip().removeprefix('<div class="piloto-ds">').lstrip().startswith("<h1>")
+    for moldura in ('<div class="piloto-ds">', '<div class="piloto-ds ocupacao-de-vagas">'):
+        corpo = corpo.lstrip().removeprefix(moldura)
+    assert corpo.lstrip().startswith("<h1>")
 
 
 def test_os_niveis_do_edital_tem_uma_fonte_so():
@@ -174,10 +179,19 @@ BOTOES = {
         ),
     ],
     "corte_historico.html": [],
+    # Os dois daqui abrem a conferência de todas as listas (049; 277); os atos de cada lista
+    # saíram para o parcial dela, com o desenho de antes.
     "ocupacao.html": [
+        ("botao", "{{ vagas.acao.rotulo }}"),
+        ("acao", "Conferir antes de definir"),
+    ],
+    "_vagas_da_lista.html": [
         ("botao", '{% nome_do_ato "apuracao" %} desta lista'),
-        ("botao", '{% nome_do_ato "apuracao" %} de novo'),
-        ("botao", "Solicitar a próxima faixa de classificação com este déficit"),
+        (
+            "botao",
+            "{% if linha.atualizar %}Atualizar a ocupação{% else %}Refazer{% endif %}",
+        ),
+        ("botao", "Pedir mais pessoas da lista para estas vagas"),
         # A vaga acrescida e o desfazimento dela (097). `botao`, e não `botao perigoso`: os dois
         # abrem uma conferência, e o acréscimo se desfaz por outro ato.
         ("botao", "Conferir o desfazimento"),
@@ -256,7 +270,7 @@ BOTOES = {
 }
 
 
-@pytest.mark.parametrize("tela", TELAS + DO_ATENDIMENTO + DO_SORTEIO)
+@pytest.mark.parametrize("tela", TELAS + DO_ATENDIMENTO + DA_OCUPACAO + DO_SORTEIO)
 def test_nenhum_botao_muda_de_rotulo_desenho_ou_lugar(tela):
     """`FR-1886`, D-004: os botões de envio, na ordem em que aparecem, com o desenho de antes."""
     fonte = (GESTAO / tela).read_text()
@@ -281,7 +295,7 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     commit ainda reprova aqui."""
     desenhos = Counter(
         classe
-        for tela in TELAS + DO_ATENDIMENTO + DO_SORTEIO
+        for tela in TELAS + DO_ATENDIMENTO + DA_OCUPACAO + DO_SORTEIO
         for classe in re.findall(
             r'<button type="submit" class="([^"]+)"', (GESTAO / tela).read_text()
         )
@@ -301,11 +315,12 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     assert desenhos == {
         # O aviso de pendência deixou o desenho fixo na `263`: secundário ao lado de outra ação.
         # A conferência separada da lista saiu na `273`: um botão a menos.
-        "botao": 20,
+        # E a da ocupação ganhou dois na `277`, que abrem a conferência de todas as listas.
+        "botao": 21,
         "{% if unica %}botao{% else %}acao{% endif %}": 1,
         _CONFORME_A_VEZ: 4,
         "botao perigoso": 2,
-        "acao": 4,
+        "acao": 5,
     }
 
 

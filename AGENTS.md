@@ -383,7 +383,7 @@ equipe monta o ator da pessoa e chama `atividades.ler`, e não abre sessão em n
 `shared/situacao.css`, os mesmos nas duas telas: no Apoio, com `consulta=True`, link vira texto. Cinco armadilhas: **situação nova no portal** precisa de linha em `portal/situacao.py::TOM` e em `apoio/domain/natureza.py`, e
 a suíte reprova a que faltar; link novo no bloco precisa do ramo de `consulta`, ou leva quem atende à conta da pessoa; **o nome da lista reservada não chega ao Apoio** até a instituição autorizar, e texto novo da página
 passa por `apoio/domain/exposicao.py`, inclusive o que vem de documento, etapa, aviso e história; `shared/leitura_unica.py` guarda leituras só enquanto a página abre, e **nenhum comando o usa** — função marcada com `uma_vez` recebe
-registro ou valor simples, e com instante ou conteúdo ela roda sempre —; e a história só mostra ato que a pessoa já vê no portal.
+registro ou valor simples, e com conteúdo ela roda sempre —; e a história só mostra ato que a pessoa já vê no portal.
 
 **O e-mail que saiu da conta não a abre mais, e a recuperação de acesso (237) é a única porta sem ele.** A regra mora em
 `identidade/application/associacao.py`: o endereço gravado numa inscrição só alcança conta **sem** e-mail provado, ou com recuperação aprovada. Cinco armadilhas: **quem envia ao candidato pergunta a `endereco_da_inscricao`**, e nunca lê

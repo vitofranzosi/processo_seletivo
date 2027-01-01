@@ -1,0 +1,201 @@
+{% load interface_extras %}{% comment %}
+O que se faz e o que está registrado numa lista da ocupação (277, FR-18211): tudo o que a tela oferecia em
+cada cartão, com as mesmas condições. Recebe `recorte`, da leitura da `016`, e `linha`, de
+`vagas_explicadas`. Abrir não grava nada.
+{% endcomment %}
+  {% if recorte.estado == "NO_VACANCY_TABLE" %}
+  {% comment %} Nomear o ato que corrige, sem praticá-lo aqui (027, FR-332; 026). {% endcomment %}
+  <p class="aviso" role="status">Este Edital não publicou vagas para esta lista.</p>
+  <p class="nota">A quantidade é declarada por Retificação do Perfil, acrescentando a linha desta
+    lista ao quadro de vagas{% if pode_retificar %} — <a href="{% url 'interface:retificar' edital.id %}">abrir
+    a Retificação deste Edital</a>{% else %}: quem elabora Retificações é quem pode declará-la{% endif %}.</p>
+
+  {% elif recorte.estado != "NOT_APPRAISED" %}
+  {% if linha.conta %}<p>{{ linha.vagas|contagem:"vaga,vagas" }}: {{ linha.conta }}. O que o Edital publicou não muda.</p>{% endif %}
+  {% comment %} As ocupadas param no teto das vagas, e sem esta linha a conta pareceria fechar (212, FR-11613). {% endcomment %}
+  {% if recorte.alemDasVagas %}<p class="aviso" role="status">Esta lista tem {{ recorte.alemDasVagas|contagem:"pessoa,pessoas" }} além das vagas dela. A vaga acrescida, com a origem, resolve a diferença; sem ela, a próxima vaga que se abrir já tem quem a ocupe.</p>{% endif %}
+  {% comment %}
+  Os movimentos nomeados (UX-033), com origem, destino e quantidade — e nao como mudanca silenciosa
+  do numero da linha geral.
+
+  **Ha uma especie so, e a ausencia da segunda e deliberada.** A concorrencia concomitante do item
+  8.9 do 28/2026 nao move quantidade nenhuma: o autodeclarado que ocupa pela ampla apenas nao e
+  computado no preenchimento da reservada, que continua com as vagas que publicou. Aquilo aparece
+  como ocupacao menor na reservada, e nao como movimento — porque nada se moveu. Na reserva cuja
+  situacao ja lista as destinacoes, com fundamento e autor (155), a linha nao se repete.
+  {% endcomment %}
+  {% if recorte.movimentos and not recorte.vaga.movimentos %}
+  <ul class="consequencias">
+    {% for movimento in recorte.movimentos %}
+    <li>{% if movimento.especie == "DESFAZIMENTO_DA_REVERSAO" %}Reversão desfeita: {{ movimento.quantidade|contagem:"vaga,vagas" }} da ampla concorrência de volta à lista reservada{% else %}Reversão de cota: {{ movimento.quantidade|contagem:"vaga,vagas" }} da lista reservada para a ampla concorrência{% endif %} — {{ movimento.causa }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% comment %}
+  A vaga reservada sem quem a ocupe e o ato que a destina (155, UX-600, FR-6308). Depois dos numeros
+  e dos movimentos, porque a frase os cita, e antes do historico e da faixa seguinte.
+  {% endcomment %}
+  {% include "interface/_situacao_da_vaga.html" %}
+  {% endif %}
+
+  {% if recorte.estado != "NO_VACANCY_TABLE" and recorte.estado != "NOT_APPRAISED" %}
+  <p class="acoes"><a href="{% url 'interface:ocupacao-historico' edital.id marco_id %}{% if recorte.listaId %}?lista={{ recorte.listaId }}{% endif %}">Ver o registro e o histórico desta lista</a></p>
+  {% comment %} A porta da convocação por lista (RC-137): a mesma porta guarda as duas telas. {% endcomment %}
+  <p class="acoes"><a href="{% url 'interface:convocacao' edital.id marco_id %}{% if recorte.listaId %}?lista={{ recorte.listaId }}{% endif %}">Abrir a convocação desta lista</a></p>
+  {% endif %}
+
+  {% comment %}
+  A ação aparece só onde ela conclui: `temOrdem` é estado do certame, e onde não há ordem a razão vem com
+  o caminho (034, FR-502, SC-170).
+  {% endcomment %}
+  {% if recorte.semInscrito %}
+  <p class="nota"><strong>Não se aplica.</strong> Ninguém concorre por esta lista: não há o que classificar nem quem ocupe as vagas.</p>
+  {% comment %}
+  A lista de sorteio sem relação (155, R-007, FR-6332): a vaga dela, lida pela relação da ampla, sem
+  apuração; ou o que falta para a prova, dito como o que é (FR-6333).
+  {% endcomment %}
+  {% include "interface/_situacao_da_vaga.html" %}
+  {% elif pode_emitir and recorte.estado != "NO_VACANCY_TABLE" and not recorte.temOrdem %}
+  <p class="nota">Esta lista ainda não foi classificada, e é da classificação que sai quem ocupa as vagas: <a href="{% url 'interface:ordenacao' edital.id marco_id %}{% if recorte.listaId %}?lista={{ recorte.listaId }}{% endif %}">classifique a lista</a> e volte aqui.</p>
+  {% endif %}
+  {% if pode_emitir and recorte.estado != "NO_VACANCY_TABLE" and recorte.temOrdem %}
+  {% if recorte.impedimentoDaApuracao %}
+  <p class="aviso"><strong>Ainda não é possível definir quem ocupa cada vaga desta lista.</strong> {{ recorte.impedimentoDaApuracao }}</p>
+  {% else %}
+  {% if recorte.cederia %}<p class="aviso"><strong>{{ recorte.cederia|contagem:"vaga desta lista passará,vagas desta lista passarão" }} para a ampla concorrência.</strong> É a regra deste Edital para a quantidade que ficou sem preencher, e a passagem não se desfaz.</p>{% endif %}
+  {% if recorte.estado == "NOT_APPRAISED" %}
+  <form method="post" action="{% url 'interface:emitir-apuracao' edital.id marco_id %}" class="acoes">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ recorte.listaId|default_if_none:'' }}">
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-{{ forloop.counter }}">
+    <button type="submit" class="botao">{% nome_do_ato "apuracao" %} desta lista</button>
+    <span class="meta">no GPS: {% termo_do_ato "apuracao" %}</span>
+  </form>
+  {% else %}
+  {% comment %}
+  **A sucessão, recolhida** (126, FR-4010, FR-4011, UX-223): cada recorte apurado trazia, aberto, o
+  formulário de outra apuração. Abre sozinho quando há o que atualizar.
+  {% endcomment %}
+  <details class="sucessao"{% if linha.atualizar %} open{% endif %}>
+  <summary>{% if linha.atualizar %}Atualizar a ocupação, com motivo{% else %}Refazer, com motivo{% endif %}</summary>
+  <form method="post" action="{% url 'interface:emitir-apuracao' edital.id marco_id %}">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ recorte.listaId|default_if_none:'' }}">
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-{{ forloop.counter }}">
+    {% comment %}
+    O motivo que sucede um ato tem um controle só (058, FR-1082, D-007): área de texto de três linhas
+    na largura de leitura, como na Ordenação e no Corte. Era campo de uma linha esticado a 1.232 px.
+    {% endcomment %}
+    <p class="campo">
+      <label for="motivo-{{ forloop.counter }}">Por que a ocupação está sendo definida de novo</label>
+      <textarea id="motivo-{{ forloop.counter }}" name="motivo" rows="3" required
+                aria-describedby="motivo-ajuda-{{ forloop.counter }}"></textarea>
+      <span class="ajuda" id="motivo-ajuda-{{ forloop.counter }}">A definição de agora deixa de valer e continua no registro.</span>
+    </p>
+    <p class="acoes"><button type="submit" class="botao">{% if linha.atualizar %}Atualizar a ocupação{% else %}Refazer{% endif %}</button> <span class="meta">no GPS: {% termo_do_ato "apuracao" %}</span></p>
+  </form>
+  </details>
+  {% endif %}
+  {% endif %}
+  {% endif %}
+
+  {% comment %}
+  A faixa seguinte, e ela **nao seleciona ninguem aqui**: o pedido entrega quantidade e motivo, e
+  quem le a ordem e escolhe e a `014`. Aparece so onde ha deficit apurado e a apuracao nao esta
+  obsoleta — pedir a faixa sobre numero que se sabe para tras e o que a `FR-263` impede.
+  {% endcomment %}
+  {% if pode_emitir and recorte.estado == "CURRENT" and recorte.faltando %}
+  {% comment %}
+  A razao ocupa o lugar do botao, e nao um `disabled` (032, FR-463). Marco que nao declara regra de
+  corte nao tem faixa: sem corte nao ha geracao, sem geracao nao ha faixa, e nao ha faixa seguinte
+  a pedir. Oferecer a acao e recusar no clique e descobrir a recusa com o cronograma correndo — o
+  padrao do PR #120 e o bloqueio anunciado antes da tentativa, e botao desabilitado nao diz por
+  que.
+  {% endcomment %}
+  {% comment %}
+  Com a situacao da vaga dita - a destinacao disponivel, ou impedida pelo fato que ela nomeia -, a
+  faixa seguinte nao alcanca ninguem: a ordem inteira ja foi lida e ninguem livre pode ocupar (155,
+  FR-6304, UX-602). Um ato por caminho, e o da destinacao esta logo acima.
+  {% endcomment %}
+  {% if recorte.vaga.disponivel or recorte.vaga.impedimentos or recorte.vaga.reversao %}
+  {% elif recorte.faixaDisponivel and recorte.continuacaoAdmitida %}
+  <form method="post" action="{% url 'interface:causar-faixa' edital.id marco_id %}" class="acoes">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ recorte.listaId|default_if_none:'' }}">
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-faixa-{{ forloop.counter }}">
+    <p class="ajuda">{{ recorte.faltando|contagem:"vaga a ocupar,vagas a ocupar" }}. Quem já avançava continua avançando, e o pedido fica registrado com essa quantidade como causa.</p>
+    <button type="submit" class="botao">Pedir mais pessoas da lista para estas vagas</button>
+  </form>
+  {% elif recorte.faixaDisponivel %}
+  {% if linha.esgotada %}
+  <p class="nota">Não há suplente na fila, e este Edital não admite chamar mais pessoas da lista. A vaga fica a ocupar; o que fazer com ela é o que o Edital disser.</p>
+  {% else %}
+  <p class="nota">Este Edital não admite chamar mais pessoas da lista além de quem já avança.</p>
+  {% endif %}
+  {% else %}
+  <p class="nota">O Edital não diz até quem pode ser chamado nesta classificação, e por isso não há como pedir mais pessoas da lista. Dizer isso é ato de Retificação do Edital.</p>
+  {% endif %}
+  {% endif %}
+
+  {% comment %}
+  As vagas acrescidas depois da publicacao (097, UX-220): a lista inteira dos atos, e nao so o que a
+  apuracao vigente leu. A diferenca entre as duas aparece como causa de obsolescencia, logo acima.
+  Cada acrescimo com saldo tem a porta do desfazimento; a quantidade vai daqui, e o motivo e pedido
+  na conferencia, onde a pessoa ja leu o que o desfazimento muda.
+  {% endcomment %}
+  {% if recorte.acrescimos %}
+  <h4 id="acrescimos-{{ forloop.counter }}">Vagas acrescidas depois da publicação</h4>
+  <ul class="consequencias">
+    {% for item in recorte.acrescimos %}
+    <li>{{ item.registro.registrado_em|date:"d/m/Y H:i" }} — {% if item.registro.especie == "ACRESCIMO" %}acréscimo de {{ item.registro.quantidade|contagem:"vaga,vagas" }}. Origem: {{ item.registro.origem }}. Fundamento: {{ item.registro.fundamento }}.{% else %}desfazimento de {{ item.registro.quantidade|contagem:"vaga,vagas" }}. Motivo: {{ item.registro.fundamento }}.{% endif %}{% if item.registro.referencia %} Referência: {{ item.registro.referencia }}.{% endif %} Registrado por {% nome_de_pessoa item.registro.registrado_por %}.
+      {% if pode_emitir and item.restante and not item.registro.lote %}
+      <form method="post" action="{% url 'interface:desfazer-acrescimo' edital.id marco_id %}" class="acoes">
+        {% csrf_token %}
+        <input type="hidden" name="acrescimo" value="{{ item.registro.id }}">
+        <input type="hidden" name="chave" value="{{ chave_idempotencia }}-desfazer-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
+        <label for="desfazer-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">Vagas a desfazer</label>
+        <input type="number" id="desfazer-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" name="quantidade" min="1" max="{{ item.restante }}" step="1" value="{{ item.restante }}" required>
+        <button type="submit" class="botao">Conferir o desfazimento</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% comment %}
+  O acrescimo de vaga (097, FR-2450): so para quem apura, so no Perfil que publicou cadastro de
+  reserva e tem so a linha geral, e so onde ha ordem vigente, porque e sobre ela que a prevista
+  alcanca alguem. No Perfil que publicou reserva e reparte vagas, a frase da recusa no lugar.
+  {% endcomment %}
+  {% if pode_emitir and recorte.estado != "NO_VACANCY_TABLE" and recorte.temOrdem and recorte.aceitaAcrescimo %}
+  <details class="sucessao">
+  <summary>Registrar uma vaga que chegou depois do Edital</summary>
+  <form method="post" action="{% url 'interface:acrescentar-vagas' edital.id marco_id %}">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ recorte.listaId|default_if_none:'' }}">
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-acrescimo-{{ forloop.counter }}">
+    <p class="ajuda" id="acrescimo-ajuda-{{ forloop.counter }}">Uma vaga que chegou depois da publicação, de fora deste Edital — a que o Edital regular deixou de preencher, por exemplo. Escreva de onde ela veio — o número do Edital e o campus — e por quê. Não escreva o nome de pessoas do outro Edital.</p>
+    <p class="campo">
+      <label for="quantidade-{{ forloop.counter }}">Vagas acrescidas</label>
+      <input type="number" id="quantidade-{{ forloop.counter }}" name="quantidade" min="1" step="1" value="1" required>
+    </p>
+    <p class="campo">
+      <label for="origem-{{ forloop.counter }}">De onde a vaga veio</label>
+      <input type="text" id="origem-{{ forloop.counter }}" name="origem" required aria-describedby="acrescimo-ajuda-{{ forloop.counter }}">
+    </p>
+    <p class="campo">
+      <label for="fundamento-{{ forloop.counter }}">Por que ela existe</label>
+      <textarea id="fundamento-{{ forloop.counter }}" name="fundamento" rows="3" required></textarea>
+    </p>
+    <p class="campo">
+      <label for="referencia-{{ forloop.counter }}">Processo administrativo (opcional)</label>
+      <input type="text" id="referencia-{{ forloop.counter }}" name="referencia">
+    </p>
+    <p class="acoes"><button type="submit" class="botao">Conferir o acréscimo</button></p>
+  </form>
+  </details>
+  {% elif pode_emitir and recorte.impedimentoDoAcrescimo and not sequencia %}
+  {# Com o bloco da sequência (184) na tela, a frase da recusa repetia, em cada lista, o que o bloco já diz uma vez. #}
+  <p class="nota">{{ recorte.impedimentoDoAcrescimo }}</p>
+  {% endif %}

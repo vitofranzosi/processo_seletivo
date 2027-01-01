@@ -95,6 +95,10 @@ class Agora:
     com_outros: list = field(default_factory=list)
     colunas: list = field(default_factory=list)
     linhas: list = field(default_factory=list)
+    #: `{lista: (situação, Espera)}` da definição das vagas, para a tela da ocupação (277).
+    vagas: dict = field(default_factory=dict)
+    #: Falso com o Processo encerrado ou cancelado: a frase o diz, e nada se pratica.
+    ativo: bool = True
 
 
 Lista = namedtuple("Lista", ("rotulo", "celulas", "indicador", "id"))
@@ -180,7 +184,7 @@ class _Leitura:
     def montar(self):
         ativo = self.atual.alcance.ativo
         self.da_vez = self._da_vez() if ativo else []
-        agora = Agora(*self._situacao())
+        agora = Agora(*self._situacao(), ativo=ativo)
         if self.da_vez:
             acoes = [acao for acao, _ in self.da_vez]
             agora.acao, agora.tambem = acoes[0], acoes[1:]
@@ -199,6 +203,11 @@ class _Leitura:
             agora.com_outros = self._com_outros()
         elif publicar := self._publicar_depois_do_fim():
             agora.outras = [publicar]
+        agora.vagas = {
+            str(lista.id or ""): (celula.situacao, self._espera(conducao.APURAR, lista.celulas))
+            for lista in [*self.listas, *self.sem_gente]
+            if (celula := lista.celulas[conducao.APURAR]) is not None
+        }
         agora.colunas = self._colunas()
         agora.linhas = [
             {
