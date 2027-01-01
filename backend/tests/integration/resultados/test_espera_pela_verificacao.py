@@ -40,6 +40,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
 MARCO = "00000000-0000-4000-8000-000000000461"
 PPI = "00000000-0000-4000-8000-000000001631"
+AMPLA_DECLARADA = "00000000-0000-4000-8000-000000000463"
 MARCO_SEGUINTE = "00000000-0000-4000-8000-000000000462"
 PCD = "00000000-0000-4000-8000-000000001632"
 #: Prova, Verificação, a Etapa do meio e a que o corte alimenta.
@@ -98,6 +99,7 @@ class Certame:
         vagas_da_ampla=1,
         pcd=(),
         segundo_le=None,
+        ampla_declarada=False,
     ):
         self.gestor, api_client, manager_headers, process_payload = fixtures
         self.passos = 0
@@ -121,6 +123,12 @@ class Certame:
                 {"id": f"{PPI[:-4]}9003", "modalityId": PCD, "immediateVacancies": 1}
             )
             perfil["immediateVacancies"] += 1
+        if ampla_declarada:
+            # A Modalidade que o Perfil aponta como a ampla: declara-se, e não é lista.
+            perfil["competitionModalities"].append(
+                {"id": AMPLA_DECLARADA, "code": "AC", "name": "Ampla concorrência", "vacancies": 0}
+            )
+            perfil["generalCompetitionModalityId"] = AMPLA_DECLARADA
         perfil["vacancyReversion"] = {"kind": reversao}
         perfil["classificationMilestones"] = [
             {
@@ -171,7 +179,13 @@ class Certame:
             alocar_em(self.gestor, self.processo, self.membros["joao"], self.edital, etapa["id"])
         self.decisorias = {e["id"] for e in etapas if e.get("forma") == "DECISORIA"}
         self.inscricoes = inscrever(
-            self.edital, 5, modalidades={**dict.fromkeys((2, 3, 4), PPI), **dict.fromkeys(pcd, PCD)}
+            self.edital,
+            5,
+            modalidades={
+                **(dict.fromkeys((0, 1), AMPLA_DECLARADA) if ampla_declarada else {}),
+                **dict.fromkeys((2, 3, 4), PPI),
+                **dict.fromkeys(pcd, PCD),
+            },
         )
         self.ampla, self.ppi = self.inscricoes[:2], self.inscricoes[2:]
         self.avaliar("P", dict(zip(self.inscricoes, notas, strict=True)))
