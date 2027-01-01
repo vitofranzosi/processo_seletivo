@@ -44,7 +44,7 @@ def _medir(edital, agora):
             pessoa=i.identity_subject,
             comeco=comecos[n % 5],
             ja_identificada=n % 10 == 4,
-            clicou_em=i.created_at - timedelta(minutes=6 + n % 9),
+            clicou_em=i.created_at - timedelta(minutes=(2, 3, 4, 5, 7, 9, 12, 18, 45)[n % 9]),
             movimento_em=i.created_at,
         )
         for n, i in enumerate(inscricoes)
