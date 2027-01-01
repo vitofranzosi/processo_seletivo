@@ -499,6 +499,20 @@ def test_o_processo_encerrado_nao_promete_prazo(client, seletor_ligado, com_recu
     assert 'class="confirmar"' not in lote and "Publicar este resultado</button>" not in uma
 
 
+def test_o_processo_encerrado_ainda_publica_o_que_nao_abre_prazo(client, quatro):
+    """256, FR-16005: o marco que nega recurso. A conferência não recusa mais do que o comando."""
+    from processo_seletivo.processos.models import ProcessoSeletivo
+
+    edital, _ = quatro
+    classificar(client, edital)
+    ProcessoSeletivo.objects.filter(pk=edital.processo_id).update(status="ENCERRADO")
+
+    pagina = conferir_publicacao(client, edital).content.decode()
+    confirmar(client, edital, "publicar", pagina)
+
+    assert PublicacaoResultado.objects.filter(edital=edital).count() == 3
+
+
 def test_a_lista_que_mudou_e_recusada_e_as_outras_sao_classificadas(client, quatro, gestor):
     """FR-17408: o que se mostrou é o que a assinatura cobre."""
     edital, _ = quatro

@@ -37,7 +37,7 @@ Rita vai publicar o resultado preliminar. Ela vê a lista como a página públic
 **Independent Test**: comparar célula a célula a tabela da conferência com a da página pública, depois de publicar.
 
 1. **Given** quatro listas classificadas, **When** confere o preliminar, **Then** lê as quatro tabelas, iguais às que o público lerá, e a data em que termina o prazo de recurso.
-2. **Given** pessoas sem posição, **When** confere, **Then** lê quantas são e por que motivo, com o aviso de que não aparecem na página pública.
+2. **Given** pessoas sem posição, **When** confere, **Then** lê quantas são, com o aviso de que não aparecem na página pública.
 3. **Given** uma lista já divulgada, **When** confere a nova publicação, **Then** lê que ela substitui a de tal data.
 4. **Given** uma lista só, na tela dela, **When** abre a prévia, **Then** o conteúdo vem antes das escolhas e do botão.
 
@@ -48,6 +48,7 @@ Rita vai publicar o resultado preliminar. Ela vê a lista como a página públic
 - **Lista vazia.** Diz por que está vazia, no lugar da tabela (`265`).
 - **Empate sem solução.** As pessoas dividem a posição, e a marca está na linha delas.
 - **A explicação não confere com a ordem.** A lista aparece com o aviso da `228`, sem a razão.
+- **Processo encerrado ou cancelado.** O resultado que abriria prazo de recurso aparece como impedido, com a recusa do comando (`256`).
 - **Nenhuma lista a praticar.** Aparecem os motivos, sem botão.
 - **Classificação por sorteio.** Não se classifica aqui. Na publicação, a proveniência do sorteio aparece como na página pública, e não há coluna de nota.
 - **Grupos de prioridade.** A divisão por grupo aparece nas duas conferências (`204`).
@@ -61,13 +62,13 @@ Rita vai publicar o resultado preliminar. Ela vê a lista como a página públic
 
 - **FR-17400**: A conferência de classificar MUST mostrar, para cada lista a classificar, cada pessoa com posição, com o lugar, o nome, o protocolo, a modalidade e a nota, na ordem que o ato gravará.
 - **FR-17401**: A razão de cada posição, com o critério que separou quem tem a mesma nota, MUST estar disponível ali, pela mesma leitura e pela mesma chave da tela de uma lista (`228`).
-- **FR-17402**: Cada lista MUST dizer quem ficou sem posição e quem não chegou a ela, por motivo e com os nomes.
+- **FR-17402**: Cada lista MUST dizer quem ficou sem posição e quem não chegou a ela, agrupado e com os nomes. O motivo que traz a nota fica na linha da pessoa.
 - **FR-17403**: Toda lista que não será praticada MUST aparecer antes do conteúdo, com o motivo, separada em "não pode agora" e "já está feita".
-- **FR-17404**: A conferência de publicar MUST mostrar, de cada lista, a tabela que a página pública mostrará. As duas MUST sair do mesmo modelo de página, e a do sorteio MUST trazer a proveniência.
-- **FR-17405**: O que não vai à página pública MUST ser dito à parte: quantas pessoas ficam sem posição, por motivo, sem nomes. Nenhum papel passa a ler dado que não lia.
+- **FR-17404**: A conferência de publicar MUST mostrar, de cada lista, a tabela que a página pública mostrará. As duas MUST sair do mesmo modelo de página, e a do sorteio MUST trazer a proveniência, recolhida e fora do quadro que rola.
+- **FR-17405**: O que não vai à página pública MUST ser dito à parte: quantas pessoas ficam sem posição, pela consequência, sem nome e sem motivo. O motivo traz a nota da pessoa ou o texto da comissão. Nenhum papel passa a ler dado que não lia.
 - **FR-17406**: A conferência de publicar MUST dizer o que a publicação produz: a data em que termina o prazo de recurso, pela conta da interposição; ou que não abre prazo novo; ou que não cabe recurso, quando o Edital o declara. MUST dizer também que divulgação substitui e, na correção por recurso, a frase que a página trará.
 - **FR-17407**: A confirmação MUST vir depois do conteúdo e das consequências, e MUST continuar única para todas as listas. Nenhuma tela, campo ou confirmação nova.
-- **FR-17408**: O que a tela mostra MUST ser o que a assinatura de cada lista cobre. As recusas por mudança entre a conferência e a confirmação continuam as de hoje (`049`, `229`, `017`).
+- **FR-17408**: A ordem e a projeção pública que a tela mostra MUST ser as que a assinatura de cada lista cobre. A data do prazo e quem não chegou à lista são leituras do momento, e não as cobre. As recusas por mudança entre a conferência e a confirmação continuam as de hoje (`049`, `229`, `017`).
 - **FR-17409**: A prévia de publicar uma lista só MUST seguir a mesma ordem: o conteúdo, as escolhas, as consequências e o botão. A recusa e os avisos continuam no alto.
 - **FR-17410**: O conteúdo MUST ser composto só quando a conferência é aberta. A tela da classificação, que pergunta o alcance dos gestos, MUST NOT pagar por ele.
 

@@ -6,7 +6,7 @@ o `id` do que a nomeia. `so_a_lista` é para o ato que não será divulgado: nad
 <div class="previa-publica">
   {% if previa.correcoes and not so_a_lista %}<p>A página dirá que o resultado foi retificado em razão do julgamento {{ previa.correcoes }}.</p>{% endif %}
   {% if previa.partes %}
-  {% if previa.cabecalho.sorteio %}<details class="prova-do-sorteio"><summary>A página traz também a prova do sorteio, com a semente e os resumos</summary>
+  {% if previa.cabecalho.sorteio and not so_a_lista %}<details class="prova-do-sorteio"><summary>A página traz também a prova do sorteio, com a semente e os resumos</summary>
   {% include "portal/_proveniencia_do_sorteio.html" with cabecalho=previa.cabecalho na_gestao=True %}</details>{% endif %}
   {% include "portal/_tabela_do_resultado.html" with partes=previa.partes cabecalho=previa.cabecalho rotulo_da_pessoa=previa.rotulo_da_pessoa na_gestao=True %}
   {% else %}
