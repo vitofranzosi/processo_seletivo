@@ -922,7 +922,11 @@ def test_com_o_marco_final_por_sorteio_quem_foi_cortado_antes_nao_prende_a_vaga(
     """Quem ficou além do corte nunca terá resultado na Etapa que habilita ao sorteio."""
     c = _com_sorteio_no_fim(montar, "Y", [_de_nota("P", 1), _de_nota("X", 2), _de_nota("Y", 3)])
 
-    assert _ocupar_o_seguinte(c)["efetivas"] == 0
+    ocupada = _ocupar_o_seguinte(c)
+
+    # O sorteio decide se a cotista ocupa pela ampla ou pela reserva: cede 2 vagas ou 1.
+    assert ocupada["efetivas"] == ocupada["ocupadas"]
+    assert MovimentoDeVaga.objects.get().quantidade == 2 - ocupada["ocupadas"]
 
 
 def _conferencia_do_seguinte(c):
