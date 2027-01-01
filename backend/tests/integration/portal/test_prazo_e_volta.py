@@ -12,8 +12,9 @@ from django.utils import timezone
 from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.application import selectors
-from tests.fixtures.jornada_de_inscricao import Pessoa
-from tests.fixtures.publicacao import encerrar_inscricoes
+from tests.fixtures.jornada_de_inscricao import TEC, Pessoa, cpf
+from tests.fixtures.publicacao import encerrar_inscricoes, retify
+from tests.fixtures.suspensao import suspender
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
@@ -22,6 +23,9 @@ pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 def pessoa(selecao, settings):
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     return Pessoa(selecao).ate_abrir()
+
+
+CONVITES = {"As inscrições terminam em", "Você pode enviá-la até"}
 
 
 def pagina(pessoa, rota):
@@ -43,7 +47,8 @@ def prazo(edital):
 def test_quem_preenche_le_ate_quando_pode_enviar(pessoa, selecao, rota):
     corpo = texto(pessoa.client.get(pagina(pessoa, rota)))
 
-    assert prazo(selecao) in corpo
+    convite = {"inscricao": "As inscrições terminam em", "revisao": "Você pode enviá-la até"}[rota]
+    assert f"{convite} {prazo(selecao)}." in corpo
     assert "A inscrição ainda não foi enviada." in corpo
 
 
@@ -53,9 +58,47 @@ def test_encerrado_o_prazo_nada_convida_a_enviar(pessoa, selecao, api_client, ro
 
     corpo = texto(pessoa.client.get(pagina(pessoa, rota)))
 
-    assert "Envie a inscrição até" not in corpo
-    assert "Você pode enviá-la até" not in corpo
+    assert not [convite for convite in CONVITES if convite in corpo]
     assert "O período de inscrições terminou em" in corpo
+
+
+@pytest.mark.parametrize("rota", ["inscricao", "revisao"])
+def test_suspensas_as_inscricoes_nada_convida_a_enviar(pessoa, selecao, rota):
+    suspender(selecao)
+
+    corpo = texto(pessoa.client.get(pagina(pessoa, rota)))
+
+    assert not [convite for convite in CONVITES if convite in corpo]
+    assert "As inscrições estão suspensas" in corpo
+
+
+@pytest.mark.parametrize("rota", ["inscricao", "revisao"])
+def test_prorrogado_o_prazo_a_data_e_a_nova(pessoa, selecao, api_client, rota):
+    antiga = prazo(selecao)
+    encerrar_inscricoes(api_client, selecao, timezone.now() + timedelta(days=30), suffix="mais")
+
+    corpo = texto(pessoa.client.get(pagina(pessoa, rota)))
+
+    assert prazo(selecao) in corpo
+    assert antiga not in corpo
+
+
+def test_no_limite_a_data_e_dita_e_a_revisao_nao_convida(pessoa, selecao, api_client):
+    """Quem já enviou o máximo lê quando as inscrições terminam, e não que pode enviar."""
+    pessoa.clicar(TEC).enviar(TEC)
+    retify(
+        api_client,
+        selecao,
+        [{"targetPath": "/maxInscricoesPorCandidato", "operation": "REPLACE", "newValue": 1}],
+        suffix="teto",
+    )
+
+    inscricao = texto(pessoa.client.get(pagina(pessoa, "inscricao")))
+    revisao = texto(pessoa.client.get(pagina(pessoa, "revisao")))
+
+    assert f"As inscrições terminam em {prazo(selecao)}." in inscricao
+    assert "Você pode enviá-la até" not in revisao
+    assert "Esta inscrição não pode ser enviada" in revisao
 
 
 def de_volta_pelo_codigo(pessoa, resposta):
@@ -112,3 +155,26 @@ def test_com_outra_conta_a_recusa_diz_o_que_conferir(pessoa, selecao):
     assert alheia.status_code == inventada.status_code == 404
     assert "confira se você entrou com o mesmo e-mail que usou nela" in texto(alheia)
     assert texto(alheia) == texto(inventada)
+    assert f'href="{reverse("portal:inscricoes")}">Ver minhas inscrições' in alheia.content.decode()
+
+
+def test_a_pista_do_email_so_aparece_onde_ela_e_verdade(pessoa):
+    """A titular, sem caso de identificação, recebe 404 ali, e não errou de e-mail."""
+    resposta = pessoa.client.get(pagina(pessoa, "identificacao"))
+
+    assert resposta.status_code == 404
+    assert "confira se você entrou com o mesmo e-mail" not in texto(resposta)
+
+
+@pytest.mark.parametrize("rota", ["acompanhamento", "comprovante", "convocacao"])
+def test_destino_esquecido_por_outra_aba_nao_desvia_quem_corrige_os_dados(pessoa, rota):
+    """A outra aba pediu uma página da inscrição, já com a pessoa dentro, e deixou o destino."""
+    pessoa.client.get(reverse("portal:acesso"), {"destino": pagina(pessoa, rota)})
+    pessoa.client.get(reverse("portal:meus-dados"))
+
+    resposta = pessoa.client.post(
+        reverse("portal:meus-dados"),
+        {"nome": "Pessoa de Teste", "cpf": cpf(pessoa.n), "data_nascimento": "02/01/2000"},
+    )
+
+    assert resposta["Location"] == reverse("portal:inscricoes")

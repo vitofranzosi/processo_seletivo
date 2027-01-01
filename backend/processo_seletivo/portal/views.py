@@ -1672,6 +1672,11 @@ def _destino_e_revisao(destino):
     return rota is not None and rota.view_name == "portal:revisao"
 
 
+def _destino_e_da_inscricao(destino):
+    rota = _rota_do_destino(destino) if destino else None
+    return rota is not None and rota.view_name in PAGINAS_DA_INSCRICAO
+
+
 def _destino_e_convocacao(destino):
     """O destino guardado é a convocação? Só pelo nome da rota (121, FR-3880).
 
@@ -2170,9 +2175,10 @@ def meus_dados(request):
             # a pessoa volta depois de guardar (FR-8303). Só a revisão: a lista fechada de destinos
             # continua a de `_de_volta_a_vaga`, e um `?destino=` qualquer não é guardado.
             request.session[CHAVE_DO_DESTINO] = volta
-        elif _destino_e_revisao(request.session.get(CHAVE_DO_DESTINO, "")):
+        elif _destino_e_da_inscricao(request.session.get(CHAVE_DO_DESTINO, "")):
             # A volta à revisão vale para **esta** visita. Quem desistiu e volta dias depois por
-            # "Sua conta" não pode ser levado a uma revisão que nem lembra mais.
+            # "Sua conta" não pode ser levado a uma revisão que nem lembra mais. O mesmo para as
+            # outras páginas da inscrição, que outra aba pode ter deixado aqui (279).
             request.session.pop(CHAVE_DO_DESTINO, None)
         # Com o cadastro completo, quem está aqui veio corrigir um dado: o destino de uma vaga
         # esquecido na sessão não pode trocar "corrigir" por "abrir a inscrição" (269).

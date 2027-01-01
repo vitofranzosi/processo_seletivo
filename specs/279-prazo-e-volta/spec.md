@@ -37,7 +37,8 @@ Percorrendo a inscrição num navegador, quatro coisas deixavam a pessoa sem sab
 - **A sessão acaba com a revisão aberta, e a pessoa toca em "Enviar inscrição"**: nada é enviado. Ela entra e volta à revisão, que diz que a inscrição ainda não foi enviada.
 - **Inscrição de outra pessoa, ou que não existe**: sem sessão, o mesmo redirecionamento; com sessão, a mesma recusa, que agora lembra de conferir o e-mail usado.
 - **Inscrições encerradas ou suspensas, ou Edital cancelado**: vale o aviso de sempre, e nenhuma data convida a enviar.
-- **Limite de inscrições atingido**: a revisão não convida a enviar.
+- **Limite de inscrições atingido**: "Sua inscrição" diz quando as inscrições terminam, e a revisão não convida a enviar.
+- **Destino deixado por outra aba**: não desvia quem corrige "Seus dados".
 - **Prorrogação por Retificação**: a data é a da versão em vigor.
 - **Endereço de outro site, ou de rota que pratica ato**: continua a levar a "Minhas inscrições".
 
@@ -50,11 +51,11 @@ Percorrendo a inscrição num navegador, quatro coisas deixavam a pessoa sem sab
 - **FR-18404**: Com as inscrições abertas, "Sua inscrição" e a revisão MUST dizer a data e a hora do término em vigor.
 - **FR-18405**: A revisão MUST dizer que a inscrição ainda não foi enviada, enquanto puder ser.
 - **FR-18406**: Depois do toque em "Enviar inscrição", a tela MUST dizer que está enviando até a resposta chegar, e um segundo toque MUST NOT mandar outro pedido. Com o formulário incompleto, MUST NOT dizê-lo.
-- **UX-6900**: A recusa de uma página da inscrição MUST lembrar a pessoa de conferir o e-mail com que entrou, com a mesma frase para a alheia e para a inexistente.
+- **UX-6900**: A recusa de uma página da inscrição MUST lembrar a pessoa de conferir o e-mail com que entrou, com a mesma frase para a alheia e para a inexistente, e levar a "Minhas inscrições". Nas outras rotas MUST NOT aparecer.
 
 ## Success Criteria
 
-- **SC-11400**: Sem sessão, nenhuma página de leitura da própria inscrição termina em "Recurso não encontrado" para a titular.
+- **SC-11400**: Sem sessão, a inscrição, a revisão, o comprovante, o acompanhamento e a convocação nunca terminam em "Recurso não encontrado" para a titular.
 - **SC-11401**: O link da confirmação chega ao comprovante só com o e-mail e o código.
 
 ## Fora do escopo
