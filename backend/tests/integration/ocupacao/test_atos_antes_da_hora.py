@@ -32,6 +32,7 @@ from tests.conftest import ator_institucional
 from tests.fixtures.convocacao import convocar
 from tests.fixtures.edital import PROFILE_ID
 from tests.fixtures.recursos import admitir, decidir, deferir_corrigindo, interpor, superar
+from tests.fixtures.sorteio import METODO
 from tests.integration.resultados.test_espera_pela_verificacao import (  # noqa: F401
     ETAPAS,
     FAVORAVEL,
@@ -774,10 +775,6 @@ def test_quem_perdeu_a_reserva_nao_prende_a_ampla(montar):
 
 
 def test_a_lista_de_zero_vaga_nao_espera_o_sorteio_dela(montar):
-    def pelo_quadro(perfil):
-        for marco in perfil["classificationMilestones"]:
-            marco["cutRule"].update(targetKind="FROM_VACANCY_TABLE", targetCount=None)
-
     c = montar(
         [
             _de_nota("P", 1),
@@ -790,7 +787,7 @@ def test_a_lista_de_zero_vaga_nao_espera_o_sorteio_dela(montar):
         sorteia_quem_passou_em="X",
         segundo_le="G",
         vagas_da_ppi=0,
-        muda=pelo_quadro,
+        muda=_pelo_quadro,
     )
     c.avaliar("X", dict.fromkeys(c.inscricoes, "90"))
     c.sortear(None)
@@ -848,6 +845,116 @@ def test_quem_o_corte_deixou_fora_nao_deve_as_etapas_seguintes(montar, com_recur
         assert not MovimentoDeVaga.objects.exists()
     else:
         assert _ocupar_o_seguinte(c)["efetivas"] == 0
+
+
+def _pelo_quadro(perfil):
+    for marco in perfil["classificationMilestones"]:
+        marco["cutRule"].update(targetKind="FROM_VACANCY_TABLE", targetCount=None)
+
+
+def test_a_cotista_que_ainda_pode_avancar_pela_ampla_segura_a_vaga(montar):
+    """A lista dela já foi cortada, e a ampla, por onde ela também concorre, ainda não."""
+    c = montar(
+        [_de_nota("P", 1), _de_nota("G", 2)],
+        notas=("95", "10", "99", "98", "20"),
+        vagas_da_ampla=3,
+        segundo_le="G",
+        muda=_pelo_quadro,
+    )
+    c.ordenar(None, PPI)
+    c.cortar(PPI)
+    chamada, alem_do_corte, _ = c.ppi
+    c.avaliar("G", {chamada: "10"})
+    _ate_o_corte_do_seguinte(c, PPI)
+
+    assert "a definição de quem avança" in _recusa(lambda: _ocupar_o_seguinte(c)).detail
+
+    # A saída: definido quem avança pela ampla, ela passa a ter uma avaliação a fazer.
+    c.cortar(None)
+    assert alem_do_corte in c.quem_participa("G")
+
+
+def _com_sorteio_no_fim(montar, habilita, etapas, **campos):
+    """O primeiro marco, por nota, manda à Etapa X; o último sorteia quem passou em `habilita`."""
+
+    def no_fim(perfil):
+        primeiro, ultimo = perfil["classificationMilestones"]
+        primeiro["cutRule"]["governedStage"] = ETAPAS["X"]
+        ultimo.update(
+            stages=[ETAPAS[habilita]],
+            orderProduction="POR_SORTEIO",
+            drawMethod={**METODO, "qualifyingStageId": ETAPAS[habilita]},
+        )
+
+    c = montar(
+        etapas,
+        alimenta="X",
+        segundo_le=habilita,
+        alvo=1,
+        vagas_da_ppi=2,
+        notas=("95", "90", "85", "80", "10"),
+        muda=no_fim,
+    )
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    for letra in dict.fromkeys(["X", habilita]):
+        c.avaliar(letra, {c.ampla[0]: "90", c.ppi[0]: "90"})
+    c.sortear(None, PPI, marco=MARCO_SEGUINTE)
+    for lista in (None, PPI):
+        recorte = c._recorte(lista, MARCO_SEGUINTE)
+        corte = calcular_corte(edital=c.edital, **recorte)
+        c._ato(emitir_corte, **recorte, confirmacao_do_calculo=assinatura_do_corte(corte))
+    return c
+
+
+def test_com_o_marco_final_por_sorteio_o_recurso_da_classificacao_anterior_segura_a_vaga(montar):
+    c = _com_sorteio_no_fim(montar, "X", [_de_nota("P", 1), _de_nota("X", 2)])
+    assert _conferencia_do_seguinte(c)[PPI]["situacao"] == conducao_do_marco.PRATICAR
+
+    _deferir(c, c.ppi[2], "P", "99.0000")
+
+    assert _recusa(lambda: _ocupar_o_seguinte(c)).code == nomes.CESSAO_COM_PENDENCIA
+    assert not MovimentoDeVaga.objects.exists()
+    assert _conferencia_do_seguinte(c)[PPI]["situacao"] == conducao_do_marco.IMPEDIDO
+
+
+def test_com_o_marco_final_por_sorteio_quem_foi_cortado_antes_nao_prende_a_vaga(montar):
+    """Quem ficou além do corte nunca terá resultado na Etapa que habilita ao sorteio."""
+    c = _com_sorteio_no_fim(montar, "Y", [_de_nota("P", 1), _de_nota("X", 2), _de_nota("Y", 3)])
+
+    assert _ocupar_o_seguinte(c)["efetivas"] == 0
+
+
+def _conferencia_do_seguinte(c):
+    conteudo = c.edital.versoes_consolidadas.latest("materialized_at").content
+    (perfil,) = conteudo["profiles"]
+    marco = perfil["classificationMilestones"][-1]
+    itens = conducao_do_marco._alcance_da_apuracao(c.edital, conteudo, perfil, marco)
+    return {item["lista_id"]: item for item in itens}
+
+
+def test_a_definitiva_que_deixou_de_conferir_nao_apaga_a_orientacao_do_edital(montar, monkeypatch):
+    """O marco anterior não se recalcula, e a leitura da lista vazia derrubava o Centro."""
+    from processo_seletivo.classificacao.application import calculo
+    from processo_seletivo.divulgacao.application.definitivas_da_etapa import (
+        CODIGOS_DA_DEFINITIVA_DA_ETAPA,
+    )
+
+    c = montar([_de_nota("P", 1), _de_nota("X", 2), _de_nota("G", 3)], segundo_le="G", alvo=1)
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("X", {**dict.fromkeys(c.inscricoes, "70"), c.ppi[0]: "10"})
+    c.avaliar("G", {c.ampla[0]: "90"})
+    original = calculo.definitivas_do_recorte
+
+    def quebrada(edital, conteudo, perfil_id, marco_id, *resto):
+        if str(marco_id) == MARCO:
+            raise DomainError(min(CODIGOS_DA_DEFINITIVA_DA_ETAPA), "Deixou de conferir.", 409)
+        return original(edital, conteudo, perfil_id, marco_id, *resto)
+
+    monkeypatch.setattr(calculo, "definitivas_do_recorte", quebrada)
+
+    assert andamento.do_edital(c.edital, ator_institucional("maria")) is not None
 
 
 @pytest.mark.parametrize("com_recurso", [False, True])

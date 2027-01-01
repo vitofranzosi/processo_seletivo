@@ -30,6 +30,8 @@ A quarta passada, pedida pelo usuário, percorreu o recurso deferido, a nota alt
 
 A conferência desse conserto achou a nota que chega depois do corte, sem recurso nenhum, e quem perdeu a reserva prendendo a ampla. Ficou claro que cada passada acrescentava um motivo à mesma pergunta. As condições soltas deram lugar a uma regra (D-008 da pesquisa), que fechou também um bloqueio sem saída que ninguém tinha visto: quem o corte deixa de fora de uma Etapa nunca tem nota nas seguintes, e seguraria a vaga para sempre. Oito dos testes novos falham no código imediatamente anterior.
 
+A revisão da regra única achou três buracos nela, também corrigidos e com teste: a cotista que ainda podia avançar pela ampla; o marco final por sorteio, que não a consultava e errava nos dois sentidos; e a definitiva que deixou de conferir, que derrubava o Centro.
+
 ## O Centro, antes e depois
 
 Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação ou de razão.

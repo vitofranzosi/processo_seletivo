@@ -206,8 +206,8 @@ class Certame:
             **campos,
         )
 
-    def _recorte(self, lista):
-        return {"perfil_id": PROFILE_ID, "marco_id": MARCO, "lista_id": lista}
+    def _recorte(self, lista, marco=MARCO):
+        return {"perfil_id": PROFILE_ID, "marco_id": marco, "lista_id": lista}
 
     def avaliar(self, letra, valores):
         self.passos += 1
@@ -249,9 +249,10 @@ class Certame:
                 confirmacao_do_calculo=assinatura_da_proposta(proposta),
             )
 
-    def sortear(self, *listas):
+    def sortear(self, *listas, marco=MARCO):
         relacoes = [
-            self._ato(publicar_relacao, **self._recorte(lista))["relacao"] for lista in listas
+            self._ato(publicar_relacao, **self._recorte(lista, marco))["relacao"]
+            for lista in listas
         ]
         ocorrencia = observar_ocorrencia(
             actor=self.gestor,

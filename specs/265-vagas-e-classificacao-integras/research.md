@@ -34,7 +34,7 @@ O alcance da decisão já estava definido: contra o resultado, a Etapa dele; con
 
 ## D-008 — Ficar fora só é resposta quando o marco anterior está em dia
 
-Uma pessoa da lista não está na classificação. Ou já foi decidida, ou ainda pode chegar. Já foi decidida quando foi eliminada, ou quando um corte **em dia** a deixou de fora, na primeira Etapa em que lhe falta resultado. O marco anterior está em dia, naquela lista, quando:
+Uma pessoa da lista não está na classificação. Ou já foi decidida, ou ainda pode chegar. Já foi decidida quando foi eliminada, ou quando um corte **em dia** a deixou de fora, na primeira Etapa em que lhe falta resultado. O marco anterior está em dia, naquela lista **e na ampla**, por onde a cotista também avança, quando:
 
 - há corte, e nem ele nem a classificação estão desatualizados;
 - ninguém que participa deve resultado que ele lê;
@@ -42,5 +42,7 @@ Uma pessoa da lista não está na classificação. Ou já foi decidida, ou ainda
 - o marco antes dele também está em dia.
 
 **Descartado:** perguntar só pelo corte, depois só pelo recurso, depois só pelo sorteio. Foi o que se fez em três versões, e cada revisão achou outra porta para a mesma vaga.
+
+A mesma regra vale quando o marco final é por sorteio. Uma definitiva de Etapa que deixou de conferir conta como marco atrasado, e não como erro.
 
 **O limite.** Esta regra protege a vaga no instante em que ela passaria sozinha. A proteção que não depende de prever cada caminho é a passagem ser um ato próprio, com resultado definitivo. É o que a `268` propõe.
