@@ -1,0 +1,120 @@
+diff --git a/backend/processo_seletivo/portal/static/portal/arquivo.js b/backend/processo_seletivo/portal/static/portal/arquivo.js
+index 8e2073b16..4e7cd9c5a 100644
+--- a/backend/processo_seletivo/portal/static/portal/arquivo.js
++++ b/backend/processo_seletivo/portal/static/portal/arquivo.js
+@@ -12,11 +12,15 @@
+   var padrao = "Nenhum arquivo escolhido";
+ 
+   function ligar(campo) {
++    /* O htmx avisa mais de uma vez por resposta: ligado em dobro, o campo anexaria em dobro. */
++    if (campo.dataset.ligado) return;
++    campo.dataset.ligado = "1";
+     var alvo = campo.closest(".escolher").querySelector("[data-nome-do-arquivo]");
+     if (!alvo) {
+       return;
+     }
+     var enviar = campo.form ? campo.form.querySelector("button[type=submit]") : null;
++    if (enviar && campo.form.hasAttribute("hx-post")) enviar.hidden = true;
+     campo.addEventListener("change", function () {
+       var escolhido = campo.files && campo.files.length ? campo.files[0].name : "";
+       alvo.textContent = escolhido || padrao;
+@@ -26,6 +30,14 @@
+       if (enviar) {
+         enviar.classList.toggle("pronta", Boolean(escolhido));
+       }
++      /* RASCUNHO DA AUDITORIA: escolher já anexa. Um de cada vez: a resposta traz o bloco inteiro,
++         e apagaria o que se escolhesse noutro campo enquanto isso. */
++      if (escolhido && campo.form.hasAttribute("hx-post")) {
++        document.querySelectorAll("#documentos [data-arquivo]").forEach(function (outro) {
++          if (outro !== campo) outro.disabled = true;
++        });
++        campo.form.requestSubmit();
++      }
+     });
+   }
+ 
+@@ -39,7 +51,15 @@
+   ligarTodos(document);
+   /* O bloco de documentos volta inteiro do servidor a cada envio, e o que voltou nunca passou por
+      `ligarTodos`. Sem isto, escolher um arquivo funcionaria uma vez por carregamento de página. */
+-  document.body.addEventListener("htmx:afterSwap", function (evento) {
++  document.body.addEventListener("htmx:afterSettle", function (evento) {
+     ligarTodos(evento.target);
++    /* O foco segue para o próximo documento que falta, ou para a contagem. */
++    var falta = document.querySelector("#documentos form[data-envio]:not(details form) [data-arquivo]");
++    var contagem = document.querySelector("#documentos .contagem");
++    if (falta) falta.focus({ preventScroll: true });
++    else if (contagem) {
++      contagem.tabIndex = -1;
++      contagem.focus({ preventScroll: true });
++    }
+   });
+ })();
+diff --git a/backend/processo_seletivo/portal/templates/portal/acesso_codigo.html b/backend/processo_seletivo/portal/templates/portal/acesso_codigo.html
+index 3c412aeb2..8929a54c7 100644
+--- a/backend/processo_seletivo/portal/templates/portal/acesso_codigo.html
++++ b/backend/processo_seletivo/portal/templates/portal/acesso_codigo.html
+@@ -41,7 +41,16 @@
+              {% if erro %}aria-invalid="true" aria-describedby="erro-codigo"{% endif %}>
+       {% if erro %}<span class="recusa" id="erro-codigo">{{ erro }}</span>{% endif %}
+     </div>
++    {% if vaga_da_tela %}
++    <input type="hidden" name="vaga" value="{{ vaga_da_tela }}">
++    <input type="hidden" name="abrir" value="1">
++    <p class="ajuda" id="o-que-abre">Ao continuar, você abre sua inscrição em <strong>{{ vaga.perfil }}</strong>.
++      Ela ainda não será enviada.</p>
++    <button type="submit" class="principal" aria-describedby="o-que-abre">Confirmar código e continuar a inscrição</button>
++    <p class="ajuda">Não é esta a vaga? <a href="{{ outra_vaga }}">Ver as vagas do Edital</a></p>
++    {% else %}
+     <button type="submit" class="principal">Entrar</button>
++    {% endif %}
+   </form>
+ 
+   <div class="reenvio-do-codigo">
+diff --git a/backend/processo_seletivo/portal/views.py b/backend/processo_seletivo/portal/views.py
+index 6e6846e78..1e8f2035a 100644
+--- a/backend/processo_seletivo/portal/views.py
++++ b/backend/processo_seletivo/portal/views.py
+@@ -1284,6 +1284,16 @@ def acesso_codigo(request):
+         "vaga": _vaga_do_destino(request.session.get(CHAVE_DO_DESTINO, "")),
+         "destino_e_convocacao": _destino_e_convocacao(request.session.get(CHAVE_DO_DESTINO, "")),
+     }
++    # RASCUNHO DA AUDITORIA: a vaga que a tela nomeia viaja no formulário, como em "Seus dados".
++    pedida = _destino_seguro(request, "") if request.method != "POST" else request.POST.get("vaga")
++    pedida = pedida or request.session.get(CHAVE_DO_DESTINO, "")
++    rota = _vaga_na_rota(pedida)
++    if finalidade == DesafioDeAcesso.Finalidade.ENTRAR and rota and _versao_que_recebe(*rota):
++        contexto |= {
++            "vaga": _vaga_do_destino(pedida),
++            "vaga_da_tela": reverse("portal:inscrever", args=rota),
++            "outra_vaga": reverse("portal:selecao", args=[rota[0]]),
++        }
+     if request.method != "POST":
+         return render(request, "portal/acesso_codigo.html", contexto)
+ 
+@@ -1449,10 +1459,25 @@ def _entrar(request, identidade, *, provado_em):
+         # acrescentaria uma tela sem acrescentar nada.
+         request.session[CHAVE_DO_DESTINO] = destino
+         return redirect(reverse("portal:meus-dados"))
++    if request.POST.get("abrir") and _vaga_na_rota(request.POST.get("vaga", "")):
++        return _abrir_pelo_codigo(request, identidade, request.POST["vaga"])
+     _guardar_a_volta(request, destino)
+     return redirect(_de_volta_a_vaga(destino))
+ 
+ 
++def _abrir_pelo_codigo(request, registro, pedida):
++    """RASCUNHO DA AUDITORIA: o botão do código disse que continua a inscrição, e continua."""
++    edital_id, profile_id = _vaga_na_rota(pedida)
++    try:
++        if not _no_limite(registro, edital_id):
++            inscricao = _abrir(request, registro, edital_id, profile_id)
++            return redirect(reverse("portal:inscricao", args=[inscricao.id]))
++    except DomainError:
++        pass
++    _guardar_a_volta(request, pedida)
++    return redirect(_de_volta_a_vaga(pedida))
++
++
+ def _de_volta_a_vaga(destino):
+     """A página da vaga que a pessoa escolheu, com a vaga à vista.
+ 
