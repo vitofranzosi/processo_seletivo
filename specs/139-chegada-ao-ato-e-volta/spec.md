@@ -230,6 +230,11 @@ Centro; no C12, depois de conferir um documento, o bloco tem o retorno ao Centro
   > diferentes, levam à relação da primeira lista. A
   > redação acima fica preservada, e é a que vale até lá.
 
+  > **Emendado em 01/01/2027, por correção de defeito:** o caminho comum vale para a tela que mostra
+  > todas as listas. Onde ela mostra uma por vez, tirar a lista abria a ampla, mesmo já pronta, e a
+  > ação do Centro não saía do lugar. Classificar e definir quem avança em várias listas levam à
+  > tela de todas elas; a convocação, que não tem uma, à primeira lista que falta.
+
 - **FR-4767**: A situação, o ato, o responsável, a razão e a ordem de toda providência continuam os
   mesmos; muda só o fragmento do endereço.
 
