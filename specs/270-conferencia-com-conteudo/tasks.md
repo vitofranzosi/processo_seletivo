@@ -7,4 +7,4 @@
 - [x] T005 Testes: fidelidade, mudança no meio, papéis, sorteio, grupos, vazia, custo
 - [x] T006 Medidas e telas, antes e depois, no computador e no celular
 - [x] T007 Revisão independente
-- [ ] T008 Novidades, Guia, treinamento e Visão do Sistema, depois do merge
+- [x] T008 Novidades, Guia, treinamento e Visão do Sistema, depois do merge

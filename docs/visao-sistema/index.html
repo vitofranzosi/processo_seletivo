@@ -1607,8 +1607,8 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <p>A tela diz a situação em uma frase, traz a ação da vez e, abaixo, mostra cada lista (INF-VIT: ampla, PPI, PcD) com
       o que foi feito e o que ela espera.</p>
       <ol>
-        <li><em>Classificar 3 listas</em> é a ação da vez → conferência (“Serão praticados (3)”) → <span class="rotulo-ui">Classificar 3 listas</span>. A ampla inclui todo mundo, inclusive os cotistas. Empate que sobrevive aos critérios vira posição compartilhada.</li>
-        <li><em>Publicar o resultado de 3 listas</em>, natureza <em>Resultado preliminar</em>, autoridade signatária → <span class="rotulo-ui">Publicar 3 resultados</span>. Quem publica precisa da permissão própria. Abre o prazo de recurso de 3 dias. Se quiser, em <span class="rotulo-ui">Publicação dos resultados</span>, <span class="rotulo-ui">Avisar candidatos</span> manda um e-mail que aponta a publicação; em desenvolvimento, rode <code>manage.py despachar_avisos</code> depois de confirmar.</li>
+        <li><em>Classificar 3 listas</em> é a ação da vez → conferência, com as pessoas de cada lista na ordem (<a href="#conferencia-com-conteudo">270</a>) → <span class="rotulo-ui">Classificar 3 listas</span>. A ampla inclui todo mundo, inclusive os cotistas. Empate que sobrevive aos critérios vira posição compartilhada.</li>
+        <li><em>Publicar o resultado de 3 listas</em>, natureza <em>Resultado preliminar</em>, autoridade signatária → conferência, com a lista como o público vai ler → <span class="rotulo-ui">Publicar 3 resultados</span>. Quem publica precisa da permissão própria. Abre o prazo de recurso de 3 dias. Se quiser, em <span class="rotulo-ui">Publicação dos resultados</span>, <span class="rotulo-ui">Avisar candidatos</span> manda um e-mail que aponta a publicação; em desenvolvimento, rode <code>manage.py despachar_avisos</code> depois de confirmar.</li>
         <li>Recursos chegam pelo portal. O Julgador admite (ou não) e julga; deferindo com correção, nasce um Resultado sucessor e a ordem daquele recorte fica <strong>obsoleta</strong> — a tela passa a dizer <em>“a classificação precisa ser refeita”</em> e leva à lista, onde se emite a sucessora, com motivo.</li>
         <li>Encerrado o prazo e sem recurso pendente, publique como <em>Resultado definitivo</em>.</li>
       </ol>
@@ -3600,7 +3600,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           inscrições por vaga, resultados definitivos publicados, vagas com inscrição classificada e
           habilitada (<em>“Não é matrícula”</em>) e convocações aceitas; <span class="rotulo-ui">Pontos de
           atenção</span>; <span class="rotulo-ui">Resultados por perfil de vaga</span>;
-          <span class="rotulo-ui">Procura</span>; <span class="rotulo-ui">Datas principais</span>;
+          <span class="rotulo-ui">Procura</span>; <a href="#jornada-de-inscricao">Jornada de inscrição</a>, onde foi medida;
+          <span class="rotulo-ui">Datas principais</span>;
           <span class="rotulo-ui">Documentos oficiais</span>. Se houve, a página traz também a <span class="rotulo-ui">Destinação
           das vagas reservadas</span>, com o mesmo texto da página pública; o PDF, não. O PDF acrescenta o
           <span class="rotulo-ui">Anexo técnico</span>, de A a H: Etapas, classificação e vagas por lista,
@@ -3621,6 +3622,32 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <code>relatorio_do_edital.html</code> · <code>specs/099-relatorio-do-edital/</code></dd>
       </dl>
     </div>
+    <h3 id="jornada-de-inscricao">A jornada de inscrição: do clique ao envio (266, 271) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      O GPS só contava a partir do formulário aberto. Quem parava no e-mail, no código ou no cadastro não aparecia em número nenhum.
+      Desde 01/01/2027, a página do relatório tem a seção <span class="rotulo-ui">Jornada de inscrição</span>, depois de <span class="rotulo-ui">Procura</span>: de cada 100 jornadas
+      começadas, quantas chegaram ao envio, e onde as outras pararam. O PDF não a traz.
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>Parte</th><th>O que diz</th></tr></thead>
+      <tbody>
+        <tr><td><strong>As etapas</strong></td><td><em>Clicaram em “Inscrever-se”</em>, <em>Informaram o e-mail</em>, <em>Confirmaram o código</em>, <em>Completaram o cadastro</em>, <em>Abriram o formulário de inscrição</em> e <em>Enviaram a inscrição</em>, com o total e quantas ficaram em cada uma. Com as inscrições abertas, a coluna é <span class="rotulo-ui">Ainda nesta etapa</span>; depois, <span class="rotulo-ui">Não avançaram</span></td></tr>
+        <tr><td><strong>O principal ponto de interrupção</strong></td><td>Uma frase, só depois do fim das inscrições. No Edital cancelado, não se aponta nenhum</td></tr>
+        <tr><td><strong>O detalhe, recolhido</strong></td><td><span class="rotulo-ui">Depois do envio</span>; <span class="rotulo-ui">Quanto tempo as pessoas levam para se inscrever</span>, com as pausas incluídas; <span class="rotulo-ui">Quem é novo e quem já tinha conta</span>; <span class="rotulo-ui">Por perfil de vaga</span>; e <span class="rotulo-ui">Retomadas de inscrição</span></td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>São jornadas, e não pessoas.</strong> Quem escolhe duas vagas tem duas. Quem troca de aparelho antes de informar o e-mail também conta duas.</li>
+      <li><strong>Quem abriu e quem enviou se conta pela inscrição.</strong> A medição só responde pelo que vem antes. Se ela alcançar menos de 95% das inscrições abertas, ou perder mais de 5% dos passos, a taxa não se calcula, e a página diz por quê.</li>
+      <li><strong>A medição não atrapalha quem se inscreve.</strong> A gravação fica fora do ato, desiste em frações de segundo e não muda a resposta.</li>
+      <li><strong>Trinta dias depois do último movimento</strong>, a limpeza diária tira da jornada tudo o que a liga à pessoa. Os números do Edital continuam iguais.</li>
+      <li><strong>Com menos de cinco inscrições ativas</strong> (271), a seção mostra as jornadas iniciadas, as etapas e quantas têm inscrição ativa. Não diz tempos, cancelamentos nem quem já tinha conta. O relatório inteiro, na página e no PDF, deixa de dizer se houve cancelamento: <em>“Com menos de 5 inscrições, o relatório não diz se houve cancelamento.”</em></li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que falta</span>
+      <p>A chave <code>JORNADA_DE_INSCRICAO</code> vem ligada em desenvolvimento e <strong>desligada em produção</strong>, até o encarregado de dados responder ao parecer
+      (<code>specs/266-jornada-de-inscricao/dados-pessoais.md</code>). Ligá-la lá exige citar a resposta em <code>JORNADA_DE_INSCRICAO_VALIDACAO</code>. O que passou antes de ligar não se recupera. <span class="selo selo-parc">Parcial</span></p>
+    </div>
+
     <div class="aviso aviso-chave"><span class="titulo">Fato não público só por Perfil, e só a partir de cinco</span>
       <p>Eliminação, ocorrência, recurso, convocação, ocupação e rascunho saem por Perfil, nunca por lista.
         Perfil com menos de 5 inscrições enviadas tem esses fatos omitidos (<em>“detalhe omitido: menos de 5
@@ -9998,7 +10025,7 @@ Marco ─ pontuação ─► [Emitir ordem] ──┐
         Quem gere a comissão ainda vê um link <span class="rotulo-ui">Distribuir ‹Etapa›</span> por Etapa
         enumerada; quem não gere lê a frase, sem o link e sem o pedido “peça a alguém que a emita”.</li>
       <li><strong>A confirmação não abre</strong> nesse caso: o pedido volta à tela do recorte, com a frase.</li>
-      <li><strong>A conferência do gesto</strong> põe o recorte entre os <span class="rotulo-ui">Impedidos</span>,
+      <li><strong>A conferência do gesto</strong> põe o recorte em <span class="rotulo-ui">Não podem ser classificadas agora</span>,
         com a frase da recusa. O recorte de universo vazio entra entre os que serão praticados só quando ninguém mais pode chegar a ele (265).</li>
       <li><strong>O andamento da seleção</strong> (127) nunca diz <span class="rotulo-ui">Pendente</span> para
         a ordem que o comando recusaria. A derivação é mais estrita: diz <span class="rotulo-ui">Depois</span>
@@ -11043,15 +11070,34 @@ FILA        = chamáveis
       O Publicador puro continua chegando lá.
     </p>
     <div class="aviso aviso-lacuna"><span class="titulo">O que falta</span>
-      <p>Ninguém do Cefor conduziu uma classificação na tela nova. A conferência do gesto, a tela de uma lista e a das vagas continuam como eram. <span class="selo selo-parc">Parcial</span></p>
+      <p>Ninguém do Cefor conduziu uma classificação na tela nova. A conferência de classificar e a de publicar mudaram com a <a href="#conferencia-com-conteudo">270</a>; a tela de uma lista e a das vagas continuam como eram. <span class="selo selo-parc">Parcial</span></p>
     </div>
+
+    <h3 id="conferencia-com-conteudo">A conferência mostra as pessoas antes do botão (270) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Classificar e publicar não se desfazem, e a conferência pedia a confirmação mostrando só contagens. Desde 01/01/2027, o que se confirma vem antes do botão, que continua um só.
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>Conferência</th><th>O que mostra</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rotulo-ui">Confira antes de classificar</span></td><td>Primeiro, <span class="rotulo-ui">Não podem ser classificadas agora</span>, com a razão e o caminho, e <span class="rotulo-ui">Já estão classificadas</span>. Depois, cada lista com as pessoas na ordem, a nota e os empates; a chave <span class="rotulo-ui">Mostrar por que cada pessoa está na posição</span> é a da <a href="#explicar-a-ordem">tela de uma lista</a>. Quem fica de fora aparece pelo nome, com o motivo</td></tr>
+        <tr><td><span class="rotulo-ui">Confira o que será publicado</span></td><td><span class="rotulo-ui">Não podem ser publicadas agora</span> e <span class="rotulo-ui">Não entram nesta publicação</span>. Depois, a tabela de cada lista <strong>como a página pública a mostra</strong>, porque o modelo é o mesmo. Diz até quando se poderá recorrer, o que a publicação substitui e quantas pessoas não aparecem na página pública, sem a nota nem o motivo de ninguém</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>O que se mostra é o que se grava.</strong> Se uma lista mudar antes da confirmação, ela é recusada, e as outras seguem.</li>
+      <li><strong>A lista comprida rola dentro de um quadro.</strong> Até 20 pessoas ao todo, todas as listas vêm abertas; acima disso, só a primeira.</li>
+      <li><strong>Na publicação de uma lista só</strong>, o botão vem depois da lista. Antes, vinha primeiro.</li>
+      <li><strong>O Processo encerrado</strong> não abre prazo de recurso novo, e a tela passou a dizer isso antes do clique.</li>
+      <li>As conferências de quem avança e das vagas continuam como eram.</li>
+    </ul>
 
     <h3>Os gestos</h3>
     <ol class="linha-tempo">
       <li><span class="passo">1 · Escolher</span><span class="titulo">Conduzir o marco inteiro</span>
         <p>O botão da ação da vez, ou o de uma das <span class="rotulo-ui">Outras ações disponíveis</span>: classificar, definir quem avança (ou até onde se chama), definir quem ocupa cada vaga ou publicar o resultado — este com <span class="rotulo-ui">Natureza do resultado</span> e <span class="rotulo-ui">Autoridade signatária</span>, “a mesma para todas as publicações deste gesto”.</p></li>
       <li><span class="passo">2 · Conferir</span><span class="titulo">Confira antes de confirmar — nada é gravado</span>
-        <p>Três grupos: <span class="rotulo-ui">Serão praticados (N)</span>, <span class="rotulo-ui">Ficam de fora (N)</span> e <span class="rotulo-ui">Impedidos (N)</span>, cada recorte com a razão. Ao classificar, vêm também os <a href="#explicar-a-ordem">alertas de cada lista</a> (228). Desde a 209, a definitiva não pede declaração de encerramento do prazo de recurso: o campo saiu.</p></li>
+        <p>Ao classificar e ao publicar, <a href="#conferencia-com-conteudo">as pessoas de cada lista</a> (270). Ao definir quem avança e quem ocupa as vagas, três grupos: <span class="rotulo-ui">Serão praticados (N)</span>, <span class="rotulo-ui">Ficam de fora (N)</span> e <span class="rotulo-ui">Impedidos (N)</span>, cada recorte com a razão. Ao classificar, vêm também os <a href="#explicar-a-ordem">alertas de cada lista</a> (228). Desde a 209, a definitiva não pede declaração de encerramento do prazo de recurso: o campo saiu.</p></li>
       <li><span class="passo">3 · Confirmar</span><span class="titulo">O botão diz o que faz</span>
         <p><span class="rotulo-ui">Classificar 3 listas</span>, <span class="rotulo-ui">Definir quem avança em 3 listas</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga em 3 listas</span>, <span class="rotulo-ui">Publicar 3 resultados</span>.</p></li>
       <li><span class="passo">4 · Desfecho</span><span class="titulo">A contagem primeiro, os recusados antes</span>
@@ -11061,7 +11107,7 @@ FILA        = chamáveis
     <div class="aviso aviso-chave"><span class="titulo">O que o gesto garante</span>
       <ul>
         <li><strong>O mesmo ato de sempre.</strong> Cada recorte passa pelo mesmo comando da tela do recorte: mesmas validações, mesma autoria (quem confirmou), mesmo documento. Os atos de um gesto levam uma identificação comum na trilha de auditoria.</li>
-        <li><strong>Só o primeiro ato.</strong> Recorte que já tem ato — obsoleto ou não — fica de fora: <em>“Suceder uma ordem exige motivo e se faz na tela do recorte, um de cada vez.”</em></li>
+        <li><strong>Só o primeiro ato.</strong> Recorte que já tem ato — obsoleto ou não — fica de fora: ao classificar, <em>“Refazer a classificação exige motivo e se faz na tela da lista, uma de cada vez.”</em></li>
         <li><strong>Falha não apaga acerto.</strong> Um recorte recusado na confirmação (porque mudou desde a conferência) não desfaz os outros, e o desfecho <a href="#o-que-mudou-no-calculo">diz quem mudou</a> (229). Repetir o envio não pratica nada duas vezes.</li>
         <li><strong>Cada um vê o que pratica.</strong> Ordenar, cortar e apurar são de quem gere a comissão ou preside; publicar é de quem tem a permissão de publicar resultado. A tela diz a quem pedir o resto.</li>
       </ul>
@@ -11075,7 +11121,7 @@ FILA        = chamáveis
           <tr><td>Marco sem regra de corte</td><td>Não oferece cortar, e a coluna não aparece</td></tr>
           <tr><td>Recorte sem linha no quadro</td><td>Apuração “não se aplica”</td></tr>
           <tr><td>Recorte em que ninguém concorre</td><td>No marco por pontuação, entra, desde que <a href="#vaga-e-lista-que-esperam">ninguém da lista ainda possa chegar a ela</a> (265): recebe a ordem vazia e a publicação da lista vazia. No marco de sorteio, a lista que nenhuma inscrição enviada declarou, com as inscrições encerradas, é <em>Não se aplica</em> e fica de fora do gesto (126)</td></tr>
-          <tr><td>Recorte sem nenhum resultado nas Etapas que o marco enumera</td><td>Fica entre os <span class="rotulo-ui">Impedidos</span> no gesto de classificar (128, <a href="#ordem-sem-resultado">ver</a>)</td></tr>
+          <tr><td>Recorte sem nenhum resultado nas Etapas que o marco enumera</td><td>Fica em <span class="rotulo-ui">Não podem ser classificadas agora</span>, no gesto de classificar (128, <a href="#ordem-sem-resultado">ver</a>)</td></tr>
           <tr><td>Marco intermediário</td><td>No gesto de apurar a ocupação, todo recorte fica entre os <span class="rotulo-ui">Impedidos</span>, com a frase da recusa (133, <a href="#marco-intermediario">ver</a>)</td></tr>
           <tr><td>Preliminar pedida onde já há definitiva</td><td>Fica de fora: um preliminar não sucede um definitivo</td></tr>
           <tr><td>Preliminar publicado em todas as listas</td><td>O gesto de publicar volta, com <span class="rotulo-ui">Resultado definitivo</span> já escolhido, quando algum definitivo pode sair. Com o prazo de recurso correndo, não aparece (27/12)</td></tr>
@@ -15250,7 +15296,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <p>Tudo derivado da versão vigente, no instante da leitura — nenhum texto mantido à mão. Ver <a href="#pagina-publica-do-edital">o que a página mostra</a>.</p></li>
       <li><span class="passo">3 · Início</span><span class="titulo"><span class="rotulo-ui">Inscrever-se nesta vaga</span> pede o endereço de e-mail <span class="selo selo-impl">Implementado</span></span>
         <p>Não há senha e não há cadastro. O sistema envia um código de seis dígitos e responde sempre a mesma frase — <em>“Se este endereço puder ser utilizado, enviaremos um código de acesso.”</em> —, exista ou não conta associada. Na primeira vez, <span class="rotulo-ui">Seus dados</span> pede nome, CPF e <strong>data de nascimento</strong> uma única vez (<a href="#data-de-nascimento">180</a>). Ver <a href="#area-do-candidato">Área do candidato</a>.</p>
-        <p>A caminho de uma vaga (072), a tela se chama <span class="rotulo-ui">Confirme seu e-mail para se inscrever</span>, e todas as telas do acesso repetem <em>“Inscrição em {Perfil} · Edital NN/AAAA — {título}”</em>, tirado do destino e nunca do e-mail. A do código diz <em>“Não chegou? Confira a caixa de spam ou de promoções.”</em>, e <span class="rotulo-ui">Seus dados</span> diz para que nome e CPF servem: <em>“Seu nome completo e seu CPF identificam você nas inscrições e nos resultados.”</em> Concluído o acesso, a pessoa volta à página da vaga, com <em>“Você entrou como {e-mail}”</em> e o convite a tocar em <span class="rotulo-ui">Inscrever-se nesta vaga</span>; o rascunho continua só nascendo desse toque.</p>
+        <p>A caminho de uma vaga (072), a tela se chama <span class="rotulo-ui">Confirme seu e-mail para se inscrever</span>, e todas as telas do acesso repetem <em>“Inscrição em {Perfil} · Edital NN/AAAA — {título}”</em>, tirado do destino e nunca do e-mail. A do código diz <em>“Não chegou? Confira a caixa de spam ou de promoções.”</em>, e <span class="rotulo-ui">Seus dados</span> diz para que nome e CPF servem: <em>“Seu nome completo e seu CPF identificam você nas inscrições e nos resultados.”</em> Quem já tem o cadastro completo volta à página da vaga, com <em>“Você entrou como {e-mail}”</em> e o convite a tocar em <span class="rotulo-ui">Inscrever-se nesta vaga</span>.</p>
+        <p id="a-jornada-seus-dados"><strong>“Seus dados” abre a inscrição (269).</strong> Desde 01/01/2027, quem ainda não tinha o cadastro completo não volta mais à página da vaga para tocar outra vez. A tela diz para qual vaga a pessoa está se inscrevendo e que a inscrição <em>“ainda não será enviada”</em>, e o botão <span class="rotulo-ui">Salvar dados e continuar a inscrição</span> guarda os dados e a abre. Abrir a tela não abre nada: só o toque. Se a vaga deixou de receber, os dados ficam guardados e a página da vaga explica. A tela aberta com uma conta não grava nada na conta de quem entrou depois, no mesmo computador. Falta mostrar a tela a pessoas de fora do projeto.</p>
         <p class="miudo"><strong>Pendente de validação humana.</strong> O texto de finalidade de nome e CPF (FR-1627) é proposta que aguarda quem responde pela proteção de dados — base legal, controlador, encarregado, e se <em>“resultados”</em> sugere que o CPF é publicado. O percurso com cinco pessoas de fora do projeto, no celular (SC-605), tem roteiro e não foi feito. A própria 072 se declara <em>“não validada nem pronta para publicação”</em> (<code>specs/072-jornada-publica-do-portal/validacao-humana.md</code>).</p></li>
       <li><span class="passo">4 · Preenchimento</span><span class="titulo">O rascunho é dele, e pode ser retomado <span class="selo selo-impl">Implementado</span></span>
         <p>O <strong>telefone</strong>, que o envio exige e que já vem preenchido para quem se inscreveu antes (<a href="#telefone-do-candidato">206</a>), e a <strong>concorrência</strong>: o Perfil sem Modalidade não pergunta nada; o que declara só cotas, com vaga na linha geral, oferece também <span class="rotulo-ui">Ampla concorrência</span> <em>sem Modalidade</em> — e ela vem marcada, porque é o que um rascunho sem escolha é. Trocar de Modalidade depois de anexar documento pede confirmação do descarte. Os <strong>fatos declarados</strong> que o Edital pedir (uma data, um inteiro) vêm na revisão e servem ao <a href="#desempate">desempate</a>. Encerrado o período, o rascunho vira <span class="rotulo-ui">Consultar inscrição</span>, e não “continuar”.</p></li>
@@ -20001,6 +20048,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>01/01/2027</td><td>A jornada de inscrição no relatório (266, 271; #844, #850, #852), a conferência com as pessoas (270, #853) e “Seus dados” que abre a inscrição (269, #846)</td><td><a href="#jornada-de-inscricao">A jornada de inscrição</a> e <a href="#conferencia-com-conteudo">a conferência mostra as pessoas</a>, seções novas; e o passo 3 da <a href="#a-jornada-seus-dados">jornada do candidato</a>. Registro em <code>CHANGELOG-2027-01-01-inscricao-e-conferencia.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>A condução da classificação que orienta (267, #848), a vaga reservada e a lista vazia que esperam quem falta (265, #841), o texto do sorteio que cita outro concurso (#840) e o ano do protocolo (#842)</td><td><a href="#conducao-que-orienta">A situação, a ação da vez e o que vem depois</a> e <a href="#vaga-e-lista-que-esperam">a vaga reservada e a lista vazia esperam quem falta</a>, seções novas. Também o nome do corte que alimenta uma Etapa, a lacuna da 128, o aviso sobre a ordem das apurações e o tutorial. Registro em <code>CHANGELOG-2027-01-01-classificacao-e-vagas.md</code>.</td></tr>
           <tr><td>31/12/2026</td><td>A Convocação (263, #835) e o Sorteio (264, #837) que orientam sem repetir, e congelar antes da semente (#836)</td><td><a href="#convocacao-que-orienta">A situação da lista, a ação do momento e o resto a pedido</a> e <a href="#sorteio-que-orienta">a situação, a ação da vez e uma história por lista</a>, seções novas. Também a tela do sorteio, os rótulos da fila e da espécie, a correção da relação e o aviso de pendência. Registro em <code>CHANGELOG-2026-12-31-convocacao-e-sorteio.md</code>.</td></tr>
           <tr><td>31/12/2026</td><td>A página do Edital que orienta sem repetir (262, #833), a atenção no sorteio (#830), a vaga sem inscrição (#831) e o papel no Centro (#827)</td><td><a href="#centro-que-orienta">Cada ação uma vez, e a fase só quando se pede</a>, seção nova. Também os blocos do <a href="#centro-de-controle">Centro de Controle</a>, a fase consultada, a situação <em>Atenção</em>, <em>Impedidas</em> em Minhas atividades, e onde ficam a exportação, as dúvidas dos visitantes e a suspensão. Registro em <code>CHANGELOG-2026-12-31-pagina-do-edital.md</code>.</td></tr>

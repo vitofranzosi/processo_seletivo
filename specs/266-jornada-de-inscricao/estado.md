@@ -1,6 +1,6 @@
 # Estado da 266
 
-**Implementada em 31/12/2026, em PR próprio, sem merge.** Uma app nova (`jornada_de_inscricao`), uma migration e duas tabelas, nenhuma append-only. Ligada fora de produção; **em produção nasce desligada, à espera do encarregado de dados** ([dados-pessoais.md](dados-pessoais.md)).
+**Implementada em 31/12/2026 e na `main` desde 01/01/2027 (#844 e #850).** Uma app nova (`jornada_de_inscricao`), uma migration e duas tabelas, nenhuma append-only. Ligada fora de produção; **em produção nasce desligada, à espera do encarregado de dados** ([dados-pessoais.md](dados-pessoais.md)).
 
 ## A prova pelas telas
 
@@ -38,4 +38,3 @@ Uma revisão independente do código achou onze pontos com os testes verdes, nov
 1. A resposta do encarregado, e ligar em produção **antes** de abrir as inscrições do primeiro Edital.
 2. Reduzir ou confirmar os 30 dias com o que o primeiro Edital mostrar.
 3. O Edital com menos de cinco inscrições ativas é assunto da [271](../271-jornada-com-poucas-inscricoes/spec.md).
-4. Novidades e Visão do Sistema, depois do merge.

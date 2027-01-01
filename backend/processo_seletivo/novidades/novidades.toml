@@ -15,6 +15,63 @@
 # ---- janeiro de 2027 -----------------------------------------------------------------------------
 
 [[nota]]
+id = "jornada-de-inscricao"
+data = 2027-01-01
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Descubra onde as pessoas param antes de se inscrever"
+resumo = """
+O Relatório do Edital agora mostra quantas pessoas clicaram em “Inscrever-se”, quantas enviaram a inscrição e em que
+passo as outras pararam. Você descobre o que atrapalha quem quer se inscrever.
+"""
+exemplo = """
+As inscrições acabaram. Você abre o relatório e lê que 200 pessoas começaram, 120 enviaram e 50 pararam no formulário.
+Na próxima seleção, você já sabe por onde melhorar.
+"""
+onde = "Na página do Edital, em Relatório do Edital, na parte Jornada de inscrição."
+documentacao = "jornada-de-inscricao"
+requer_configuracao = "JORNADA_DE_INSCRICAO"
+prs = [844, 850, 852]
+specs = ["266", "271"]
+
+[[nota]]
+id = "conferencia-com-os-nomes"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Confira os nomes antes de classificar e publicar"
+resumo = """
+Antes de confirmar, você agora vê as pessoas de cada lista, na ordem e com a nota, e quem fica de fora. Ao publicar, vê
+a lista como o público vai ler e até quando se poderá recorrer.
+"""
+exemplo = """
+Você vai classificar três listas. Antes do botão, lê quem ficou em primeiro em cada uma, quem está empatado e quem não
+tem nota. Se algo estiver estranho, você volta sem ter gravado nada.
+"""
+onde = "Na tela da classificação, depois de escolher classificar ou publicar."
+documentacao = "conferencia-com-conteudo"
+prs = [853]
+specs = ["270"]
+
+[[nota]]
+id = "seus-dados-abre-a-inscricao"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Inscrever-se pela primeira vez ficou um passo mais curto"
+resumo = """
+Quem se inscreve pela primeira vez preenche “Seus dados” e já cai na inscrição da vaga que escolheu. Antes, voltava à
+página da vaga e precisava tocar de novo em “Inscrever-se nesta vaga”.
+"""
+exemplo = """
+Uma candidata escolhe a vaga pelo celular, confirma o e-mail e preenche os dados. Ela toca em “Salvar dados e continuar
+a inscrição”, e o formulário da vaga já está aberto.
+"""
+documentacao = "a-jornada-seus-dados"
+prs = [846]
+specs = ["269"]
+
+[[nota]]
 id = "classificacao-que-orienta"
 data = 2027-01-01
 categoria = "melhoria"

@@ -10,4 +10,4 @@
 - [x] T008 O parecer de privacidade
 - [ ] T009 Levar o parecer ao encarregado de dados, e registrar a resposta
 - [ ] T010 Ligar em produção, com a referência da resposta
-- [ ] T011 Novidades e Visão do Sistema, depois do merge
+- [x] T011 Novidades e Visão do Sistema, depois do merge
