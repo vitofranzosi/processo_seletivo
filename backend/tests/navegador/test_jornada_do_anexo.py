@@ -599,6 +599,36 @@ def test_duas_abas_uma_nao_desfaz_a_outra(abrir):
     assert DocumentoSubmetido.objects.count() == 2
 
 
+def chegando_devagar(pagina, arquivo):
+    """Recarrega com `arquivo` preso no caminho: a página aparece, e o script ainda não rodou."""
+    presos = []
+    pagina.route(re.compile(arquivo), lambda rota: presos.append(rota))
+    pagina.reload(wait_until="commit")
+    expect(pagina.get_by_role("button", name="Revisar inscrição")).to_be_visible()
+    pagina.wait_for_function("document.readyState === 'interactive'")
+    return lambda: [rota.continue_() for rota in presos]
+
+
+def test_o_arquivo_escolhido_antes_de_o_script_chegar_tambem_e_anexado(abrir):
+    pagina = abrir()
+    chegar = chegando_devagar(pagina, r"/anexar\.[^/]*js")
+    escolher(pagina, 0, "identidade.pdf")
+    escolher(pagina, 1, "diploma.pdf")
+    chegar()
+    contagem(pagina, 2)
+    assert nomes_guardados() == ["diploma.pdf", "identidade.pdf"]
+
+
+def test_o_telefone_digitado_antes_de_o_script_chegar_tambem_se_guarda(abrir):
+    pagina = abrir()
+    chegar = chegando_devagar(pagina, r"/guardar\.[^/]*js")
+    pagina.locator("#telefone").press_sequentially("27999990000")
+    pagina.locator("#telefone").blur()
+    chegar()
+    expect(pagina.locator(".estado-do-campo")).to_have_text("Guardado.")
+    assert Inscricao.objects.get().telefone == TELEFONE
+
+
 def test_sem_script_o_botao_anexa(abrir, tela, selecao):
     abrir()
     pagina = tela._nova(CELULAR, java_script_enabled=False)
