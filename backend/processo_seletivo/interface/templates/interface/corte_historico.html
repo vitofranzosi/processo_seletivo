@@ -1,33 +1,18 @@
 {% extends "interface/base.html" %}{% load interface_extras %}
-{% block titulo %}Corte — {{ nomes.marco }}{% endblock %}
-{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Corte de {{ corte.emitido_em|date:"d/m/Y H:i" }}</span></nav>{% endblock %}
+{% block titulo %}{% nome_do_ato "corte" governa_etapa %} — {{ nomes.marco }}{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Registro de {{ corte.emitido_em|date:"d/m/Y H:i" }}</span></nav>{% endblock %}
 {% block conteudo %}
-<h1>Corte — {{ nomes.marco }}</h1>
+<h1>{% if governa_etapa %}Quem avança{% else %}Até quem pode ser convocado{% endif %} — {{ nomes.marco }}</h1>
 {% comment %}
 Os nomes vêm da versão que **este** corte cita, e acompanham os identificadores sem os substituir:
 na proveniência o UUID é a âncora de auditoria, e o nome é o que torna a página citável fora da
 máquina (mesma decisão da 015, E2E15-006).
 {% endcomment %}
-<p class="sub">{{ nomes.perfil }}{% if nomes.lista %} — {{ nomes.lista }}{% else %} — ampla concorrência{% endif %}, conforme a versão que o corte congelou.</p>
-{% comment %}
-Os termos do domínio definidos no primeiro uso desta tela (030, FR-424, SC-141). Fora de qualquer
-ramo, porque uma definição que só aparece em um dos ramos não é "no primeiro uso" — é "às vezes".
-Nenhum termo novo: são os do domínio, e o que muda é onde eles se explicam (FR-425).
-{% endcomment %}
-{% comment %} Recolhido, no mesmo lugar e com o mesmo texto (057, FR-1051, D-009): serve ao primeiro contato e
-   ficava na frente da ação em todos os outros. O rótulo não usa os termos que o bloco define — senão
-   ele seria o primeiro uso, fora do `dfn`. {% endcomment %}
-<details class="como-preencher">
-  <summary>Termos desta tela</summary>
-  <p class="definicoes"><dfn>Recorte</dfn> é a lista em que a pessoa concorre — a ampla
-    concorrência, ou uma Modalidade de Concorrência declarada. <dfn>Faixa</dfn> é o trecho da ordem que um ato publicou — do primeiro
-    colocado ao último que o alvo alcançou. <dfn>Geração</dfn> é o conjunto de faixas emitido de uma vez: a
-    seguinte sucede a anterior, que continua íntegra e legível.</p>
-{% passo_a_passo %}</details>
+<p class="sub">{{ nomes.perfil }}{% if nomes.lista %} — {{ nomes.lista }}{% else %} — ampla concorrência{% endif %}, conforme a versão do Edital que valia na definição.</p>
 
 
 {% if sucessores %}
-<p class="aviso" role="status"><strong>Esta geração foi sucedida.</strong> Ela continua íntegra e legível, e deixou de autorizar participação na Etapa governada.</p>
+<p class="aviso" role="status"><strong>Esta definição foi refeita.</strong> Ela continua no registro, e não vale mais.</p>
 {% endif %}
 
 <section aria-labelledby="titulo-proveniencia">
@@ -41,29 +26,29 @@ Nenhum termo novo: são os do domínio, e o que muda é onde eles se explicam (F
     <dt>Emitido em</dt><dd>{{ corte.emitido_em|date:"d/m/Y H:i" }}</dd>
     <dt>Edital</dt><dd>{{ nomes.edital }}</dd>
     <dt>Processo</dt><dd>{{ nomes.processo }}</dd>
-    <dt>Marco</dt><dd>{{ nomes.marco }} <span class="ajuda">{{ corte.marco_id }}</span></dd>
-    <dt>Ordem citada</dt><dd><a href="{% url 'interface:ato-de-ordenacao' edital.id corte.marco_id corte.ato_id %}">Ato de {{ corte.ato.emitido_em|date:"d/m/Y H:i" }}</a></dd>
-    <dt>Versão normativa</dt><dd>{{ corte.versao_id }}</dd>
-    <dt>Etapa governada</dt><dd>{% if corte.etapa_governada_id %}{{ corte.etapa_governada_id }}{% else %}<span class="nenhuma">Nenhuma</span>{% endif %}</dd>
-    <dt>Faixa</dt>
-    <dd>{% if corte.faixa_anterior_id %}continuação, da posição {{ corte.primeira_posicao }} em diante{% else %}faixa inicial{% endif %}{% if corte.ultima_posicao %}, até a posição {{ corte.ultima_posicao }}{% endif %}</dd>
+    <dt>Classificação</dt><dd>{{ nomes.marco }} <span class="ajuda">{{ corte.marco_id }}</span></dd>
+    <dt>Classificação usada</dt><dd><a href="{% url 'interface:ato-de-ordenacao' edital.id corte.marco_id corte.ato_id %}">Ato de {{ corte.ato.emitido_em|date:"d/m/Y H:i" }}</a></dd>
+    <dt>Versão do Edital</dt><dd>{{ corte.versao_id }}</dd>
+    <dt>Etapa seguinte</dt><dd>{% if corte.etapa_governada_id %}{{ corte.etapa_governada_id }}{% else %}<span class="nenhuma">Nenhuma</span>{% endif %}</dd>
+    <dt>O que definiu</dt>
+    <dd>{% if corte.faixa_anterior_id %}mais pessoas, a partir do {{ corte.primeira_posicao }}º lugar{% else %}a definição da lista{% endif %}{% if corte.ultima_posicao %}, até o {{ corte.ultima_posicao }}º lugar{% endif %}</dd>
     {% if corte.motivo %}<dt>Motivo</dt><dd>{{ corte.motivo }}</dd>{% endif %}
   </dl>
 </section>
 
 <section aria-labelledby="titulo-regra">
-  <h2 id="titulo-regra">A regra que o governou</h2>
+  <h2 id="titulo-regra">A regra do Edital</h2>
   <ul class="resumo" aria-label="A regra, em números">
-    <li><strong>{% if regra.targetKind == "FROM_VACANCY_TABLE" %}O que o quadro de vagas publicou no recorte{% else %}{{ regra.targetCount }}{% endif %}</strong>Alvo declarado</li>
-    <li><strong>{{ universo.target.count }}</strong>Alvo apurado</li>
+    <li><strong>{% if regra.targetKind == "FROM_VACANCY_TABLE" %}As vagas da lista{% else %}{{ regra.targetCount }}{% endif %}</strong>Número do Edital</li>
+    <li><strong>{{ universo.target.count }}</strong>O número naquele dia</li>
     <li><strong>{{ universo.surplus|default:"0" }}</strong>Suplentes</li>
-    <li><strong>{% if regra.tieOutcome == "ADMITS_SURPLUS" %}Todos os empatados progridem{% else %}O corte espera resolver o empate{% endif %}</strong>Empate na última posição</li>
-    <li><strong>{% if regra.continuation == "ALLOWED" %}Admitida{% else %}Não admitida{% endif %}</strong>Faixa seguinte</li>
+    <li><strong>{% if regra.tieOutcome == "ADMITS_SURPLUS" %}Todos os empatados entram{% else %}Espera o desempate{% endif %}</strong>Empate no último lugar</li>
+    <li><strong>{% if regra.continuation == "ALLOWED" %}Permitido{% else %}Não permitido{% endif %}</strong>Chamar mais pessoas depois</li>
   </ul>
 </section>
 
 <section aria-labelledby="titulo-reproducao">
-  <h2 id="titulo-reproducao">Reprodução a partir do universo declarado</h2>
+  <h2 id="titulo-reproducao">A conta refeita com os mesmos dados</h2>
   {% comment %}
   Registrar o que foi usado e chegar de novo ao mesmo resultado são coisas distintas, e a
   Constituição pede a segunda (FR-199). Nada aqui consulta a regra vigente, o quadro vigente ou o
@@ -71,11 +56,11 @@ Nenhum termo novo: são os do domínio, e o que muda é onde eles se explicam (F
   {% endcomment %}
   {% if divergencias %}
   <div class="consequencias irreversivel">
-    <p><strong>A reprodução não chega à mesma faixa.</strong></p>
+    <p><strong>A conta refeita não chega às mesmas pessoas.</strong></p>
     <ul>{% for item in divergencias %}<li>{{ item.descricao }}</li>{% endfor %}</ul>
   </div>
   {% else %}
-  <p class="sucesso" role="status">A faixa reproduz: {{ reproduzido.progrediram|length }} progridem, até a posição {{ reproduzido.ultima_posicao|default:"nenhuma" }}.</p>
+  <p class="sucesso" role="status">A conta se confirma: {{ reproduzido.progrediram|length|contagem:"pessoa,pessoas" }}{% if reproduzido.ultima_posicao %}, até o {{ reproduzido.ultima_posicao }}º lugar{% endif %}.</p>
   {% endif %}
 </section>
 
@@ -84,14 +69,14 @@ Nenhum termo novo: são os do domínio, e o que muda é onde eles se explicam (F
   <div class="tabela-rolavel">
   <table>
     <caption class="oculto">Participantes considerados, com posição, consequência e causa</caption>
-    <thead><tr><th scope="col">Posição</th><th scope="col">Inscrição</th><th scope="col">Consequência</th><th scope="col">Causa</th></tr></thead>
+    <thead><tr><th scope="col">Posição</th><th scope="col">Inscrição</th><th scope="col">{% if corte.faixa_anterior_id %}Entrou nesta chamada?{% elif governa_etapa %}Avança?{% else %}Pode ser convocada?{% endif %}</th><th scope="col">Causa</th></tr></thead>
     <tbody>
     {% for item in itens %}
       <tr>
         <td>{% if item.posicao %}{{ item.posicao }}º{% else %}<span class="nenhuma">Sem posição</span>{% endif %}</td>
         <td>{{ item.inscricao.protocolo|default:item.inscricao_id }}{% if item.inscricao.nome %} — {{ item.inscricao.nome }}{% endif %}</td>
-        <td>{% if item.consequencia == "PROGREDIU" %}Progride{% if item.excedente_por_empate %} <span class="situacao s-EM_REVISAO">Excedente por empate</span>{% endif %}{% else %}Fora da faixa{% endif %}</td>
-        <td>{{ item.motivo }}</td>
+        <td>{% if item.consequencia == "PROGREDIU" %}Sim{% if item.excedente_por_empate %} <span class="situacao s-EM_REVISAO">Pelo empate</span>{% endif %}{% elif item.ja_entrou %}Já tinha entrado{% else %}Não{% endif %}</td>
+        <td>{{ item.causa }}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -101,9 +86,9 @@ Nenhum termo novo: são os do domínio, e o que muda é onde eles se explicam (F
 
 {% if geracao|length > 1 %}
 <section aria-labelledby="titulo-geracao">
-  <h2 id="titulo-geracao">As faixas desta geração</h2>
+  <h2 id="titulo-geracao">A definição e as chamadas depois dela</h2>
   <ol>{% for faixa in geracao %}
-    <li>{% if faixa.id == corte.id %}<strong>Esta faixa</strong>{% else %}<a href="{% url 'interface:corte-historico' edital.id faixa.id %}">{{ faixa.emitido_em|date:"d/m/Y H:i" }}</a>{% endif %} — {% if faixa.faixa_anterior_id %}continuação, da posição {{ faixa.primeira_posicao }} em diante{% else %}faixa inicial{% endif %}</li>
+    <li>{% if faixa.id == corte.id %}<strong>Este registro</strong>{% else %}<a href="{% url 'interface:corte-historico' edital.id faixa.id %}">{{ faixa.emitido_em|date:"d/m/Y H:i" }}</a>{% endif %} — {% if faixa.faixa_anterior_id %}mais pessoas, a partir do {{ faixa.primeira_posicao }}º lugar{% else %}a definição da lista{% endif %}</li>
   {% endfor %}</ol>
 </section>
 {% endif %}

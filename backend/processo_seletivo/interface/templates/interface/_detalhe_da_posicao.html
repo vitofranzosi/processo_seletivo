@@ -15,4 +15,4 @@ ninguém não explica nada, e não aparece.
   {% if comparacao.criterios %}<tfoot><tr><th scope="row">Efeito</th>{% for efeito in comparacao.efeitos %}<td>{{ efeito }}</td>{% endfor %}</tr></tfoot>{% endif %}
 </table>{% if comparacao.outras %}<p class="nota">Só as posições vizinhas: outras {{ comparacao.outras }} têm a mesma nota.</p>{% endif %}</div>
 {% endif %}{% endwith %}
-</div></td></tr>{% endif %}{% if linha.fecha_a_faixa %}<tr class="marca-da-faixa"><td colspan="{{ colunas }}">{{ marca_da_faixa }}</td></tr>{% endif %}
+</div></td></tr>{% endif %}{% if linha.fecha_a_faixa %}<tr class="marca-da-faixa" id="{{ sufixo }}limite"><td colspan="{{ colunas }}">{{ marca_da_faixa }}</td></tr>{% endif %}

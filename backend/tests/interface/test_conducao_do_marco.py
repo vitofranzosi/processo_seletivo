@@ -379,7 +379,7 @@ def test_a_lista_vazia_vai_com_as_outras_ate_a_publicacao(client, com_pcd_vazio)
     a publicação dela saem na confirmação das outras, e a conferência a diz como ela é."""
     edital, _ = com_pcd_vazio
     gerir(client)
-    for operacao, titulo in (("ordenar", "Serão classificadas"), ("cortar", "Serão praticados")):
+    for operacao, titulo in (("ordenar", "Serão classificadas"), ("cortar", "Serão definidas")):
         pagina = conferir(client, edital, operacao).content.decode()
         assert f"{titulo} (3)" in pagina, operacao
         confirmar(client, edital, operacao, pagina)
@@ -789,8 +789,8 @@ def test_corte_sem_ordem_e_impedido_e_com_faixa_fica_de_fora(client, cenario, ge
 
     pagina = conferir(client, edital, "cortar").content.decode()
 
-    assert "Ficam de fora (1)" in pagina
-    assert "Impedidos (2)" in pagina
+    assert "Já estão definidas (1)" in pagina
+    assert "Ainda não dá para definir (2)" in pagina
 
 
 def test_um_gesto_apura_cada_recorte(client, cenario):

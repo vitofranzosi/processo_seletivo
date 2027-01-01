@@ -168,7 +168,7 @@ def test_a_faixa_da_reserva_deixa_de_contar_para_quem_saiu_dela(com_verificacao,
     assert maria.id not in {
         pessoa
         for pessoa, motivo in _motivos_da_final(com_verificacao).items()
-        if motivo.startswith("Fora da faixa")
+        if motivo.startswith("Não avançou")
     }, "enquanto está na reserva, a faixa de PPI a leva"
     na_hetero = {**com_verificacao, "etapa": com_verificacao["hetero"]}
     distribuir_para(na_hetero, gestor, ["joao"], [maria, ana], chave="hetero-2281")
@@ -178,10 +178,10 @@ def test_a_faixa_da_reserva_deixa_de_contar_para_quem_saiu_dela(com_verificacao,
 
     lidos = _motivos_da_final(com_verificacao)
 
-    assert lidos[maria.id] == "Fora da faixa que leva à Etapa Prova didática"
-    assert lidos[ana.id] == "Fora da faixa que leva à Etapa Prova didática"
+    assert lidos[maria.id] == "Não avançou para a Etapa Prova didática"
+    assert lidos[ana.id] == "Não avançou para a Etapa Prova didática"
     # Na data de antes da verificação, a faixa de PPI ainda a levava.
-    assert not _motivos_da_final(com_verificacao, em=antes)[maria.id].startswith("Fora da faixa")
+    assert not _motivos_da_final(com_verificacao, em=antes)[maria.id].startswith("Não avançou")
 
 
 def test_quem_a_faixa_nem_considerou_nao_aparece_como_pendente(
@@ -209,7 +209,7 @@ def test_quem_a_faixa_nem_considerou_nao_aparece_como_pendente(
     }
     _, motivo = explicacao._motivo(etapas, set(etapas), anteriores, faixas[tardia.id], None)
     assert motivo == (
-        "A faixa que leva à Etapa Entrevista foi definida sem esta inscrição, que não estava na "
+        "Quem avança para a Etapa Entrevista foi definido sem esta inscrição, que não estava na "
         "ordem naquele momento"
     )
     # Faltando um resultado antes da faixa, é ele que a parou.
@@ -240,7 +240,7 @@ def test_enquanto_a_faixa_nao_sai_a_pessoa_espera_por_ela(
 
     motivos = {pessoa["id"]: motivo for motivo, pessoas in lido for pessoa in pessoas}
     assert motivos[inscricoes[0].id] == (
-        "À espera da faixa que leva à Etapa Entrevista, ainda não definida"
+        "À espera de se definir quem avança para a Etapa Entrevista"
     )
     # A última do cenário não tem nota na Etapa que a faixa lê: é isso que falta antes.
     assert motivos[inscricoes[-1].id] == f"Sem resultado na Etapa {pontuada['name']}"

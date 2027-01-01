@@ -74,7 +74,7 @@ def desde_a_leitura(edital, retrato, proposta, lida, *, ato_vigente=None):
         gerais.append("Outra pessoa classificou esta lista.")
     desde = datetime.fromisoformat(lido["em"])
     return _montar(
-        edital, proposta, antes, lido["faixa"], _ate(lida), gerais, desde if retificado else None
+        edital, proposta, antes, lido["faixa"], lida, gerais, desde if retificado else None
     )
 
 
@@ -92,26 +92,26 @@ def desde_o_ato(edital, ato, proposta, lida, *, ate_o_corte):
         proposta,
         antes,
         ate_o_corte,
-        _ate(lida),
+        lida,
         [],
         ato.emitido_em if retificado else None,
     )
 
 
 def em_uma_frase(mudanca):
-    """`"Nilton Lacerda entra na faixa; Hugo Ferraz sai da faixa."` — para o desfecho do gesto."""
+    """`"Nilton Lacerda passa a avançar; Hugo Ferraz deixa de avançar."` — para o desfecho."""
     if mudanca is None:
         return ""
-    ditas = [f"{pessoa['nome']} {_verbo(pessoa)}" for pessoa in mudanca["pessoas"][:3]]
+    ditas = [f"{pessoa['nome']} {_verbo(pessoa, mudanca)}" for pessoa in mudanca["pessoas"][:3]]
     resto = len(mudanca["pessoas"]) - len(ditas) + mudanca["nao_nomeadas"]
     if resto:
         ditas.append(f"e mais {contagem(resto, 'pessoa,pessoas')}")
     return " ".join(mudanca["gerais"] + ([f"{'; '.join(ditas)}."] if ditas else []))
 
 
-def _verbo(pessoa):
+def _verbo(pessoa, mudanca):
     if pessoa["lado"]:
-        return "entra na faixa" if pessoa["lado"] == dominio.ENTRA else "sai da faixa"
+        return mudanca["entra"] if pessoa["lado"] == dominio.ENTRA else mudanca["sai"]
     if pessoa["agora"] is None:
         return "saiu do cálculo"
     if pessoa["agora"]["posicao"] is None:
@@ -121,9 +121,10 @@ def _verbo(pessoa):
     return f"mudou de nota e está em {pessoa['agora']['posicao']}º"
 
 
-def _montar(edital, proposta, antes, ate_antes, ate_agora, gerais, retificado_desde):
+def _montar(edital, proposta, antes, ate_antes, lida, gerais, retificado_desde):
     """`retificado_desde` é o instante da leitura anterior, quando o Edital mudou depois dela."""
-    agora = _da_proposta(proposta)
+    agora, ate_agora = _da_proposta(proposta), _ate(lida)
+    palavras = (lida or {}).get("palavras") or porque_da_ordem.AVANCAR
     lido = dominio.comparar(antes, agora, ate_antes=ate_antes, ate_agora=ate_agora)
     nomeadas = lido["pessoas"][:NOMEADAS]
     quem = {
@@ -134,7 +135,7 @@ def _montar(edital, proposta, antes, ate_antes, ate_agora, gerais, retificado_de
     }
     causa = _causas(edital, proposta, nomeadas, quem, antes, agora, retificado_desde)
     if ate_antes is not None and ate_agora is not None and ate_antes != ate_agora:
-        gerais = [*gerais, f"A faixa ia até o {ate_antes}º lugar, e agora vai até o {ate_agora}º."]
+        gerais = [*gerais, f"O limite era o {ate_antes}º lugar, e agora é o {ate_agora}º."]
     return {
         "gerais": gerais,
         "pessoas": [
@@ -150,7 +151,10 @@ def _montar(edital, proposta, antes, ate_antes, ate_agora, gerais, retificado_de
         ],
         "nao_nomeadas": len(lido["pessoas"]) - len(nomeadas),
         "so_de_posicao": lido["so_de_posicao"],
-        "com_faixa": ate_antes is not None and ate_agora is not None,
+        "com_limite": ate_antes is not None and ate_agora is not None,
+        # Como se diz que alguém trocou de lado: avançar, ou poder ser convocado (273).
+        "entra": palavras["entra"],
+        "sai": palavras["sai"],
     }
 
 
@@ -218,7 +222,7 @@ def _causas(edital, proposta, pessoas, quem, antes, agora, retificado_desde):
             return nomear(passaram, "passou à frente", "passaram à frente")
         if pessoa["lado"] == dominio.ENTRA and deixaram:
             return nomear(deixaram, "deixou de estar à frente", "deixaram de estar à frente")
-        return "A faixa mudou de tamanho"
+        return "O limite mudou de lugar"
 
     return causa
 

@@ -201,8 +201,9 @@ def _o_que_oferece(resposta):
     if resposta.status_code != 200 or resposta.streaming:
         return set()
     corpo = resposta.content.decode(errors="replace").split("<main")[-1]
-    # Os identificadores que a página sorteia a cada abertura não são diferença.
-    corpo = re.sub(r"\d{12,}", "N", corpo)
+    # Os identificadores que a página sorteia a cada abertura não são diferença. Saem abaixo de
+    # 10**15, sem completar com zeros: exigir doze dígitos reprovava o caso quando vinha um de onze.
+    corpo = re.sub(r"\d{7,}", "N", corpo)
     return set(re.findall(r'(?:href|action|name|formaction)="([^"]+)"', corpo))
 
 

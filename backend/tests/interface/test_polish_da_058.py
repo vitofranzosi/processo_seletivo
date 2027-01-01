@@ -301,8 +301,8 @@ MOTIVO_EM_AREA = re.compile(
 @pytest.mark.parametrize(
     ("pagina", "rotulo"),
     [
-        ("ordenacao.html", "Motivo da sucessão"),
-        ("corte.html", "Motivo da sucessão"),
+        ("ordenacao.html", "Por que a classificação está sendo refeita"),
+        ("corte.html", "Por que está sendo refeito"),
         ("ocupacao.html", "Motivo da nova apuração"),
         ("_formulario_da_relacao.html", "Motivo da sucessão"),
     ],

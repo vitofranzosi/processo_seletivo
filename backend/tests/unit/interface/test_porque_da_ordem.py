@@ -93,8 +93,8 @@ def test_a_faixa_pelo_quadro_conta_as_vagas_da_lista():
         {"ana", "bia"},
     )
     assert porque.marca_da_faixa(lida) == (
-        "Faixa prevista: até aqui, por 2 vagas desta lista no quadro, sem suplentes. "
-        "Estar na faixa não é ter vaga."
+        "Poderiam ser convocadas até aqui, por 2 vagas desta lista no quadro, sem suplentes. "
+        "Poder ser convocado não é ter vaga."
     )
     assert faixa(TRES, conteudo(((None, 2), (PCD, 1))), lista=PCD)["ultima"] == 1
 
@@ -131,7 +131,8 @@ def test_a_faixa_definida_em_varias_vezes_vai_ate_a_ultima():
     lida = faixa(TRES, geracao=geracao)
 
     assert porque.marca_da_faixa(lida) == (
-        "Faixa definida em 14/12/2026, em 2 faixas: até aqui. Estar na faixa não é ter vaga."
+        "Podem ser convocadas até aqui, como definido em 14/12/2026, em 2 chamadas. "
+        "Poder ser convocado não é ter vaga."
     )
 
 
@@ -139,7 +140,7 @@ def test_estar_na_faixa_leva_a_etapa_ou_a_chamada():
     assert faixa(TRES)["destino"] == "poder ser chamado"
     assert (
         faixa(TRES, regra=marco(governedStage=ENTREVISTA))["destino"]
-        == "poder seguir para a Etapa Entrevista"
+        == "seguir para a Etapa Entrevista"
     )
 
 
@@ -306,3 +307,13 @@ def test_a_etapa_que_nao_alcanca_a_pessoa_nao_esta_pendente_para_ela():
         "Bia e Caio ainda não têm resultado na Etapa Prova",
         "Caio ainda não tem resultado na Etapa Heteroidentificação",
     ]
+
+
+def test_a_eliminada_nao_espera_resultado_e_a_falta_e_dita_mesmo_sem_ninguem_com_posicao():
+    """126, FR-4035 e FR-4038: foi o resultado que a tirou da ordem; quem espera é outra pessoa."""
+    eliminada = {**com_resultado_em("ana", PROVA), "consequencia": "ELIMINADA"}
+    pendente = com_resultado_em("bia", ANALISE)
+
+    lidos = alertas_de([], [eliminada, pendente])
+
+    assert [lido.split(",")[0] for lido in lidos] == ["Bia ainda não tem resultado na Etapa Prova"]

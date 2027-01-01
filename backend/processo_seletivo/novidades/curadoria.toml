@@ -145,7 +145,7 @@ prs = [671]
 
 [[sem_nota]]
 motivo = "Só testes, ou um estudo com o teste que o reproduz: nada muda para quem usa."
-prs = [674, 680, 731, 794, 838, 845, 847]
+prs = [674, 680, 731, 794, 838, 845, 847, 856, 858]
 
 [[sem_nota]]
 motivo = "Registro de uma decisão sobre a suspensão das inscrições, com comentários e testes: o comportamento é o que já valia."
@@ -157,7 +157,7 @@ prs = [829]
 
 [[sem_nota]]
 motivo = "A Visão do Sistema e as notas das próprias Novidades: a nota de cada capacidade cita o PR do código, e a página já diz o que mudou."
-prs = [681, 683, 698, 699, 703, 707, 715, 716, 718, 720, 728, 735, 742, 753, 754, 755, 758, 761, 766, 767, 771, 773, 777, 779, 784, 786, 788, 793, 798, 806, 815, 818, 824, 832, 834, 839, 849]
+prs = [681, 683, 698, 699, 703, 707, 715, 716, 718, 720, 728, 735, 742, 753, 754, 755, 758, 761, 766, 767, 771, 773, 777, 779, 784, 786, 788, 793, 798, 806, 815, 818, 824, 832, 834, 839, 849, 857]
 
 [[sem_nota]]
 motivo = "O ano do protocolo nas três últimas horas de 31 de dezembro: quem usa não percebe, e os protocolos emitidos não mudam."

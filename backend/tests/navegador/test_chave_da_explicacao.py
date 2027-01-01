@@ -39,7 +39,7 @@ def test_a_chave_mostra_esconde_e_e_lembrada(navegador, live_server, endereco):
 
     expect(chave).not_to_be_checked()
     expect(motivo).to_be_hidden()
-    expect(pagina.get_by_role("heading", name="Como esta ordem se forma")).to_be_visible()
+    expect(pagina.get_by_text("Como a nota e o desempate se formam")).to_be_visible()
 
     chave.press("Space")
     expect(motivo).to_be_visible()

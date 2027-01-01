@@ -95,7 +95,7 @@ def razao_de(corpo, nome):
 
 def detalhe_de(corpo, inscricao):
     return re.search(
-        rf'<tr class="detalhe-da-posicao" id="porque-{inscricao.id}">.*?</div></td></tr>',
+        rf'<tr class="detalhe-da-posicao" id="porque-(?:\S+-)?{inscricao.id}">.*?</div></td></tr>',
         corpo,
         re.S,
     ).group(0)
@@ -216,10 +216,10 @@ def test_a_faixa_prevista_e_a_distincao(presidencia, trio):
     resposta = abrir(presidencia, trio["edital"], trio["marco"])
     corpo, lido = resposta.content.decode(), texto(resposta)
 
-    marca = corpo.index("Faixa prevista: até aqui, por 3 pessoas, número fixo do Edital")
+    marca = corpo.index("Poderiam ser convocadas até aqui, por 3 pessoas, número fixo do Edital")
     assert corpo.index(">Candidata 2283<") < marca < corpo.index(">Candidata 2284<")
-    assert "Estar na faixa não é ter vaga." in lido
-    assert "É previsão: quem a define é outro ato, depois deste." in lido
+    assert "Poder ser convocado não é ter vaga." in lido
+    assert "É previsão: até quem pode ser convocado se define em outro ato, depois deste." in lido
     assert "Quem ocupa cada vaga e quem é convocado se definem depois, cada um no seu ato" in lido
     assert not Corte.objects.exists() and not AtoDeOrdenacao.objects.exists()
 
@@ -235,9 +235,9 @@ def test_com_o_corte_emitido_a_marca_e_a_do_ato(
 
     hoje = timezone.localtime().strftime("%d/%m/%Y")
     for pagina in (lido, do_ato):
-        assert f"Faixa definida em {hoje}: até aqui. Estar na faixa não é ter vaga." in pagina
-        assert "é poder seguir para a Etapa Entrevista, e não ter vaga" in pagina
-    assert "Faixa prevista" not in lido + do_ato
+        assert f"até aqui, como definido em {hoje}." in pagina
+        assert "é seguir para a Etapa Entrevista, e não ter vaga" in pagina
+    assert "Poderiam ser" not in lido + do_ato and "Avançariam" not in lido + do_ato
 
 
 def test_a_faixa_definida_continua_definida_com_o_corte_desatualizado(
@@ -266,27 +266,27 @@ def test_a_faixa_definida_continua_definida_com_o_corte_desatualizado(
 
     assert resposta.context["corte_obsoleto"] and not resposta.context["obsoleto"], "a premissa"
     lido = texto(resposta)
-    assert "Faixa definida em" in lido and "definida até o 2º lugar" in lido
-    assert "Faixa prevista" not in lido and "É previsão" not in lido
+    assert "como definido em" in lido and "até o 2º lugar, como foi definido" in lido
+    assert "ariam até aqui" not in lido and "É previsão" not in lido
 
 
 def test_o_ato_sem_corte_nao_preve_faixa(presidencia, trio, gestor):
     """A previsão é de quem ainda vai classificar; o ato só diz o que se fez sobre ele."""
     lido = texto(abrir_o_ato(presidencia, emitir(trio, gestor, chave="emitir-228")))
 
-    assert "Faixa" not in lido.split("Dados técnicos")[0]
+    assert "até aqui" not in lido.split("Dados técnicos")[0]
 
 
 def test_a_chave_esconde_a_explicacao_e_nao_os_avisos(presidencia, trio, gestor):
     """FR-13014: fora da tabela que a chave governa ficam os alertas, as regras e quem falta."""
     corpo = abrir(presidencia, trio["edital"], trio["marco"]).content.decode()
-    governado = corpo.index('<div class="ordem-explicada">')
+    governado = re.search(r'class="ordem-explicada[ "]', corpo).start()
 
     chave = re.search(r"<input[^>]*data-explicar-a-ordem[^>]*>", corpo)
     assert chave.start() > governado and 'role="switch"' in chave.group(0)
     assert "checked" not in chave.group(0), "começa desligada"
     assert corpo.index("Antes de classificar, olhe") < governado
-    assert corpo.index("Como esta ordem se forma") < governado
+    assert corpo.index("Quem fica de fora desta lista") > corpo.index("</table>")
     assert 'class="marca-da-faixa"' in corpo, "a marca não leva a classe que a chave esconde"
 
     do_ato = abrir_o_ato(presidencia, emitir(trio, gestor, chave="emitir-228")).content.decode()
@@ -302,7 +302,7 @@ def test_os_alertas_nomeiam_quem_falta_e_onde_a_faixa_se_decide(presidencia, tri
     assert "Antes de classificar, olhe" in lido
     assert "Candidata 2287 ainda não tem resultado na Etapa" in lido
     assert (
-        "O último lugar da faixa prevista se decide no desempate. Candidata 2283 (3º) e "
+        "O último lugar que poderia ser convocado se decide no desempate. Candidata 2283 (3º) e "
         "Candidata 2284 (4º) têm a mesma nota. Fica dentro quem tem data de nascimento mais antiga."
     ) in lido
 
@@ -318,7 +318,7 @@ def test_sem_nada_a_olhar_nao_ha_bloco(
     lido = texto(abrir(presidencia, cenario["edital"], cenario["marco"]))
 
     assert "Antes de classificar, olhe" not in lido
-    assert "Como esta ordem se forma" in lido
+    assert "Como a nota e o desempate se formam" in lido
 
 
 def test_com_a_lista_classificada_e_em_dia_nao_ha_o_que_olhar(presidencia, trio, gestor):
@@ -332,8 +332,11 @@ def test_com_a_lista_classificada_e_em_dia_nao_ha_o_que_olhar(presidencia, trio,
 @pytest.mark.parametrize(
     ("desfecho", "frase"),
     [
-        ("STRICT", "Um empate sem solução cai na última posição da faixa. 2 pessoas dividem o 2º"),
-        ("ADMITS_SURPLUS", "A faixa passaria do previsto por causa de um empate."),
+        (
+            "STRICT",
+            "Um empate sem solução cai no último lugar que avançaria. 2 pessoas dividem",
+        ),
+        ("ADMITS_SURPLUS", "Um empate no último lugar traria mais gente do que o previsto."),
     ],
 )
 def test_o_empate_sem_solucao_na_ultima_posicao_da_faixa(
@@ -353,7 +356,7 @@ def test_o_empate_sem_solucao_na_ultima_posicao_da_faixa(
 
     assert frase in lido
     if desfecho == "STRICT":
-        assert "não dá para prever: um empate sem solução cai na última posição dela" in lido
+        assert "não dá para prever: um empate sem solução cai no último lugar" in lido
     else:
         assert "1 pessoa entra a mais pelo empate na última posição" in lido
 
@@ -389,35 +392,28 @@ def test_o_gesto_de_todas_as_listas_nomeia_quem_falta(presidencia, tres_listas):
 
     assert "Antes de classificar, olhe" in lido
     assert f"{inscricoes[-1].nome} ainda não tem resultado" in lido
-    assert lido.count("· 2 na faixa prevista") == 2
-    assert "estar nela não é ter vaga" in lido
-    assert "4 pessoas diferentes nas faixas previstas, e 1 aparece em mais de uma" in lido
+    assert lido.count("· 2 avançariam") == 2
+    assert "Avançar não é ter vaga." in lido
+    assert "são 4 pessoas diferentes , e 1 aparece em mais de uma" in lido
     assert "ocupa no máximo uma vaga" in lido
     assert not AtoDeOrdenacao.objects.exists()
 
 
-def test_a_conferencia_de_uma_lista_e_o_mesmo_numero_de_passos(presidencia, trio):
-    """SC-6602: abrir, conferir e classificar — três telas antes, três telas depois."""
-    pagina = abrir(presidencia, trio["edital"], trio["marco"]).content.decode()
-    url = reverse("interface:emitir-ordenacao", args=[trio["edital"].id, trio["marco"]])
-    campos = {
-        "lista": "",
-        "chave_idempotencia": _campo(pagina, "chave_idempotencia"),
-        "confirmacao_do_calculo": _campo(pagina, "confirmacao_do_calculo"),
-    }
+def test_a_pagina_da_lista_e_a_conferencia_dela(presidencia, trio):
+    """273, SC-10700: abrir e classificar. O que a tela do meio dizia está aqui, antes do botão."""
+    resposta = abrir(presidencia, trio["edital"], trio["marco"])
+    pagina, lido = resposta.content.decode(), texto(resposta)
+    assert "Candidata 2287 ainda não tem resultado" in lido
+    assert "O último lugar que poderia ser convocado se decide no desempate" in lido
+    assert pagina.index("marca-da-faixa") < pagina.index("Classificar a lista</button>")
 
-    conferencia = presidencia.post(url, campos)
-    lido = texto(conferencia)
-    assert "Quem falta na Etapa" in lido and "Candidata 2287." in lido
-    assert "Último na faixa prevista Candidata 2283, 3º, com 80" in lido
-    assert "O último lugar da faixa prevista se decide no desempate" in lido
-    corpo = conferencia.content.decode()
     presidencia.post(
-        url,
+        reverse("interface:emitir-ordenacao", args=[trio["edital"].id, trio["marco"]]),
         {
-            **campos,
             "confirmar": "1",
-            "confirmacao_do_calculo": _campo(corpo, "confirmacao_do_calculo"),
+            "lista": "",
+            "chave_idempotencia": _campo(pagina, "chave_idempotencia"),
+            "confirmacao_do_calculo": _campo(pagina, "confirmacao_do_calculo"),
         },
     )
 
@@ -438,7 +434,7 @@ def test_cada_lista_diz_as_suas_regras_e_lembra_que_a_vaga_e_uma(presidencia, tr
     assert "Cada uma está também na ampla concorrência." in ppi
     assert "por 2 pessoas, número fixo do Edital, sem suplentes" in ppi
     for pagina in (ampla, ppi):
-        assert "pode aparecer na faixa das duas listas e ocupa no máximo uma vaga" in pagina
+        assert "pode avançar pelas duas listas e ocupa no máximo uma vaga" in pagina
 
 
 def test_sem_reserva_a_pagina_nao_fala_de_duas_listas(
@@ -450,7 +446,7 @@ def test_sem_reserva_a_pagina_nao_fala_de_duas_listas(
 
     lido = texto(abrir(presidencia, edital, MARCO))
 
-    assert "Estar na faixa não é ter vaga." in lido
+    assert "Avançar não é ter vaga." in lido
     assert "duas listas" not in lido
 
 
@@ -683,7 +679,7 @@ def test_quem_a_faixa_nao_alcancou_nao_aparece_como_eliminado(
     )
 
     assert [(motivo, [p["nome"] for p in quem]) for motivo, quem in lido] == [
-        ("Fora da faixa que leva à Etapa Entrevista", [i.nome for i in inscricoes[2:]])
+        ("Não avançou para a Etapa Entrevista", [i.nome for i in inscricoes[2:]])
     ]
 
 

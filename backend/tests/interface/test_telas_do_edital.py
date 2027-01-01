@@ -322,7 +322,7 @@ def test_no_marco_a_trilha_passa_pelo_processo_e_a_conferencia_pelo_marco(
     niveis_em_ordem(trilha, [*ate_o_edital(edital), f'<a href="{conducao}">'])
     termina_em(trilha, "Conferir")
     assert comeca_pelo_titulo(conferencia)
-    assert "<h1>Confira antes de confirmar</h1>" in conferencia
+    assert re.search(r"<h1>Confira antes de [^<]+</h1>", conferencia)
 
 
 @pytest.mark.django_db(transaction=True)

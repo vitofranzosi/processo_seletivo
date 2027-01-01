@@ -89,7 +89,7 @@ def emitir_corte(
         if vigente and not texto_do_motivo:
             raise DomainError(
                 "sucessao_sem_motivo",
-                "Declare o motivo da sucessão da geração vigente.",
+                "Escreva por que a definição está sendo refeita.",
                 422,
                 campo="motivo",
             )
@@ -162,7 +162,7 @@ def continuar_corte(
         if confirmacao_do_calculo is not None and confirmacao_do_calculo != previa["assinatura"]:
             raise DomainError(
                 "calculo_divergente",
-                "A faixa mudou desde a sua leitura; confira o cálculo atual antes de emitir.",
+                "Quem entra mudou desde a sua leitura; confira de novo antes de confirmar.",
                 422,
                 campo="confirmacao_do_calculo",
             )
@@ -197,7 +197,7 @@ def previa_da_continuacao(*, edital, perfil_id, marco_id, lista_id, quantidade, 
     if not texto_do_motivo:
         raise DomainError(
             "continuacao_sem_motivo",
-            "Declare por que a faixa seguinte é necessária: o sistema não o sabe.",
+            "Escreva por que é preciso chamar mais pessoas.",
             422,
             campo="motivo",
         )
@@ -210,13 +210,13 @@ def previa_da_continuacao(*, edital, perfil_id, marco_id, lista_id, quantidade, 
     if not vigente:
         raise DomainError(
             "sem_faixa_anterior",
-            "Não há geração vigente neste recorte: emita o corte antes de continuá-lo.",
+            "Ainda não há definição nesta lista: defina antes de chamar mais pessoas.",
             409,
         )
     if int(quantidade or 0) < 1:
         raise DomainError(
             "continuacao_sem_quantidade",
-            "Declare quantos a faixa seguinte deve alcançar: o sistema não decide por ninguém.",
+            "Diga quantas pessoas a mais chamar.",
             422,
             campo="quantidade",
         )
@@ -224,7 +224,7 @@ def previa_da_continuacao(*, edital, perfil_id, marco_id, lista_id, quantidade, 
     if anterior.continuacoes.exists():
         raise DomainError(
             "continuacao_ja_emitida",
-            "Esta faixa já tem continuação.",
+            "Outra pessoa já chamou mais pessoas desta lista; confira de novo.",
             409,
         )
     proposta = _calcular(
@@ -244,8 +244,7 @@ def previa_da_continuacao(*, edital, perfil_id, marco_id, lista_id, quantidade, 
     if not faixa.admite_continuacao(proposta["regra"]):
         raise DomainError(
             "continuacao_nao_publicada",
-            "Este Edital não publicou que admite continuação além da faixa: a faixa é o que "
-            "ele publicou.",
+            "O Edital não permite chamar mais pessoas além das que já definiu.",
             422,
         )
     # **A ordem citada pela faixa anterior precisa ser a vigente** (FR-205). A geração sucedida
@@ -253,7 +252,7 @@ def previa_da_continuacao(*, edital, perfil_id, marco_id, lista_id, quantidade, 
     if str(anterior.ato_id) != str(proposta["ato"].id):
         raise DomainError(
             "continuacao_sobre_ordem_sucedida",
-            "A ordem mudou desde a faixa anterior: emita a geração nova sobre a ordem nova.",
+            "A lista foi classificada de novo depois da definição: refaça a definição antes.",
             409,
         )
     return {
@@ -273,7 +272,7 @@ def _conferir(proposta, confirmacao, *, geracao, ja_existe):
     if not (confirmacao or "").strip():
         raise DomainError(
             "confirmacao_do_corte_exigida",
-            "Confira a faixa calculada antes de emitir.",
+            "Confira quem entra antes de confirmar.",
             422,
             campo="confirmacao_do_calculo",
         )
@@ -281,10 +280,9 @@ def _conferir(proposta, confirmacao, *, geracao, ja_existe):
         raise DomainError(
             "corte_ja_emitido" if ja_existe else "calculo_divergente",
             (
-                "Outro corte foi emitido depois da sua leitura; confira a faixa atual antes de "
-                "tentar de novo."
+                "Outra pessoa já definiu isso nesta lista; confira antes de tentar de novo."
                 if ja_existe
-                else "A faixa mudou desde a sua leitura; confira o cálculo atual antes de emitir."
+                else "Quem entra mudou desde a sua leitura; confira de novo antes de confirmar."
             ),
             409 if ja_existe else 422,
             campo="confirmacao_do_calculo",

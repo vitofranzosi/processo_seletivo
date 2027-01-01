@@ -82,8 +82,12 @@ def avaliar_a_que_falta(cenario, gestor):
     )
 
 
+MUDOU = "Nada foi gravado: a lista mudou depois que você a abriu"
+
+
 def _campos(corpo):
     return {
+        "confirmar": "1",
         "lista": "",
         **{
             nome: _campo(corpo, nome)
@@ -96,48 +100,92 @@ def _emitir_url(cenario):
     return reverse("interface:emitir-ordenacao", args=[cenario["edital"].id, cenario["marco"]])
 
 
-def test_a_conferencia_diz_quem_mudou_o_efeito_e_a_causa(presidencia, trio, gestor):
+def test_a_recusa_diz_quem_mudou_o_efeito_e_a_causa(presidencia, trio, gestor):
     campos = _campos(abrir(presidencia, trio["edital"], trio["marco"]).content.decode())
     avaliar_a_que_falta(trio, gestor)
 
     lido = texto(presidencia.post(_emitir_url(trio), campos))
 
-    assert "O cálculo mudou desde que você abriu a ordem" in lido
-    bloco = lido.split("O cálculo mudou")[1].split("O que está declarado abaixo")[0]
+    assert MUDOU in lido
+    bloco = lido.split(MUDOU)[1].split("O que está abaixo é a lista de agora")[0]
     assert re.search(
-        r"Candidata 2287 \S+ Sem posição 2º, com 85; entra na faixa Resultado da Etapa", bloco
-    )
-    assert re.search(
-        r"Candidata 2283 \S+ 3º, com 80 4º, com 80; sai da faixa Candidata 2287 passou à frente",
+        r"Candidata 2287 \S+ Sem posição 2º, com 85; passa a poder ser convocada "
+        r"Resultado da Etapa",
         bloco,
     )
-    assert "Outras 4 pessoas mudaram só de posição, e nenhuma trocou de lado na faixa." in bloco
+    assert re.search(
+        r"Candidata 2283 \S+ 3º, com 80 4º, com 80; deixa de poder ser convocada "
+        r"Candidata 2287 passou à frente",
+        bloco,
+    )
+    assert "Outras 4 pessoas mudaram só de posição, e nenhuma trocou de lado no limite." in bloco
     assert not AtoDeOrdenacao.objects.exists()
 
 
-def test_a_recusa_volta_a_conferencia_com_o_que_mudou(presidencia, trio, gestor):
-    """FR-13104: nada é gravado, e a mesma tela já permite confirmar o cálculo de agora."""
+def test_a_recusa_volta_a_pagina_com_o_que_mudou(presidencia, trio, gestor):
+    """FR-13104, na própria página (273, FR-17702): nada é gravado, e dali já se confirma."""
     url = _emitir_url(trio)
     pagina = abrir(presidencia, trio["edital"], trio["marco"]).content.decode()
-    conferencia = presidencia.post(url, _campos(pagina)).content.decode()
     avaliar_a_que_falta(trio, gestor)
 
-    recusa = presidencia.post(url, {**_campos(conferencia), "confirmar": "1"})
+    recusa = presidencia.post(url, _campos(pagina))
 
-    assert recusa.status_code == 200 and not AtoDeOrdenacao.objects.exists()
+    assert recusa.status_code == 422 and not AtoDeOrdenacao.objects.exists()
     lido = texto(recusa)
-    assert "Nada foi gravado: o cálculo mudou depois da sua conferência" in lido
+    assert MUDOU in lido
     assert 'role="alert" tabindex="-1" autofocus' in recusa.content.decode(), "o foco vai à recusa"
-    assert "entra na faixa" in lido and "sai da faixa" in lido
+    assert "passa a poder ser" in lido and "deixa de poder ser" in lido
 
-    presidencia.post(url, {**_campos(recusa.content.decode()), "confirmar": "1"})
+    presidencia.post(url, _campos(recusa.content.decode()))
     assert AtoDeOrdenacao.objects.get().posicoes.get(posicao=2).inscricao == trio["inscricoes"][6]
 
 
-def test_quem_nao_leu_mudanca_nenhuma_nao_ve_o_bloco(presidencia, trio):
+def test_ao_refazer_a_recusa_guarda_o_motivo_escrito(presidencia, trio, gestor):
+    """273, FR-17702: quem escreveu o motivo não o escreve de novo."""
+    emitir(trio, gestor, chave="emitir-273")
     pagina = abrir(presidencia, trio["edital"], trio["marco"]).content.decode()
+    avaliar_a_que_falta(trio, gestor)
 
-    assert "O cálculo mudou" not in texto(presidencia.post(_emitir_url(trio), _campos(pagina)))
+    recusa = presidencia.post(
+        _emitir_url(trio), {**_campos(pagina), "motivo": "Saiu o resultado que faltava."}
+    ).content.decode()
+
+    assert MUDOU in texto(recusa) and AtoDeOrdenacao.objects.count() == 1
+    assert "required>Saiu o resultado que faltava.</textarea>" in recusa
+    assert '<details class="sucessao" open>' in recusa
+    presidencia.post(
+        _emitir_url(trio), {**_campos(recusa), "motivo": "Saiu o resultado que faltava."}
+    )
+    assert AtoDeOrdenacao.objects.count() == 2
+
+
+def test_o_ato_que_outra_pessoa_praticou_no_meio_nao_se_refaz(presidencia, trio, gestor):
+    """A lista já está classificada e em dia: convidar a confirmar de novo a refaria igual."""
+    pagina = abrir(presidencia, trio["edital"], trio["marco"]).content.decode()
+    emitir(trio, gestor, chave="emitir-273-outra")
+
+    recusa = presidencia.post(_emitir_url(trio), _campos(pagina)).content.decode()
+
+    assert AtoDeOrdenacao.objects.count() == 1
+    lido = texto(recusa)
+    assert "Nada foi gravado: esta lista já está classificada" in lido
+    assert "Outra pessoa classificou esta lista." in lido
+    assert "você não precisa fazer nada aqui" in lido and "confirme de novo" not in lido
+    assert '<details class="sucessao">' in recusa, "refazer continua possível, e recolhido"
+
+
+def test_sem_a_confirmacao_explicita_nada_se_grava(presidencia, trio):
+    """A página aberta antes da 273 pedia a conferência: o envio dela volta à lista."""
+    campos = _campos(abrir(presidencia, trio["edital"], trio["marco"]).content.decode())
+    del campos["confirmar"]
+
+    resposta = presidencia.post(_emitir_url(trio), campos)
+
+    assert resposta.status_code == 302 and not AtoDeOrdenacao.objects.exists()
+
+
+def test_quem_le_a_lista_nao_ve_o_bloco_da_recusa(presidencia, trio):
+    assert MUDOU not in texto(abrir(presidencia, trio["edital"], trio["marco"]))
 
 
 @pytest.mark.parametrize("estrago", ["ausente", "adulterado"])
@@ -149,9 +197,8 @@ def test_sem_retrato_legivel_a_tela_diz_so_que_mudou(presidencia, trio, gestor, 
 
     resposta = presidencia.post(_emitir_url(trio), campos)
 
-    assert "O cálculo mudou desde que você abriu a ordem" in texto(resposta)
-    assert resposta.context["mudanca"] is None
-    presidencia.post(_emitir_url(trio), {**campos, "confirmar": "1"})
+    assert MUDOU in texto(resposta)
+    assert resposta.context["mudanca_desde_a_leitura"] is None
     assert not AtoDeOrdenacao.objects.exists()
 
 
@@ -171,10 +218,14 @@ def test_o_recurso_e_a_inscricao_cancelada_sao_ditos_como_causa(presidencia, tri
     lido = texto(presidencia.post(_emitir_url(trio), campos))
 
     assert re.search(
-        r"Candidata 2285 \S+ 5º, com 70 1º, com 95; entra na faixa Recurso decidido na Etapa", lido
+        r"Candidata 2285 \S+ 5º, com 70 1º, com 95; passa a poder ser convocada "
+        r"Recurso decidido na Etapa",
+        lido,
     )
     assert re.search(
-        r"Candidata 2281 \S+ 1º, com 90 Não está mais; sai da faixa Inscrição cancelada", lido
+        r"Candidata 2281 \S+ 1º, com 90 Não está mais; deixa de poder ser convocada "
+        r"Inscrição cancelada",
+        lido,
     )
 
 
@@ -188,7 +239,7 @@ def test_o_gesto_de_todas_as_listas_diz_o_que_mudou_na_recusada(presidencia, tri
     lido = texto(presidencia.post(url, {**campos, "confirmar": "1"}, follow=True))
 
     assert "1 recusado" in lido
-    assert "Candidata 2287 entra na faixa; Candidata 2283 sai da faixa." in lido
+    assert "Candidata 2287 passa a poder ser convocada; Candidata 2283 deixa de poder" in lido
     assert not AtoDeOrdenacao.objects.exists()
 
 
@@ -206,10 +257,10 @@ def test_a_ordem_desatualizada_diz_quem_troca_de_lado_na_faixa_definida(
 
     lido = texto(abrir(presidencia, edital, MARCO))
 
-    assert "O ato vigente está obsoleto" in lido
-    assert re.search(r"3º, com 70 2º, com 85; entra na faixa Recurso decidido na Etapa", lido)
-    assert re.search(r"2º, com 80 3º, com 80; sai da faixa .+? passou à frente", lido)
-    assert "Ver posição a posição" in lido
+    assert "Precisa ser refeita." in lido
+    assert re.search(r"3º, com 70 2º, com 85; passa a avançar Recurso decidido na Etapa", lido)
+    assert re.search(r"2º, com 80 3º, com 80; deixa de avançar .+? passou à frente", lido)
+    assert "Ver pessoa a pessoa" in lido
 
 
 def test_a_ordem_em_dia_nao_tem_o_bloco(presidencia, trio, gestor):

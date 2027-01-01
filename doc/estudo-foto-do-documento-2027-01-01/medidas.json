@@ -1,0 +1,38 @@
+[
+ {
+  "caso": "uma-foto-1600",
+  "fotos_mb": 5.9,
+  "pdf_mb": 0.27,
+  "ms": 77,
+  "aceito_pelo_servidor": true,
+  "paginas": 1,
+  "avisos": ""
+ },
+ {
+  "caso": "uma-foto-2200",
+  "fotos_mb": 5.9,
+  "pdf_mb": 0.61,
+  "ms": 100,
+  "aceito_pelo_servidor": true,
+  "paginas": 1,
+  "avisos": ""
+ },
+ {
+  "caso": "girada-pela-camera",
+  "fotos_mb": 5.8,
+  "pdf_mb": 0.54,
+  "ms": 114,
+  "aceito_pelo_servidor": true,
+  "paginas": 1,
+  "avisos": ""
+ },
+ {
+  "caso": "frente-e-verso",
+  "fotos_mb": 11.9,
+  "pdf_mb": 1.22,
+  "ms": 206,
+  "aceito_pelo_servidor": true,
+  "paginas": 2,
+  "avisos": ""
+ }
+]

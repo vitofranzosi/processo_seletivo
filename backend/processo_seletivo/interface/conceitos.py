@@ -141,13 +141,13 @@ CONCEITOS = {
         "ninguém concorreu ali.",
     },
     a.CORTE: {
-        "simples": "Definir até onde se chama",
+        "simples": "Definir até quem pode ser convocado",
         "termo": "emitir o corte",
-        "curta": "Fixa até que posição de cada lista as pessoas seguem — para as vagas e para a "
+        "curta": "Fixa até que lugar de cada lista as pessoas seguem — para as vagas e para a "
         "reserva, se houver.",
         "porque": "Limita quem passa à análise de documentos e quem disputa as vagas.",
         "ao_confirmar": "Com o prazo de recurso aberto, a recomendação é esperar: um recurso "
-        "deferido tornaria o corte obsoleto.",
+        "deferido obrigaria a definir de novo.",
     },
     a.APURACAO: {
         # "Distribuir as vagas entre as listas" sugeria que a comissão reparte as cotas, e quem as
@@ -255,7 +255,7 @@ CONCEITOS_DE_ATO = {
     a.PROXIMA_FAIXA: {
         "simples": a.PROXIMA_FAIXA,
         "termo": "pedir a continuação do corte",
-        "curta": "Amplia, pelo número de vagas a ocupar, até onde se chama na classificação.",
+        "curta": "Chama mais pessoas da lista, pelo número de vagas a ocupar.",
         "porque": "Quem já podia ser chamado foi chamado, e ainda há vaga. Sem isto, não há quem "
         "convocar.",
         "ao_confirmar": "O déficit apurado fica registrado como causa. O que já foi definido não é "

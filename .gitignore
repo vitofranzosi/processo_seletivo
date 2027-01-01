@@ -22,3 +22,7 @@ Thumbs.db
 .vscode/
 .idea/
 
+
+# O que fica só na máquina de quem trabalha: o repositório é público. `tests/test_arquivos_locais.py`
+# reprova o que entrar mesmo assim, por `git add -f`.
+*.LOCAL.*
