@@ -2505,17 +2505,17 @@ def frase_do_periodo_de_inscricoes(evento, numero):
 
 
 def itens_dos_dados_declarados(fatos):
-    """V10 — "a data de nascimento;", "o número de meses de experiência." — sem o tipo (FR-1366)."""
+    """V10 — "a data de nascimento;", "o número de meses de experiência." — sem o tipo (FR-1366).
+
+    Só o que a pessoa informa: a data do cadastro tem frase própria (281).
+    """
     itens = []
     for fato in fatos:
+        if fato.get("type") == tipos_de_dado.NASCIMENTO:
+            continue
         rotulo = inicial_minuscula(fato.get("label") or fato.get("code") or "")
         if fato.get("type") == "DATA":
             itens.append(f"a {rotulo}")
-        elif fato.get("type") == tipos_de_dado.NASCIMENTO:
-            # O documento diz de onde vem o valor: é ele que autoriza não perguntar (281).
-            itens.append(
-                f"a {rotulo}, que será a registrada no cadastro do candidato no envio da inscrição"
-            )
         elif fato.get("type") == "INTEIRO":
             itens.append(f"o número de {rotulo}")
         else:
@@ -2523,6 +2523,20 @@ def itens_dos_dados_declarados(fatos):
     return [
         f"{item}{'.' if indice == len(itens) - 1 else ';'}" for indice, item in enumerate(itens)
     ]
+
+
+def frase_da_data_do_cadastro(fatos, *, de_quem=""):
+    """281 — de onde vem a data que a inscrição não pergunta, ou `""`.
+
+    O documento é que autoriza não perguntar, e por isso diz a origem. Fora da lista do que se
+    informa: "informe também: a data de nascimento" mandaria fazer o que a tela não deixa.
+    """
+    fato = next((f for f in fatos if f.get("type") == tipos_de_dado.NASCIMENTO), None)
+    if fato is None:
+        return ""
+    rotulo = inicial_minuscula(fato.get("label") or fato.get("code") or "")
+    frase = f"a {rotulo} registrada no cadastro do candidato no momento do envio da inscrição."
+    return f"{de_quem}, vale {frase}" if de_quem else f"Vale {frase}"
 
 
 def frase_do_uso_no_desempate(numero):
@@ -3236,17 +3250,27 @@ def _fatos_declarados(composicao, perfil):
         return
     if composicao.redacao != REDACAO_1:
         # V10: os mesmos dados, sem o tipo entre parênteses (FR-1366), em itens de lista.
+        itens = itens_dos_dados_declarados(fatos)
+        do_cadastro = frase_da_data_do_cadastro(fatos)
         with composicao.bloco():
-            composicao.escrever(
-                ANUNCIO_DOS_DADOS_DECLARADOS,
-                tamanho=CORPO_TEXTO,
-                fonte=NEGRITO,
-                recuo=18,
-                antes=ANTES_DE_BLOCO,
-                junto=True,
-            )
-            for item in itens_dos_dados_declarados(fatos):
-                _item(composicao, "•", item, recuo=32)
+            if itens:
+                composicao.escrever(
+                    ANUNCIO_DOS_DADOS_DECLARADOS,
+                    tamanho=CORPO_TEXTO,
+                    fonte=NEGRITO,
+                    recuo=18,
+                    antes=ANTES_DE_BLOCO,
+                    junto=True,
+                )
+                for item in itens:
+                    _item(composicao, "•", item, recuo=32)
+            if do_cadastro:
+                composicao.escrever(
+                    do_cadastro,
+                    tamanho=CORPO_TEXTO,
+                    recuo=18,
+                    antes=ANTES_DE_LINHA if itens else ANTES_DE_BLOCO,
+                )
         return
     with composicao.bloco():
         composicao.escrever(

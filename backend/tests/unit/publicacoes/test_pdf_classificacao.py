@@ -197,6 +197,19 @@ def test_o_perfil_anuncia_os_dados_que_a_inscricao_vai_exigir(trecho, porque):
     assert trecho in texto(com_classificacao()), porque
 
 
+def test_a_data_do_cadastro_sai_fora_da_lista_do_que_se_informa():
+    """281: a inscrição a mostra, e não a pergunta."""
+    do_cadastro = {**FATOS[0], "type": "NASCIMENTO"}
+    frase = "Vale a data de nascimento registrada no cadastro do candidato no momento do envio"
+
+    com_outro = texto(com_classificacao(fatos=[do_cadastro, FATOS[1]]))
+    sozinha = texto(com_classificacao(fatos=[do_cadastro]))
+
+    assert "Na inscrição, informe também:" in com_outro and frase in com_outro
+    assert "• a data de nascimento" not in com_outro
+    assert frase in sozinha and "informe também" not in sozinha
+
+
 def test_os_dados_exigidos_vem_antes_das_modalidades_e_dos_marcos_que_os_consomem():
     """Quem decide se concorre lê o que a vaga exige antes de ler como ela ordena."""
     escrito = texto(com_classificacao())

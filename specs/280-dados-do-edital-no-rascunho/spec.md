@@ -31,10 +31,11 @@ Agora eles ficam com os outros dados, em "Sua inscrição", e se guardam ao sair
 
 - **Valor que não serve** (negativo, pela metade, antes de 1900): não se guarda, não apaga o anterior, e a tela diz o que conferir.
 - **Campo limpo**: ao avançar, apaga o que havia, e a falta é dita. Sair do campo vazio não apaga.
-- **Duas abas**: cada uma guarda só o que mudou nela, e um pedido atrasado não vence o mais novo.
+- **Duas abas**: cada uma guarda só o que mudou nela, também ao avançar e ao trocar de modalidade, e um pedido atrasado não vence o mais novo.
+- **Dado corrigido noutra aba com a revisão aberta**: o envio é recusado, e a revisão mostra o valor novo para conferir.
 - **Trocar a modalidade**: os dados ficam, inclusive quando a troca descarta documentos e pede confirmação.
 - **Retificação que corrige o nome do dado**: a resposta fica. **Que o retira ou troca por outro**: a resposta sai, e o novo aparece em branco, ainda que tenha o mesmo nome.
-- **Página aberta antes de uma Retificação**: o dado que ela não mostrava não é apagado por ela.
+- **Página aberta antes de uma Retificação**: o dado que ela não mostrava não é apagado por ela. O que ela mostra e o Edital já trocou não se guarda, e a tela manda recarregar.
 - **Sem JavaScript**: os dados se gravam em "Revisar inscrição".
 - **Formulário de revisão aberto antes desta entrega**: o que ele trouxer não conta, e a revisão diz o que falta.
 - **Inscrição cancelada e refeita**: começa em branco.
@@ -49,6 +50,7 @@ Agora eles ficam com os outros dados, em "Sua inscrição", e se guardam ao sair
 - **FR-18505**: O envio MUST conferir de novo e congelar o que está no rascunho, na mesma transação, e esvaziá-lo. O pedido de envio MUST NOT trazer valores. A inscrição enviada MUST NOT mudar.
 - **FR-18506**: A revisão, o envio e o Apoio ao atendimento MUST usar a mesma leitura do que falta.
 - **FR-18507**: A trilha MUST registrar a gravação sem o valor. Nada MUST ser guardado no navegador.
+- **FR-18508**: O envio MUST congelar o que a revisão mostrou. Mudado um dado depois dela, MUST recusar, mostrar o valor novo e pedir de novo a declaração de veracidade.
 - **UX-7000**: A recusa MUST aparecer junto do campo, e o foco MUST ir ao primeiro recusado.
 - **UX-7001**: No dado em meses, a tela MUST ajudar a converter de anos e dizer o que escrever quando não há nenhum.
 

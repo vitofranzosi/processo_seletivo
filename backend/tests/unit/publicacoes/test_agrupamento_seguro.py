@@ -313,3 +313,21 @@ def test_a_frase_do_uso_no_desempate_so_para_quem_usa():
     inscricao = texto.split("Como se inscrever?")[-1].split("Quais documentos enviar?")[0]
     assert "Para os Perfis TD-ADM e TD-INFO-EDU, informe também na inscrição:" in inscricao
     assert "Para os Perfis TP-01 a TP-16, informe também na inscrição:" in inscricao
+
+
+def test_a_data_do_cadastro_nao_se_manda_informar():
+    """281: só um grupo de Perfis a usa, e o outro continua a informá-la."""
+    conteudo = _do_cenario("B")
+    for perfil in conteudo["profiles"]:
+        if perfil["code"].startswith("TD-"):
+            perfil["declaredFacts"] = [
+                {"id": "nasc", "code": "NASC", "label": "Data de nascimento", "type": "NASCIMENTO"}
+            ]
+    texto = _corrido(por_perguntas("B", conteudo))
+    inscricao = texto.split("Como se inscrever?")[-1].split("Quais documentos enviar?")[0]
+    assert (
+        "Para os Perfis TD-ADM e TD-INFO-EDU, vale a data de nascimento registrada no cadastro do "
+        "candidato no momento do envio da inscrição."
+    ) in inscricao
+    assert "Para os Perfis TD-ADM e TD-INFO-EDU, informe" not in inscricao
+    assert "Para os Perfis TP-01 a TP-16, informe também na inscrição:" in inscricao

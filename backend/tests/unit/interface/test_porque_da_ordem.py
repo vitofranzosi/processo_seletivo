@@ -245,6 +245,12 @@ def test_os_criterios_se_numeram_pela_ordem_publicada_e_nao_pela_gravada():
     assert list(textos) == ["c1", "c2"]
 
 
+def test_a_origem_do_dado_nao_se_repete_em_cada_linha():
+    for origem in (" informada na inscrição", ", registrada no cadastro do candidato"):
+        textos = {"c1": f"data de nascimento mais antiga{origem}"}
+        assert porque._curto(textos, CRITERIO) == "data de nascimento mais antiga"
+
+
 PPI = "ppi"
 PROVA, HETERO, ANALISE = "e1", "e2", "e3"
 

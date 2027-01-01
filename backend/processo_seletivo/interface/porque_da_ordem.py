@@ -79,7 +79,7 @@ CONVOCAR = {
 
 # "informado na inscrição" diz ao candidato de onde veio o valor; aqui, repetido em cada linha, ele
 # empurra para longe a única coisa que a linha existe para dizer.
-_ORIGEM_DO_FATO = re.compile(r",? informad[oa] na inscrição")
+_ORIGEM_DO_FATO = re.compile(r",? informad[oa] na inscrição|, registrada no cadastro do candidato")
 
 
 # --- A razão de cada posição ---------------------------------------------------------------------
