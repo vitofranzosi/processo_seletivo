@@ -243,6 +243,7 @@ def test_a_tela_nomeia_a_reversao_e_explica_a_divergencia(
     from tests.fixtures.edital import PROFILE_ID as PERFIL
     from tests.fixtures.ocupacao_sorteada import LISTA_PPI, certame_sorteado_com_quadro
     from tests.fixtures.sorteio import MARCO as MARCO_SORT
+    from tests.integration.ocupacao.test_concomitancia import emitir_cortes
 
     certame = certame_sorteado_com_quadro(
         gestor,
@@ -250,8 +251,13 @@ def test_a_tela_nomeia_a_reversao_e_explica_a_divergencia(
         manager_headers,
         process_payload,
         prefixo="tela-mov-016",
+        com_corte=True,
+        quantos=4,
+        geral=4,
         reversao=nomes.REVERSAO_POR_SALDO,
     )
+    # O único cotista ocupa pela ampla, e a vaga reservada fica sem ninguém que a dispute (265).
+    emitir_cortes(certame, gestor)
     emitir_apuracao(
         actor=gestor,
         processo_id=certame["processo"].id,

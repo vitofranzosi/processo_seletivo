@@ -33,6 +33,7 @@ from django.utils import timezone
 from processo_seletivo.auditoria.models import IdempotencyRecord
 from processo_seletivo.classificacao.application import explicacao as explicacao_da_ordem
 from processo_seletivo.classificacao.application import (
+    lista_vazia,
     marco_intermediario,
     ordem_antes_da_verificacao,
     ordem_sem_resultado,
@@ -56,6 +57,7 @@ from processo_seletivo.classificacao.application.emissao_do_corte import (
 )
 from processo_seletivo.classificacao.application.emissao_do_corte import emitir_corte
 from processo_seletivo.classificacao.application.selectors import ato_vigente, estado_do_marco
+from processo_seletivo.classificacao.domain.faixa import etapa_governada
 from processo_seletivo.classificacao.models import AtoDeOrdenacao, Corte
 from processo_seletivo.divulgacao.application.publicar import (
     assinatura_da_previa,
@@ -73,8 +75,9 @@ from processo_seletivo.divulgacao.models import Natureza, PublicacaoResultado
 from processo_seletivo.editais.domain import marcos
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
 from processo_seletivo.interface import mudanca_do_calculo, porque_da_ordem
+from processo_seletivo.interface.conceitos import nome_do_corte
 from processo_seletivo.interface.templatetags.interface_extras import contagem
-from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
+from processo_seletivo.ocupacao.application.emissao import conferir_apuracao, emitir_apuracao
 from processo_seletivo.ocupacao.application.selectors import (
     apuracao_vigente,
     causas_de_obsolescencia,
@@ -106,7 +109,7 @@ AMPLA = "ampla"
 #: Os nomes são os de `conceitos.CONCEITOS` (U2, B7): o lote pratica o mesmo ato, lista a lista.
 VERBOS = {
     ORDENAR: ("Classificar {n} lista", "Classificar {n} listas"),
-    CORTAR: ("Definir até onde se chama em {n} lista", "Definir até onde se chama em {n} listas"),
+    CORTAR: ("{corte} em {n} lista", "{corte} em {n} listas"),
     APURAR: (
         "Definir quem ocupa cada vaga em {n} lista",
         "Definir quem ocupa cada vaga em {n} listas",
@@ -114,10 +117,10 @@ VERBOS = {
     PUBLICAR: ("Publicar {n} resultado", "Publicar {n} resultados"),
 }
 NOMES = {
-    ORDENAR: "Classificar as listas do marco",
-    CORTAR: "Definir até onde se chama no marco",
-    APURAR: "Definir quem ocupa cada vaga no marco",
-    PUBLICAR: "Publicar o resultado do marco",
+    ORDENAR: "Classificar as listas",
+    CORTAR: "{corte}",
+    APURAR: "Definir quem ocupa cada vaga",
+    PUBLICAR: "Publicar o resultado",
 }
 
 JA_TEM_ORDEM = (
@@ -166,6 +169,20 @@ def sorteia(conteudo, perfil, marco):
 
 def corta(marco):
     return bool((marco or {}).get("cutRule"))
+
+
+def avanca(marco):
+    """Se o corte do marco decide quem vai a uma Etapa: é o que lhe dá o nome (267, FR-17108)."""
+    return bool(etapa_governada(marco.get("cutRule")))
+
+
+def listas_que_aceitam(edital, conteudo, perfil, marco, operacao):
+    """Em que listas a conferência praticaria a operação agora — a pergunta, feita a ela (267)."""
+    try:
+        itens = alcance(edital, conteudo, perfil, marco, operacao)
+    except DomainError:
+        return set()
+    return {item["lista_id"] for item in itens if item["situacao"] == PRATICAR}
 
 
 def lista_para_o_formulario(lista_id):
@@ -304,10 +321,11 @@ def _celula_da_ordem(edital, marco, lista_id, ato, versao, do_sorteio, pode_clas
     # **Ninguém concorreu é nota, e não estado** (`D-003`): a ordem vazia está feita, e dizê-la
     # como pendência mandaria emitir de novo o que já existe.
     if not ato.posicoes.exists():
-        nota = "ninguém concorreu"
+        nota = "sem ninguém na lista"
     return {
         "estado": OBSOLETO if _ordem_obsoleta(edital, marco, lista_id, ato, versao) else FEITO,
         "nota": nota,
+        "quando": ato.emitido_em,
         "url": url if pode_classificar else "",
     }
 
@@ -343,7 +361,12 @@ def _celula_do_corte(edital, perfil_id, marco_id, lista_id, com_corte, pode_clas
         situacao = FALTA
     else:
         situacao = OBSOLETO if estado["obsoleto"] else FEITO
-    return {"estado": situacao, "nota": "", "url": url if pode_classificar else ""}
+    return {
+        "estado": situacao,
+        "nota": "",
+        "url": url if pode_classificar else "",
+        "quando": estado["geracao"][0].emitido_em if estado["geracao"] else None,
+    }
 
 
 def _celula_da_apuracao(edital, conteudo, perfil_id, marco_id, lista_id, pode_classificar):
@@ -371,7 +394,12 @@ def _celula_da_apuracao(edital, conteudo, perfil_id, marco_id, lista_id, pode_cl
         situacao = FALTA
     else:
         situacao = OBSOLETO if causas_de_obsolescencia(vigente) else FEITO
-    return {"estado": situacao, "nota": "", "url": url}
+    return {
+        "estado": situacao,
+        "nota": "",
+        "url": url,
+        "quando": vigente.emitida_em if vigente is not None else None,
+    }
 
 
 def _celula_da_publicacao(edital, marco_id, lista_id, ato, historico, pode_publicar):
@@ -583,6 +611,7 @@ def _alcance_da_ordem(edital, conteudo, perfil, marco):
             ordem_antes_da_verificacao.recusar(
                 edital=edital, conteudo=conteudo, perfil_id=perfil["id"], marco_id=marco_id
             )
+            lista_vazia.recusar(proposta)
         except DomainError as recusa:
             itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=recusa.detail))
             continue
@@ -595,7 +624,8 @@ def _alcance_da_ordem(edital, conteudo, perfil, marco):
                 rotulo,
                 PRATICAR,
                 resumo=(
-                    "ninguém concorreu — a ordem vazia é emitida e registra isso"
+                    f"{lista_vazia.por_extenso(lista_vazia.da_proposta(proposta))} — a ordem vazia "
+                    "é emitida e registra isso"
                     if vazio
                     else f"{com_posicao} com posição, {sem_posicao} sem posição"
                 ),
@@ -697,6 +727,14 @@ def assinatura_da_apuracao(edital, perfil_id, marco_id, lista_id):
     apuracao = apuracao_vigente(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
     )
+    # **E o que ela moveria** (265): uma lista do mesmo gesto cede vaga à ampla, quem é da reservada
+    # passa a ocupar por lá, e a lista seguinte cederia a dela sem ninguém ter lido isso.
+    try:
+        cede = conferir_apuracao(
+            edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
+        ).cede
+    except DomainError as recusa:
+        cede = recusa.code
     return canonical_sha256(
         {
             "recorte": str(lista_id) if lista_id else None,
@@ -704,7 +742,16 @@ def assinatura_da_apuracao(edital, perfil_id, marco_id, lista_id):
             "geracao": [str(item.id) for item in geracao],
             "apuracao": str(apuracao.id) if apuracao is not None else None,
             "versao": str(effective_version(edital_id=edital.id).id),
+            "cede": cede,
         }
+    )
+
+
+def o_que_passa_a_ampla(quantas):
+    """O que a apuração por saldo move, dito antes do ato (265)."""
+    return (
+        f"{contagem(quantas, 'vaga passa,vagas passam')} para a "
+        "ampla concorrência, e isso não se desfaz"
     )
 
 
@@ -745,6 +792,15 @@ def _alcance_da_apuracao(edital, conteudo, perfil, marco):
                 )
             )
             continue
+        try:
+            conta = conferir_apuracao(
+                edital=edital, perfil_id=perfil["id"], marco_id=marco_id, lista_id=lista_id
+            )
+        except DomainError as recusa:
+            # **A recusa do comando, dita antes do clique** (265): a conferência prometia praticar
+            # em toda lista com ordem, e a cessão da vaga reservada só aparecia depois de feita.
+            itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=recusa.detail))
+            continue
         publicadas = linha.get("immediateVacancies") or 0
         itens.append(
             _item(
@@ -752,7 +808,8 @@ def _alcance_da_apuracao(edital, conteudo, perfil, marco):
                 rotulo,
                 PRATICAR,
                 # Só a conferência do gesto lê o resumo (057, FR-1059); nada dele vai para o ato.
-                resumo=f"{contagem(publicadas, 'vaga publicada,vagas publicadas')} no quadro",
+                resumo=f"{contagem(publicadas, 'vaga publicada,vagas publicadas')} no quadro"
+                + (f"; {o_que_passa_a_ampla(conta.cede)}" if conta.cede else ""),
                 assinatura=assinatura_da_apuracao(edital, perfil["id"], marco_id, lista_id),
             )
         )
@@ -856,7 +913,7 @@ def _alcance_da_publicacao(edital, conteudo, perfil, marco, natureza, autoridade
         projecao = compor_divulgacao(ato)
         posicoes = len(projecao["posicoes"])
         partes = [
-            "ninguém concorreu — a lista vazia é divulgada"
+            "sem ninguém na lista — a lista vazia é divulgada"
             if not projecao["situacoes"]
             else contagem(posicoes, "posição divulgada,posições divulgadas")
         ]
@@ -1119,9 +1176,15 @@ def _publicar(
 _DESPACHO = {ORDENAR: _ordenar, CORTAR: _cortar, APURAR: _apurar, PUBLICAR: _publicar}
 
 
-def verbo_da_confirmacao(operacao, quantidade):
+def verbo_da_confirmacao(operacao, quantidade, marco):
     singular, plural = VERBOS[operacao]
-    return (singular if quantidade == 1 else plural).format(n=quantidade)
+    return (singular if quantidade == 1 else plural).format(
+        n=quantidade, corte=nome_do_corte(avanca(marco))
+    )
+
+
+def nome_do_gesto(operacao, marco):
+    return NOMES[operacao].format(corte=nome_do_corte(avanca(marco)))
 
 
 __all__ = [

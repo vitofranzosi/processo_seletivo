@@ -41,6 +41,19 @@ INVENTARIO = {
     "resultados/application/consolidacao.py": f"{TRATA_AS_TRES}: o motivo da retirada",
     "resultados/application/ocorrencia.py": f"{TRATA_AS_TRES}: o efeito da ausência",
     # A progressão e as listas.
+    "resultados/application/espera.py": (
+        f"{TRATA_AS_TRES}: quem saiu da reserva não é esperado na lista reservada, e é na ampla"
+    ),
+    "classificacao/application/lista_vazia.py": (
+        f'{TRATA_AS_TRES}: só a eliminação dá o motivo "eliminadas"; com retirada, a frase diz '
+        "que ninguém chegou"
+    ),
+    "ocupacao/application/pendencias.py": (
+        f"{TRATA_AS_TRES}: a linha sem posição de quem saiu, por eliminação ou retirada, não espera"
+    ),
+    "ocupacao/management/commands/inventariar_atos_antes_da_hora.py": (
+        f"{TRATA_AS_TRES}: a retirada tira da conta só na lista reservada"
+    ),
     "resultados/application/prontidao.py": (
         f"{TRATA_AS_TRES}: a eliminação exclui, a retirada segue (`SEGUEM`) e conta só pela ampla"
     ),

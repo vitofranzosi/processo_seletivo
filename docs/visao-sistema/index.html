@@ -93,7 +93,7 @@
 <section id="inicio">
   <!-- Só a data muda aqui. A entrega nova entra na tabela de Revisões (#revisoes) e num
        CHANGELOG-AAAA-MM-DD-<assunto>.md próprio: acrescentada a esta linha, ela já passou de 4 mil caracteres antes do título. -->
-  <p class="trilha">Atualizada em 31/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
+  <p class="trilha">Atualizada em 01/01/2027 · <a href="#revisoes">Histórico das revisões</a></p>
   <h1>GPS — Gestão de Processos Seletivos</h1>
   <p class="lead">
     O GPS é o sistema em que o Cefor/Ifes prepara, publica, conduz e conclui os seus processos
@@ -1604,12 +1604,12 @@ INSCRIÇÃO (candidato × Perfil × lista)
     <div class="passo-tutorial" id="t-16"><span class="num">16</span>
       <h3>Classificar, publicar o resultado e responder recursos</h3>
       <p class="onde">Página do Edital › marco FINAL › <span class="rotulo-ui">conduzir o marco</span> · <code>/gestao/editais/&lt;id&gt;/marcos/&lt;marco&gt;/conducao</code></p>
-      <p>A tela mostra cada recorte do marco (INF-VIT: ampla, PPI, PcD) nas quatro operações, com “Feito”,
-      “Falta”, “Obsoleto” ou “Não se aplica”.</p>
+      <p>A tela diz a situação em uma frase, traz a ação da vez e, abaixo, mostra cada lista (INF-VIT: ampla, PPI, PcD) com
+      o que foi feito e o que ela espera.</p>
       <ol>
-        <li><span class="rotulo-ui">Classificar as listas do marco…</span> → conferência (“Serão praticados (3)”) → <span class="rotulo-ui">Classificar 3 listas</span>. A ampla inclui todo mundo, inclusive os cotistas. Empate que sobrevive aos critérios vira posição compartilhada.</li>
-        <li><span class="rotulo-ui">Publicar o resultado do marco…</span>, natureza <em>Resultado preliminar</em>, autoridade signatária → <span class="rotulo-ui">Publicar 3 resultados</span>. Quem publica precisa da permissão própria. Abre o prazo de recurso de 3 dias. Se quiser, em <span class="rotulo-ui">Publicação dos resultados</span>, <span class="rotulo-ui">Avisar candidatos</span> manda um e-mail que aponta a publicação; em desenvolvimento, rode <code>manage.py despachar_avisos</code> depois de confirmar.</li>
-        <li>Recursos chegam pelo portal. O Julgador admite (ou não) e julga; deferindo com correção, nasce um Resultado sucessor e a ordem daquele recorte fica <strong>obsoleta</strong> — emita a sucessora na tela do recorte, com motivo.</li>
+        <li><em>Classificar 3 listas</em> é a ação da vez → conferência (“Serão praticados (3)”) → <span class="rotulo-ui">Classificar 3 listas</span>. A ampla inclui todo mundo, inclusive os cotistas. Empate que sobrevive aos critérios vira posição compartilhada.</li>
+        <li><em>Publicar o resultado de 3 listas</em>, natureza <em>Resultado preliminar</em>, autoridade signatária → <span class="rotulo-ui">Publicar 3 resultados</span>. Quem publica precisa da permissão própria. Abre o prazo de recurso de 3 dias. Se quiser, em <span class="rotulo-ui">Publicação dos resultados</span>, <span class="rotulo-ui">Avisar candidatos</span> manda um e-mail que aponta a publicação; em desenvolvimento, rode <code>manage.py despachar_avisos</code> depois de confirmar.</li>
+        <li>Recursos chegam pelo portal. O Julgador admite (ou não) e julga; deferindo com correção, nasce um Resultado sucessor e a ordem daquele recorte fica <strong>obsoleta</strong> — a tela passa a dizer <em>“a classificação precisa ser refeita”</em> e leva à lista, onde se emite a sucessora, com motivo.</li>
         <li>Encerrado o prazo e sem recurso pendente, publique como <em>Resultado definitivo</em>.</li>
       </ol>
       <div class="decisao">
@@ -1624,7 +1624,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <h3>Cortar, apurar as vagas, convocar e concluir</h3>
       <p class="onde">Mesma tela do marco · depois <em>Convocação</em> · <code>…/marcos/&lt;marco&gt;/convocacao</code></p>
       <ol>
-        <li><span class="rotulo-ui">Definir até onde se chama no marco…</span> → <span class="rotulo-ui">Definir até onde se chama em 3 listas</span>. Ampla: 28 + 10 = 38 na faixa (mais os empatados na última posição, pela regra escolhida).</li>
+        <li><em>Definir até onde se chama</em> → <span class="rotulo-ui">Definir até onde se chama em 3 listas</span>. Ampla: 28 + 10 = 38 na faixa (mais os empatados na última posição, pela regra escolhida).</li>
         <li><span class="rotulo-ui">Definir quem ocupa cada vaga no marco…</span> → publicadas 28, efetivas 28, ocupadas 0, <strong>a ocupar 28</strong>. Se o PcD não preencher e a reversão foi declarada, a vaga vai à ampla: “só quando a lista esgota”, pelo ato <span class="rotulo-ui">Destinar à ampla concorrência</span>; “a quantidade que ficou sem preencher”, pela apuração da cota. Nos dois casos, a ampla precisa ser apurada de novo.</li>
         <li>Na <em>Convocação</em> de cada recorte, seção “Convocar os titulares num ato só”: a lista, quem fica de fora e por quê, o fundamento derivado, o vencimento (digitado ou “do Cronograma publicado”) → <span class="rotulo-ui">Conferir antes de convocar as 28</span>, que abre a página <em>Confira antes de convocar</em> (quem será convocado, o texto da mensagem, o prazo e quem fica de fora); o ato é o botão dela, <span class="rotulo-ui">Convocar as 28, enviar 28 mensagens e publicar a relação</span>. Por mensagem individual, o e-mail sai no ato e a relação informativa das comunicadas com sucesso sai na página pública; por publicação, o veículo vai no botão: publicar no GPS (o ato é a convocação) ou registrar depois onde a lista saiu.</li>
         <li>Registre os desfechos (Aceite, Desistência expressa, Não atendimento…). Quem já teve tudo conferido recebe o aceite num ato só, em <span class="rotulo-ui">Registrar desfechos em lote</span> (<a href="#confirmar-vagas-em-lote">251</a>). Os vencidos que não enviaram nada: no grupo <span class="rotulo-ui">Sem nenhum envio</span>, <span class="rotulo-ui">Conferir o não atendimento das N</span>, e o registro é o botão da conferência; quem enviou alguma coisa se decide um a um (<a href="#nao-atendimento-sem-resposta">211</a>). Cada desfecho de exclusão abre vaga; a apuração seguinte é emitida no mesmo ato quando possível, e o próximo da fila aparece “para vaga que vagou”.</li>
@@ -2499,7 +2499,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>Etapa</td><td><em>“Distribuir N inscrições sem avaliador suficiente”</em> · <em>“Consolidar N inscrições prontas”</em> · <em>“Cumprir N reavaliações determinadas”</em></td><td>Quem conduz a seleção</td></tr>
           <tr><td>Etapa</td><td><em>“Avaliar N inscrições”</em></td><td>Os avaliadores alocados</td></tr>
           <tr><td>Relação · Semente · Sorteio</td><td><em>“Congelar a relação”</em> (e <em>“Congelar a relação sucessora”</em>) · <em>“Obter a semente pública”</em> · <em>“Realizar o sorteio”</em> · <em>“Anular e sortear de novo”</em></td><td>Quem conduz a seleção</td></tr>
-          <tr><td>Ordem · Corte · Apuração</td><td><em>“Classificar a lista”</em> · <em>“Definir até onde se chama”</em> · <em>“Definir quem ocupa cada vaga”</em> (no obsoleto, o nome é o mesmo, e a situação diz que há o que suceder); a sucessora espera, como <em>Depois</em>, a Etapa de quem um recurso reabilitou, e o corte espera o reingresso pendente (<a href="#sucessora-espera-o-reabilitado">141</a>); a ordem de uma lista em que ninguém concorre diz isso (<a href="#correcoes-do-andamento">135</a>)</td><td>Quem conduz a seleção</td></tr>
+          <tr><td>Ordem · Corte · Apuração</td><td><em>“Classificar a lista”</em> · <em>“Definir quem avança”</em> ou <em>“Definir até onde se chama”</em> · <em>“Definir quem ocupa cada vaga”</em> (no obsoleto, o nome é o mesmo, e a situação diz que há o que suceder); a sucessora espera, como <em>Depois</em>, a Etapa de quem um recurso reabilitou, e o corte espera o reingresso pendente (<a href="#sucessora-espera-o-reabilitado">141</a>); a ordem de uma lista em que ninguém concorre diz isso (<a href="#correcoes-do-andamento">135</a>)</td><td>Quem conduz a seleção</td></tr>
           <tr><td>Resultado</td><td><em>“Publicar o resultado”</em> · <em>“Publicar o resultado definitivo”</em></td><td>Quem publica resultado</td></tr>
           <tr><td>Convocação</td><td><em>“Enviar N mensagens de convocação”</em> · <em>“Registrar a publicação de N convocações”</em> · <em>“Registrar em lote o desfecho de N convocações prontas”</em> (<a href="#confirmar-vagas-em-lote">251</a>) · <em>“Decidir, uma a uma, N convocações vencidas”</em> · <em>“Registrar o não atendimento de N convocações vencidas sem nenhum envio”</em> (<a href="#nao-atendimento-sem-resposta">211</a>) · <em>“Rever N não atendimentos de quem enviou algo”</em> (<a href="#revisao-do-nao-atendimento">212</a>) · <em>“Convocar N titulares”</em> · <em>“Chamar a próxima da fila”</em> · <em>“Pedir a faixa seguinte”</em></td><td>Quem conduz a seleção</td></tr>
           <tr><td>Documentos da convocação</td><td><em>“Conferir os documentos de N convocações”</em></td><td>Quem conduz ou confere documentos</td></tr>
@@ -2836,7 +2836,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <strong>A linguagem.</strong> Cada ato tem <strong>um nome só</strong>, no Centro, em Minhas atividades e na tela do ato
       (decisão do usuário em 22/12/2026, #679): a <em>relação</em> é <em>“Congelar a relação”</em>, a <em>semente</em> é
       <em>“Obter a semente pública”</em>, a <em>ordem</em> é <em>“Classificar a lista”</em>, o <em>corte</em> é
-      <em>“Definir até onde se chama”</em> e a <em>apuração</em> é <em>“Definir quem ocupa cada vaga”</em>. O termo técnico segue ao lado, em <em>“no GPS: …”</em>, no Centro e na tela do próprio ato, menos na relação, em que o nome já é o termo.
+      <em>“Definir quem avança”</em>, quando alimenta uma Etapa seguinte, ou <em>“Definir até onde se chama”</em>, quando não (<a href="#conducao-que-orienta">267</a>), e a <em>apuração</em> é <em>“Definir quem ocupa cada vaga”</em>. O termo técnico segue ao lado, em <em>“no GPS: …”</em>, no Centro e na tela do próprio ato, menos na relação, em que o nome já é o termo.
     </p>
     <h4 id="centro-que-orienta">Cada ação uma vez, e a fase só quando se pede (262) <span class="selo selo-impl">Implementado</span></h4>
     <p>
@@ -7536,7 +7536,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <thead><tr><th>Espécie</th><th>Redação que ela traduz</th><th>Quando a vaga vai à ampla</th></tr></thead>
       <tbody>
         <tr><td><span class="rotulo-ui">Só quando a lista reservada esgota</span><br><span class="miudo"><code>ON_EXHAUSTION</code></span></td><td><em>“havendo ausência de candidatos aprovados na reserva”</em></td><td>Quando ninguém mais da lista pode ocupar, <strong>pelo ato <a href="#vaga-sem-ocupante">Destinar à ampla concorrência</a></strong>. A apuração só informa: não move a vaga. Havendo quem ocupar, ela continua sendo da cota.</td></tr>
-        <tr><td><span class="rotulo-ui">A quantidade que ficou sem preencher</span><br><span class="miudo"><code>ON_BALANCE</code></span></td><td><em>“na hipótese do não preenchimento total”</em></td><td>Na apuração da cota, que cede o saldo ainda que a lista tenha gente.</td></tr>
+        <tr><td><span class="rotulo-ui">A quantidade que ficou sem preencher</span><br><span class="miudo"><code>ON_BALANCE</code></span></td><td><em>“na hipótese do não preenchimento total”</em></td><td>Na apuração da cota, que cede o saldo quando <a href="#vaga-e-lista-que-esperam">ninguém mais da lista espera decisão</a> (265).</td></tr>
         <tr><td><em>não declarada</em></td><td>ausência</td><td><strong>Não reverte.</strong> Um sistema que revertesse por conta própria produziria, num Edital que proíbe o remanejamento, exatamente o que ele veda.</td></tr>
       </tbody>
     </table></div>
@@ -7551,6 +7551,29 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         duplicar: cedidas todas, a apuração seguinte já chega com as efetivas reduzidas, e o saldo dá zero.</li>
       <li>O PDF imprime a frase da espécie logo abaixo do quadro — com dois ou mais Perfis, abaixo da tabela única, uma vez por espécie, e sem nomear Perfil quando todos declaram a mesma (068). Sem declaração, nenhuma frase. Perfil sem vaga imediata não tem quadro nem frase de reversão no documento; a Revisão a mostra com <em>“não sai no documento”</em> (067).</li>
     </ul>
+    <h3 id="vaga-e-lista-que-esperam">A vaga reservada e a lista vazia esperam quem falta (265) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Dois atos que não se desfazem eram aceitos cedo demais. Pelo saldo, definir as vagas da reserva antes do tempo
+      levava vaga reservada à ampla com cotistas ainda na disputa; e uma lista com gente à espera de avaliação podia ser gravada como
+      <em>ninguém concorreu</em>. Desde 31/12/2026 o GPS recusa os dois e diz o que falta. Os atos já gravados continuam como estavam.
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>Ato</th><th>Quando é recusado</th><th>O que continua possível</th></tr></thead>
+      <tbody>
+        <tr><td>Definir quem ocupa as vagas da reserva, quando isso <strong>passaria vaga à ampla</strong></td><td>Enquanto, naquela lista, houver inscrição que ainda pode ser classificada, classificação desatualizada, gente classificada sem a definição de até onde se chama, pessoa chamada à Etapa seguinte sem resultado, ou recurso ou reavaliação sem resposta. A recusa diz quantas pessoas e o que falta</td><td>Definir sem vaga a passar, como antes. Com vaga a passar, a tela e a conferência dizem quantas, e que não se desfaz, antes do botão</td></tr>
+        <tr><td>Classificar uma lista <strong>sem ninguém</strong></td><td>Enquanto alguma inscrição dela puder chegar à lista: sem resultado, à espera de quem avança, com reavaliação por cumprir ou com recurso sem decisão que possa devolvê-la</td><td>A classificação parcial; a lista sem inscrito; e a lista em que todos já foram eliminados. A tela diz qual das duas últimas é</td></tr>
+        <tr><td>Definir vagas, ou convocar, com <strong>empate na última vaga</strong></td><td>O empate é recusado pelo nome, e nenhuma convocação nova sai daquelas listas</td><td>O Centro, a ocupação e a convocação dizem quantas pessoas empataram, em que lugar e como se resolve. Antes, o empate derrubava <em>O que fazer agora</em></td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>Ao esgotar, ou sem reversão</strong>, a definição não move vaga, e não espera ninguém.</li>
+      <li><strong>O que ficou em aberto.</strong> Só o recurso já interposto segura a vaga; o prazo ainda correndo, não. Separar a definição de quem ocupa da passagem do saldo à ampla é trabalho próprio, e espera respostas da instituição. <span class="selo selo-lacun">Lacuna</span></li>
+      <li><strong>Os registros anteriores</strong> se listam, sem alterar nada e sem nome nem protocolo, com <code>manage.py inventariar_atos_antes_da_hora</code>.</li>
+    </ul>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>Quem ainda falta</dt><dd><code>resultados/application/espera.py</code> · <code>ocupacao/application/pendencias.py</code> · <code>classificacao/application/lista_vazia.py</code></dd>
+      <dt>Especificação</dt><dd><code>specs/265-vagas-e-classificacao-integras/</code></dd>
+    </dl></div></details>
   </section>
 
   <!-- ============================================================ PADROES -->
@@ -9128,7 +9151,7 @@ Se já houver Resultado
         <tbody>
           <tr><td><code>eliminada-antes</code></td><td>Eliminada em qualquer Etapa anterior</td><td><em>“eliminada em Etapa anterior”</em></td><td>Nada: não é trabalho desta Etapa</td></tr>
           <tr><td><code>aguardando-anterior</code></td><td>A Etapa imediatamente anterior já tem Resultado, pode habilitar, e esta inscrição ainda não foi habilitada lá; ou falta o resultado dela na verificação da reserva</td><td><em>“aguardando o resultado da Etapa anterior”</em></td><td>Consolidar a anterior</td></tr>
-          <tr><td><code>aguardando-anterior</code>, à espera do corte</td><td>O corte da lista dela alimenta esta Etapa e ainda não foi emitido</td><td><em>“aguardando o corte da lista dela”</em></td><td>Definir até onde se chama no Perfil dela</td></tr>
+          <tr><td><code>aguardando-anterior</code>, à espera do corte</td><td>O corte da lista dela alimenta esta Etapa e ainda não foi emitido</td><td><em>“aguardando o corte da lista dela”</em></td><td>Definir quem avança no Perfil dela</td></tr>
           <tr><td><code>fora-do-corte</code></td><td>A faixa do corte que governa esta Etapa não a alcançou</td><td><em>“fora da faixa que progride para esta Etapa”</em></td><td>Nada: ela tem posição, e a norma a deixou de fora</td></tr>
           <tr><td><code>reavaliacao-determinada</code></td><td>Tem Resultado, e um recurso determinou reavaliação ainda não cumprida</td><td><em>“reavaliação determinada por recurso, ainda não cumprida”</em></td><td>Distribuir a outro avaliador, avaliar, consolidar</td></tr>
           <tr><td><code>consolidada</code></td><td>Tem Resultado vigente</td><td><em>“esta inscrição já possui Resultado nesta Etapa”</em></td><td>—</td></tr>
@@ -9614,7 +9637,8 @@ Depois das Etapas consolidadas:
       <p>
         A ordem vazia é legítima e é emitida por ato: a tela diz
         <span class="rotulo-ui">Ninguém concorreu por este recorte.</span> Emiti-la declara que não
-        houve concorrentes ali — e distingue isso de “ainda não emitiram”.
+        houve concorrentes ali — e distingue isso de “ainda não emitiram”. Enquanto alguém ainda puder chegar à lista, o GPS
+        <a href="#vaga-e-lista-que-esperam">recusa</a> (265).
       </p>
     </div>
 
@@ -9951,7 +9975,7 @@ Marco ─ pontuação ─► [Emitir ordem] ──┐
           <tr><td>Resultado só por Ocorrência, ou só da Etapa decisória (porta), ou todos eliminados</td><td>Aceita: é Resultado, com ou sem pontuação</td></tr>
           <tr><td>Resultado só numa Etapa que o marco não enumera, como a do desempate</td><td>Recusada: o desempate não decide quem tem posição</td></tr>
           <tr><td>Resultado superado por recurso</td><td>Só o vigente conta</td></tr>
-          <tr><td>Nenhuma inscrição considerada (universo vazio)</td><td>Aceita: é a ordem em que ninguém concorreu, e a condução continua dizendo <span class="rotulo-ui">Feito</span></td></tr>
+          <tr><td>Nenhuma inscrição considerada (universo vazio)</td><td>Aceita quando ninguém mais pode chegar à lista (<a href="#vaga-e-lista-que-esperam">265</a>); senão, recusada, com o que falta</td></tr>
           <tr><td>Marco de sorteio</td><td>Continua recusado antes, pela razão do sorteio</td></tr>
         </tbody>
       </table>
@@ -9960,7 +9984,7 @@ Marco ─ pontuação ─► [Emitir ordem] ──┐
       <strong>Onde ela vale.</strong> Uma função só, que lê a proposta que o cálculo já montou, é chamada em
       quatro lugares. No <strong>comando de emissão</strong>, dentro da trava do Processo, depois da recusa
       do marco de sorteio e antes da conferência da assinatura e do motivo da sucessão: por ali passam a
-      tela da ordem, a sucessão e o gesto <span class="rotulo-ui">Classificar as listas do marco…</span>, em que o recorte
+      tela da ordem, a sucessão e o gesto de classificar as listas, em que o recorte
       recusado não ganha ato e os outros seguem, cada um na sua transação. A recusa não grava ato, posição,
       citação nem trilha de emissão. Repetir um pedido já atendido devolve o desfecho do primeiro. E a
       recusa vem <em>antes</em> da assinatura, para que quem tem o formulário antigo aberto leia “ainda não
@@ -9975,8 +9999,7 @@ Marco ─ pontuação ─► [Emitir ordem] ──┐
         enumerada; quem não gere lê a frase, sem o link e sem o pedido “peça a alguém que a emita”.</li>
       <li><strong>A confirmação não abre</strong> nesse caso: o pedido volta à tela do recorte, com a frase.</li>
       <li><strong>A conferência do gesto</strong> põe o recorte entre os <span class="rotulo-ui">Impedidos</span>,
-        com a frase da recusa. O recorte de universo vazio continua entre os que serão praticados:
-        <em>“ninguém concorreu — a ordem vazia é emitida e registra isso”</em>.</li>
+        com a frase da recusa. O recorte de universo vazio entra entre os que serão praticados só quando ninguém mais pode chegar a ele (265).</li>
       <li><strong>O andamento da seleção</strong> (127) nunca diz <span class="rotulo-ui">Pendente</span> para
         a ordem que o comando recusaria. A derivação é mais estrita: diz <span class="rotulo-ui">Depois</span>
         enquanto uma Etapa que a ordem lê não está feita, inclusive no caso parcial, que o comando aceita — e a mesma estrita vale para a ordem <strong>sucessora</strong> e para o corte de quem um recurso reabilitou (<a href="#sucessora-espera-o-reabilitado">141</a>).</li>
@@ -9985,14 +10008,10 @@ Marco ─ pontuação ─► [Emitir ordem] ──┐
       <strong>As ordens já gravadas valem.</strong> A ordem vazia emitida antes da regra continua vigente,
       válida e legível; quando os resultados chegam ela fica obsoleta, e a sucessão é aceita.
     </p>
-    <div class="aviso aviso-lacuna"><span class="titulo">Decisão pendente do usuário: o universo esvaziado pela habilitação que ainda não aconteceu</span>
+    <div class="aviso aviso-nota"><span class="titulo">A lista vazia espera quem ainda pode chegar</span>
       <p>
-        A revisão independente da 128 registrou um caso que a regra, como decidida, deixa passar: uma
-        Ocorrência registrada na Etapa anterior antes de ela ser consolidada acorda a exigência de
-        habilitação, ninguém está habilitado ainda, o universo do marco fica vazio, e a ordem sai como
-        “ninguém concorreu”. A spec recomenda recusar também esse universo vazio, numa spec própria, depois
-        de medir quantos Editais do acervo têm Etapa anterior com Ocorrência e sem consolidação. Não está
-        implementado. <span class="selo selo-lacun">Lacuna</span>
+        A revisão da 128 deixou um caso em aberto: com a habilitação da Etapa anterior ainda por acontecer, a lista ficava sem
+        ninguém e saía como “ninguém concorreu”. A <a href="#vaga-e-lista-que-esperam">265</a> o resolveu: a lista só sai vazia quando ninguém mais pode chegar a ela.
       </p>
     </div>
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
@@ -10388,7 +10407,7 @@ Empate na posição 32 (fronteira do alvo) não interessa ao corte:
       <span class="rotulo-ui">Alvo declarado</span>, <span class="rotulo-ui">Alvo apurado</span>,
       <span class="rotulo-ui">Suplentes</span>, <span class="rotulo-ui">Progridem</span>,
       <span class="rotulo-ui">Ficam fora</span>, <span class="rotulo-ui">Última posição alcançada</span> e a
-      tabela Posição / Inscrição / Consequência / Causa. Se o corte não alimenta Etapa, como no Edital só de sorteio, a tela fala de quem <em>pode ser convocado</em>, e não de quem progride para a Etapa seguinte. Quem ficou fora e está na faixa de outra lista do mesmo marco tem isso dito ao lado: <em>Fora da faixa; segue pela lista PPI</em> (230). O clique em <span class="rotulo-ui">Conferir antes de definir</span> abre a página <em>“Confira antes de definir até onde se chama”</em> (152), onde está <span class="rotulo-ui">Definir até onde se chama</span> (no GPS: emitir o corte) com o aviso
+      tabela Posição / Inscrição / Consequência / Causa. Se o corte não alimenta Etapa, como no Edital só de sorteio, a tela fala de quem <em>pode ser convocado</em>, e não de quem progride para a Etapa seguinte. Quem ficou fora e está na faixa de outra lista do mesmo marco tem isso dito ao lado: <em>Fora da faixa; segue pela lista PPI</em> (230). O clique em <span class="rotulo-ui">Conferir antes de definir</span> abre a página <em>“Confira antes de definir até onde se chama”</em> (152), onde está <span class="rotulo-ui">Definir até onde se chama</span> (no GPS: emitir o corte; quando há Etapa seguinte, as duas dizem <em>quem avança</em>, desde a <a href="#conducao-que-orienta">267</a>) com o aviso
           <em>“Emitir é irreversível.”</em> Quem emite é quem gere a comissão ou preside.
     </p>
     <ul>
@@ -10520,12 +10539,11 @@ FILA        = chamáveis
       ato da comissão; pelo saldo, pela apuração da cota. Nos dois casos, a apuração da ampla fica obsoleta e precisa ser refeita. Detalhes e riscos em
       <a href="#reversao">Reversão</a>.
     </p>
-    <div class="aviso aviso-risco"><span class="titulo">Atenção à ordem das apurações</span>
+    <div class="aviso aviso-nota"><span class="titulo">A apuração da cota espera quem falta</span>
       <p>
-        Com <span class="rotulo-ui">A quantidade que ficou sem preencher</span>, apurar a cota
-        <strong>antes</strong> de a Etapa governada ter Resultados dá “ocupadas = 0” e cede o saldo
-        inteiro, num ato que não se desfaz. E retificar a espécie da reversão não torna a apuração
-        obsoleta. <span class="selo selo-infer">Inferido</span> (lido no código)
+        Com <span class="rotulo-ui">A quantidade que ficou sem preencher</span>, apurar a cota cede o saldo num ato que
+        não se desfaz. Desde a <a href="#vaga-e-lista-que-esperam">265</a>, isso é recusado enquanto alguém da lista ainda puder ocupar a vaga.
+        Retificar a espécie da reversão continua sem tornar a apuração obsoleta.
       </p>
     </div>
 
@@ -10983,42 +11001,61 @@ FILA        = chamáveis
     <h2>Operar por marco <span class="selo selo-impl">Implementado</span></h2>
     <p class="lead">
       Ordem, corte, apuração e publicação são um ato <em>por recorte</em>. Num Edital de 16 Perfis com
-      4 recortes cada, isso eram 64 telas por operação. A tela <strong>Condução do marco</strong> mostra
-      o marco inteiro numa tabela e pratica cada operação em todos os recortes com uma confirmação.
+      4 recortes cada, isso eram 64 telas por operação. A tela <strong>Condução do marco</strong> diz em que
+      situação a classificação está, qual é a ação da vez, e pratica cada operação em todas as listas com uma confirmação.
     </p>
 
-    <h3>O indicador</h3>
+    <h3 id="conducao-que-orienta">A situação, a ação da vez e o que vem depois (267) <span class="selo selo-impl">Implementado</span></h3>
     <p>
       Em <code>/gestao/editais/&lt;edital&gt;/marcos/&lt;marco&gt;/conducao</code> (pela página do
-      Edital, <span class="rotulo-ui">conduzir o marco</span>), a tabela
-      <span class="rotulo-ui">Recortes deste marco</span> tem uma linha por recorte e as colunas
-      <span class="rotulo-ui">Ordem</span>, <span class="rotulo-ui">Corte</span>,
-      <span class="rotulo-ui">Apuração</span> e <span class="rotulo-ui">Publicação</span>. Cada célula diz
-      <span class="rotulo-ui">Feito</span>, <span class="rotulo-ui">Obsoleto</span>,
-      <span class="rotulo-ui">Falta</span> ou <span class="rotulo-ui">Não se aplica</span>, com notas
-      (“ninguém concorreu”, “nenhuma inscrição nesta lista”, “o marco não corta”, “sem quadro de vagas publicado”, “o público lê um ato
-      anterior”, “preliminar”/“definitivo”), e leva à tela do recorte. O rodapé soma: <em>“Feitos por
-      operação: ordem X de Y · corte … · apuração … · publicação …”</em> — só o feito conta, o obsoleto
-      não.
+      Edital, <span class="rotulo-ui">conduzir o marco</span>). A tela mostrava o estado de cada operação sem saber o que
+      depende do quê: dizia <em>Falta</em> onde não havia nada a fazer, e oferecia em verde o que o
+      <a href="#centro-de-controle">Centro de Controle</a> mandava esperar. Desde 01/01/2027 ela lê a mesma derivação do Centro, e segue esta ordem:
     </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>Parte</th><th>O que diz e oferece</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A situação</strong></td><td>Uma frase: <em>“As 2 listas estão prontas para classificar.”</em>, <em>“Ampla concorrência: a classificação precisa ser refeita.”</em>, <em>“Ainda não é hora de classificar.”</em>, com o que falta ao lado</td></tr>
+        <tr><td><strong>A ação da vez</strong></td><td>A primeira providência que o Centro dá àquela pessoa, com um botão só e <em>“Depois, …”</em>. O que já cabe em paralelo vem abaixo, em <em>“Também pode ser feito agora”</em>. Refazer leva à tela da lista certa. Quem não pratica o ato lê com quem ele está</td></tr>
+        <tr><td><strong>Próximo</strong></td><td>Sem nada a fazer ali, o caminho para o ato seguinte, como convocar</td></tr>
+        <tr><td><strong>As listas</strong></td><td>Uma linha por lista, com <span class="rotulo-ui">Classificação</span>, o corte com o nome que ele tem naquele marco, <span class="rotulo-ui">Vagas</span> e <span class="rotulo-ui">Resultado</span>. Cada célula diz quando foi feito, que precisa ser refeito, ou o que ela espera: <em>“Espera o resultado de quem avançou, em Análise documental”</em>. A operação que não se aplica ao marco não tem coluna. No celular, cada lista vira um cartão</td></tr>
+        <tr><td><strong>Outras ações disponíveis</strong></td><td>Recolhido. Traz o que o GPS aceitaria agora e convém esperar, com <strong>Por que esperar</strong> e <strong>Se for feita agora</strong> ao lado de cada botão. A tela pergunta à conferência do gesto o que ela aceitaria, e não oferece o que seria recusado</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>O corte tem dois nomes, conforme o que decide.</strong> Quando alimenta uma Etapa seguinte, é <em>“Definir quem avança”</em>; quando não, é <em>“Definir até onde se chama”</em>. Vale no Centro, em Minhas atividades, na tela da lista e nas mensagens. <em>“Definir quem ocupa cada vaga”</em> continua sendo outro ato.</li>
+      <li><strong>No marco de sorteio</strong>, a ação da vez leva à <a href="#sorteio-que-orienta">tela do sorteio</a>, inclusive para congelar a relação e obter a semente.</li>
+      <li><strong>Com o Processo encerrado ou cancelado</strong>, a tela só consulta. Quem publica ainda divulga o que não abre prazo de recurso novo, porque o comando aceita (<a href="#encerrar-processo-impede">256</a>).</li>
+      <li><strong>Regras, permissões e conferência são as de antes.</strong> Se a derivação não responder, a tela cai na tabela antiga, com os quatro gestos.</li>
+    </ul>
+    <div class="rolagem"><table>
+      <thead><tr><th>Medido num Edital fictício de 120 inscrições e 4 listas</th><th>Palavras</th><th>Distância do botão ao topo, 1280 px</th></tr></thead>
+      <tbody>
+        <tr><td>Listas prontas para classificar</td><td>218 → 149</td><td>790 → 277</td></tr>
+        <tr><td>Recurso deferido, uma lista a refazer</td><td>209 → 168</td><td>790 → 310</td></tr>
+      </tbody>
+    </table></div>
+    <p class="miudo">A tela faz de 109 a 526 consultas a mais ao abrir, de 0,10 a 0,43 segundo nos cinco Editais medidos, e isso não cresce com a quantidade de Perfis.</p>
     <p class="miudo">
       Na página do Edital, cada Perfil com marco é uma linha recolhida do <a href="#andamento-da-selecao">Andamento da seleção</a>, com um resumo em palavras (“ordem 1 de 3 · corte 0 de 3 · …”) que conta só o que está feito, e não o obsoleto; a tabela do marco mostra o resto.
       Desde a 122, o marco tem <strong>um</strong> <span class="rotulo-ui">divulgar o resultado</span>, e não
-      um por ato: ele leva à coluna <span class="rotulo-ui">Publicação</span> desta tabela, onde cada recorte
-      aparece pelo nome e a célula <span class="rotulo-ui">Falta</span> leva à prévia daquele ato. O
-      Publicador puro continua chegando lá.
+      um por ato: ele leva a esta tela, onde a coluna <span class="rotulo-ui">Resultado</span> mostra cada lista pelo nome e a que falta leva à prévia daquele ato.
+      O Publicador puro continua chegando lá.
     </p>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que falta</span>
+      <p>Ninguém do Cefor conduziu uma classificação na tela nova. A conferência do gesto, a tela de uma lista e a das vagas continuam como eram. <span class="selo selo-parc">Parcial</span></p>
+    </div>
 
     <h3>Os gestos</h3>
     <ol class="linha-tempo">
       <li><span class="passo">1 · Escolher</span><span class="titulo">Conduzir o marco inteiro</span>
-        <p><span class="rotulo-ui">Classificar as listas do marco…</span>, <span class="rotulo-ui">Definir até onde se chama no marco…</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga no marco…</span> ou <span class="rotulo-ui">Publicar o resultado do marco…</span> — este com <span class="rotulo-ui">Natureza do resultado</span> e <span class="rotulo-ui">Autoridade signatária</span>, “a mesma para todas as publicações deste gesto”.</p></li>
+        <p>O botão da ação da vez, ou o de uma das <span class="rotulo-ui">Outras ações disponíveis</span>: classificar, definir quem avança (ou até onde se chama), definir quem ocupa cada vaga ou publicar o resultado — este com <span class="rotulo-ui">Natureza do resultado</span> e <span class="rotulo-ui">Autoridade signatária</span>, “a mesma para todas as publicações deste gesto”.</p></li>
       <li><span class="passo">2 · Conferir</span><span class="titulo">Confira antes de confirmar — nada é gravado</span>
         <p>Três grupos: <span class="rotulo-ui">Serão praticados (N)</span>, <span class="rotulo-ui">Ficam de fora (N)</span> e <span class="rotulo-ui">Impedidos (N)</span>, cada recorte com a razão. Ao classificar, vêm também os <a href="#explicar-a-ordem">alertas de cada lista</a> (228). Desde a 209, a definitiva não pede declaração de encerramento do prazo de recurso: o campo saiu.</p></li>
       <li><span class="passo">3 · Confirmar</span><span class="titulo">O botão diz o que faz</span>
-        <p><span class="rotulo-ui">Classificar 3 listas</span>, <span class="rotulo-ui">Definir até onde se chama em 3 listas</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga em 3 listas</span>, <span class="rotulo-ui">Publicar 3 resultados</span>.</p></li>
+        <p><span class="rotulo-ui">Classificar 3 listas</span>, <span class="rotulo-ui">Definir quem avança em 3 listas</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga em 3 listas</span>, <span class="rotulo-ui">Publicar 3 resultados</span>.</p></li>
       <li><span class="passo">4 · Desfecho</span><span class="titulo">A contagem primeiro, os recusados antes</span>
-        <p>“Classificar as listas do marco: 2 feitos, 1 recusado”, com <span class="rotulo-ui">Ver o ato</span> e <span class="rotulo-ui">Abrir este recorte</span>.</p></li>
+        <p>“Classificar as listas: 2 feitos, 1 recusado”, com a razão da recusa e <span class="rotulo-ui">Abrir esta lista</span>. A situação e a ação da vez, logo abaixo, são o próximo passo.</p></li>
     </ol>
 
     <div class="aviso aviso-chave"><span class="titulo">O que o gesto garante</span>
@@ -11035,10 +11072,10 @@ FILA        = chamáveis
         <thead><tr><th>Situação</th><th>O gesto</th></tr></thead>
         <tbody>
           <tr><td>Marco de sorteio</td><td>Não oferece ordenar: a ordem vem do sorteio, na tela do sorteio. Cortar, apurar e publicar funcionam</td></tr>
-          <tr><td>Marco sem regra de corte</td><td>Não oferece cortar; a coluna diz “o marco não corta”</td></tr>
+          <tr><td>Marco sem regra de corte</td><td>Não oferece cortar, e a coluna não aparece</td></tr>
           <tr><td>Recorte sem linha no quadro</td><td>Apuração “não se aplica”</td></tr>
-          <tr><td>Recorte em que ninguém concorreu</td><td>No marco por pontuação, entra: recebe a ordem vazia e a publicação da lista vazia. No marco de sorteio, a lista que nenhuma inscrição enviada declarou, com as inscrições encerradas, é <em>Não se aplica</em> e fica de fora do gesto (126)</td></tr>
-          <tr><td>Recorte sem nenhum resultado nas Etapas que o marco enumera</td><td>Fica entre os <span class="rotulo-ui">Impedidos</span> no gesto <span class="rotulo-ui">Classificar as listas do marco…</span> (128, <a href="#ordem-sem-resultado">ver</a>)</td></tr>
+          <tr><td>Recorte em que ninguém concorre</td><td>No marco por pontuação, entra, desde que <a href="#vaga-e-lista-que-esperam">ninguém da lista ainda possa chegar a ela</a> (265): recebe a ordem vazia e a publicação da lista vazia. No marco de sorteio, a lista que nenhuma inscrição enviada declarou, com as inscrições encerradas, é <em>Não se aplica</em> e fica de fora do gesto (126)</td></tr>
+          <tr><td>Recorte sem nenhum resultado nas Etapas que o marco enumera</td><td>Fica entre os <span class="rotulo-ui">Impedidos</span> no gesto de classificar (128, <a href="#ordem-sem-resultado">ver</a>)</td></tr>
           <tr><td>Marco intermediário</td><td>No gesto de apurar a ocupação, todo recorte fica entre os <span class="rotulo-ui">Impedidos</span>, com a frase da recusa (133, <a href="#marco-intermediario">ver</a>)</td></tr>
           <tr><td>Preliminar pedida onde já há definitiva</td><td>Fica de fora: um preliminar não sucede um definitivo</td></tr>
           <tr><td>Preliminar publicado em todas as listas</td><td>O gesto de publicar volta, com <span class="rotulo-ui">Resultado definitivo</span> já escolhido, quando algum definitivo pode sair. Com o prazo de recurso correndo, não aparece (27/12)</td></tr>
@@ -11091,7 +11128,7 @@ FILA        = chamáveis
     </p>
     <p>
       As mensagens de sucesso passaram a dizer o recorte e o que foi gravado, e nada sobre o próximo passo:
-      <em>“Definido até onde se chama para ‹recorte›: N progridem, até a Xª posição”</em> (com
+      <em>“Definido até onde se chama para ‹recorte›: N progridem, até a Xª posição”</em> ou <em>“Definido quem avança…”</em>, conforme o marco (com
       <em>“, sucedendo a geração anterior”</em> quando sucede), <em>“Lista classificada para ‹recorte›: N com
       posição, M sem posição”</em>, <em>“Definido quem ocupa cada vaga para ‹recorte›”</em> com as vagas efetivas, as
       ocupadas e as a ocupar, e <em>“Relação publicada e congelada — ‹recorte›, com N participante(s)”</em>.
@@ -11110,7 +11147,7 @@ FILA        = chamáveis
       <table>
         <thead><tr><th>Tela</th><th>O que diz do recorte sem inscrito</th></tr></thead>
         <tbody>
-          <tr><td>Condução do marco</td><td>As quatro células dizem <span class="rotulo-ui">Não se aplica</span>, com a nota <em>“nenhuma inscrição nesta lista”</em> e sem link, e o recorte não entra nos totais. Se todos os recortes do marco são assim, a tela diz <span class="rotulo-ui">Nada a conduzir neste marco.</span>, a legenda diz <em>“Nenhuma operação se aplica a este marco.”</em> e nenhum gesto é oferecido</td></tr>
+          <tr><td>Condução do marco</td><td>As quatro células dizem <span class="rotulo-ui">Não se aplica</span>, com a nota <em>“nenhuma inscrição nesta lista”</em> e sem link, e o recorte não entra nos totais. Se todos os recortes do marco são assim, a tela diz <span class="rotulo-ui">Nada a fazer nesta classificação.</span> e nenhum gesto é oferecido</td></tr>
           <tr><td>Conferência de um gesto</td><td>O recorte vai para <span class="rotulo-ui">Ficam de fora</span>, com a razão <em>“Nenhuma inscrição nesta lista: não há relação, ordem nem apuração a praticar nela.”</em>, e não para <span class="rotulo-ui">Impedidos</span></td></tr>
           <tr><td>Convocação</td><td><span class="rotulo-ui">Não se aplica.</span> e a razão (não há ocupação a apurar nem quem convocar); sem <span class="rotulo-ui">Ir para a apuração de ocupação</span>, sem o gesto dos titulares</td></tr>
           <tr><td>Ocupação</td><td><span class="rotulo-ui">Não se aplica.</span>; não manda emitir a ordem do recorte, que levava à tela do sorteio, onde não havia o que fazer</td></tr>
@@ -11180,6 +11217,7 @@ FILA        = chamáveis
     </dl></div></details>
 
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>A situação e a ação da vez (267)</dt><dd><code>interface/agora_na_classificacao.py</code> · <code>_gesto_da_classificacao.html</code> · <code>specs/267-conducao-da-classificacao/</code></dd>
       <dt>Indicador, alcance e gesto</dt><dd><code>interface/conducao_do_marco.py</code></dd>
       <dt>Telas</dt><dd><code>marco.html</code> · <code>marco_conferir.html</code> · <code>detalhe.html</code></dd>
       <dt>Visão do conjunto</dt><dd><code>interface/static/interface/classificacao.js</code> · <code>vista-do-conjunto.js</code> · <code>compor_classificacao.html</code></dd>
@@ -11245,7 +11283,7 @@ FILA        = chamáveis
           <tr><td><span class="rotulo-ui">Fonte dos números</span></td><td>Loteria Federal</td><td>Lista fechada, ligada ao adaptador que consulta a Caixa. A fonte que o Edital nomeia é a que o sistema consulta</td></tr>
           <tr><td><span class="rotulo-ui">Número do concurso</span></td><td>“5900”; na fonte de demonstração, também “Concurso 5900”</td><td>Na Loteria Federal, só o número (1 a 6 algarismos), conferido já na gravação; e conferido contra a Caixa na submissão, na publicação, na Retificação que o introduz e no congelamento (<a href="#sorteio-conferencia">116</a>). É do número que a regra de substituição deriva a seguinte</td></tr>
           <tr><td><span class="rotulo-ui">Quando a extração acontece</span></td><td>um campo de data e hora, no fuso da instituição (desde a 202), ou o instante tirado de um Evento do Cronograma</td><td>Separa “a fonte ainda não publicou” de “a fonte não publicará”</td></tr>
-          <tr><td><span class="rotulo-ui">Como o concurso é escolhido</span></td><td>texto</td><td>A frase que o Edital publica</td></tr>
+          <tr><td><span class="rotulo-ui">Como o concurso é escolhido</span></td><td>texto</td><td>A frase que o Edital publica. Se ela cita um concurso diferente do declarado, e não cita o declarado, a submissão e a publicação são recusadas, com os dois números (116, #840). Na Retificação, é aviso</td></tr>
           <tr><td><span class="rotulo-ui">Formação da semente</span> + frase</td><td><span class="rotulo-ui">Os dígitos do resultado, na ordem em que aparecem</span> · <span class="rotulo-ui">O texto do resultado, tal como aparece</span></td><td>Um identificador que a máquina aplica e a frase que a pessoa lê. A frase é gerada se não for digitada</td></tr>
           <tr><td><span class="rotulo-ui">Se a extração faltar</span> + frase</td><td><span class="rotulo-ui">Vale a extração seguinte da mesma fonte</span></td><td>Aplicada sem escolha humana se a extração não sair. Sem ela, a decisão voltaria à mesa, ao vivo. <strong>Contra a Caixa real, ela não dispara</strong> (<a href="#sorteio-conferencia">ver a lacuna</a>)</td></tr>
           <tr><td><span class="rotulo-ui">Etapa que habilita a participar do sorteio</span></td><td><span class="rotulo-ui">Nenhuma — entram todas as inscrições submetidas</span> ou uma Etapa enumerada pelo marco</td><td>O único filtro de entrada além do recorte</td></tr>
@@ -15221,7 +15259,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <li><span class="passo">6 · Envio</span><span class="titulo">Tudo conferido de novo no servidor, e nada herdado da tela <span class="selo selo-impl">Implementado</span></span>
         <p>Período aberto e Edital recebendo (inclusive período não cancelado), versão reconhecida — se o Edital foi retificado, a pessoa lê as alterações e confirma <span class="rotulo-ui">Li as alterações e quero continuar</span> —, Perfil existente, Modalidade válida, documentos aplicáveis, obrigatórios presentes, formato e integridade dos arquivos, as duas declarações, a <strong>data de nascimento</strong> do cadastro (<a href="#data-de-nascimento">180</a>), o <strong>telefone</strong> da inscrição (<a href="#telefone-do-candidato">206</a>), o Requerimento de Matrícula quando coletado na inscrição, o <strong>teto por candidato</strong>, os fatos declarados e a unicidade. No mesmo ato é <strong>gravada a lista de documentos exigidos</strong>, com o que foi pedido, o que era facultativo e o que não se aplicava. A tela validou para não oferecer o que seria recusado — ela não é fronteira de segurança.</p></li>
       <li><span class="passo">7 · Comprovante</span><span class="titulo">Protocolo legível, PDF autenticável e e-mail <span class="selo selo-impl">Implementado</span></span>
-        <p><code>INS-2026-K7M4Q2PX</code>: opaco de propósito — uma sequência diria quantas inscrições existem —, e legível de propósito — sem <code>0</code>/<code>O</code> nem <code>1</code>/<code>I</code>/<code>L</code>, porque é ditado ao telefone. O ano é o do <em>envio</em>. O comprovante traz um código de verificação que só o servidor sabe gerar; quem confere é a gestão, na inscrição. Uma confirmação vai por e-mail (<em>“Sua inscrição foi enviada — Edital NN/AAAA”</em>), uma vez só, e o comprovante diz se ela saiu e permite pedi-la de novo (<a href="#confirmacao-da-inscricao">181</a>).</p></li>
+        <p><code>INS-2026-K7M4Q2PX</code>: opaco de propósito — uma sequência diria quantas inscrições existem —, e legível de propósito — sem <code>0</code>/<code>O</code> nem <code>1</code>/<code>I</code>/<code>L</code>, porque é ditado ao telefone. O ano é o do <em>envio</em>, no horário de Brasília, também no protocolo do recurso (#842). O comprovante traz um código de verificação que só o servidor sabe gerar; quem confere é a gestão, na inscrição. Uma confirmação vai por e-mail (<em>“Sua inscrição foi enviada — Edital NN/AAAA”</em>), uma vez só, e o comprovante diz se ela saiu e permite pedi-la de novo (<a href="#confirmacao-da-inscricao">181</a>).</p></li>
       <li><span class="passo">8 · Acompanhamento</span><span class="titulo">Primeiro a situação, depois a evidência <span class="selo selo-impl">Implementado</span></span>
         <p>Desde a 063, a página abre por <span class="rotulo-ui">Sua situação</span>: um rótulo, o <em>por quê</em> e o <em>o que fazer</em> — <em>“Convocado”</em>, <em>“Aguardando chamada”</em>, <em>“Aguardando resultado definitivo”</em>, <em>“Eliminado”</em>, ou o desfecho da convocação, como <em>“Vaga confirmada”</em>. Logo abaixo, o prazo: <em>“Se você discordar de {lista — marco}, pode recorrer até …”</em>, também para Resultado de Etapa. Depois vêm a <span class="rotulo-ui">Classificação por lista</span> — um cartão <em>“{lista} — {marco}”</em> com <em>“Nº lugar”</em> ou <em>“Sem posição nesta lista”</em> e o motivo — e as Etapas: <em>“Habilitada · pontuação 8”</em> com o motivo e, no desfavorável, a <span class="rotulo-ui">Fundamentação escrita por quem avaliou</span>, só a do próprio candidato. Ver <a href="#g-situacao-da-inscricao">Situação da inscrição</a>.</p>
         <p><strong>A cor do selo diz o que a situação significa (#791, 30/12).</strong> Antes, <em>“Indeferido na convocação”</em> saía em verde, com sinal de visto, porque o registro era definitivo. Agora: verde, com visto, só no favorável (vaga confirmada, regularização, inscrição aceita); âmbar quando se espera algo da pessoa; azul quando se espera a comissão ou o calendário; vermelho na decisão contrária (indeferimento, eliminação, não atendimento, inércia, inscrição não aceita); cinza no que terminou sem ser contra ela (renúncia, desistência, reclassificação, Edital cancelado, não classificado). O relógio continua só no provisório, e a palavra diz tudo sem a cor.</p>
@@ -19963,6 +20001,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>01/01/2027</td><td>A condução da classificação que orienta (267, #848), a vaga reservada e a lista vazia que esperam quem falta (265, #841), o texto do sorteio que cita outro concurso (#840) e o ano do protocolo (#842)</td><td><a href="#conducao-que-orienta">A situação, a ação da vez e o que vem depois</a> e <a href="#vaga-e-lista-que-esperam">a vaga reservada e a lista vazia esperam quem falta</a>, seções novas. Também o nome do corte que alimenta uma Etapa, a lacuna da 128, o aviso sobre a ordem das apurações e o tutorial. Registro em <code>CHANGELOG-2027-01-01-classificacao-e-vagas.md</code>.</td></tr>
           <tr><td>31/12/2026</td><td>A Convocação (263, #835) e o Sorteio (264, #837) que orientam sem repetir, e congelar antes da semente (#836)</td><td><a href="#convocacao-que-orienta">A situação da lista, a ação do momento e o resto a pedido</a> e <a href="#sorteio-que-orienta">a situação, a ação da vez e uma história por lista</a>, seções novas. Também a tela do sorteio, os rótulos da fila e da espécie, a correção da relação e o aviso de pendência. Registro em <code>CHANGELOG-2026-12-31-convocacao-e-sorteio.md</code>.</td></tr>
           <tr><td>31/12/2026</td><td>A página do Edital que orienta sem repetir (262, #833), a atenção no sorteio (#830), a vaga sem inscrição (#831) e o papel no Centro (#827)</td><td><a href="#centro-que-orienta">Cada ação uma vez, e a fase só quando se pede</a>, seção nova. Também os blocos do <a href="#centro-de-controle">Centro de Controle</a>, a fase consultada, a situação <em>Atenção</em>, <em>Impedidas</em> em Minhas atividades, e onde ficam a exportação, as dúvidas dos visitantes e a suspensão. Registro em <code>CHANGELOG-2026-12-31-pagina-do-edital.md</code>.</td></tr>
           <tr><td>31/12/2026</td><td>O papel num Processo só (259, #821 a #823), dar acesso numa página (260, #825) e a página do Processo (261, #826)</td><td><a href="#papel-num-processo">Um papel na unidade ou num Processo só</a>, <a href="#conceder-numa-pagina">dar acesso numa página</a> e <a href="#proximo-passo-do-processo">o próximo passo do Processo</a>, seções novas. Também os blocos da página do Processo, a Equipe, quem lê o que não foi publicado, o catálogo de capacidades, o glossário, as perguntas frequentes e as rotas. Registro em <code>CHANGELOG-2026-12-31-acessos-e-pagina-do-processo.md</code>.</td></tr>

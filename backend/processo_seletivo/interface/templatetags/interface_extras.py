@@ -37,11 +37,21 @@ def nome_da_pagina(chave):
 
 
 @register.simple_tag
-def nome_do_ato(natureza):
-    """O nome do ato, o mesmo do Centro e de Minhas atividades (U2, B7): "Classificar a lista"."""
-    from processo_seletivo.interface.conceitos import CONCEITOS
+def nome_do_ato(natureza, avanca=False):
+    """O nome do ato, o mesmo do Centro e de Minhas atividades (U2, B7): "Classificar a lista".
 
-    return CONCEITOS[natureza]["simples"]
+    `avanca` só importa no corte: ele alimenta uma Etapa, e o ato é "Definir quem avança" (267)."""
+    from processo_seletivo.interface.conceitos import CONCEITOS, nome_do_corte
+
+    return nome_do_corte(avanca) if natureza == "corte" else CONCEITOS[natureza]["simples"]
+
+
+@register.simple_tag
+def o_que_o_corte_define(avanca=False):
+    """ "quem avança" ou "até onde se chama", no meio da frase (267): o nome do ato sem o verbo."""
+    from processo_seletivo.interface.conceitos import nome_do_corte
+
+    return nome_do_corte(avanca).removeprefix("Definir ")
 
 
 @register.simple_tag

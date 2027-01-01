@@ -7,6 +7,7 @@ from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.editais.domain.validation import (
     ATO_DE_RETIFICACAO,
     EXTRACAO_INVIAVEL_NA_RETIFICACAO,
+    OUTRO_CONCURSO_NO_TEXTO_NA_RETIFICACAO,
     Severity,
     ValidationFinding,
     blocking_findings,
@@ -1497,7 +1498,10 @@ def _advertencias_do_conteudo(retificacao, content):
     #
     # **E só quando a advertência aparece.** Saber quais marcos estão sorteados lê o banco, recorte
     # a recorte; perguntá-lo em toda confirmação pagaria essa leitura pela vírgula corrigida.
-    if any(item.code == EXTRACAO_INVIAVEL_NA_RETIFICACAO for item in achados):
+    if any(
+        item.code in (EXTRACAO_INVIAVEL_NA_RETIFICACAO, OUTRO_CONCURSO_NO_TEXTO_NA_RETIFICACAO)
+        for item in achados
+    ):
         from processo_seletivo.sorteios.application.selectors import (
             marcos_sorteados_em_todos_os_recortes,
         )

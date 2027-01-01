@@ -30,6 +30,10 @@ constituição do sorteio.
 > requisitos de três mil seiscentos e cinquenta e três a três mil setecentos e catorze e os critérios
 > de mil cento e um a mil cento e catorze — medido em `specs/` das worktrees desta máquina e das 80
 > branches remotas mais recentes.
+>
+> **A emenda de 28/12/2026** (*Session 2026-12-28*, US8, D-010) abre em **FR-13630** e **SC-7010**,
+> com folga sobre o que as branches abertas já tomaram, medido em `specs/` das worktrees desta máquina
+> e das 60 branches mais recentes.
 
 ---
 
@@ -71,7 +75,8 @@ Esta spec usa o fato e não promete o que a fonte não diz.
 - o registro na trilha existente;
 - uma conferência sob demanda na tela, para ver antes de agir;
 - o reaproveitamento de Edital anterior, que copia o método do sorteio **sem** a extração da origem
-  (US7, emenda de 04/11/2026).
+  (US7, emenda de 04/11/2026);
+- o texto de "Como o concurso é escolhido" que cita outro concurso (US8, emenda de 28/12/2026).
 
 **Fica fora** (2ª e 6ª decisões do usuário, e o estudo, seção 8):
 
@@ -131,6 +136,15 @@ A revisão bloqueante do usuário sobre o reaproveitamento, antes do merge (emen
   submissão e a publicação continuam bloqueadas enquanto ela faltar.
 - Q: Por que mecanismo? → A: O menor correto, sem estado paralelo nem exceção genérica; e a exceção
   da suíte que reconstitui o acervo não serve ao reaproveitamento operacional.
+
+### Session 2026-12-28
+
+O usuário perguntou se o reaproveitamento traz a semente do Edital anterior (emenda; D-010). Não traz,
+mas o texto da derivação vem inteiro, como a D-009 decidiu, e pode citar o concurso da origem. Num
+teste, o Edital novo foi publicado com o concurso 7777 declarado e "Qual concurso: concurso 5900: …":
+
+- Q: O que fazer com o texto que cita outro concurso? → A: Acusar na submissão e na publicação, e
+  impedir, em vez de apagar o texto na cópia.
 
 ---
 
@@ -315,6 +329,25 @@ e publicar.
    homologa e publica.
 6. **Given** a origem, **When** o destino é composto e publicado, **Then** a origem continua com o
    conteúdo que publicou, e uma Retificação dela que não toca a referência é publicada.
+
+---
+
+### User Story 8 — O texto não publica o concurso de outro Edital (Priority: P2)
+
+Quem elabora parte de um Edital cuja derivação diz "concurso 5900: a extração de sábado…" e declara o
+7777. O sorteio usaria o 7777, mas o documento diria os dois. A submissão recusa, diz os dois números e
+leva à etapa Classificação.
+
+**Independent Test**: reaproveitar um Edital assim, declarar outro concurso, submeter; corrigir o texto
+e publicar.
+
+**Acceptance Scenarios**:
+
+1. **Given** a derivação que cita o 5900 e o 7777 declarado, **When** submete, **Then** a submissão é
+   recusada com os dois números e o nome do campo.
+2. **Given** a derivação sem número, ou que cita o declarado, **When** submete, **Then** nada é acusado.
+3. **Given** um Edital já publicado com o defeito, **When** publica uma Retificação de outro elemento,
+   **Then** a Retificação é publicada, com advertência.
 
 ---
 
@@ -519,6 +552,26 @@ e publicar.
   reconstituído. Os testes de reaproveitamento MUST usar o comando real, com a forma e a conferência
   ligadas no destino, e MUST NOT usar esse mecanismo para criar o Edital novo.
 
+#### O texto que cita outro concurso (emenda de 28/12/2026)
+
+- **FR-13630**: A submissão e a publicação MUST recusar o método do sorteio cujo texto da derivação
+  ("Como o concurso é escolhido") cita número de concurso ou de extração e não cita o declarado em
+  `occurrence`. Vale para o método comum, acusado uma vez, e para o próprio de cada marco que ordena
+  por sorteio, e para qualquer fonte. A comparação é pelo número: ponto de milhar e zeros à esquerda
+  não o mudam.
+- **FR-13631**: Conta como citação o número de quatro ou mais algarismos junto de "concurso" ou
+  "extração": depois da palavra, com ou sem "nº", dois-pontos, travessão, parênteses ou aspas; ou
+  antes dela, como ordinal ("5900ª extração"). Data ("extração de 12/02/2027"), ano ("concurso de
+  2027", "concurso 2027"), quantidade ("100.000 bilhetes") e número de certame ou de Edital ("concurso
+  123/2026") MUST NOT ser acusados. O texto que cita também o declarado, **em qualquer lugar dele**, e
+  o método sem a extração declarada, não recebem este achado: o segundo já tem o da FR-3717. Texto de
+  qualquer tamanho MUST ser lido sem erro e em tempo proporcional ao tamanho.
+- **FR-13632**: A mensagem MUST dizer o sorteio, o nome do campo na tela, o número citado, o declarado
+  e o que fazer, e a pendência MUST levar à etapa Classificação.
+- **FR-13633**: Na Retificação, o mesmo achado MUST ser advertência, com código próprio, e MUST NOT
+  impedir o ato: Edital já publicado com o defeito continua retificável. O marco já sorteado em todos
+  os recortes não o recebe.
+
 ### Key Entities
 
 - **Situação da referência**: valor transitório, nunca persistido como entidade. Tem a situação
@@ -559,6 +612,8 @@ e publicar.
   aponta para Etapa do destino.
 - **SC-1116**: Nenhum Edital reaproveitado é submetido ou publicado sem a extração declarada; com uma
   extração futura declarada, o mesmo Edital é submetido, homologado e publicado.
+- **SC-7010**: Reaproveitar um Edital cuja derivação cita o concurso dele, declarar outro e submeter é
+  recusado; corrigido o texto, o mesmo Edital é publicado.
 
 ## Assumptions
 
@@ -669,6 +724,25 @@ espera a extração; a ausência de um só continua sendo o método pela metade 
 — submissão, publicação, Retificação — continua exigindo o método inteiro, e é ele que protege o
 sorteio. Nenhuma garantia de integridade muda: a recusa na constituição, o resumo do método e a
 precedência continuam os mesmos, porque nenhum método sem a extração chega a ser publicado.
+
+### D-010 — O texto que cita outro concurso se acusa no ato; a cópia continua trazendo o texto
+
+A derivação é regra e costuma valer para o certame seguinte ("a primeira extração depois do fim das
+inscrições"); o defeito é só do texto que cita um número. O sorteio não erra — usa o concurso
+declarado —, mas o documento oficial publicaria dois concursos.
+
+Alternativas descartadas:
+
+- **apagar a derivação na cópia**: perde a regra válida, e a gravação recusa o método sem ela;
+- **retirar o número do texto na cópia**: o sistema reescreveria norma que ninguém leu;
+- **só advertir**: o aviso do reaproveitamento já pede para revisar o campo, e não bastou;
+- **conferir só no reaproveitamento**: não alcança o modelo da instituição, o rascunho antigo nem quem
+  troca o concurso e esquece o texto.
+
+**O limite.** Reconhecer número em prosa não é entender a prosa. "A primeira extração depois do concurso
+6114", com o 6115 declarado, é recusado embora esteja certo; quem compõe tira o número ou cita também o
+declarado. Os textos da semente e da substituição ficam fora: o segundo pode citar, com razão, a
+extração seguinte.
 
 ## Pendências do usuário
 

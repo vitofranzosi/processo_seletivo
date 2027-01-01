@@ -15,11 +15,13 @@ concorrência. Aqui só se sorteia.
 import secrets
 
 from processo_seletivo.inscricoes.domain.protocolo import ALFABETO, COMPRIMENTO
+from processo_seletivo.shared.tempo import ano_institucional
 
 PREFIXO = "REC"
 
 
-def gerar(ano: int) -> str:
-    """O ano é o da interposição — é ele que localiza o ato no tempo para quem atende depois."""
+def gerar(instante) -> str:
+    """O ano é o da interposição, no horário da instituição — é ele que localiza o ato no tempo para
+    quem atende depois."""
     sorteio = "".join(secrets.choice(ALFABETO) for _ in range(COMPRIMENTO))
-    return f"{PREFIXO}-{ano}-{sorteio}"
+    return f"{PREFIXO}-{ano_institucional(instante)}-{sorteio}"

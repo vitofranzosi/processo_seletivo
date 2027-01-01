@@ -385,6 +385,9 @@ def ler(
             )
         )
     for pergunta in perguntas:
+        if leitura.get("empate") and pergunta.chave in ("a_convocar", "vaga_sem_chamada"):
+            # Com a última vaga em empate, o comando recusa toda chamada nova (265).
+            continue
         if pergunta.chave == "vaga_sem_chamada" and not pergunta.ato:
             acoes, porque = _sem_ninguem_a_chamar(leitura, pergunta.vaga, fatos)
             porque_url = pergunta.detalhe_url if porque else ""

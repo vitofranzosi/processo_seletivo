@@ -114,20 +114,22 @@ def _titulares(*, edital, perfil_id, marco_id, versao, recortes, variacao):
         if lista_id is None:
             pela_ampla_antes = pela_ampla_depois = ()
         else:
-            pela_ampla_antes = selectors.ocupantes_da_ampla(
-                edital=edital, perfil_id=perfil_id, marco_id=marco_id, versao=versao
-            )
-            pela_ampla_depois = (
-                selectors.ocupantes_da_ampla(
-                    edital=edital,
-                    perfil_id=perfil_id,
-                    marco_id=marco_id,
-                    versao=versao,
-                    acrescidas_a_mais=delta_da_ampla,
+            daqui = {
+                "disputam": progrediram,
+                "edital": edital,
+                "perfil_id": perfil_id,
+                "marco_id": marco_id,
+                "versao": versao,
+            }
+            pela_ampla_antes, empate = selectors.quem_ocupa_a_ampla(**daqui)
+            pela_ampla_depois = pela_ampla_antes
+            if delta_da_ampla:
+                pela_ampla_depois, depois_dela = selectors.quem_ocupa_a_ampla(
+                    **daqui, acrescidas_a_mais=delta_da_ampla
                 )
-                if delta_da_ampla
-                else pela_ampla_antes
-            )
+                empate = empate or depois_dela
+            if empate:
+                raise DomainError(nomes.EMPATE_NA_FRONTEIRA_DO_ALVO, empate, 409)
         antes[recorte] = [
             calculo.chave_da_inscricao(i)
             for i in calculo.titulares_iniciais(

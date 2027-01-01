@@ -304,7 +304,7 @@ def test_o_recorte_sem_autodeclarado_diz_que_ninguem_concorreu(
 
     pagina = abrir(client, edital, lista=MODALIDADE_PCD).content.decode()
 
-    assert "Ninguém concorreu por este recorte" in pagina
+    assert "Ninguém concorre por esta lista" in pagina
     assert "ainda não tem ordem própria" not in pagina, "não é a frase da pendência"
     assert "Conferir antes de classificar" in pagina, "e emitir continua sendo ato de quem conduz"
 

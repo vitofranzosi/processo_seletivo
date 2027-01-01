@@ -40,6 +40,10 @@ EXCECOES = {
     # Os registros posteriores ao desfecho do Edital (099) contam todo Resultado gravado depois do
     # encerramento, superado inclusive: o superado também é registro posterior. A dispensa é do
     # módulo da trilha, e não da derivação do relatório, que lê pela vigência.
+    "ocupacao/management/commands/inventariar_atos_antes_da_hora.py": (
+        "o inventário da 265 lê o que se sabia no dia do ato: o Resultado que um recurso superou "
+        "depois estava valendo ali"
+    ),
     "interface/relatorio_trilha.py": (
         "registros posteriores ao desfecho: todo Resultado gravado depois, superado inclusive"
     ),

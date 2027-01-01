@@ -420,12 +420,24 @@ basta**, e o que depende das vagas e das outras listas vem anotado por `leitura_
 a assinatura é por pessoa, e campo novo que a página mostre dela entra em `_resumo`; as caixas de quem está no prazo têm outro nome (`no_prazo`) e só
 valem com `incluir_no_prazo`; e, na suíte, semear mais convocadas do que vagas tira todas do lote.
 
+**A vaga reservada e a lista vazia esperam quem falta (265).** A ocupação que cederia vaga pelo saldo é recusada enquanto alguém da lista puder ocupá-la
+(`ocupacao/application/pendencias.py`), e a classificação sem ninguém, enquanto alguém puder chegar a ela (`classificacao/application/lista_vazia.py`). Quatro armadilhas:
+quem oferece a ocupação pergunta antes a `emissao.conferir_apuracao`, que é a conta do comando sem gravar; quem ficou fora da faixa **não** segura a vaga, porque isso é a
+D-015 da `155`, em aberto; `contexto_do_recorte` devolve o empate da última vaga em `empate`, e não em exceção, e quem
+pergunta pela ampla a partir de uma reservada usa `quem_ocupa_a_ampla`, e não `ocupantes_da_ampla`, que estoura; e, na suíte, o cenário por saldo precisa de corte e de
+resultado de todos os chamados, ou a apuração é recusada. `manage.py inventariar_atos_antes_da_hora` lista, sem gravar, o que ficou de antes.
+
 **Ninguém é chamado por duas listas do mesmo curso (223).** Quem tem convocação em aberto ou aceite por uma lista do Perfil não recebe
 convocação nova por outra, e o segundo aceite do par antigo é recusado. A regra mora em `convocacao/application/noutra_lista.py`, e o
 contexto do recorte a traz em `noutraLista`. Três armadilhas: a pessoa impedida **continua na fila**, e quem vem depois só é chamado com a
 precedência declarada — o GPS não a pula, porque pular decidiria em que lista ela fica, e isso espera a instituição —; o par de chamadas
 em aberto não nasce mais pelo comando, e o teste que precisa dele o monta dentro de `antes_da_223()`, em `tests/fixtures/duas_listas.py`;
 e a trava **não** alcança a contagem: a vaga que reverte para a ampla ainda pode contar ali quem já ocupa a reservada.
+
+**A condução da classificação lê o Centro, e não decide precedência (267).** A situação, a ação e as células saem de `interface/agora_na_classificacao.py`, que só escolhe onde mostrar o
+que a derivação já disse; os gestos e a conferência continuam os da `049`. Três armadilhas: o corte se chama "Definir quem avança" quando alimenta uma Etapa e "Definir até onde se chama" quando
+não, e o nome vem de `conceitos.nome_do_corte` na tela e de `faixa.o_que_o_corte_define` na mensagem do comando, nunca escrito à mão; razão nova na derivação aparece nessa tela, e `_espera`
+é quem a traduz; e quando `do_edital` devolve `None` a tela é `_marco_sem_andamento.html`, com os botões de antes.
 
 **O Edital que convoca diz onde publica e como a pessoa atende, ou não publica (217).** São três perguntas que não se deduzem umas das
 outras: como se comunica (`callForm`), onde se publica (`callVenue`) e como se atende (`callAttendance`), no degrau 32. **Exigir documento

@@ -238,6 +238,7 @@ def test_no_edital_composto_a_mao_so_as_datas_mudam(client, com_etapas):
 # ---- a jornada ----------------------------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("em_dezembro_de_2026")
 def test_o_edital_de_2025_vai_para_2027_com_uma_data(client, ept):
     """SC-7950: as pendências de data do Cronograma vão a zero."""
     cronograma = reverse("interface:compor-etapa", args=[ept.id, "cronograma"])

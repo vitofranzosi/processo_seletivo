@@ -74,9 +74,11 @@ class EmpateNaFronteiraDoAlvo(Exception):
 
     codigo = nomes.EMPATE_NA_FRONTEIRA_DO_ALVO
 
-    def __init__(self, posicao, quantas):
+    def __init__(self, posicao, quantas, empatados=()):
         self.posicao = posicao
         self.quantas = quantas
+        # Quem o empate deixa em dúvida: os demais titulares continuam certos (265).
+        self.empatados = frozenset(empatados)
         super().__init__(
             f"empate residual na posição {posicao}, com {quantas} participantes, "
             "atravessando a fronteira do alvo"
@@ -142,6 +144,26 @@ def sequencia_por_pessoa(progrediram_em_ordem, *, ocupantes_da_ampla=()):
     return sequencia
 
 
+def frase_do_empate(erro, *, na_ampla=False):
+    """O empate que atravessa as vagas, com a saída que o Edital tem (019, R-002; 265).
+
+    Diz a posição e quantas pessoas, e a quem pedir: o GPS não escolhe entre empatados, e só um
+    critério publicado, ou uma nota corrigida, os separa.
+    """
+    onde = "da ampla concorrência" if na_ampla else "desta lista"
+    depois = (
+        " Sem saber quem ocupa a ampla, não se sabe quem ocupa a vaga reservada."
+        if na_ampla
+        else ""
+    )
+    return (
+        f"{erro.quantas} pessoas estão empatadas no {erro.posicao}º lugar, e não há vaga {onde} "
+        f"para todas. Nenhum critério do Edital as separa, e o GPS não escolhe.{depois} A comissão "
+        "precisa resolver o empate, por nota corrigida ou por critério declarado em Retificação, e "
+        "refazer a classificação."
+    )
+
+
 def titulares_iniciais(
     *,
     progrediram_em_ordem,
@@ -203,7 +225,7 @@ def _recusar_empate_na_fronteira(*, titulares, elegiveis, empates_residuais, hab
         if not competindo & decisivas:
             continue
         if competindo & dentro and competindo - dentro:
-            raise EmpateNaFronteiraDoAlvo(posicao, len(competindo))
+            raise EmpateNaFronteiraDoAlvo(posicao, len(competindo), competindo)
 
 
 def ocupantes(*, titulares, habilitadas=None, efeitos_lidos=(), sairam=()):

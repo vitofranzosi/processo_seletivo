@@ -456,6 +456,8 @@ QUEM_CARREGA = {
     "interface/telas/andamento.css": {
         "centro_do_edital.html",
         "detalhe.html",
+        # A condução (267): a célula de cada lista leva a situação do Centro.
+        "marco.html",
         "minhas_etapas.html",
         "sorteio.html",
     },

@@ -20,7 +20,7 @@ from tests.interface.test_corte import cliente_no_corte  # noqa: F401
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
-CONFERENCIA = "Confira antes de definir até onde se chama"
+CONFERENCIA = "Confira antes de definir quem avança"
 
 
 def _campo(pagina, nome):
@@ -93,7 +93,7 @@ def test_a_conferencia_mostra_a_faixa_e_o_que_acontece_depois(cliente_no_corte):
     assert re.search(r"<li>1º — ", pagina), "quem progride, com a posição"
     assert "O que acontece depois" in pagina
     assert "segue para a Etapa seguinte que o marco declara" in pagina
-    assert '<button type="submit" class="botao">Definir até onde se chama</button>' in pagina
+    assert '<button type="submit" class="botao">Definir quem avança</button>' in pagina
     assert "Cancelar e voltar" in pagina
 
 
@@ -134,7 +134,7 @@ def test_confirmada_a_emissao_acontece_uma_vez(cliente_no_corte):  # noqa: F811
     assert primeira.status_code == segunda.status_code == 302
     assert Corte.objects.count() == 1
     feito = client.get(primeira["Location"]).content.decode()
-    assert "Definido até onde se chama" in feito
+    assert "Definido quem avança" in feito
     # Um próximo passo só: "Próxima providência: Nenhuma nesta tela" logo abaixo de "Próximo nesta
     # lista" lia-se como o contrário. Fora do ato, a frase continua.
     assert "Próximo nesta lista" in feito
