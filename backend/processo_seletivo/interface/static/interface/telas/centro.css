@@ -365,6 +365,11 @@
 .cc-onde-da-acao,
 .cc-no-gps,
 .cc-razao,
+.ressalva-do-resultado {
+  margin: .4rem 0;
+  padding-left: .6rem;
+  border-left: 3px solid var(--amarelo);
+}
 .cc-nota-da-acao {
   color: var(--texto-fraco);
   font-size: .9rem;

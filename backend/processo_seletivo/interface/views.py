@@ -262,6 +262,7 @@ from processo_seletivo.interface import (
     quem_avanca,
     quem_faz_o_que,
     relatorio_do_edital,
+    resultado_preliminar,
     revisao,
     vagas_a_definir,
     vagas_explicadas,
@@ -10055,6 +10056,21 @@ def _pagina_da_ocupacao(request, edital_id, marco_id):
                 "perfil": perfil,
                 # A conta que fecha, os motivos e o próximo passo (277).
                 "vagas": vagas,
+                # Antes de definir, a quem define (291, FR-19700).
+                "avisos_do_resultado": (
+                    resultado_preliminar.das_listas(
+                        edital,
+                        marco_publicado,
+                        [
+                            (recorte["listaId"], recorte["linha"]["rotulo"])
+                            for recorte in recortes
+                            if not recorte["semInscrito"] and recorte["estado"] != "CURRENT"
+                        ],
+                        at=momento,
+                    )
+                    if pode_emitir
+                    else []
+                ),
                 "processo": edital.processo,
                 "edital": edital,
                 "marco_id": marco_id,
@@ -10371,6 +10387,7 @@ def emitir_apuracao_view(request, edital_id, marco_id):
         "",
     )
     lida = vagas_a_definir.das_listas(edital, [{"conta": conta, "campo": "", "rotulo": rotulo}])
+    avisos = resultado_preliminar.das_listas(edital, marco, [(lista_id, "")])
     return marcar_como_privada(
         render(
             request,
@@ -10385,6 +10402,10 @@ def emitir_apuracao_view(request, edital_id, marco_id):
                 "voltar": destino,
                 "conteudo": lida,
                 "vigente": conta.vigente,
+                "avisos_do_resultado": avisos,
+                "recomenda_aguardar": bool(
+                    lida.get("esperam") or any(aviso.aguardar for aviso, _ in avisos)
+                ),
                 "assinatura": lida["listas"][0]["assinatura"],
                 "retrato": vagas_a_definir.retrato(conta),
                 # Nova a cada abertura, e a mesma no duplo clique.
@@ -10885,6 +10906,14 @@ def convocacao(request, edital_id, marco_id):
             {
                 **contexto,
                 "agora": agora,
+                # Só quando há quem chamar, e a quem chama (291, FR-19700).
+                "avisos_do_resultado": (
+                    resultado_preliminar.das_listas(
+                        edital, _marco_publicado(edital, marco_id)[1], [(lista_id, "")]
+                    )
+                    if agora.convoca
+                    else []
+                ),
                 **_secoes_sob_demanda(request, contexto, agora, base, lista_id),
                 "url_dos_avisos_que_nao_sairam": (
                     _destino_da_relacao(edital.id, marco_id, lista_id, sem_aviso, nao_avisadas)
@@ -13416,11 +13445,16 @@ def _pagina_da_conferencia(
         else f"{quantas} {'pessoa' if quantas == 1 else 'pessoas'}"
     )
     confirmou = request.POST.get("etapa") == ETAPA_DE_CONFIRMAR
+    avisos_do_resultado = resultado_preliminar.das_listas(
+        edital, _marco_publicado(edital, marco_id)[1], [(lista_id, "")]
+    )
     return marcar_como_privada(
         render(
             request,
             "interface/convocacao_conferir.html",
             {
+                "avisos_do_resultado": avisos_do_resultado,
+                "recomenda_aguardar": any(aviso.aguardar for aviso, _ in avisos_do_resultado),
                 "processo": edital.processo,
                 "edital": edital,
                 "marco_id": marco_id,
@@ -15564,6 +15598,17 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
         corta = operacao == conducao_do_marco.CORTAR
         esperas = _esperas_das_listas(edital, marco_id, a_praticar) if corta else []
         reingressos = _reingressos_no_corte(edital, marco_id) if corta and a_praticar else 0
+        # Nas vagas, o resultado que ainda pode mudar (291); ao definir quem avança, a espera acima
+        # já o diz, com a mesma regra.
+        avisos_do_resultado = (
+            resultado_preliminar.das_listas(
+                edital,
+                marco_publicado,
+                [(item["lista_id"], item["rotulo"]) for item in a_praticar],
+            )
+            if operacao == conducao_do_marco.APURAR
+            else []
+        )
         return marcar_como_privada(
             render(
                 request,
@@ -15595,11 +15640,15 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
                     # As recomendações da página de uma lista, também aqui (273, FR-17727).
                     "esperas": esperas,
                     "reingressos": reingressos,
+                    "avisos_do_resultado": avisos_do_resultado,
                     # **Só quando vale para todas as listas da página** (290, FR-19608): com uma a
                     # esperar e três prontas, desaconselhar o gesto inteiro desaconselharia as três.
                     "recomenda_aguardar": bool(
                         _alcanca_todas((espera["listas"] for espera in esperas), len(a_praticar))
                         or reingressos
+                        or any(
+                            aviso.aguardar and not rotulos for aviso, rotulos in avisos_do_resultado
+                        )
                         or (
                             operacao == conducao_do_marco.APURAR
                             and (conteudo_da_lista or {}).get("esperam")

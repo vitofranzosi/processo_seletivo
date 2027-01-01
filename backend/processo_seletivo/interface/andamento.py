@@ -272,6 +272,11 @@ class Celula:
     #: Na ordem *Depois*: há ordem vigente, e ela está para trás — a sucessora é que espera (141,
     #: FR-4833). Sem o dado, o resultado leria "não há ordem vigente a divulgar", o que é falso.
     vigente_para_tras: bool = False
+    #: O ato chama alguém: é o que o aviso do resultado preliminar precisa saber (291).
+    convoca: bool = False
+    #: O que se sabe e pode mudar o que se vai praticar (`resultado_preliminar.Aviso`, 291). **Não
+    #: muda a situação, nem de quem é, nem o link**: a tela diz, e quem decide continua podendo.
+    ressalva: object = None
 
     @property
     def rotulo(self):
@@ -2025,6 +2030,7 @@ def situacoes_da_convocacao(f):
                 razao=_frase(impedimento.get("detalhe") or ""),
                 url=com_ancora(url, "titulares"),
                 contagem=titulares,
+                convoca=True,
             )
         )
     faltando = f.get("faltando") or 0
@@ -2041,6 +2047,7 @@ def situacoes_da_convocacao(f):
                     + " sem chamada em aberto",
                     url=com_ancora(url, "fila"),
                     condicional=True,
+                    convoca=True,
                     contagem=sem_chamada,
                 )
             )
@@ -3502,6 +3509,10 @@ class _Leitor:
                     perfil, marco, lista, derivadas[APURACAO]
                 )
             derivadas[RESULTADO] = resultado
+
+            # O aviso do resultado que ainda pode mudar, lido só se há ato a praticar agora (291).
+            do_resultado = (marco, lista, celulas.get("publicar") or {}, definitiva)
+            derivadas[APURACAO] = self._com_a_ressalva(derivadas[APURACAO], *do_resultado)
             convocacao, da_convocacao = self._convocacao(
                 perfil,
                 marco,
@@ -3512,6 +3523,9 @@ class _Leitor:
                 nome_da_governada or "",
             )
             derivadas[CONVOCACAO] = convocacao
+            da_convocacao = [
+                self._com_a_ressalva(c, *do_resultado) if c.convoca else c for c in da_convocacao
+            ]
             for tipo, celula in derivadas.items():
                 if tipo in pontos:
                     pontos[tipo].celulas[chave] = celula
@@ -3915,6 +3929,25 @@ class _Leitor:
         return espera_da_lista(
             edital=self.edital, marco=marco, lista_id=lista, at=self.agora, definitiva=definitiva
         )
+
+    def _com_a_ressalva(self, celula, marco, lista, publicar, definitiva):
+        """A célula com o aviso do resultado preliminar desta lista, pela espera do corte (291,
+        FR-19701). Só o texto muda: a situação, o link e de quem é o ato ficam como estavam."""
+        from processo_seletivo.interface import resultado_preliminar
+
+        if celula.situacao not in (PENDENTE, OBSOLETO):
+            return celula
+        divulgado = divulgado_da_celula(publicar)
+        aviso = resultado_preliminar.compor(
+            natureza={PRELIMINAR: "PRELIMINAR", DEFINITIVO: "DEFINITIVA"}.get(divulgado),
+            espera=(
+                self._espera_do_corte(marco, lista, publicar, definitiva)
+                if divulgado == PRELIMINAR
+                else None
+            ),
+            admite_recurso=bool((marco.get("appealWindow") or {}).get("admits")),
+        )
+        return replace(celula, ressalva=aviso)
 
     # --- o resultado -----------------------------------------------------------------------
 

@@ -114,6 +114,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
     <p class="cc-onde-da-acao">{{ item.p.onde_por_extenso }}{% if item.p.ate %} · até {{ item.p.ate|date:"d/m/Y" }}{% endif %}{% if item.no_gps %} · <span class="cc-no-gps">no GPS: {{ item.no_gps|inicial_minuscula }}</span>{% endif %}</p>
     {% if item.p.nota %}<p class="cc-nota-da-acao">{{ item.p.nota|capfirst }}.</p>{% endif %}
     {% if item.conceito %}<p class="cc-curta">{{ item.conceito.curta }}</p>{% endif %}
+    {% if item.p.ressalva %}{% include "interface/_ressalva_do_resultado.html" with ressalva=item.p.ressalva %}{% endif %}
     {% if item.p.url %}<p><a class="botao" href="{{ item.p.url }}">Abrir a tela</a></p>{% endif %}
     <p class="cc-porque"><strong>Por que esta:</strong> {{ centro.destaque.porque }}{% if centro.destaque.destrava %} Esperam por ela: {{ centro.destaque.destrava|join:" → " }}.{% endif %}</p>
     {% if item.conceito %}<details class="cc-entenda"><summary>Entenda o ato</summary>

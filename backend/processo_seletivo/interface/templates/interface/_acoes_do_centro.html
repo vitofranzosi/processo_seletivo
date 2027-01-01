@@ -12,7 +12,7 @@ em "Suas ações" e em "Se for preciso" (290, FR-19601), com `acoes`.
     <p class="cc-ato">{{ acao.titulo }}</p>
     {% if acao.primeira.no_gps %}<p class="cc-no-gps">no GPS: {{ acao.primeira.no_gps|inicial_minuscula }}</p>{% endif %}
     {% if acao.primeira.p.ate %}<p><span class="cc-marca espera"><span aria-hidden="true">◷</span> até {{ acao.primeira.p.ate|date:"d/m/Y" }}</span></p>{% endif %}
-    {% if acao.primeira.paralela %}<p class="cc-paralela">{{ acao.primeira.paralela }}</p>{% endif %}
+    {% if acao.primeira.paralela %}<p class="cc-paralela">{{ acao.primeira.paralela }}</p>{% endif %}{% if acao.primeira.p.ressalva %}{% include "interface/_ressalva_do_resultado.html" with ressalva=acao.primeira.p.ressalva %}{% endif %}
     <details class="cc-recolhido"><summary>Ver as {{ acao.quantas }}</summary>
       <ul class="cc-lista-simples">{% for linha in acao.linhas %}<li>{% if linha.primeira.p.url %}<a href="{{ linha.primeira.p.url }}">{{ linha.onde }}</a>{% else %}{{ linha.onde }}{% endif %}{% if linha.quantas > 1 %} <span class="cc-fraco">({{ linha.quantas }} ações)</span>{% endif %}</li>{% endfor %}</ul>
     </details>
@@ -23,7 +23,7 @@ em "Suas ações" e em "Se for preciso" (290, FR-19601), com `acoes`.
       <p class="cc-ato">{{ acao.titulo }}</p>
       <p class="cc-onde-da-acao">{% if acao.quantas > 1 %}{{ acao.quantas }} ações: {% endif %}{{ acao.onde }}{% if acao.primeira.no_gps %} · <span class="cc-no-gps">no GPS: {{ acao.primeira.no_gps|inicial_minuscula }}</span>{% endif %}</p>
       {% if acao.primeira.p.ate %}<p><span class="cc-marca espera"><span aria-hidden="true">◷</span> até {{ acao.primeira.p.ate|date:"d/m/Y" }}</span></p>{% endif %}
-      {% if acao.primeira.paralela %}<p class="cc-paralela">{{ acao.primeira.paralela }}</p>{% endif %}
+      {% if acao.primeira.paralela %}<p class="cc-paralela">{{ acao.primeira.paralela }}</p>{% endif %}{% if acao.primeira.p.ressalva %}{% include "interface/_ressalva_do_resultado.html" with ressalva=acao.primeira.p.ressalva %}{% endif %}
     </div>
     {% if acao.primeira.p.url %}<a class="acao" href="{{ acao.primeira.p.url }}" aria-label="{{ acao.verbo }}: {{ acao.titulo }} — {{ acao.onde }}">{{ acao.verbo }}</a>{% endif %}
   </li>

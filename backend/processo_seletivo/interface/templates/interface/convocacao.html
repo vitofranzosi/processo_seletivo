@@ -76,6 +76,7 @@ pendentes, e a tela diz por quê: reenviar por conta própria entregaria a mesma
 <p class="aviso" role="status">{{ pendentes.indeterminadas }} {{ pendentes.indeterminadas|plural:"convocação tem,convocações têm" }} emissão em estado indeterminado — {{ leitura.canal.estado_indeterminado }}, pela chamada, uma a uma.</p>
 {% endif %}
 
+{% include "interface/_resultado_preliminar.html" %}
 {% comment %}
 **O trabalho no lugar principal, e as outras operações ao lado** (263, FR-16704, FR-16708), como no
 Centro. Com uma ação só, e o formulário dela nesta tela, o formulário é o conteúdo: uma lista de um

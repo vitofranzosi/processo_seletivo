@@ -551,7 +551,8 @@ def _juntar_o_mesmo_ato(linhas):
     por_ato = {}
     for linha in linhas:
         item = linha.primeira
-        por_ato.setdefault((item.titulo, item.no_gps, item.p.ate, item.paralela), []).append(linha)
+        chave = (item.titulo, item.no_gps, item.p.ate, item.paralela, item.p.ressalva)
+        por_ato.setdefault(chave, []).append(linha)
     saida = []
     for iguais in por_ato.values():
         saida += [MesmoAto(tuple(iguais))] if len(iguais) > MUITOS else iguais
@@ -581,7 +582,7 @@ def acoes_por_fase(itens):
         prov = item.p
         # Sem tela para onde ir, não há destino comum que prove que é a mesma ação.
         destino = prov.url or id(item)
-        chave = (item.titulo, destino, prov.ate, item.paralela, item.no_gps)
+        chave = (item.titulo, destino, prov.ate, item.paralela, item.no_gps, prov.ressalva)
         nota = prov.nota[:1].upper() + prov.nota[1:] if prov.nota else ""
         linhas = fases.setdefault(item.fase, {})
         linhas.setdefault(chave, []).append((item, (prov.onde_por_extenso, nota)))

@@ -78,6 +78,11 @@ class Agora:
         return all(acao.chave in CONDICIONAIS for acao in self.acoes)
 
     @property
+    def convoca(self):
+        """Se alguma ação desta pessoa chama alguém: é onde cabe o aviso do resultado (291)."""
+        return any(acao.secao in (TITULARES, FILA) for acao in self.acoes)
+
+    @property
     def acao_unica(self):
         return len(self.acoes) == 1
 

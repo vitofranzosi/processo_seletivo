@@ -62,6 +62,8 @@ class Providencia:
     #: Os nomes de cada ato de uma espera juntada (U2): `ato` vira "ato; ato", e só a natureza da
     #: primeira fica. Sem eles, `nome` trocaria a linha inteira pelo nome do primeiro ato.
     nomes: tuple = ()
+    #: O aviso do resultado preliminar, quando o ato depende dele (291); só texto.
+    ressalva: object = None
 
     @classmethod
     def da_celula(
@@ -113,6 +115,7 @@ class Providencia:
             advertencia=celula.advertencia,
             lista_vazia=celula.lista_vazia,
             avanca=celula.avanca,
+            ressalva=celula.ressalva,
         )
 
     @classmethod
@@ -212,6 +215,8 @@ def agrupar(providencias):
                 item.ato,
                 item.sua,
                 item.lista_vazia,
+                # O aviso de uma lista não pode ser lido como o de todas (291).
+                item.ressalva,
             )
         else:
             chave = None
