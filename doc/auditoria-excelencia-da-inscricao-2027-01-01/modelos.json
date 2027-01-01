@@ -1,0 +1,480 @@
+{
+ "bolsista-por-carta-e-entrevista": [
+  {
+   "tela": "vitrine",
+   "palavras": 100,
+   "alturas": 1.187192118226601,
+   "lado": 0
+  },
+  {
+   "tela": "selecao",
+   "palavras": 390,
+   "alturas": 3.4852216748768474,
+   "lado": 0,
+   "botao_a": 2.807323737684729,
+   "vagas": 1
+  },
+  {
+   "tela": "email",
+   "palavras": 62,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "codigo",
+   "palavras": 171,
+   "alturas": 1.7167487684729064,
+   "lado": 0
+  },
+  {
+   "tela": "dados",
+   "palavras": 163,
+   "alturas": 1.751231527093596,
+   "lado": 0
+  },
+  {
+   "tela": "inscricao",
+   "palavras": 236,
+   "alturas": 2.6625615763546797,
+   "lado": 0
+  },
+  {
+   "tela": "documentos pedidos",
+   "quantos": 2
+  },
+  {
+   "tela": "inscricao-completa",
+   "palavras": 234,
+   "alturas": 2.6403940886699506,
+   "lado": 0
+  },
+  {
+   "tela": "revisao",
+   "palavras": 150,
+   "alturas": 2.4544334975369457,
+   "lado": 0,
+   "pedidos_na_revisao": [
+    "Experiência em programação, em meses *",
+    "Experiência no projeto, em meses *",
+    "Data de nascimento *"
+   ]
+  },
+  {
+   "tela": "comprovante",
+   "palavras": 398,
+   "alturas": 3.479064039408867,
+   "lado": 0
+  },
+  {
+   "tela": "minhas-inscricoes",
+   "palavras": 84,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "acompanhamento",
+   "palavras": 118,
+   "alturas": 1.5591133004926108,
+   "lado": 0
+  }
+ ],
+ "cadastro-de-reserva-por-titulos-com-reserva-de-vagas": [
+  {
+   "tela": "vitrine",
+   "palavras": 82,
+   "alturas": 1.1293103448275863,
+   "lado": 0
+  },
+  {
+   "tela": "selecao",
+   "palavras": 817,
+   "alturas": 6.62192118226601,
+   "lado": 0,
+   "botao_a": 3.0642703201970445,
+   "vagas": 2
+  },
+  {
+   "tela": "email",
+   "palavras": 51,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "codigo",
+   "palavras": 149,
+   "alturas": 1.6588669950738917,
+   "lado": 0
+  },
+  {
+   "tela": "dados",
+   "palavras": 141,
+   "alturas": 1.6564039408866995,
+   "lado": 0
+  },
+  {
+   "tela": "inscricao",
+   "palavras": 574,
+   "alturas": 5.932266009852217,
+   "lado": 0
+  },
+  {
+   "tela": "inscricao-com-reserva",
+   "palavras": 591,
+   "alturas": 6.283251231527093,
+   "lado": 0
+  },
+  {
+   "tela": "documentos pedidos",
+   "quantos": 8
+  },
+  {
+   "tela": "inscricao-completa",
+   "palavras": 587,
+   "alturas": 6.251231527093596,
+   "lado": 0
+  },
+  {
+   "tela": "revisao",
+   "palavras": 249,
+   "alturas": 3.7229064039408866,
+   "lado": 0,
+   "pedidos_na_revisao": [
+    "Experiência em mediação pedagógica em EaD, em meses *",
+    "Data de nascimento *"
+   ]
+  },
+  {
+   "tela": "comprovante",
+   "palavras": 549,
+   "alturas": 5.1736453201970445,
+   "lado": 0
+  },
+  {
+   "tela": "minhas-inscricoes",
+   "palavras": 73,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "acompanhamento",
+   "palavras": 234,
+   "alturas": 2.544334975369458,
+   "lado": 0
+  }
+ ],
+ "chamada-publica-por-sorteio": [
+  {
+   "tela": "vitrine",
+   "palavras": 79,
+   "alturas": 1.0689655172413792,
+   "lado": 0
+  },
+  {
+   "tela": "selecao",
+   "palavras": 318,
+   "alturas": 3.1600985221674875,
+   "lado": 0,
+   "botao_a": 1.9700007697044335,
+   "vagas": 1
+  },
+  {
+   "tela": "email",
+   "palavras": 51,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "codigo",
+   "palavras": 149,
+   "alturas": 1.6588669950738917,
+   "lado": 0
+  },
+  {
+   "tela": "dados",
+   "palavras": 141,
+   "alturas": 1.6564039408866995,
+   "lado": 0
+  },
+  {
+   "tela": "inscricao",
+   "palavras": 143,
+   "alturas": 1.7746305418719213,
+   "lado": 0
+  },
+  {
+   "tela": "documentos pedidos",
+   "quantos": 0
+  },
+  {
+   "tela": "inscricao-completa",
+   "palavras": 143,
+   "alturas": 1.7746305418719213,
+   "lado": 0
+  },
+  {
+   "tela": "revisao",
+   "palavras": 93,
+   "alturas": 1.6206896551724137,
+   "lado": 0,
+   "pedidos_na_revisao": []
+  },
+  {
+   "tela": "comprovante",
+   "palavras": 348,
+   "alturas": 2.997536945812808,
+   "lado": 0
+  },
+  {
+   "tela": "minhas-inscricoes",
+   "palavras": 73,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "acompanhamento",
+   "palavras": 179,
+   "alturas": 2.039408866995074,
+   "lado": 0
+  }
+ ],
+ "ingresso-por-sorteio-com-reserva": [
+  {
+   "tela": "vitrine",
+   "palavras": 94,
+   "alturas": 1.1564039408866995,
+   "lado": 0
+  },
+  {
+   "tela": "selecao",
+   "palavras": 944,
+   "alturas": 9.435960591133005,
+   "lado": 0,
+   "botao_a": 2.0960013854679804,
+   "vagas": 7
+  },
+  {
+   "tela": "email",
+   "palavras": 50,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "codigo",
+   "palavras": 147,
+   "alturas": 1.6022167487684729,
+   "lado": 0
+  },
+  {
+   "tela": "dados",
+   "palavras": 139,
+   "alturas": 1.625615763546798,
+   "lado": 0
+  },
+  {
+   "tela": "inscricao",
+   "palavras": 441,
+   "alturas": 4.926108374384237,
+   "lado": 0
+  },
+  {
+   "tela": "inscricao-com-reserva",
+   "palavras": 455,
+   "alturas": 5.211822660098522,
+   "lado": 0
+  },
+  {
+   "tela": "documentos pedidos",
+   "quantos": 7
+  },
+  {
+   "tela": "inscricao-completa",
+   "palavras": 451,
+   "alturas": 5.1317733990147785,
+   "lado": 0
+  },
+  {
+   "tela": "revisao",
+   "palavras": 172,
+   "alturas": 3.0344827586206895,
+   "lado": 0,
+   "pedidos_na_revisao": []
+  },
+  {
+   "tela": "comprovante",
+   "palavras": 501,
+   "alturas": 4.735221674876847,
+   "lado": 0
+  },
+  {
+   "tela": "minhas-inscricoes",
+   "palavras": 93,
+   "alturas": 1.0123152709359606,
+   "lado": 0
+  },
+  {
+   "tela": "acompanhamento",
+   "palavras": 387,
+   "alturas": 3.7339901477832513,
+   "lado": 0
+  }
+ ],
+ "ingresso-por-sorteio-sem-reserva": [
+  {
+   "tela": "vitrine",
+   "palavras": 107,
+   "alturas": 1.2426108374384237,
+   "lado": 0
+  },
+  {
+   "tela": "selecao",
+   "palavras": 547,
+   "alturas": 5.485221674876847,
+   "lado": 0,
+   "botao_a": 2.0280749692118225,
+   "vagas": 3
+  },
+  {
+   "tela": "email",
+   "palavras": 54,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "codigo",
+   "palavras": 155,
+   "alturas": 1.6588669950738917,
+   "lado": 0
+  },
+  {
+   "tela": "dados",
+   "palavras": 147,
+   "alturas": 1.688423645320197,
+   "lado": 0
+  },
+  {
+   "tela": "inscricao",
+   "palavras": 600,
+   "alturas": 5.565270935960591,
+   "lado": 0
+  },
+  {
+   "tela": "documentos pedidos",
+   "quantos": 6
+  },
+  {
+   "tela": "inscricao-completa",
+   "palavras": 598,
+   "alturas": 5.525862068965517,
+   "lado": 0
+  },
+  {
+   "tela": "revisao",
+   "palavras": 168,
+   "alturas": 2.810344827586207,
+   "lado": 0,
+   "pedidos_na_revisao": []
+  },
+  {
+   "tela": "comprovante",
+   "palavras": 485,
+   "alturas": 4.440886699507389,
+   "lado": 0
+  },
+  {
+   "tela": "minhas-inscricoes",
+   "palavras": 76,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "acompanhamento",
+   "palavras": 253,
+   "alturas": 2.7980295566502464,
+   "lado": 0
+  }
+ ],
+ "ingresso-por-titulos-com-reserva": [
+  {
+   "tela": "vitrine",
+   "palavras": 91,
+   "alturas": 1.1268472906403941,
+   "lado": 0
+  },
+  {
+   "tela": "selecao",
+   "palavras": 724,
+   "alturas": 7.083743842364532,
+   "lado": 0,
+   "botao_a": 1.8615879002463054,
+   "vagas": 5
+  },
+  {
+   "tela": "email",
+   "palavras": 47,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "codigo",
+   "palavras": 141,
+   "alturas": 1.6022167487684729,
+   "lado": 0
+  },
+  {
+   "tela": "dados",
+   "palavras": 133,
+   "alturas": 1.561576354679803,
+   "lado": 0
+  },
+  {
+   "tela": "inscricao",
+   "palavras": 503,
+   "alturas": 5.897783251231527,
+   "lado": 0
+  },
+  {
+   "tela": "inscricao-com-reserva",
+   "palavras": 517,
+   "alturas": 6.2155172413793105,
+   "lado": 0
+  },
+  {
+   "tela": "documentos pedidos",
+   "quantos": 10
+  },
+  {
+   "tela": "inscricao-completa",
+   "palavras": 513,
+   "alturas": 6.102216748768473,
+   "lado": 0
+  },
+  {
+   "tela": "revisao",
+   "palavras": 249,
+   "alturas": 4.105911330049261,
+   "lado": 0,
+   "pedidos_na_revisao": [
+    "Experiência profissional no perfil, em meses *",
+    "Data de nascimento *"
+   ]
+  },
+  {
+   "tela": "comprovante",
+   "palavras": 587,
+   "alturas": 5.543103448275862,
+   "lado": 0
+  },
+  {
+   "tela": "minhas-inscricoes",
+   "palavras": 88,
+   "alturas": 1,
+   "lado": 0
+  },
+  {
+   "tela": "acompanhamento",
+   "palavras": 365,
+   "alturas": 3.2758620689655173,
+   "lado": 0
+  }
+ ]
+}
