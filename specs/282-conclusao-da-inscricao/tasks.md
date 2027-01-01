@@ -5,4 +5,4 @@
 - [x] T003 Recolher e reabrir ao imprimir, em `backend/processo_seletivo/portal/static/portal/recolher.js`
 - [x] T004 Os dados exigidos no comprovante e no código, com a marca da `inscricoes/0016`
 - [x] T005 Provar em `backend/tests/integration/portal/test_conclusao_da_inscricao.py` e `backend/tests/navegador/test_jornada_do_envio.py`
-- [ ] T006 Novidades e Visão do Sistema, depois do merge
+- [x] T006 Novidades e Visão do Sistema, depois do merge

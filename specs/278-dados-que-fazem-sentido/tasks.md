@@ -4,4 +4,4 @@
 - [x] T002 Limites e aviso em `backend/processo_seletivo/portal/templates/portal/revisao.html`
 - [x] T003 Os valores na conferência, em `backend/processo_seletivo/portal/templates/portal/inscricao_enviada.html`
 - [x] T004 Provar os casos em `backend/tests/integration/portal/test_dados_exigidos_pelo_edital.py`
-- [ ] T005 Novidades e Visão do Sistema, depois do merge
+- [x] T005 Novidades e Visão do Sistema, depois do merge
