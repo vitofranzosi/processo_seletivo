@@ -1109,6 +1109,8 @@ CHAVE_DO_TETO = "portal_acesso_teto"
 # portal, e não uma por tela: quatro atos mudavam a página em silêncio, e silêncio depois de uma
 # ação é indistinguível de falha.
 CHAVE_DO_AVISO = "portal_aviso"
+# A hora do último campo guardado em cada inscrição, para o pedido atrasado não vencer o novo (275).
+CHAVE_DAS_SERIES = "portal_series_dos_campos"
 CHAVE_DA_RECUSA = "portal_recusa"
 # **Sucesso não é aviso** (189, FR-9112): a confirmação de um ato saía na mesma moldura amarela da
 # pendência, e "enviado" e "ainda falta" tinham o mesmo peso na tela.
@@ -2489,6 +2491,7 @@ def sair(request):
         CHAVE_DO_ENVIO,
         CHAVE_DO_TETO,
         CHAVE_DA_VOLTA,
+        CHAVE_DAS_SERIES,
         CHAVE_DO_AVISO,
         CHAVE_DA_RECUSA,
     ):
@@ -3529,6 +3532,25 @@ def _grupos_ofertados(conteudo, marcado=""):
     ]
 
 
+def _chegou_atrasado(request, inscricao_id) -> bool:
+    """Um pedido mais novo desta tela já chegou (275, FR-18011).
+
+    A hora é a do aparelho, e só se compara com ela mesma: a da mesma sessão, na mesma inscrição, no
+    mesmo campo. Fora disso, ou sem ela, o pedido vale.
+    """
+    try:
+        serie = int(request.POST.get("serie", "")[:16])
+    except ValueError:
+        return False
+    campos = sorted(set(request.POST) & {"telefone", "grupo", "residencia-estado"})
+    ultimas = request.session.get(CHAVE_DAS_SERIES, {})
+    chaves = [f"{inscricao_id}:{campo}" for campo in campos]
+    if any(serie < ultimas.get(chave, 0) for chave in chaves):
+        return True
+    request.session[CHAVE_DAS_SERIES] = {**ultimas, **dict.fromkeys(chaves, serie)}
+    return False
+
+
 @require_http_methods(["POST"])
 @resposta_privada
 def guardar_campos(request, inscricao_id):
@@ -3539,11 +3561,15 @@ def guardar_campos(request, inscricao_id):
     "Revisar inscrição".
     """
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
+    if _chegou_atrasado(request, inscricao_id):
+        return JsonResponse({"guardado": True, "superado": True})
     dados = {}
     if "telefone" in request.POST:
         telefone = request.POST["telefone"].strip()
         if not telefone_valido(telefone):
-            return JsonResponse({"guardado": False, "recusa": "telefone"}, status=422)
+            return JsonResponse(
+                {"guardado": False, "motivo": "Confira o telefone, com o DDD."}, status=422
+            )
         dados["telefone"] = formatar_telefone(telefone)[:LIMITE_DO_TELEFONE]
     if "grupo" in request.POST:
         dados["grupo_id"] = request.POST["grupo"].strip()
@@ -3553,7 +3579,9 @@ def guardar_campos(request, inscricao_id):
             try:
                 residencia.ler(onde_mora["estado"], onde_mora["municipio"])
             except DomainError:
-                return JsonResponse({"guardado": False, "recusa": "residencia"}, status=422)
+                return JsonResponse(
+                    {"guardado": False, "motivo": "Confira o estado e o município."}, status=422
+                )
             dados["residencia"] = onde_mora
     try:
         guardar_os_campos(
@@ -3563,9 +3591,7 @@ def guardar_campos(request, inscricao_id):
             correlation_id=getattr(request, "correlation_id", ""),
         )
     except DomainError as exc:
-        return JsonResponse(
-            {"guardado": False, "recusa": exc.code, "motivo": exc.detail}, status=409
-        )
+        return JsonResponse({"guardado": False, "motivo": exc.detail}, status=409)
     return JsonResponse({"guardado": True})
 
 

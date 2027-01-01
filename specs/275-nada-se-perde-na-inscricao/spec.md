@@ -37,11 +37,15 @@ E cada documento pedia um toque a mais, em "Anexar".
 
 - **Sem JavaScript**: o botão "Anexar" continua na tela, e os campos se gravam ao avançar, como antes.
 - **Sem internet**: o campo espera a conexão voltar, e a tela diz que ainda não guardou.
-- **Foto no lugar de PDF**: a recusa aparece no item. "Revisar" fica na página e aponta qual.
-- **Trocar a modalidade com arquivo subindo**: a página espera terminar antes de recarregar.
+- **Foto no lugar de PDF**: a recusa aparece no item, com o passo a passo, e continua lá quando outro documento chega.
+- **"Revisar" com algo por anexar**: a página fica, aponta qual e diz por quê. Um segundo toque segue sem ele: o documento pode ser facultativo.
+- **Trocar a modalidade com arquivo subindo**: a página espera terminar antes de recarregar. Com um arquivo que falhou, pergunta antes de perdê-lo.
+- **Remover e escolher outro em seguida, ou escolher duas vezes o mesmo documento**: fica o último.
+- **A lista mudou noutra aba**: a resposta traz a lista inteira, e o documento novo aparece.
 - **Fechar a página no meio**: o navegador pergunta. O que não chegou inteiro não conta como anexado.
 - **Duas abas**: cada uma manda só o campo que mudou nela, e nenhuma desfaz a outra.
-- **Campo pela metade**: não se guarda, não apaga o que havia, e não é tratado como erro.
+- **Campo pela metade, ou celular com um dígito a menos**: não se guarda, não apaga o que havia, e a tela diz o que falta.
+- **Dois pedidos no ar**: o mais antigo, atrasado na rede, não vence o mais novo.
 - **Prazo encerrado com a tela aberta**: nada se guarda, e a tela diz por quê.
 - **Retificação por reconhecer**: guardar um campo não a reconhece. Só avançar o faz.
 
@@ -50,13 +54,14 @@ E cada documento pedia um toque a mais, em "Anexar".
 - **FR-18000**: Com JavaScript, escolher o arquivo MUST anexá-lo, sem outro toque.
 - **FR-18001**: Anexar, substituir ou remover um documento MUST NOT apagar o arquivo escolhido noutro.
 - **FR-18002**: Arquivos escolhidos em sequência MUST ser todos anexados, e a contagem MUST terminar certa.
-- **FR-18003**: "Revisar inscrição" e a troca de modalidade MUST esperar os arquivos que estão subindo, dizendo isso. Se um não for anexado, "Revisar" MUST ficar na página e apontar qual.
+- **FR-18003**: "Revisar inscrição" e a troca de modalidade MUST esperar os arquivos que estão subindo, dizendo isso. Se algo não foi anexado, "Revisar" MUST ficar na página, apontar qual e dizer como seguir sem ele, e a troca de modalidade MUST perguntar antes de perder o arquivo.
 - **FR-18004**: Sair da página com arquivo subindo MUST perguntar antes.
 - **FR-18005**: Se o envio falhar, o arquivo MUST continuar escolhido, com o motivo e o caminho para tentar de novo.
 - **FR-18006**: Sem JavaScript, o botão "Anexar" MUST continuar a funcionar.
 - **FR-18007**: O telefone, o grupo de prioridade e onde a pessoa mora MUST ser guardados ao sair do campo e ao trocar de aplicativo, só com o campo que mudou.
 - **FR-18008**: Guardar um campo MUST NOT gravar a modalidade, descartar documento, nem reconhecer Retificação, e MUST NOT registrar na trilha o que não mudou.
 - **FR-18009**: O que está pela metade MUST NOT ser guardado, e MUST NOT apagar o que havia.
+- **FR-18011**: Um pedido que chega atrasado MUST NOT substituir um mais novo da mesma sessão.
 - **FR-18010**: A tela MUST dizer que guardou, ou por que não guardou. Nada MUST ser guardado no navegador.
 - **UX-6500**: Depois de anexar, o foco MUST ficar no documento, e MUST NOT ser tirado de quem já foi a outro campo.
 - **UX-6501**: A tela MUST avisar, antes da escolha, que o arquivo é anexado na hora.

@@ -1,8 +1,14 @@
 # Decisões da 275
 
-## D-001 — Cada documento volta sozinho
+## D-001 — A fila é da página, e não do htmx
 
-A resposta do servidor continua a ser o bloco inteiro. O htmx tira dela só o item do documento e a contagem, e por isso o arquivo escolhido noutro item fica onde está. Os envios vão numa fila só: dois ao mesmo tempo poderiam chegar fora de ordem e deixar a contagem antiga na tela.
+A primeira versão trocava só o item do documento e usava a fila do htmx. Uma revisão independente a derrubou: o pedido na fila morre, sem aviso, com o formulário que a resposta anterior trocou, e a página esperava por ele para sempre. E a contagem podia dizer "2 de 3" com dois itens na lista.
+
+Agora a resposta traz o bloco inteiro, como sempre trouxe. O arquivo escolhido fica guardado no script, sobe um por vez, e o que espera ou falhou é redesenhado depois de cada troca.
+
+## D-005 — A hora do aparelho só se compara com ela mesma
+
+Ao trocar de aplicativo sai um pedido sem esperar o anterior. Cada um leva a hora em que a pessoa respondeu, e o servidor guarda na sessão a última de cada campo. Relógio errado não atrapalha: só se compara a mesma sessão, a mesma inscrição e o mesmo campo.
 
 ## D-002 — Guardar não é avançar
 

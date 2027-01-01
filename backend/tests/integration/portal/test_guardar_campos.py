@@ -126,14 +126,12 @@ def test_com_o_prazo_fechado_a_pagina_nao_leva_os_scripts(titular, inscricao_de_
     assert "portal/anexar.js" not in fechada and "portal/guardar.js" not in fechada
 
 
-def test_cada_documento_volta_sozinho(titular, inscricao_de_maria):
-    """Trocar o bloco inteiro apagava o arquivo já escolhido noutro documento."""
-    endereco = reverse("portal:inscricao", args=[inscricao_de_maria.pk])
-    html = titular.get(endereco).content.decode()
-    alvos = re.findall(r'hx-target="(#requisito-[^"]+)" hx-select="([^"]+)"', html)
-    assert alvos and all(alvo == tirado for alvo, tirado in alvos)
-    for alvo, _ in alvos:
-        assert html.count(f'id="{alvo[1:]}"') == 1
-    assert html.count('hx-select-oob="#progresso-dos-documentos"') == len(alvos)
-    assert html.count('hx-sync="#documentos:queue all"') == len(alvos)
-    assert html.count('id="progresso-dos-documentos"') == 1
+def test_o_pedido_atrasado_da_mesma_sessao_se_descarta(titular, inscricao_de_maria):
+    guardar(titular, inscricao_de_maria, telefone="27988881111", serie="2000")
+    atrasado = guardar(titular, inscricao_de_maria, telefone="27999990000", serie="1000")
+    assert atrasado.json() == {"guardado": True, "superado": True}
+    assert relida(inscricao_de_maria).telefone == "(27) 98888-1111"
+    # Sem a hora, ou com uma que não se lê, o pedido vale.
+    for serie in ("", "ontem"):
+        guardar(titular, inscricao_de_maria, telefone="27999990000", serie=serie)
+        assert relida(inscricao_de_maria).telefone == "(27) 99999-0000"

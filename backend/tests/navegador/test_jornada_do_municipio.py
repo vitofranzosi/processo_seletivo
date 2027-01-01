@@ -161,3 +161,21 @@ def test_a_pergunta_cabe_em_quatrocentos_pixels(tela, pronta):
     )
 
     assert 0 < com - sem <= 400, com - sem
+
+
+def test_onde_mora_se_guarda_ao_sair_e_nao_desfaz_o_telefone_de_outra_aba(tela, pronta):
+    """O município vira seletor por `municipio.js`, e ainda assim os dois vão juntos (275)."""
+    largura = next(iter(LARGURAS))
+    antiga = _abrir_a_inscricao(tela, pronta, largura)
+    outra = _abrir_a_inscricao(tela, pronta, largura)
+    outra.locator("#telefone").fill("(27) 98888-1111")
+    outra.locator("#telefone").blur()
+    expect(outra.locator(".estado-do-campo")).to_have_text("Guardado.")
+
+    antiga.get_by_label("Em qual estado você reside?").select_option("ES")
+    expect(antiga.locator(".estado-do-campo")).to_contain_text("falta dizer o município")
+    antiga.get_by_label("Em qual município?").select_option("Vila Velha")
+    expect(antiga.locator(".estado-do-campo")).to_have_text("Guardado.")
+    pronta.refresh_from_db()
+    assert lugar(pronta)[:1] == ("ES",) and "Vila Velha" in lugar(pronta)
+    assert pronta.telefone == "(27) 98888-1111"

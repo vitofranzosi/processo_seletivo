@@ -6,7 +6,10 @@
 
    Só vai o campo que mudou: uma aba antiga não devolve o que outra já trocou. A modalidade não passa
    por aqui: mudá-la pode descartar documento, e isso se confirma (`modalidade.js`). O que está pela
-   metade não se guarda, e não é erro. Nada fica guardado no navegador: o computador pode ser de todos.
+   metade não se guarda, e a tela diz. Nada fica guardado no navegador: o computador pode ser de todos.
+
+   Cada pedido leva a hora em que a pessoa respondeu (`serie`). Ao trocar de aplicativo sai um pedido
+   sem esperar o anterior, e sem ela o mais antigo, atrasado na rede, venceria o mais novo.
 
    Sem este script, a gravação é a de sempre, ao avançar. */
 (function () {
@@ -23,27 +26,56 @@
   var mudaram = new Set();
   var ultimo = null;
   var enviando = false;
-  var estado = document.createElement("span");
-  estado.className = "dica estado-do-campo";
-  estado.setAttribute("role", "status");
+
+  /* Quem enxerga lê junto do campo; quem ouve, numa região que já estava na página — criada na hora,
+     ela não é anunciada. */
+  var visto = document.createElement("span");
+  visto.className = "dica estado-do-campo";
+  visto.setAttribute("aria-hidden", "true");
+  var ouvido = document.createElement("p");
+  ouvido.className = "oculto";
+  ouvido.setAttribute("role", "status");
+  formulario.appendChild(ouvido);
 
   function dizer(texto) {
     var lugar = ultimo && (ultimo.closest("fieldset") || ultimo.closest(".campo"));
-    if (lugar && estado.parentNode !== lugar) lugar.appendChild(estado);
-    estado.textContent = texto;
+    if (lugar && visto.parentNode !== lugar) lugar.appendChild(visto);
+    visto.textContent = texto;
+    ouvido.textContent = texto;
   }
 
-  function pronto(nome) {
-    return GRUPOS[nome].every(function (n) {
+  /* O que falta para guardar, ou vazio. Celular com um dígito a menos tem o tamanho de um fixo: não
+     se guarda em silêncio um número que provavelmente está errado. Quem decide se ele vale continua
+     a ser "Revisar inscrição". */
+  function falta(nome) {
+    if (nome === "telefone") {
+      var numero = formulario.elements.telefone.value.replace(/\D/g, "");
+      if (numero.length === 10 && numero.charAt(2) >= "6") {
+        return "Ainda não guardado: confira se falta um número.";
+      }
+    }
+    if (nome.indexOf("residencia") === 0) {
+      /* Pelo valor, e não pela validade do campo: `municipio.js` ainda vai trocá-lo pela lista do
+         estado. As respostas que não são estado ("Moro fora do Brasil") não pedem município. */
+      var dito = new FormData(formulario);
+      var estado = dito.get("residencia-estado") || "";
+      if (!estado) return "Ainda não guardado: falta dizer o estado.";
+      return estado.length === 2 && !dito.get("residencia-municipio")
+        ? "Ainda não guardado: falta dizer o município."
+        : "";
+    }
+    var inteiro = GRUPOS[nome].every(function (n) {
       var campo = formulario.elements[n];
       return !campo || !campo.checkValidity || campo.checkValidity();
     });
+    return inteiro ? "" : "Ainda não guardado: o telefone está incompleto.";
   }
 
   function corpo(nomes) {
     var todos = new FormData(formulario);
     var vai = new FormData();
     vai.append("csrfmiddlewaretoken", todos.get("csrfmiddlewaretoken"));
+    vai.append("serie", String(Date.now()));
     nomes.forEach(function (nome) {
       GRUPOS[nome].forEach(function (n) {
         if (todos.has(n)) vai.set(n, todos.get(n));
@@ -52,12 +84,29 @@
     return vai;
   }
 
+  function guardou(nomes) {
+    /* A recusa que o servidor pôs ao avançar já não vale para o que acabou de ser aceito. */
+    var recusa = document.getElementById("telefone-recusa");
+    if (recusa && nomes.indexOf("telefone") >= 0) {
+      recusa.remove();
+      formulario.elements.telefone.removeAttribute("aria-invalid");
+    }
+    dizer("Guardado.");
+  }
+
   function guardar(saindo) {
-    var nomes = Array.from(mudaram).filter(pronto);
+    var nomes = Array.from(mudaram).filter(function (nome) {
+      return !falta(nome);
+    });
     if (!nomes.length || (enviando && !saindo)) return;
     nomes.forEach(function (nome) {
       mudaram.delete(nome);
     });
+    function voltar() {
+      nomes.forEach(function (nome) {
+        mudaram.add(nome);
+      });
+    }
     enviando = true;
     var chegou = false;
     fetch(formulario.dataset.campos, {
@@ -68,20 +117,21 @@
       keepalive: Boolean(saindo),
     })
       .then(function (resposta) {
-        chegou = true;
-        if (resposta.ok) return dizer("Guardado.");
-        if (resposta.status === 422) return dizer("");
-        if (resposta.status === 409) {
+        chegou = resposta.ok;
+        if (resposta.ok) return guardou(nomes);
+        if (resposta.status === 409 || resposta.status === 422) {
           return resposta.json().then(function (dito) {
             dizer("Não foi guardado. " + dito.motivo);
           });
         }
-        dizer("Não foi guardado: o seu acesso pode ter terminado. Recarregue a página e entre de novo.");
+        if (resposta.status >= 500) {
+          voltar();
+          return dizer("Ainda não foi guardado. Ao seguir, tentaremos de novo.");
+        }
+        dizer("Não foi guardado: o seu acesso terminou. Recarregue a página e entre de novo.");
       })
       .catch(function () {
-        nomes.forEach(function (nome) {
-          mudaram.add(nome);
-        });
+        voltar();
         dizer("Ainda não foi guardado: sem internet. Guardaremos quando ela voltar.");
       })
       .finally(function () {
@@ -91,16 +141,19 @@
       });
   }
 
-  formulario.addEventListener("input", function (evento) {
-    if (!GRUPOS[evento.target.name]) return;
+  function mudou(evento) {
+    if (!GRUPOS[evento.target.name]) return false;
     mudaram.add(evento.target.name);
     ultimo = evento.target;
-    if (estado.textContent) estado.textContent = "";
+    return true;
+  }
+
+  formulario.addEventListener("input", function (evento) {
+    if (mudou(evento) && visto.textContent) dizer("");
   });
   formulario.addEventListener("change", function (evento) {
-    if (!GRUPOS[evento.target.name]) return;
-    mudaram.add(evento.target.name);
-    ultimo = evento.target;
+    if (!mudou(evento)) return;
+    dizer(falta(evento.target.name));
     guardar();
   });
   /* Ir a outro aplicativo não tira o foco do campo, e por isso não há `change`. */
