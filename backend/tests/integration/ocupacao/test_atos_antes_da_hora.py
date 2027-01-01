@@ -89,7 +89,7 @@ def test_sem_definir_quem_avanca_a_vaga_reservada_nao_passa_a_ampla(montar):
     recusa = _recusa(lambda: c.apurar(PPI))
 
     assert recusa.code == nomes.CESSAO_COM_PENDENCIA
-    assert "há 3 pessoas classificadas, e falta definir até onde se chama" in recusa.detail
+    assert "há 3 pessoas classificadas, e falta definir quem avança" in recusa.detail
     assert not MovimentoDeVaga.objects.exists() and not ApuracaoDeOcupacao.objects.exists()
 
     # A conferência do gesto diz o mesmo, na lista que recusaria, e deixa a outra praticar.
@@ -1066,7 +1066,7 @@ def test_o_corte_da_ampla_nao_responde_pela_lista_reservada(montar):
     assert espera.por_extenso(lida) == (
         "3 inscrições desta lista ainda esperam a definição de quem avança"
     )
-    assert espera.o_que_fazer(lida) == "Defina primeiro até onde se chama no marco anterior."
+    assert espera.o_que_fazer(lida) == "Defina primeiro quem avança no marco anterior."
     c.cortar(PPI)
     assert esperam() == espera.NINGUEM
 

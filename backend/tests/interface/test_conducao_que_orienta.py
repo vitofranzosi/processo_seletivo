@@ -92,9 +92,7 @@ def test_em_cada_estado_a_acao_e_a_primeira_do_centro(client, seletor_ligado, ce
     # Quem acumula os dois papéis: as duas cabem agora, e a primeira é a do Centro.
     assert agora.frase == "As 2 listas estão classificadas. Falta divulgar o resultado."
     assert agora.acao.titulo == "Publicar o resultado de 2 listas"
-    assert [acao.titulo for acao in agora.tambem] == [
-        "Definir quem avança para G, em 2 listas"
-    ]
+    assert [acao.titulo for acao in agora.tambem] == ["Definir quem avança para G, em 2 listas"]
     agora = _tela(client, c, GESTOR).context["agora"]
     assert agora.frase == "As 2 listas estão classificadas. Falta definir quem avança."
 
