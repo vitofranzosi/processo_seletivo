@@ -33,6 +33,7 @@
 | FR-17035 | `R::test_o_pdf_nao_le_nem_traz_a_jornada` |
 | FR-17036 | `J::test_os_tres_tempos_e_a_retomada` |
 | FR-17037 | `R::test_edital_de_antes_da_medicao_o_diz`, `R::test_desligada_e_sem_medicao_nao_ha_secao` |
+| UX-5503 | `R::test_encerradas_a_secao_diz_quanto_se_concluiu_e_onde_se_para`, `R::test_os_tempos_dizem_o_que_sao_e_que_pausas_contam` |
 | UX-5500, UX-5501, UX-5502 | `N::test_a_secao_cabe_e_as_barras_dizem_a_coluna`, `R::test_a_barra_leva_a_largura_em_atributo_e_com_ponto` |
 | SC-10000 | `Q/prova_da_jornada.py` |
 | SC-10003 | `P::test_ler_e_fechar_custam_o_mesmo_em_consultas`, `Q/prova_de_volume.py` |

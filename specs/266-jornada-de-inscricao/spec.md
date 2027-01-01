@@ -41,7 +41,7 @@ Ferramenta de analytics, visita a páginas, aparelho, origem do clique, mensagem
 
 1. **Given** inscrições encerradas, **When** o Gestor abre o Relatório do Edital, **Then** lê quantas jornadas começaram, quantas chegaram ao envio, a taxa e o principal ponto de interrupção.
 2. **Given** inscrições abertas, **Then** a mesma tabela diz onde cada jornada está, e nenhuma é chamada de interrompida.
-3. **Given** gente que já tinha conta, **Then** a etapa dispensada aparece como dispensada, e a conclusão de novos e antigos sai separada.
+3. **Given** gente que já tinha conta, **Then** uma observação diz que as etapas incluem quem não precisou delas, e a conclusão de novos e antigos sai separada.
 
 ### US2 — Quem se inscreve não percebe a medição (P1)
 
@@ -113,14 +113,15 @@ Ferramenta de analytics, visita a páginas, aparelho, origem do clique, mensagem
 - **FR-17030**: Com as inscrições abertas ou suspensas, a seção MUST dizer "ainda nesta etapa" e MUST NOT apontar interrupção. Depois do fim, MUST dizer "não avançaram" e o ponto em que mais jornadas pararam. Empate de duas MUST dizer as duas, e de três MUST NOT dizer nenhuma.
 - **FR-17031**: A seção MUST destacar jornadas iniciadas, jornadas concluídas e taxa de conclusão, com o total ao lado da taxa, e MUST dizer que concluída é a que chegou ao envio, ainda que cancelada depois.
 - **FR-17032**: A seção MUST chamar jornada de jornada, e MUST NOT afirmar número de pessoas nem prometer que cada uma conta uma vez só.
-- **FR-17033**: A seção MUST seguir a omissão da `099` e da `100`: a vaga pequena, a do complemento e o Edital inteiro abaixo de cinco inscrições enviadas. A mesma conta MUST valer para o grupo de começo com menos de cinco jornadas, e a etapa dispensada MUST NOT dizer o número que ela omite.
-- **FR-17034**: Os tempos MUST ser medianas, ditas como medianas e com as pausas incluídas, do clique à abertura, da abertura ao envio e do clique ao envio, e MUST NOT aparecer com menos de cinco.
+- **FR-17033**: A seção MUST seguir a omissão da `099` e da `100`: a vaga pequena, a do complemento e o Edital inteiro abaixo de cinco inscrições enviadas. A mesma conta MUST valer para o grupo de começo com menos de cinco jornadas.
+- **FR-17034**: Os tempos MUST ser medianas, ditas como medianas: "Identificação e cadastro" (do clique à abertura), "Preenchimento da inscrição" (da abertura ao envio) e "Tempo total de inscrição" (do clique ao envio). A página MUST dizer que o tempo inclui todas as pausas e que as partes não precisam somar o total. MUST NOT aparecer com menos de cinco.
 - **FR-17035**: A seção MUST aparecer só na página, e o PDF MUST NOT ler a jornada.
 - **FR-17036**: A retomada MUST ser a inscrição que ficou doze horas sem ato e teve outro depois, dita só em soma.
 - **FR-17037**: Sem medição, a seção MUST dizer que não houve. Com a chave desligada e nada medido, MUST NOT aparecer.
 
 ### A experiência
 
+- **UX-5503**: Havendo etapa dispensada, a seção MUST dizê-lo numa observação só, sem número, e MUST NOT repeti-la em cada linha. Os rótulos MUST ser compreensíveis para quem não conhece as telas do portal: "cadastro", e não "Seus dados".
 - **UX-5500**: A ordem MUST ser: os três números, a interrupção, a tabela, e o resto recolhido.
 - **UX-5501**: A barra MUST repetir a coluna "Do total", funcionar sob a política de conteúdo e sumir no celular, com a coluna "Do total": ali ficam a etapa e as duas contagens, e a taxa está no cartão.
 - **UX-5502**: A 375 px a página MUST NOT rolar de lado, e nenhuma coluna da tabela das etapas MUST ficar cortada.

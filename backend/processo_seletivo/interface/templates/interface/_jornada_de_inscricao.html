@@ -36,7 +36,7 @@ não a traz (FR-17035).
   <tbody>
     {% for linha in jornada.etapas %}
     <tr>
-      <th scope="row">{{ linha.rotulo }}{% if linha.dispensa %}<span class="detalhe">{{ linha.dispensa }}</span>{% endif %}</th>
+      <th scope="row">{{ linha.rotulo }}</th>
       <td class="numero">{{ linha.jornadas }}</td>
       <td class="barra-da-jornada"><svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="{{ linha.largura }}" height="14"/></svg></td>
       <td class="numero do-total">{{ linha.do_total }}</td>
@@ -55,11 +55,12 @@ não a traz (FR-17035).
 </details>
 {% endif %}
 {% if jornada.tempos %}
-<details><summary>Tempo mediano</summary>
+<details><summary>Quanto tempo as pessoas levam para se inscrever</summary>
 <dl class="validade-do-relatorio">
   {% for rotulo, valor in jornada.tempos %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
 </dl>
-<p class="nota">São medianas: metade das jornadas concluídas levou menos, e metade, mais. O tempo inclui as pausas, mesmo as de dias.</p>
+<p class="nota">O tempo é o do relógio e inclui todas as pausas: quem começa à tarde e envia no dia seguinte aparece com cerca de um dia.</p>
+<p class="nota">São medianas das jornadas concluídas: metade levou menos, e metade, mais. Por isso as duas partes não precisam somar o total.</p>
 </details>
 {% endif %}
 {% if jornada.comecos %}
@@ -67,7 +68,7 @@ não a traz (FR-17035).
 <div class="tabela-rolavel">
 <table class="tabela">
   <caption class="oculto">Jornadas pelo cadastro com que a pessoa começou</caption>
-  <thead><tr><th scope="col">Começou com</th><th scope="col" class="numero">Jornadas</th><th scope="col" class="numero">Concluídas</th><th scope="col" class="numero">Taxa</th><th scope="col">Tempo mediano, com pausas</th></tr></thead>
+  <thead><tr><th scope="col">Começou com</th><th scope="col" class="numero">Jornadas</th><th scope="col" class="numero">Concluídas</th><th scope="col" class="numero">Taxa</th><th scope="col">Tempo total, com as pausas</th></tr></thead>
   <tbody>
     {% for linha in jornada.comecos %}
     <tr><th scope="row">{{ linha.rotulo }}</th>{% if linha.omissao %}<td colspan="4">{{ linha.omissao|capfirst }}</td>{% else %}<td class="numero">{{ linha.iniciadas }}</td><td class="numero">{{ linha.enviadas }}</td><td class="numero">{{ linha.taxa }}</td><td>{{ linha.tempo }}</td>{% endif %}</tr>
