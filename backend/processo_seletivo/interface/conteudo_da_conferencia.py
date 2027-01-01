@@ -44,7 +44,6 @@ def _abrir(listas):
     todas = sum(lista["tamanho"] for lista in listas) <= POUCAS
     for indice, lista in enumerate(listas):
         lista["aberta"] = todas or indice == 0
-        lista["sufixo"] = f"{lista['campo']}-"
     return listas
 
 
@@ -53,7 +52,17 @@ def _abrir(listas):
 
 def da_classificacao(edital, itens):
     """`{listas, regras}` das listas que serão classificadas, na ordem do alcance."""
-    listas = [_lista_a_classificar(edital, item) for item in itens]
+    listas = [
+        pessoas_da_lista(
+            edital,
+            item["proposta"],
+            item["leitura"],
+            campo=item["campo"],
+            rotulo=item["rotulo"],
+            vazia=lista_vazia.da_proposta(item["proposta"]),
+        )
+        for item in itens
+    ]
     regras = []
     if itens:
         proposta, leitura = itens[0]["proposta"], itens[0]["leitura"]
@@ -69,8 +78,12 @@ def da_classificacao(edital, itens):
     }
 
 
-def _lista_a_classificar(edital, item):
-    proposta, leitura = item["proposta"], item["leitura"]
+def pessoas_da_lista(edital, proposta, leitura, *, campo, rotulo, vazia):
+    """O que a tela mostra de uma lista: as pessoas na ordem e quem fica de fora, por motivo.
+
+    `leitura` é `{faixa, explicada, textos}`. Serve à conferência de todas as listas e à página de
+    uma só (273), que pode trazer a faixa já definida no lugar da prevista.
+    """
     conteudo, marco, perfil = proposta["versao"].content, proposta["marco"], proposta["perfil"]
     explicada, faixa = leitura["explicada"], leitura["faixa"]
     posicoes, sem_posicao = proposta["posicoes"], proposta["sem_posicao"]
@@ -81,7 +94,7 @@ def _lista_a_classificar(edital, item):
         conteudo=conteudo,
         perfil_id=perfil["id"],
         marco=marco,
-        lista_id=item["lista_id"],
+        lista_id=proposta["lista_id"],
         participantes={str(pessoa) for pessoa in proposta["universo"]["participants"]},
     )
     de_fora = _sem_posicao_por_motivo(sem_posicao) + [
@@ -95,15 +108,20 @@ def _lista_a_classificar(edital, item):
         for motivo, pessoas in nao_chegaram
     ]
     empatadas = sum(bool(linha["empate_residual"]) for linha in posicoes)
-    vazia = lista_vazia.da_proposta(proposta)
+    ultima = faixa["ultima"] if faixa else None
+    no_limite = sum(linha["posicao"] <= ultima for linha in posicoes) if ultima else 0
+    verbo = faixa["palavras"]["numero"][faixa["especie"]] if no_limite else ""
     return {
-        "campo": item["campo"],
-        "rotulo": item["rotulo"],
+        "campo": campo,
+        "sufixo": f"{campo}-",
+        "rotulo": rotulo,
         "posicoes": posicoes,
         "explicada": explicada is not None,
         "tem_grupos": grupos_de_prioridade.prioriza(marco),
         "colunas": 4 + (explicada is not None) + grupos_de_prioridade.prioriza(marco),
         "marca_da_faixa": porque_da_ordem.marca_da_faixa(faixa),
+        # A linha do limite, a que um caminho leva direto na lista comprida (273, FR-17708).
+        "limite": ultima,
         "de_fora": de_fora,
         "quantas_de_fora": sum(len(grupo["pessoas"]) for grupo in de_fora),
         "vazia": lista_vazia.por_extenso(vazia) if vazia is not None else "",
@@ -118,14 +136,21 @@ def _lista_a_classificar(edital, item):
                 (1, contagem(len(posicoes), "pessoa com posição,pessoas com posição")),
                 (len(sem_posicao), f"{len(sem_posicao)} sem posição"),
                 (empatadas, f"{empatadas} em empate sem solução"),
-                (
-                    len(faixa["na_faixa"]) if faixa else 0,
-                    f"{len(faixa['na_faixa']) if faixa else 0} na faixa prevista",
-                ),
+                (no_limite, f"{no_limite} {_no_singular(verbo) if no_limite == 1 else verbo}"),
             )
             if quantas
         ],
     }
+
+
+def _no_singular(verbo):
+    """ "1 avançaria", e não "1 avançariam"."""
+    return {
+        "avançam": "avança",
+        "avançariam": "avançaria",
+        "podem ser convocadas": "pode ser convocada",
+        "poderiam ser convocadas": "poderia ser convocada",
+    }[verbo]
 
 
 def _sem_posicao_por_motivo(sem_posicao):
@@ -149,6 +174,38 @@ def _sem_posicao_por_motivo(sem_posicao):
             }
         )
     return [{"motivo": motivo, "pessoas": pessoas} for motivo, pessoas in grupos.items()]
+
+
+def situacao_da_lista(estado, *, vazia, sem_resultado):
+    """`{frase, complemento}`: em que pé a lista está, para a página dela (273, FR-17703)."""
+    vigente = estado["vigente"]
+    quando = (
+        timezone.localtime(vigente.emitido_em).strftime("%d/%m/%Y, às %Hh%M") if vigente else ""
+    )
+    if not estado["recomputavel"]:
+        return {
+            "frase": "Esta classificação não está mais no Edital.",
+            "complemento": f"O que foi registrado em {quando} continua valendo como registro.",
+        }
+    if vigente is None:
+        if sem_resultado:
+            return {"frase": "Esta lista ainda não pode ser classificada.", "complemento": ""}
+        if vazia is not None:
+            return {
+                "frase": "Pronta para classificar, sem ninguém.",
+                "complemento": f"{_maiuscula(lista_vazia.por_extenso(vazia))}.",
+            }
+        return {"frase": "Pronta para classificar.", "complemento": ""}
+    if estado["obsoleto"]:
+        return {
+            "frase": "Precisa ser refeita.",
+            "complemento": f"Foi classificada em {quando}, e depois disso:",
+        }
+    return {"frase": f"Classificada em {quando}.", "complemento": ""}
+
+
+def _maiuscula(frase):
+    return frase[:1].upper() + frase[1:]
 
 
 # --- Publicar ------------------------------------------------------------------------------------
@@ -180,6 +237,7 @@ def da_publicacao(itens, *, vigente, agora=None):
 def _lista_a_publicar(item, vigente, agora):
     return {
         "campo": item["campo"],
+        "sufixo": f"{item['campo']}-",
         "rotulo": item["rotulo"],
         **previa_publica(item["ato"], item["projecao"], item["sucede"], vigente, agora),
     }
@@ -243,4 +301,11 @@ def _frase_do_prazo(prazo, agora):
     )
 
 
-__all__ = ["POUCAS", "da_classificacao", "da_publicacao", "previa_publica"]
+__all__ = [
+    "POUCAS",
+    "da_classificacao",
+    "da_publicacao",
+    "pessoas_da_lista",
+    "previa_publica",
+    "situacao_da_lista",
+]

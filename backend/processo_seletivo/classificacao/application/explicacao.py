@@ -357,7 +357,7 @@ def _motivo(etapas, alcancada_por, resultados, faixas, lista_id, *, sem_efeito=F
     for identidade, etapa in etapas.items():
         ordem, nome = etapa.get("order") or 0, etapa.get("name") or ""
         if faixas.get(identidade) == FORA:
-            return ordem, f"Fora da faixa que leva à Etapa {nome}"
+            return ordem, f"Não avançou para a Etapa {nome}"
         consequencia = resultados.get(identidade)
         if consequencia == ResultadoEtapa.Consequencia.ELIMINADA:
             return ordem, f"Eliminação na Etapa {nome}"
@@ -372,11 +372,11 @@ def _motivo(etapas, alcancada_por, resultados, faixas, lista_id, *, sem_efeito=F
         ordem, nome = etapa.get("order") or 0, etapa.get("name") or ""
         if faixas.get(identidade) == SEM_ITEM:
             return ordem, (
-                f"A faixa que leva à Etapa {nome} foi definida sem esta inscrição, que não estava "
+                f"Quem avança para a Etapa {nome} foi definido sem esta inscrição, que não estava "
                 "na ordem naquele momento"
             )
         if faixas.get(identidade) == ESPERA:
-            return ordem, f"À espera da faixa que leva à Etapa {nome}, ainda não definida"
+            return ordem, f"À espera de se definir quem avança para a Etapa {nome}"
         if identidade in alcancada_por and identidade not in resultados:
             return ordem, f"Sem resultado na Etapa {nome}"
     return depois_de_todas, NAO_CONSIDERADA

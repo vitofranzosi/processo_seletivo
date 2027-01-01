@@ -89,11 +89,6 @@ def test_percurso_inteiro_da_ordem(
         "chave_idempotencia": "aceitacao-emissao-015",
         "confirmacao_do_calculo": confirmacao,
     }
-    # A conferência primeiro: emitir é irreversível, e corrigir uma ordem é sucedê-la.
-    conferencia = client.post(reverse("interface:emitir-ordenacao", args=[edital.id, MARCO]), envio)
-    assert "Confira antes de classificar a lista" in conferencia.content.decode()
-    assert AtoDeOrdenacao.objects.count() == 0
-
     emitida = client.post(
         reverse("interface:emitir-ordenacao", args=[edital.id, MARCO]),
         {**envio, "confirmar": "1"},
@@ -118,5 +113,5 @@ def test_percurso_inteiro_da_ordem(
         correlation_id="aceitacao-015",
     )
     obsoleta = client.get(url).content.decode()
-    assert "está obsoleto" in obsoleta
+    assert "Precisa ser refeita." in obsoleta
     assert "Resultados oficiais do universo mudaram" in obsoleta

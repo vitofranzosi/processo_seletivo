@@ -24,14 +24,12 @@ from tests.interface.test_telas_da_presidencia import (
     niveis_em_ordem,
 )
 from tests.interface.test_telas_de_uso_diario import (
-    conteudo,
     trilha_unica_no_cabecalho,
 )
 
 GESTAO = Path(__file__).resolve().parents[2] / "processo_seletivo/interface/templates/interface"
 TELAS = (
     "ordenacao.html",
-    "ordenacao_confirmar.html",
     "ato_ordenacao.html",
     "sorteio.html",
     "corte.html",
@@ -138,8 +136,14 @@ def test_os_niveis_do_edital_tem_uma_fonte_so():
 _CONFORME_A_VEZ = "{% if principal %}botao{% else %}acao{% endif %}"
 
 BOTOES = {
-    "ordenacao.html": [("botao", "Conferir antes de classificar")],
-    "ordenacao_confirmar.html": [("botao", '{% nome_do_ato "ordem" %}')],
+    # A página da lista confirma (273): o botão é o do ato, e não o que abria a conferência.
+    "ordenacao.html": [
+        (
+            "botao",
+            "{% if ato_vigente %}Refazer a classificação{% else %}"
+            '{% nome_do_ato "ordem" %}{% endif %}',
+        )
+    ],
     "ato_ordenacao.html": [],
     # Desde a `264` os botões do sorteio moram nos formulários que a tela inclui, no lugar da ação
     # da vez ou no cartão da lista: um modelo só, com o peso conforme o lugar.
@@ -289,7 +293,8 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     # O da `251` confirma vagas em lote: o mesmo desenho do aceite de um só, que ele é.
     assert desenhos == {
         # O aviso de pendência deixou o desenho fixo na `263`: secundário ao lado de outra ação.
-        "botao": 21,
+        # A conferência separada da lista saiu na `273`: um botão a menos.
+        "botao": 20,
         "{% if unica %}botao{% else %}acao{% endif %}": 1,
         _CONFORME_A_VEZ: 4,
         "botao perigoso": 2,
@@ -363,31 +368,13 @@ def test_nos_historicos_a_trilha_passa_pela_tela_de_origem_no_mesmo_recorte(
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
-def test_na_conferencia_da_emissao_o_marco_volta_ao_recorte(client, seletor_ligado, certame):
-    """`FR-1880`, `FR-1881`, `FR-1886`: a trilha termina em marco › Conferir, e o marco leva ao
-    recorte que se confere (`FR-497` da 034); "Emitir a ordem" continua com o desenho de perigo."""
-    identificar(client, "carlos", ["gestor"])
-    corpo = client.post(
-        reverse("interface:emitir-ordenacao", args=[certame.id, MARCO]),
-        {"chave_idempotencia": "telas-084-conferir", "lista": MODALIDADE_PPI},
-    ).content.decode()
-
-    destino = reverse("interface:ordenacao", args=[certame.id, MARCO])
-    confere(corpo, certame, f'<a href="{destino}?lista={MODALIDADE_PPI}">', atual="Conferir")
-    assert "<h1>Confira antes de classificar a lista</h1>" in corpo
-    assert '<button type="submit" class="botao">Classificar a lista</button>' in corpo
-    assert "Cancelar e voltar" in conteudo(corpo)
-
-
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.integration
 def test_o_ato_de_classificacao_ganha_o_edital_na_trilha(client, seletor_ligado, certame):
     """`FR-1881`, `SC-743`: a única das onze que pulava o Edital. O caminho até o ato é lido da
     própria Classificação, como o de quem chega lá."""
     identificar(client, "carlos", ["gestor"])
     ordenacao = reverse("interface:ordenacao", args=[certame.id, MARCO])
     pagina = _abrir(client, "interface:ordenacao", certame.id, MARCO)
-    ato = re.search(r'href="([^"]+/atos/[^"]+)">Consultar ato e proveniência', pagina).group(1)
+    ato = re.search(r'href="([^"]+/atos/[^"]+)">Abrir o registro<', pagina).group(1)
 
     resposta = client.get(ato)
     assert resposta.status_code == 200

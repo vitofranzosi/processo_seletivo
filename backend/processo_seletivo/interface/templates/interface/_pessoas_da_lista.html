@@ -1,0 +1,24 @@
+{% load interface_extras %}{% comment %}
+As pessoas de uma lista, na ordem, e quem fica de fora dela (270; 273, FR-17704). Um parcial para a
+conferência de todas as listas e para a página de uma só: a mesma tabela, a mesma moldura e os mesmos
+grupos. Recebe `lista`, de `conteudo_da_conferencia`; `sem_ato`, quando não há o que classificar;
+`sozinha`, na página de uma lista; e `em_outra_aba`, quando a página responde a um envio, e voltar a ela
+pediria o reenvio.
+{% endcomment %}
+{% if lista.vazia %}
+{% if not sem_ato %}<p>A lista será classificada vazia, e isso fica registrado: {{ lista.vazia }}.</p>{% else %}<p>Ninguém nesta lista: {{ lista.vazia }}.</p>{% endif %}
+{% elif lista.posicoes %}
+{% if not lista.explicada %}<p class="aviso" role="note">Não foi possível explicar esta ordem: refeita com o motivo de cada posição, ela não saiu igual. A ordem abaixo é a calculada; antes de classificar, avise o suporte.</p>{% endif %}
+{% if lista.limite and lista.rola %}<p class="ate-o-limite"><a href="#{{ lista.sufixo }}limite">Ir até a linha do limite, no {{ lista.limite }}º lugar</a></p>{% endif %}
+{% include "interface/_tabela_da_ordem.html" with posicoes=lista.posicoes explicada=lista.explicada tem_grupos_na_ordem=lista.tem_grupos colunas_da_ordem=lista.colunas marca_da_faixa=lista.marca_da_faixa moldura=lista.rotulo sufixo=lista.sufixo %}
+{% if lista.conta %}<p class="nota-da-moldura">São {{ lista.posicoes|length }} pessoas ao todo.{% if lista.rola %} Role o quadro para ver as outras.{% endif %}</p>{% endif %}
+{% else %}
+<p>Nenhuma pessoa recebe posição nesta lista.</p>
+{% endif %}
+{% if lista.de_fora %}
+{% if sozinha %}<h3>{% else %}<h4>{% endif %}Quem fica de fora desta lista: {{ lista.quantas_de_fora }}{% if sozinha %}</h3>{% else %}</h4>{% endif %}
+{% for grupo in lista.de_fora %}
+<details class="nao-chegaram"{% if grupo.pessoas|length <= 5 %} open{% endif %}><summary>{{ grupo.motivo }}: {{ grupo.pessoas|length|contagem:"pessoa,pessoas" }}</summary>
+  <ul>{% for pessoa in grupo.pessoas %}<li><a href="{% url 'interface:percurso' edital.id pessoa.id %}"{% if em_outra_aba %} target="_blank" rel="noopener"{% endif %}>{{ pessoa.nome }}</a> <span class="protocolos">{{ pessoa.protocolo }}</span>{% if pessoa.motivo %} — {{ pessoa.motivo }}{% endif %}</li>{% endfor %}</ul></details>
+{% endfor %}
+{% endif %}

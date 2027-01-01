@@ -11,6 +11,7 @@ import re
 import pytest
 from django.urls import reverse
 
+from processo_seletivo.classificacao.models import AtoDeOrdenacao
 from tests.fixtures.corte import MARCO
 from tests.fixtures.recortes import (
     MODALIDADE_AMPLA_DECLARADA,
@@ -57,7 +58,11 @@ def abrir(client, edital, *, lista=None, rota="interface:ordenacao"):
 
 def caminhos_oferecidos(pagina):
     """Os `href` que a navegação entre recortes oferece — lidos da página, e não montados aqui."""
-    bloco = re.search(r'<nav aria-label="Recortes deste marco".*?</nav>', pagina, re.S)
+    bloco = re.search(
+        r'<nav aria-label="(?:Recortes deste marco|Listas desta classificação)".*?</nav>',
+        pagina,
+        re.S,
+    )
     if bloco is None:
         return []
     return re.findall(r'href="([^"]+)"', bloco.group(0))
@@ -170,7 +175,7 @@ def test_as_duas_telas_nomeiam_o_recorte_em_que_se_esta(client, seletor_ligado, 
     for rota in ("interface:ordenacao", "interface:corte"):
         pagina = abrir(client, edital, lista=MODALIDADE_PPI, rota=rota).content.decode()
 
-        assert "Recorte: <strong>Pretos, pardos e indígenas (PPI)</strong>" in pagina, rota
+        assert 'aria-current="true">Pretos, pardos e indígenas (PPI)</span>' in pagina, rota
 
 
 def test_edital_sem_reserva_nao_ganha_navegacao_nova(client, seletor_ligado, sem_reserva):
@@ -182,7 +187,7 @@ def test_edital_sem_reserva_nao_ganha_navegacao_nova(client, seletor_ligado, sem
         pagina = abrir(client, edital, rota=rota).content.decode()
 
         assert caminhos_oferecidos(pagina) == [], rota
-        assert "Recortes deste marco" not in pagina, rota
+        assert 'class="recortes"' not in pagina, rota
 
 
 # --- T031 · o recorte sem ordem diz o que falta, e o inexistente é 404 --------------------------
@@ -195,8 +200,8 @@ def test_o_recorte_sem_ordem_diz_o_que_falta_e_onde_se_faz(client, seletor_ligad
 
     pagina = abrir(client, edital, lista=MODALIDADE_PPI).content.decode()
 
-    assert "ainda não tem ordem própria" in pagina
-    assert "Conferir antes de classificar" in pagina, "e a ação que resolve está na mesma tela"
+    assert "Pronta para classificar." in pagina
+    assert "Classificar a lista</button>" in pagina, "e a ação que resolve está na mesma tela"
 
 
 def test_o_corte_do_recorte_sem_ordem_leva_a_classificacao_dele(client, seletor_ligado, cenario):
@@ -304,9 +309,9 @@ def test_o_recorte_sem_autodeclarado_diz_que_ninguem_concorreu(
 
     pagina = abrir(client, edital, lista=MODALIDADE_PCD).content.decode()
 
-    assert "Ninguém concorre por esta lista" in pagina
-    assert "ainda não tem ordem própria" not in pagina, "não é a frase da pendência"
-    assert "Conferir antes de classificar" in pagina, "e emitir continua sendo ato de quem conduz"
+    assert "Pronta para classificar, sem ninguém." in pagina
+    assert "Ninguém se inscreveu nesta lista." in pagina
+    assert "Classificar a lista</button>" in pagina, "e emitir continua sendo ato de quem conduz"
 
 
 # --- T032 · o Edital que emitiu a ordem única antes desta feature --------------------------------
@@ -324,9 +329,8 @@ def test_o_recorte_sem_ordem_explica_a_ordem_unica_que_o_marco_tem(client, selet
 
     pagina = abrir(client, edital, lista=MODALIDADE_PPI).content.decode()
 
-    assert "ordem da ampla concorrência" in pagina
-    assert "alcança <em>todos</em> os inscritos do Perfil" in pagina
-    assert "continua vigente" in pagina
+    lido = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", pagina))
+    assert re.search(r"A ampla concorrência já foi classificada em \S+ e não muda com esta\.", lido)
 
 
 def test_a_tela_nao_oferece_corrigir_a_ordem_unica(client, seletor_ligado, cenario):
@@ -340,8 +344,8 @@ def test_a_tela_nao_oferece_corrigir_a_ordem_unica(client, seletor_ligado, cenar
 
     pagina = abrir(client, edital, lista=MODALIDADE_PPI).content.decode()
 
-    assert "Consultar a ordem da ampla concorrência" in pagina
-    for proibida in ("Corrigir a ordem", "Refazer a ordem", "Substituir a ordem"):
+    assert re.search(r'href="[^"]+/atos/[^"]+">foi classificada em', pagina)
+    for proibida in ("Corrigir a ordem", "Refazer a classificação", "Substituir a ordem"):
         assert proibida not in pagina
 
 
@@ -355,8 +359,8 @@ def test_depois_de_emitida_a_ordem_do_recorte_a_explicacao_sai(
 
     pagina = abrir(client, edital, lista=MODALIDADE_PPI).content.decode()
 
-    assert "ainda não tem ordem própria" not in pagina
-    assert "Ato vigente emitido em" in pagina
+    assert "não muda com esta" not in pagina
+    assert "Classificada em" in pagina and "Abrir o registro</a>" in pagina
 
 
 def test_o_historico_da_tela_e_o_do_recorte_e_nao_o_do_marco(
@@ -373,63 +377,32 @@ def test_o_historico_da_tela_e_o_do_recorte_e_nao_o_do_marco(
 
     do_ppi = abrir(client, edital, lista=MODALIDADE_PPI).content.decode()
 
-    historico = re.search(r'<section aria-labelledby="titulo-historico".*?</section>', do_ppi, re.S)
+    historico = re.search(r'<ol class="historico-de-atos">.*?</ol>', do_ppi, re.S)
     assert historico is not None
     assert historico.group(0).count("<li>") == 1, "um ato — o deste recorte, e não os três"
 
 
 # --- A confirmação não troca de recorte pelo caminho (034, FR-490, FR-497) ----------------------
-#
-# **Os três casos abaixo vieram de revisão, e não de spec.** Uma tela de confirmação de ato
-# imutável que perde o recorte no caminho de volta, ou que afirma ser o primeiro ato do marco
-# quando é o primeiro daquele recorte, não produz erro nenhum: produz uma pessoa decidindo sobre
-# outra coisa. É o mesmo defeito silencioso que a `FR-502` descreve, entrando pela porta do texto.
 
 
-def confirmar(client, edital, *, lista=None):
-    """O primeiro passo da emissão: o POST sem `confirmar=1`, que devolve a tela de conferência."""
-    dados = {"chave_idempotencia": "navegacao-034-confirmar"}
-    if lista:
-        dados["lista"] = lista
-    return client.post(reverse("interface:emitir-ordenacao", args=[edital.id, MARCO]), dados)
-
-
-def test_a_confirmacao_volta_para_o_recorte_que_se_esta_confirmando(
-    client, seletor_ligado, cenario
-):
-    """Cancelar numa conferência de PPI não pode devolver a pessoa à ampla concorrência.
+def test_classificar_volta_para_a_lista_que_se_classificou(client, seletor_ligado, cenario):
+    """Confirmar a de PPI não pode devolver a pessoa à ampla concorrência, nem gravar nela.
 
     A tela que abriria seria **legítima** — uma ordem verdadeira, de um recorte verdadeiro —, e é
     isso que torna o desvio silencioso: nada avisa que se trocou de lista.
     """
     edital, _, _ = cenario
     identificar(client, "carlos", ["gestor"])
+    pagina = abrir(client, edital, lista=MODALIDADE_PPI).content.decode()
+    formulario = re.search(r'class="confirmar">(.*?)</form>', pagina, re.S).group(1)
+    campos = dict(re.findall(r'name="([^"]+)" value="([^"]*)"', formulario))
 
-    pagina = confirmar(client, edital, lista=MODALIDADE_PPI).content.decode()
+    resposta = client.post(reverse("interface:emitir-ordenacao", args=[edital.id, MARCO]), campos)
 
     destino = reverse("interface:ordenacao", args=[edital.id, MARCO])
-    assert pagina.count(f'href="{destino}?lista={MODALIDADE_PPI}"') == 2, (
-        "a trilha e o «Cancelar e voltar», os dois preservando o recorte"
-    )
-    assert f'href="{destino}"' not in pagina, "e nenhum dos dois cai na ampla"
-
-
-def test_a_confirmacao_do_recorte_novo_nao_diz_ser_o_primeiro_ato_do_marco(
-    client, seletor_ligado, cenario
-):
-    """`FR-490`: o vigente é lido por recorte, e a frase tem de acompanhar.
-
-    O marco já tem a ordem da ampla — o cenário a emite. Ao confirmar a primeira ordem de PPI,
-    `ato_vigente` vem vazio **porque é vazio naquele recorte**, e dizer "primeiro ato deste marco"
-    afirmaria, numa confirmação de ato imutável, que o marco não tem ato nenhum.
-    """
-    edital, _, _ = cenario
-    identificar(client, "carlos", ["gestor"])
-
-    pagina = confirmar(client, edital, lista=MODALIDADE_PPI).content.decode()
-
-    assert "é o primeiro ato deste recorte" in pagina
-    assert "primeiro ato deste marco" not in pagina
+    assert resposta["Location"] == f"{destino}?lista={MODALIDADE_PPI}"
+    assert AtoDeOrdenacao.objects.filter(edital=edital, lista_id=MODALIDADE_PPI).count() == 1
+    assert AtoDeOrdenacao.objects.filter(edital=edital, lista_id=None).count() == 1
 
 
 def test_o_historico_do_recorte_nomeia_a_raiz_como_do_recorte(
@@ -442,5 +415,5 @@ def test_o_historico_do_recorte_nomeia_a_raiz_como_do_recorte(
 
     pagina = abrir(client, edital, lista=MODALIDADE_PPI).content.decode()
 
-    assert "primeiro ato deste recorte" in pagina
+    assert ": a primeira desta lista</li>" in pagina
     assert "primeiro ato do marco" not in pagina

@@ -36,7 +36,7 @@ AVANCAM = [
     "corte_confirmar.html",
     "encaminhar_ao_vivo.html",
     "marco_conferir.html",
-    "ordenacao_confirmar.html",
+    "ordenacao.html",
     "previa_de_publicacao.html",
     "publicacao_de_convocados.html",
     "publicacoes_das_inscricoes.html",

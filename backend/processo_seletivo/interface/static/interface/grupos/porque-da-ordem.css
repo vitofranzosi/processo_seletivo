@@ -4,6 +4,7 @@
    vista e aparece quando o `<details>` da célula se abre: sem script, e com a largura da tabela
    inteira, que a célula não tem. */
 .protocolo{display:block;color:var(--texto-fraco);font-size:.8125rem;white-space:nowrap}
+.protocolos{color:var(--texto-fraco);font-size:.875rem}
 .ordem-explicada>.tabela-rolavel>.tabela>tbody>tr>td{vertical-align:top}
 .ordem-explicada .razao{min-width:16rem}
 .razao .porque summary{cursor:pointer;margin-left:1rem;list-style-position:outside}

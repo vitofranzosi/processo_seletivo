@@ -19,6 +19,19 @@
   background:var(--branco);border:1px solid var(--borda);border-radius:4px}
 .lista-da-conferencia .tabela-rolavel thead th,.previa-publica .tabela-rolavel thead th{position:sticky;top:0;
   z-index:1}
+/* A página de uma lista só (273): a lista é o assunto dela, e a moldura vai até quase a janela. */
+.conducao .situacao-da-classificacao{background:var(--cinza-fundo);border-radius:6px;padding:.75rem 1rem;margin:1rem 0 1.25rem}
+.conducao .situacao-da-classificacao p{margin:0}
+.conducao .situacao-da-classificacao p+p{margin-top:.25rem}
+.lista-da-conferencia.so-uma{padding:0;border:0;background:none;margin:0}
+.so-uma .tabela-rolavel,.listas-da-conferencia:has(.chave input:checked) .so-uma .tabela-rolavel{max-height:min(44rem,78vh)}
+.conducao .numeros-da-lista{margin:0 0 .75rem}
+.ate-o-limite{margin:0 0 .5rem}
+.marca-da-faixa{scroll-margin:8rem}
+.conducao>.ordem-explicada{margin:1.5rem 0}
+.conducao .situacao-da-classificacao ul{margin:.25rem 0 0;padding-left:1.2rem}
+.conducao form.confirmar h2{font-size:1.0625rem;margin:.25rem 0 .4rem}
+.conducao form.confirmar>ul{margin:0 0 1rem;padding-left:1.2rem}
 /* Com os motivos à vista, cada pessoa ocupa mais, e a moldura cresce. */
 .listas-da-conferencia:has(.chave input:checked) .tabela-rolavel{max-height:36rem}
 .listas-da-conferencia .lista-da-conferencia .como-se-formou .tabela-rolavel{max-height:none;border:0}

@@ -229,7 +229,7 @@ def test_a_tela_do_marco_mostra_a_faixa_obsoleta_com_a_causa(cliente_no_corte):
 
     corpo = client.get(reverse("interface:ordenacao", args=[edital.id, marco])).content.decode()
 
-    assert "A faixa emitida está obsoleta" in corpo
+    assert "Definir quem avança de novo." in corpo
     assert "A ordem que este corte leu foi sucedida" in corpo
 
 
