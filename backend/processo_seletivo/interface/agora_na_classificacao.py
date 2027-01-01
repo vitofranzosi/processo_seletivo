@@ -41,6 +41,8 @@ SE_FOR_AGORA = {
     conducao.PUBLICAR: "Se a classificação mudar, será preciso publicar de novo.",
 }
 
+NINGUEM_CONCORRE = "O ato registra que ninguém concorre, e esse registro não se desfaz."
+
 #: Por que o ato se refaz. A derivação diz o que o sistema comparou ("a regra ou o universo mudaram
 #: depois da emissão"); aqui, o que isso quer dizer para quem conduz.
 MUDOU = {
@@ -359,7 +361,8 @@ class _Leitura:
             if self._ordem_em_dia(lista)
             and (celula := lista.celulas[conducao.PUBLICAR]) is not None
             and celula.situacao in a.A_PRATICAR
-            and (not cabe_recurso or celula.divulgado != a.NADA)
+            # Divulgado, e este ato: o refeito depois do preliminar abriria prazo novo.
+            and (not cabe_recurso or (celula.divulgado != a.NADA and celula.situacao != a.OBSOLETO))
         ]
         if not listas:
             return None
@@ -375,13 +378,14 @@ class _Leitura:
 
     def _antecipada(self, operacao, listas):
         razoes = dict.fromkeys(self._espera(operacao, lista.celulas) for lista in listas)
+        vazias = all(lista.celulas[operacao].lista_vazia for lista in listas)
         return Acao(
             operacao,
             self._titulo(operacao, 0),
             self._botao(operacao, 0),
             quais=self._quais(listas),
             razao=" ".join(_por_que_esperar(razao) for razao in razoes if razao.texto),
-            se_for_agora=SE_FOR_AGORA[operacao],
+            se_for_agora=NINGUEM_CONCORRE if vazias else SE_FOR_AGORA[operacao],
         )
 
     def _titulo(self, operacao, quantas):

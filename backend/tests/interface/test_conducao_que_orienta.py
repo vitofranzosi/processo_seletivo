@@ -325,6 +325,33 @@ def test_com_o_processo_terminado_quem_publica_ainda_divulga(client, seletor_lig
     assert _tela(client, certame, GESTOR).context["agora"].outras == []
 
 
+def test_depois_do_fim_o_resultado_refeito_nao_se_oferece():
+    """Com recurso cabível, republicar abriria prazo novo, e o comando recusa (256)."""
+    from types import SimpleNamespace
+
+    from processo_seletivo.interface.agora_na_classificacao import Lista, _Leitura
+
+    def lista(nome, situacao):
+        resultado = andamento.Celula(situacao, divulgado=andamento.PRELIMINAR)
+        feita = andamento.Celula(andamento.FEITO)
+        celulas = {conducao.ORDENAR: feita, conducao.PUBLICAR: resultado}
+        return Lista(nome, celulas, {}, nome)
+
+    leitura = object.__new__(_Leitura)
+    leitura.__dict__.update(
+        marco={"appealWindow": {"admits": True}},
+        gestos={conducao.PUBLICAR},
+        listas=[lista("Ampla", andamento.OBSOLETO), lista("PPI", andamento.PENDENTE)],
+        estado_final="encerrado",
+        avanca=False,
+        etapa="",
+        atual=SimpleNamespace(),
+    )
+
+    publicar = leitura._publicar_depois_do_fim()
+    assert (publicar.titulo, publicar.quais) == ("Publicar o resultado de 1 lista", "PPI")
+
+
 def test_as_outras_acoes_sao_as_que_a_conferencia_praticaria(client, seletor_ligado, certame):
     """Em cada estado, as listas de cada ação recolhida são aceitas pela conferência do gesto."""
     c = certame
