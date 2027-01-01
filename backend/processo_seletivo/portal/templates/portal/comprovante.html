@@ -33,6 +33,17 @@ pessoa leria que ainda vale.
   <p><a href="{% url 'portal:comprovante-de-cancelamento' inscricao.id %}">Baixar o comprovante de cancelamento</a></p>
   <p><a href="{% url 'portal:comprovante-pdf' inscricao.id %}">Baixar o comprovante do envio em PDF</a></p>
 </div>
+{% elif agora_para_a_pessoa.sem_efeito %}
+{% comment %}
+**A que perdeu o efeito** por decisão sobre o CPF (182). Como a cancelada: o papel prova o envio, e o
+destaque não pode dizer que ela vale. A decisão, a regra e a quem pedir revisão estão no acompanhamento.
+{% endcomment %}
+<div class="aviso nao-imprime" role="status">
+  <h1>Inscrição sem efeito</h1>
+  <p><strong>Esta inscrição não vale para a seleção.</strong> O comprovante abaixo prova só que ela foi enviada.</p>
+  <p><a href="{% url 'portal:acompanhamento' inscricao.id %}">Ver a decisão sobre esta inscrição</a></p>
+  <p><a href="{% url 'portal:comprovante-pdf' inscricao.id %}">Baixar o comprovante do envio em PDF</a></p>
+</div>
 {% else %}
 {% comment %}
 **O que aconteceu, e o que fazer, antes da prova** (282). A página abria no documento: cinco telas de celular

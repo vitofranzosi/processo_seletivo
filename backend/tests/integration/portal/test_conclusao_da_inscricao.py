@@ -143,6 +143,25 @@ def test_os_dados_exigidos_entram_no_comprovante_e_no_codigo(
     assert codigo_de_verificacao(inscricao, []) != com, "o código protege o que o papel mostra"
 
 
+def test_a_data_do_cadastro_nao_sai_no_papel_e_a_conferencia_a_diz(
+    client, api_client, selecao, candidatos_registrados
+):
+    """O papel circula: a `180` decidiu que ele não mostra a data, e o tipo novo não muda isso."""
+    declarar_fato(api_client, selecao, NASCIMENTO, "NASCIMENTO", "NASCIMENTO", sufixo="a")
+    declarar_fato(api_client, selecao, OUTRO, "MESES", "INTEIRO", sufixo="b")
+    inscricao = enviar(pronta(selecao), {OUTRO: "36"})
+    nascimento = f"{inscricao.data_nascimento:%d/%m/%Y}"
+    identificar(client, MARIA)
+
+    corpo = abrir(client, inscricao)
+    pdf = client.get(reverse("portal:comprovante-pdf", args=[inscricao.id])).content
+    conferencia = client.get(reverse("portal:inscricao", args=[inscricao.id])).content.decode()
+
+    assert "Dado MESES" in corpo and nascimento not in corpo
+    assert nascimento not in texto_de_pdf_bytes(pdf)
+    assert nascimento in conferencia
+
+
 def test_o_comprovante_ja_mostrado_sem_os_dados_continua_o_mesmo(
     client, api_client, selecao, candidatos_registrados
 ):

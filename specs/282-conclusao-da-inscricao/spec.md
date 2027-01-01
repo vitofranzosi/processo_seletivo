@@ -28,7 +28,9 @@ Depois de enviar, a pessoa caía num documento: cinco telas de celular no Edital
 ### Edge Cases
 
 - **Voltar meses depois**: a próxima data é a do Edital em vigor naquele dia. Sem data adiante, a tela só diz onde acompanhar.
-- **Edital terminado**: a tela diz isso e leva à situação.
+- **Voltar depois de a seleção andar** (renúncia, eliminação, resultado, vaga confirmada): a tela diz que a seleção andou e leva à situação. Não diz que enviar não garante a vaga, nem oferece convocação já respondida.
+- **Edital terminado**: a tela diz se ele foi cancelado ou encerrado, e leva à situação.
+- **Inscrição que perdeu o efeito** por decisão sobre o CPF: o destaque é "Inscrição sem efeito", com o caminho para a decisão.
 - **Inscrição cancelada**: o destaque é "Inscrição cancelada", com os dois comprovantes. Nada diz que ela foi enviada.
 - **Inscrição refeita depois de cancelar**: tem a própria conclusão e o próprio protocolo.
 - **Mensagem que não saiu**: o aviso e o botão de tentar de novo continuam, logo abaixo.
@@ -42,9 +44,11 @@ Depois de enviar, a pessoa caía num documento: cinco telas de celular no Edital
 - **FR-18701**: MUST oferecer baixar o PDF, como ação principal, e acompanhar, como secundária.
 - **FR-18702**: O comprovante completo MUST continuar na página, recolhido, e MUST sair inteiro na impressão. Sem JavaScript, MUST estar aberto.
 - **FR-18703**: O que vem depois MUST sair do que aquele Edital configurou, na versão em vigor. Sem nada adiante, MUST NOT inventar.
-- **FR-18704**: A cancelada MUST NOT dizer que foi enviada em destaque.
+- **FR-18704**: A cancelada e a que perdeu o efeito MUST NOT dizer que foram enviadas em destaque.
 - **FR-18705**: Os avisos de mensagem não enviada e de identificação MUST continuar à vista.
 - **FR-18706**: O comprovante MUST trazer os dados que o Edital exigiu, e o código de verificação MUST protegê-los. O de quem enviou antes MUST NOT mudar. A mensagem de confirmação MUST NOT levá-los.
+- **FR-18707**: O que a tela diz sobre a situação da pessoa MUST sair da mesma leitura do acompanhamento.
+- **FR-18708**: O comprovante MUST NOT mostrar a data de nascimento que vem do cadastro, como a `180` decidiu. O código de verificação MUST protegê-la, e a conferência da inscrição MUST dizê-la à titular.
 - **UX-7200**: No celular de 375 por 812, o sucesso, o protocolo e as duas ações MUST caber na primeira tela.
 - **UX-7201**: Nenhuma frase MUST sugerir aprovação, classificação, convocação ou matrícula.
 

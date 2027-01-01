@@ -1,0 +1,1 @@
+{% if evento %}<p><strong>Próxima data, {{ evento.inicio|date:"d/m/Y" }}{% if evento.a_confirmar %} (a confirmar){% endif %}:</strong> {{ evento.nome }}</p>{% endif %}

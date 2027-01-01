@@ -1194,7 +1194,7 @@ form.convite{margin:.75rem 0 0}
 .comprovante-completo>summary{cursor:pointer;min-height:44px;display:list-item;padding:.6rem 0;
   font-weight:600;color:var(--verde)}
 @media (max-width:39.99rem){
-  .envio-concluido .acoes-da-tela a{width:100%}
+  .envio-concluido .acoes-da-tela a{width:100%;}
 }
 
 /* O comprovante em uma página.
