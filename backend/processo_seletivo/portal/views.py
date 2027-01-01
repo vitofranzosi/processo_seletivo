@@ -5142,10 +5142,13 @@ def _fatos_informados(conteudo, inscricao):
 
     Era a única parte do ato que a conferência calava, e é ela que desempata.
     """
+    exigidos = _fatos_do_perfil(conteudo, inscricao)
+    if not exigidos:
+        return []  # Sem ir ao banco: a maior parte dos Editais não exige dado nenhum.
     valores = {str(valor.fato_id): valor for valor in inscricao.fatos.all()}
     return [
         (fato.get("label", ""), valores[str(fato["id"])])
-        for fato in _fatos_do_perfil(conteudo, inscricao)
+        for fato in exigidos
         if str(fato["id"]) in valores
     ]
 
