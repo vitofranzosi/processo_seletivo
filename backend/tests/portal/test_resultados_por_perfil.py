@@ -598,8 +598,10 @@ def test_o_destino_na_pagina_do_edital_volta_ao_bloco_de_resultados():
 
 
 def test_o_destino_na_convocacao_volta_a_convocacao_reconstruida():
-    """121, FR-3878, R-005: a terceira rota da lista fechada, reconstruída sem consulta nem
-    fragmento, ao lado da vaga e da página do Edital."""
+    """121, FR-3878, R-005: rota da lista fechada, reconstruída sem consulta nem fragmento.
+
+    O acompanhamento entrou na lista com a `279` (FR-18402); a rota que pratica ato continua fora.
+    """
     from processo_seletivo.portal.views import _de_volta_a_vaga
 
     inscricao_id = uuid.uuid4()
@@ -608,7 +610,9 @@ def test_o_destino_na_convocacao_volta_a_convocacao_reconstruida():
     assert _de_volta_a_vaga(convocacao) == convocacao
     assert _de_volta_a_vaga(f"{convocacao}?x=1#y") == convocacao
     acompanhamento = reverse("portal:acompanhamento", args=[inscricao_id])
-    assert _de_volta_a_vaga(acompanhamento) == reverse("portal:inscricoes"), "D-002"
+    assert _de_volta_a_vaga(acompanhamento) == acompanhamento
+    recorrer = reverse("portal:recorrer", args=[inscricao_id])
+    assert _de_volta_a_vaga(recorrer) == reverse("portal:inscricoes")
 
 
 @pytest.mark.django_db
