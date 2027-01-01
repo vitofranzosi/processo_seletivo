@@ -1,10 +1,14 @@
 """O PDF que não abre é recusado em toda entrada, e o duvidoso fica com o aviso à vista (285)."""
 
+from datetime import timedelta
+from io import StringIO
 from pathlib import Path
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.urls import reverse
+from django.utils import timezone
 
 from processo_seletivo.apoio.models import TentativaNaoConcluida
 from processo_seletivo.coincidencias.application import instrucao
@@ -17,9 +21,10 @@ from processo_seletivo.shared.arquivos import resumo
 from tests.fixtures import documentos_da_convocacao as cenarios
 from tests.fixtures.arquivo_pdf import pdf_de
 from tests.fixtures.candidato import MARIA, identificar, pdf
+from tests.fixtures.publicacao import encerrar_inscricoes
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 from tests.integration.inscricoes.test_submissao import _completar, _enviar
-from tests.interface.test_compor_anexos import acao, edital  # noqa: F401
+from tests.interface.test_compor_anexos import edital  # noqa: F401
 from tests.interface.test_compor_anexos import identificar as entrar_na_gestao
 from tests.interface.test_portal_documentos_da_convocacao import (  # noqa: F401
     aluno,
@@ -36,7 +41,7 @@ COM_SENHA = (
     Path(__file__).resolve().parents[2] / "fixtures/pdfs_protegidos/r4-pede-senha.pdf"
 ).read_bytes()
 INCOMPLETO, SENHA = "está incompleto e não abre", "pede senha para abrir"
-AVISO = "Este arquivo pode estar com defeito."
+AVISO = "O arquivo anexado pode estar com defeito."
 
 
 def arquivo(conteudo, nome="documento.pdf"):
@@ -62,6 +67,7 @@ def test_na_inscricao_a_recusa_explica_e_o_anterior_continua(
     corpo = anexar(client, inscricao_de_maria, conteudo)
 
     assert frase in corpo and 'role="alert"' in corpo
+    assert "documento.pdf</a>" in corpo, "o anterior continua na tela"
     documento = DocumentoSubmetido.objects.get()
     assert documento.tamanho == len(BOM) and AVISO not in corpo
     assert TentativaNaoConcluida.objects.latest("pk").motivo == codigo
@@ -105,8 +111,37 @@ def test_o_que_foi_recebido_antes_da_regra_e_dito_e_nao_vira_inscricao(
     with pytest.raises(DomainError) as recusa:
         _enviar(completa)
 
-    assert INCOMPLETO in revisao
+    assert "O arquivo anexado não abre" in revisao
     assert recusa.value.code == "file_incomplete" and "rg.pdf" in recusa.value.detail
+
+
+def test_encerradas_as_inscricoes_o_aviso_some(client, api_client, selecao, inscricao_de_maria):
+    """Ele manda trocar o arquivo, e já não há como (FR-19102)."""
+    identificar(client, MARIA)
+    anexar(client, inscricao_de_maria, DUVIDOSO)
+
+    encerrar_inscricoes(api_client, selecao, timezone.now() - timedelta(minutes=1))
+
+    for rota in ("inscricao", "revisao"):
+        corpo = client.get(reverse(f"portal:{rota}", args=[inscricao_de_maria.id])).content.decode()
+        assert "documento.pdf</a>" in corpo and AVISO not in corpo, rota
+
+
+def test_o_inventario_conta_os_rascunhos_e_nao_diz_de_quem(
+    client, inscricao_de_maria, raiz_de_arquivos
+):
+    identificar(client, MARIA)
+    anexar(client, inscricao_de_maria, DUVIDOSO, DOCUMENTO_DO_PERFIL)
+    anexar(client, inscricao_de_maria, BOM)
+    trocar_o_guardado(raiz_de_arquivos, CORTADO)
+    saida = StringIO()
+
+    call_command("inventariar_pdfs_que_nao_abrem", stdout=saida)
+
+    dito = saida.getvalue()
+    assert f"{inscricao_de_maria.id}: incompleto" in dito
+    assert "2 arquivos em rascunhos: 1 incompleto, 0 pede senha, 1 talvez com defeito" in dito
+    assert MARIA.nome not in dito and "documento.pdf" not in dito
 
 
 def test_a_enviada_nao_se_mexe_nem_recebe_aviso(client, inscricao_de_maria):
@@ -173,8 +208,14 @@ def test_na_consulta_cadastral_e_recusado(caso_de_cpf_da_maria):
 def test_no_anexo_do_edital_e_recusado(client, seletor_ligado, edital):  # noqa: F811
     entrar_na_gestao(client, "ana.elaboradora", ["elaborador"])
 
-    acao(client, edital, acao="anexar", rotulo="ANEXO I", arquivo=arquivo(CORTADO))
+    resposta = client.post(
+        reverse("interface:anexos", args=[edital.id]),
+        {"acao": "anexar", "rotulo": "ANEXO I", "arquivo": arquivo(COM_SENHA)},
+        follow=True,
+    )
 
+    corpo = resposta.content.decode()
+    assert SENHA in corpo and "comissão não tem a senha" not in corpo
     assert not AnexoEdital.objects.filter(edital=edital).exists()
 
 

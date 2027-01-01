@@ -1,1 +1,3 @@
-{% if recusa %}<p class="aviso aviso-do-arquivo">{{ recusa }}</p>{% elif duvida %}<p class="aviso aviso-do-arquivo"><strong>Este arquivo pode estar com defeito.</strong> <a href="{{ endereco }}" target="_blank" rel="noopener">Abra o arquivo</a> e veja se todas as páginas aparecem. Se faltar alguma coisa, envie outro.</p>{% endif %}
+{% comment %} "O arquivo anexado", e não "este arquivo": a recusa de outro pode aparecer logo abaixo. {% endcomment %}
+{% if nao_abre %}<p class="aviso aviso-do-arquivo"><strong>O arquivo anexado não abre, ou pede senha para abrir.</strong> Envie outro no lugar dele.</p>
+{% elif duvida %}<p class="aviso aviso-do-arquivo"><strong>O arquivo anexado pode estar com defeito.</strong> <a href="{{ endereco }}" target="_blank" rel="noopener">Abra o arquivo</a> e veja se todas as páginas aparecem. Se faltar alguma coisa, envie outro.</p>{% endif %}

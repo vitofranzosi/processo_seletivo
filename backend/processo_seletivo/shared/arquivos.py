@@ -35,7 +35,7 @@ NAO_ABRE = {
     ),
     pdf_que_abre.PEDE_SENHA: (
         "file_needs_password",
-        "Este arquivo pede senha para abrir, e quem vai conferir não tem a senha. Peça uma via sem "
+        "Este arquivo pede senha para abrir, e quem for ler não tem a senha. Peça uma via sem "
         "senha a quem emitiu. Ou abra o arquivo, escolha Imprimir e salve como PDF. Se ele tiver "
         "assinatura digital, prefira a via sem senha: imprimir apaga a assinatura.",
     ),

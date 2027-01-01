@@ -5,6 +5,8 @@ formato, com e sem senha de abertura. A comparação com os leitores de verdade,
 está em `doc/estudo-integridade-dos-pdfs-2027-01-01.md`.
 """
 
+import random
+import re
 import time
 from pathlib import Path
 
@@ -17,7 +19,8 @@ from processo_seletivo.shared.pdf_que_abre import ABRE, DUVIDA, INCOMPLETO, PEDE
 from tests.fixtures.arquivo_pdf import pdf_de
 from tests.unit.test_arquivos import LIMITE, Arquivo
 
-PROTEGIDOS = Path(__file__).resolve().parents[1] / "fixtures" / "pdfs_protegidos"
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+PROTEGIDOS, LEGITIMOS = FIXTURES / "pdfs_protegidos", FIXTURES / "pdfs_legitimos"
 BOM = pdf_de(b"x" * 3000)
 
 
@@ -32,6 +35,41 @@ def test_o_bom_abre():
     assert conferir(pdf_ficticio("Diploma")) == ABRE
 
 
+@pytest.mark.parametrize("arquivo", sorted(LEGITIMOS.glob("*.pdf")), ids=lambda f: f.stem)
+def test_os_legitimos_passam_sem_aviso(arquivo):
+    """Assinados, com índice comprimido, para a internet, e o da foto que vira PDF (284)."""
+    assert conferir(arquivo.read_bytes()) == ABRE
+
+
+def com_o_indice_no_lugar(conteudo):
+    """Depois de trocar um trecho por outro de tamanho diferente."""
+    onde = conteudo.rindex(b"xref\n0")
+    return re.sub(rb"startxref\n\d+", b"startxref\n%d" % onde, conteudo)
+
+
+@pytest.mark.parametrize(
+    ("escrita", "situacao"),
+    [
+        (b"/Type      /Page ", ABRE),
+        (b"/Type\r\n\t\t\t/Page ", ABRE),
+        (b"/Type %nota\n /Page ", DUVIDA),
+        (b"/Type /#50age ", DUVIDA),
+        (b"", DUVIDA),
+    ],
+    ids=["espaços", "quebra de linha", "comentário", "nome escapado", "sem o tipo"],
+)
+def test_a_pagina_escrita_de_um_jeito_incomum_nunca_e_recusada(escrita, situacao):
+    """Os leitores abrem todas: o que o GPS não reconhece é dúvida, e não recusa."""
+    conteudo = BOM.replace(b"/Type /Page ", escrita)
+    assert conteudo != BOM
+
+    assert conferir(com_o_indice_no_lugar(conteudo)) == situacao
+
+
+def test_o_protegido_anexado_dentro_de_outro_nao_protege_o_de_fora():
+    assert conferir(pdf_de(protegido("r6-pede-senha"))) == ABRE
+
+
 @pytest.mark.parametrize("quanto", [1, 10, 50, 90, 97])
 def test_o_cortado_e_incompleto(quanto):
     assert conferir(BOM[: len(BOM) * quanto // 100]) == INCOMPLETO
@@ -43,7 +81,7 @@ def test_o_cortado_e_incompleto(quanto):
         b"%PDF-1.4\n",
         b"%PDF-1.4\nconteudo",
         b"%PDF-1.4\n" + b"\0" * 5000,
-        BOM.replace(b"/Page ", b"/Outro "),
+        BOM.replace(b"/Page ", b"/Nada ").replace(b"/Kids", b"/Nada"),
     ],
     ids=["só o começo", "17 bytes", "zeros", "sem página"],
 )
@@ -77,15 +115,37 @@ def test_so_a_senha_de_abertura_recusa(revisao):
         (b"/Standard", b"/Certific"),
         (b"/R 3", b"/R 9"),
         (b"/Length 128", b"/Length 000"),
-        (b"/P -", b"/Q -"),
+        (b"/P -", b"/X -"),
+        (b"/U ", b"/X "),
+        (b"/O ", b"/X "),
+        (b"/ID [", b"/ID %"),
     ],
-    ids=["por certificado", "revisão desconhecida", "chave de tamanho zero", "sem permissões"],
+    ids=[
+        "certificado",
+        "revisão",
+        "tamanho zero",
+        "permissões",
+        "usuário",
+        "dono",
+        "identificador",
+    ],
 )
-def test_protecao_que_nao_se_sabe_conferir_deixa_duvida(troca):
+def test_protecao_que_nao_se_soube_ler_deixa_duvida(troca):
+    """Recusa só quando a conta inteira foi lida, e nunca uma exceção: ela derrubaria a página."""
     conteudo = protegido("r3-pede-senha")
     assert troca[0] in conteudo
 
     assert conferir(conteudo.replace(*troca)) == DUVIDA
+
+
+def test_nenhum_arquivo_estragado_derruba_a_pagina():
+    sorte = random.Random(285)
+    bases = [f.read_bytes() for f in sorted(PROTEGIDOS.glob("*.pdf"))] + [BOM]
+    for _ in range(4000):
+        estragado = bytearray(sorte.choice(bases))
+        for _ in range(sorte.randint(1, 6)):
+            estragado[sorte.randrange(9, len(estragado))] = sorte.randrange(256)
+        assert conferir(bytes(estragado)) in {ABRE, DUVIDA, INCOMPLETO, PEDE_SENHA}
 
 
 @pytest.mark.parametrize(
@@ -107,26 +167,29 @@ def test_a_recusa_diz_o_que_fazer_e_deixa_o_arquivo_onde_estava(conteudo, codigo
 
 
 @pytest.mark.parametrize(
-    "miolo",
+    ("miolo", "com_final"),
     [
-        b"trailer" * 1_400_000,
-        b"/Type /Encrypt 1 0 R 1 0 obj " * 340_000,
-        b"/Encrypt 1 0 R 1 0 obj /Standard /R 3 /U (",
-        b"/ID [(" + b"(" * 9_000_000,
-        b"startxref " * 1_000_000,
+        (b"trailer" * 1_400_000, False),
+        (b"/Type" + b" " * 70, True),
+        (b"1 0 obj /Standard /V 2 /R 3 /U (", True),
+        (b"startxref ", True),
+        (b"1 0 o", True),
+        (b"1", True),
     ],
-    ids=["trailers", "proteções", "cadeia sem fim", "identificador sem fim", "finais"],
+    ids=["finais perdidos", "espaços", "cadeia sem fim", "startxref", "quase objeto", "dígitos"],
 )
-def test_o_arquivo_hostil_nao_segura_o_atendimento(miolo):
+def test_o_arquivo_hostil_nao_segura_o_atendimento(miolo, com_final):
     """O GPS tem cinco processos de atendimento, e a conferência roda dentro de um deles."""
-    cabeca = b"%PDF-1.4\n1 0 obj /Type /Page /Encrypt 1 0 R /Standard /R 3 /U (a) /O (b) /P 1\n"
-    alvo = len(cabeca) + len(miolo) + 1
-    hostil = cabeca + miolo + b"\nxref\nstartxref\n%d\n" % alvo
+    cabeca = b"%PDF-1.4\n1 0 obj /Type /Page /Standard /V 2 /R 3 /U (a) /O (b) /P 1\n"
+    hostil = cabeca + miolo * max(1, 9_500_000 // len(miolo))
+    if com_final:
+        hostil += b"\nxref\ntrailer /Encrypt 1 0 R /ID [(a\nstartxref\n%d\n" % (len(hostil) + 1)
 
     comeco = time.perf_counter()
-    conferir(hostil)
+    situacao = conferir(hostil)
 
     assert time.perf_counter() - comeco < 2
+    assert situacao == DUVIDA
 
 
 def test_toda_situacao_ruim_tem_frase_em_cada_lugar():

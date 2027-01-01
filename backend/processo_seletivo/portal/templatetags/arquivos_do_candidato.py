@@ -31,11 +31,11 @@ def limite_de_arquivo_em_bytes() -> int:
 def aviso_do_arquivo(documento, endereco) -> dict:
     """O que dizer de um arquivo guardado que talvez não abra (285). Nada, quando não há dúvida.
 
-    O que nenhum leitor abre só está guardado se foi recebido antes da regra: a frase é a da recusa.
+    O que não abre só está guardado se foi recebido antes da regra.
     """
     situacao = situacao_do_guardado(documento.arquivo, documento.content_hash)
     return {
-        "recusa": NAO_ABRE.get(situacao, ("", ""))[1],
+        "nao_abre": situacao in NAO_ABRE,
         "duvida": situacao == pdf_que_abre.DUVIDA,
         "endereco": endereco,
     }
