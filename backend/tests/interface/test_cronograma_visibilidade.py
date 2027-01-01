@@ -22,7 +22,11 @@ from tests.interface.conftest import ETAPA_CLASSIFICATORIA, identificar
 from tests.interface.test_compor import EVENTO
 from tests.interface.test_fluxo import texto_do_pdf
 
-pytestmark = [pytest.mark.django_db, pytest.mark.integration]
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.integration,
+    pytest.mark.usefixtures("em_dezembro_de_2026"),
+]
 
 VISIVEL = "aaaaaaaa-0000-4000-8000-000000014410"
 
