@@ -266,6 +266,23 @@ def relogio_da_agenda_179():
 
 
 @pytest.fixture
+def em_dezembro_de_2026():
+    """O relógio da aplicação em 15/12/2026, andando dali, pelo tempo do caso.
+
+    Para o caso que escreve datas de 2027 e precisa delas no futuro: sem isto, ele falha no dia em
+    que a data passa — o período de inscrições vencido não publica (028). Vale por
+    `usefixtures`, que o põe antes das fixtures que montam o Edital.
+    """
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from tests.fixtures.relatorio import em
+
+    with em(datetime(2026, 12, 15, 12, tzinfo=ZoneInfo("America/Sao_Paulo"))):
+        yield
+
+
+@pytest.fixture
 def auditor():
     return ator_institucional("auditora", "auditoria:consultar")
 
