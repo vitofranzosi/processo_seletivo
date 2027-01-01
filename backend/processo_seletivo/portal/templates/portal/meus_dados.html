@@ -2,6 +2,7 @@
 {% block titulo %}Seus dados{% endblock %}
 {% block conteudo %}
 <h1>Seus dados</h1>
+{% include "portal/_mensagens.html" %}
 {% comment %}
 Pedidos uma vez na vida da identidade, e reusados em todas as inscrições seguintes. Quem veio da
 `009` nunca vê esta tela: a reconciliação já trouxe nome e CPF.
@@ -117,7 +118,22 @@ coleta, como a `072` pede para nome e CPF.
     </p>
     {% if erros.pedido_com_o_responsavel %}<p class="recusa" id="erro-pedido_com_o_responsavel">{{ erros.pedido_com_o_responsavel }}</p>{% endif %}
   </fieldset>
+  {% comment %}
+  **O botão diz o que faz, e por isso pode fazer** (269, FR-17300, FR-17301). Até ali ele guardava os
+  dados e devolvia a pessoa à vaga, onde precisava tocar de novo em "Inscrever-se". A vaga vai no
+  formulário: é a que esta tela nomeia, ainda que outra aba tenha mudado a da sessão.
+  {% endcomment %}
+  <input type="hidden" name="conta" value="{{ conta_da_tela }}">
+  {% if vaga_da_tela %}<input type="hidden" name="vaga" value="{{ vaga_da_tela }}">{% endif %}
+  {% if promete %}
+  <input type="hidden" name="abrir" value="1">
+  <p class="vaga-do-destino" id="o-que-abre">Você está se inscrevendo para <strong>{{ vaga.perfil }}</strong>.
+    Ao continuar, você abre sua inscrição para preencher as informações restantes. Ela ainda não será enviada.</p>
+  <button type="submit" class="principal" aria-describedby="o-que-abre">Salvar dados e continuar a inscrição</button>
+  <p class="ajuda">Não é esta a vaga? <a href="{{ outra_vaga }}">Ver as vagas do Edital</a>. O que você digitou aqui não será salvo.</p>
+  {% else %}
   <button type="submit" class="principal">Continuar</button>
+  {% endif %}
 </form>
 {% load static %}<script src="{% static 'portal/nome-social.js' %}" defer></script>
 {% if cpf_editavel %}<script src="{% static 'portal/cpf.js' %}" defer></script>{% endif %}
