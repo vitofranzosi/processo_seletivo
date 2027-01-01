@@ -142,11 +142,20 @@ def test_o_homologado_tem_publicar_como_unica_cheia(
 
 
 def test_a_conducao_destaca_so_o_primeiro_gesto():
+    """Desde a `267`, a ação da vez é a do Centro (FR-17102), e esta é a tela de quando ele não
+    responde (FR-17112). Lá, a principal é uma, dita por `principal`."""
     marco = (GESTAO / "marco.html").read_text()
+    assert marco.count("principal=True") == 1
+    gesto = (GESTAO / "_gesto_da_classificacao.html").read_text()
+    assert gesto.count('class="botao{% if not principal %} secundario{% endif %}"') == 2
+    marco = (GESTAO / "_marco_sem_andamento.html").read_text()
     assert 'class="botao{% if not forloop.first %} secundario{% endif %}"' in marco
     assert '<div class="gestos">' in marco
     # A regra mora no arquivo que o bloco da tela carrega (091).
-    assert re.search(r"\.gestos\{display:flex;flex-wrap:wrap", estilo_do_bloco(marco))
+    assert re.search(
+        r"\.gestos\{display:flex;flex-wrap:wrap",
+        estilo_do_bloco((GESTAO / "marco.html").read_text()),
+    )
 
 
 # --- T1 — a coluna da Lista (FR-1049, FR-1050) -------------------------------------------------
@@ -166,8 +175,8 @@ def test_a_lista_nao_tem_mais_a_coluna_nem_o_contador_da_linha():
 
 # --- D2 — o glossário recolhido (FR-1051 a FR-1053) --------------------------------------------
 
+#: A condução saiu na `267` (FR-1051, revista): a palavra que o bloco explicava deixou de ser usada.
 GLOSSARIOS = [
-    "marco.html",
     "ordenacao.html",
     "corte.html",
     "corte_historico.html",

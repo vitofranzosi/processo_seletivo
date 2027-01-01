@@ -29,7 +29,7 @@ TEMPLATES = (
 #: sem link (FR-10731), e a lacuna vai para o guia de curadoria.
 BLOCO = re.compile(
     r"<summary[^>]*>(?:Entenda o ato|Termos desta tela|Como preencher estes campos|"
-    r"Entenda os passos do sorteio|O que esta prévia simula, e o que não)"
+    r"Entenda os passos do sorteio|O que esta prévia simula, e o que não|Ajuda desta tela)"
 )
 TAG = re.compile(r"{%\s*passo_a_passo\b")
 INCLUDE = re.compile(r'{%\s*include\s+"interface/([\w-]+\.html)"[^%]*%}')
@@ -51,7 +51,7 @@ COM_A_LINHA = {
     "convocacao.html": "Termos desta tela",
     "corte.html": "Termos desta tela",
     "corte_historico.html": "Termos desta tela",
-    "marco.html": "Termos desta tela",
+    "marco.html": "Ajuda desta tela",
     "matriculas.html": "Termos desta tela",
     "ocupacao.html": "Termos desta tela",
     "ordenacao.html": "Termos desta tela",

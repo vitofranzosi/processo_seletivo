@@ -45,6 +45,9 @@ MUDOU = {
 }
 
 
+AMPLA = "Ampla concorrência"
+
+
 @dataclass(frozen=True)
 class Acao:
     """O que se faz agora: um gesto da condução, ou o caminho à lista que se refaz nela."""
@@ -106,13 +109,15 @@ class _Leitura:
         #: `[(rótulo, {operação: célula}, {operação: célula do indicador})]`, das listas com gente.
         self.listas = []
         self.sem_gente = []
+        nomes = _nomes(perfil.perfil)
         for linha in indicador["linhas"]:
             celulas = {
                 operacao: ponto.celula(linha["lista_id"]) if ponto is not None else None
                 for operacao, ponto in pontos.items()
             }
             destino = self.sem_gente if linha["sem_inscrito"] else self.listas
-            destino.append((_curto(linha["rotulo"]), celulas, linha["celulas"]))
+            rotulo = nomes.get(str(linha["lista_id"] or ""), linha["rotulo"])
+            destino.append((rotulo, celulas, linha["celulas"]))
 
     def montar(self, sorteia):
         self.a_ordem = "o sorteio" if sorteia else "a classificação"
@@ -133,10 +138,10 @@ class _Leitura:
         agora.linhas = [
             {
                 "rotulo": rotulo,
-                "celulas": [
+                "celulas": _sem_repetir_a_nota(
                     {"coluna": nome, **self._na_tabela(operacao, celulas, indicador[operacao])}
                     for operacao, nome in agora.colunas
-                ],
+                ),
             }
             for rotulo, celulas, indicador in [*self.listas, *self.sem_gente]
         ]
@@ -453,6 +458,11 @@ class _Leitura:
             texto, detalhe = celula.rotulo, celula.razao
         elif situacao == a.NAO_SE_APLICA:
             texto, detalhe = "Não se aplica", indicador["nota"]
+        elif celula.vigente_para_tras:
+            texto, detalhe = (
+                "Precisa ser refeita",
+                _por_que_esperar(self._espera(operacao, celulas)),
+            )
         else:
             # A espera curta vem junto da palavra; a frase do comando, embaixo.
             espera = self._espera(operacao, celulas)
@@ -518,9 +528,25 @@ class _Leitura:
 # --- texto ---------------------------------------------------------------------------------------
 
 
-def _curto(rotulo):
-    """O nome da lista sem o que só serve ao quadro: "Ampla concorrência (linha geral…)"."""
-    return rotulo.split(" (")[0]
+def _nomes(perfil):
+    """`{lista: nome}` como a pessoa o diz, sem "(linha geral do quadro)" e sem o código. Com duas
+    Modalidades de mesmo nome, ninguém é encurtado: o código é o que as separa."""
+    modalidades = [m for m in perfil.get("competitionModalities") or [] if m.get("id")]
+    nomes = [m.get("name") or "" for m in modalidades] + [AMPLA]
+    return {"": AMPLA} | {
+        str(m["id"]): m["name"] for m in modalidades if nomes.count(m.get("name") or "") == 1
+    }
+
+
+def _sem_repetir_a_nota(celulas):
+    """ "Ninguém concorre por esta lista" se diz uma vez por linha, e não em cada operação."""
+    ditas, saida = set(), []
+    for celula in celulas:
+        if celula["detalhe"] in ditas:
+            celula["detalhe"] = ""
+        ditas.add(celula["detalhe"])
+        saida.append(celula)
+    return saida
 
 
 def _listas(quantas):

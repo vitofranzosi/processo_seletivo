@@ -105,11 +105,11 @@ esperar e a consequência de antecipar ao lado de cada botão: disponível, e n�
   {% endfor %}
 </details>
 {% endif %}
-<details class="como-preencher">
-  <summary>Ajuda desta tela</summary>
-  <p>Cada lista é classificada, publicada e ocupada separadamente. O botão abre uma conferência com o que será feito em cada lista, e só depois dela o ato é gravado. Refazer um ato se faz na página da lista, com motivo.</p>
-{% passo_a_passo %}</details>
 {% else %}
 {% include "interface/_marco_sem_andamento.html" %}
 {% endif %}
+{% if not indicador.nada_a_conduzir %}<details class="como-preencher">
+  <summary>Ajuda desta tela</summary>
+  <p>Cada lista é classificada, publicada e ocupada separadamente. O botão abre uma conferência com o que será feito em cada lista, e só depois dela o ato é gravado. Refazer um ato se faz na página da lista, com motivo.</p>
+{% passo_a_passo %}</details>{% endif %}
 {% endblock %}
