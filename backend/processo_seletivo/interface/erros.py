@@ -70,6 +70,13 @@ class RecusaDoDominioMiddleware:
                     "reabrir": request.path,
                 }
             )
+        if exception.status == 404 and request.path.startswith("/selecoes/inscricoes/"):
+            # A mesma frase para a alheia e para a que não existe (009, FR-071). Quem tem dois
+            # e-mails entrava por um, abria a inscrição do outro e concluía que ela sumiu (279).
+            contexto["ajuda"] = (
+                "Se esta página é de uma inscrição sua, confira se você entrou com o mesmo e-mail "
+                "que usou nela."
+            )
         resposta = render(
             request,
             template,

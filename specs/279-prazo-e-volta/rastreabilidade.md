@@ -1,0 +1,12 @@
+# Rastreabilidade da 279
+
+`P` é `backend/tests/integration/portal/test_prazo_e_volta.py`; `A`, `backend/tests/authorization/test_idor_area.py`; `D`, `backend/tests/integration/portal/test_destino_da_convocacao.py`.
+
+| Requisito | Prova |
+|---|---|
+| FR-18400, SC-11400 | `P::test_sem_sessao_entra_e_volta_ao_rascunho`, `P::test_sem_sessao_entra_e_volta_a_inscricao_enviada` |
+| FR-18401 | `A::test_sem_sessao_nada_e_alcancavel` |
+| FR-18402, SC-11401 | `P::test_sem_sessao_entra_e_volta_a_inscricao_enviada`, `D::TestOsDestinosHostis` |
+| FR-18403 | `P::test_enviar_sem_sessao_nao_envia_e_volta_a_revisao` |
+| FR-18404, FR-18405 | `P::test_quem_preenche_le_ate_quando_pode_enviar`, `P::test_encerrado_o_prazo_nada_convida_a_enviar` |
+| UX-6900 | `P::test_com_outra_conta_a_recusa_diz_o_que_conferir` |

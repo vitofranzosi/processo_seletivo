@@ -5,6 +5,8 @@
 <h1>Revisar e enviar</h1>
 <p class="sub">{{ selecao.processo_titulo }} · Edital {{ selecao.numero }}/{{ selecao.ano }}</p>
 {% include "portal/_rascunho_fechado.html" %}
+{% if not fechada and not teto_atingido %}<p><strong>A inscrição ainda não foi enviada.</strong>{% if selecao.periodo.fim %} Você pode enviá-la até
+  {{ selecao.periodo.fim|date:"d/m/Y" }} às {{ selecao.periodo.fim|date:"H\hi" }}.{% endif %}</p>{% endif %}
 
 {% if erros %}
 {% comment %}

@@ -1525,6 +1525,19 @@ def _entrar(request, identidade, *, provado_em, continua=False):
     return redirect(_de_volta_a_vaga(destino))
 
 
+#: As páginas da inscrição a que o acesso devolve a pessoa (121, FR-3878; 180; 279, FR-18402). Abrir
+#: uma delas não pratica ato, e todas conferem a titularidade de novo.
+PAGINAS_DA_INSCRICAO = frozenset(
+    {
+        "portal:inscricao",
+        "portal:revisao",
+        "portal:comprovante",
+        "portal:acompanhamento",
+        "portal:convocacao",
+    }
+)
+
+
 def _de_volta_a_vaga(destino):
     """A página da vaga que a pessoa escolheu, com a vaga à vista.
 
@@ -1562,15 +1575,13 @@ def _de_volta_a_vaga(destino):
 
     **E a revisão, desde a `180`** (FR-8303): a quarta rota da lista. Quem a revisão mandou a "Seus
     dados" para informar a data de nascimento volta ao envio; é GET e não pratica ato.
+
+    **E as outras páginas da inscrição, desde a `279`** (FR-18402). O link da confirmação prometia
+    voltar ao comprovante (181, FR-8357) e caía na lista, porque a rota não estava aqui.
     """
     rota = _rota_do_destino(destino)
-    if rota is not None and rota.view_name == "portal:convocacao":
-        return reverse("portal:convocacao", args=[rota.kwargs["inscricao_id"]])
-    if rota is not None and rota.view_name == "portal:revisao":
-        # **E a revisão, desde a `180`** (FR-8303): quem foi a "Seus dados" informar a data que o
-        # envio pediu volta ao envio. É GET, não pratica ato, e a titularidade é conferida de novo
-        # pela própria revisão, ao abrir — como a convocação.
-        return reverse("portal:revisao", args=[rota.kwargs["inscricao_id"]])
+    if rota is not None and rota.view_name in PAGINAS_DA_INSCRICAO:
+        return reverse(rota.view_name, args=[rota.kwargs["inscricao_id"]])
     if rota is not None and rota.view_name == "portal:selecao":
         selecao = reverse("portal:selecao", args=[rota.kwargs["edital_id"]])
         return f"{selecao}#resultados-titulo"
@@ -2723,7 +2734,12 @@ def inscricao(request, inscricao_id):
     Nome, CPF e e-mail chegam da identidade e aparecem como **informação**, não como campo
     desabilitado sem explicação (FR-037). O bloco de concorrência só existe quando há escolha
     relevante: um Perfil sem modalidade declarada não faz pergunta nenhuma (FR-038, FR-039).
+
+    **Sem sessão, o acesso, e a volta para cá** (279, FR-18400): quem deixou a página aberta e a
+    recarregava lia "Recurso não encontrado", como se a inscrição tivesse sumido.
     """
+    if (ao_acesso := _ao_acesso_sem_sessao(request)) is not None:
+        return ao_acesso
     identidade = identidade_do_candidato.identidade_da_sessao(request)
     registro = Inscricao.objects.filter(pk=inscricao_id).select_related("edital").first()
     if registro is None:
@@ -3059,6 +3075,8 @@ def acompanhamento(request, inscricao_id):
     por Retificação precisa aparecer remarcada. Os dados da inscrição continuam vindo da versão
     **aceita**, e é justamente por lerem versões diferentes que o aviso da `FR-078` existe.
     """
+    if (ao_acesso := _ao_acesso_sem_sessao(request)) is not None:
+        return ao_acesso
     registro, _identidade, versao = _inscricao_do_titular(request, inscricao_id)
     if registro.status != Inscricao.Status.SUBMETIDA:
         return redirect(reverse("portal:inscricao", args=[registro.id]))
@@ -4727,6 +4745,8 @@ def revisao(request, inscricao_id):
     O aviso de Retificação aparece **aqui**, antes das declarações: confirmar que leu o Edital
     atualizado é parte do ato, e mostrá-lo depois seria pedir concordância com o que ela não viu.
     """
+    if (ao_acesso := _ao_acesso_sem_sessao(request)) is not None:
+        return ao_acesso
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
     if registro.status in ENVIADAS:
         # A cancelada também: ela nunca volta a ser rascunho (190, FR-9204).
