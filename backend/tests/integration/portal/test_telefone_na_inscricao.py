@@ -200,7 +200,7 @@ def test_guardar_a_modalidade_nao_exige_telefone(client, inscricao_de_maria):
     )
 
     assert resposta.status_code == 302
-    assert resposta["Location"] == _tela(inscricao_de_maria)
+    assert resposta["Location"] == f"{_tela(inscricao_de_maria)}#concorrencia"
     inscricao_de_maria.refresh_from_db()
     assert str(inscricao_de_maria.modality_id) == MODALIDADE_PPP
 

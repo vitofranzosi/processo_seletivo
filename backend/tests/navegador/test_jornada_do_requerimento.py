@@ -126,13 +126,12 @@ def entrar(pagina, email):
 
 
 def anexar_os_documentos(pagina):
-    """Um arquivo por documento, esperando cada troca do bloco antes do próximo envio."""
+    """Um arquivo por documento, esperando cada um chegar antes do próximo."""
     entradas = pagina.locator("#documentos input[type=file]")
     identificadores = [entradas.nth(i).get_attribute("id") for i in range(entradas.count())]
     for enviados, identificador in enumerate(identificadores, start=1):
-        campo = pagina.locator(f"#{identificador}")
-        campo.set_input_files(PDF)
-        campo.locator("xpath=ancestor::form").get_by_role("button", name="Anexar").click()
+        # Escolher já anexa (275).
+        pagina.locator(f"#{identificador}").set_input_files(PDF)
         expect(pagina.locator("#documentos li.requisito.completo")).to_have_count(enviados)
     # Tudo anexado, e a inscrição ainda por enviar (211, FR-11560, FR-11561): o verde de concluído
     # saiu daqui de propósito.
@@ -164,9 +163,9 @@ def test_da_vitrine_ao_comprovante_sem_o_voltar(
     # opção fica marcada e a página não recarrega. No CI de 18/12 isso derrubou três PRs que não
     # tocavam o portal. Os scripts com `defer` rodam antes do DOMContentLoaded: é esse o sinal.
     pagina.wait_for_load_state("domcontentloaded")
-    modalidade = pagina.locator("select#modalidade")
-    if modalidade.count() and modalidade.input_value() == "":
-        modalidade.select_option(index=1)
+    modalidades = pagina.locator("#modalidade input[name=modalidade]")
+    if modalidades.count() and not pagina.locator("#modalidade input:checked").count():
+        modalidades.first.check()
         expect(pagina.get_by_text("Escolha guardada.")).to_be_visible()
     anexar_os_documentos(pagina)
 

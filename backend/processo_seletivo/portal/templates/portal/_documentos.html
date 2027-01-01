@@ -30,10 +30,14 @@ exige.
       {{ documentos.total|pluralize:"anexado,anexados" }}.
     </p>
   </div>
+  {% if not fechada %}<p class="ajuda" data-com-script hidden>O arquivo é anexado assim que você o escolhe.</p>{% endif %}
   <ul class="requisitos-lista">
     {% for linha in documentos.linhas %}
     {% comment %} Com o envio da inscrição fechado, arquivo anexado não é etapa concluída (211, FR-11562). {% endcomment %}
-    <li class="requisito {% if linha.enviado and not fechada %}completo{% endif %}">
+    {% comment %}
+    `tabindex="-1"`: é para cá que o foco vem depois de anexar, e não para o começo da página (275).
+    {% endcomment %}
+    <li class="requisito {% if linha.enviado and not fechada %}completo{% endif %}" id="requisito-{{ linha.id }}" tabindex="-1">
       <p class="nome">
         <span class="marca" aria-hidden="true">{% if linha.enviado and not fechada %}✓{% else %}○{% endif %}</span>
         <span>{{ linha.nome }}{% if not linha.obrigatorio %} <span class="ajuda">(facultativo)</span>{% endif %}</span>

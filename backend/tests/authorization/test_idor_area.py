@@ -100,8 +100,16 @@ def test_a_recusa_e_indistinguivel_da_inexistente(client, do_joao):
     assert _sem_csrf(alheia.content) == _sem_csrf(inexistente.content)
 
 
-def test_sem_sessao_nada_e_alcancavel(client, do_joao):
-    assert client.get(reverse("portal:inscricao", args=[do_joao.id])).status_code == 404
+@pytest.mark.parametrize("rota", ["inscricao", "revisao", "acompanhamento"])
+def test_sem_sessao_nada_e_alcancavel(client, do_joao, rota):
+    """A real e a inventada recebem o mesmo caminho ao acesso (279, FR-18401)."""
+    real, inventada = (
+        client.get(reverse(f"portal:{rota}", args=[qual])) for qual in (do_joao.id, INEXISTENTE)
+    )
+    assert real.status_code == inventada.status_code == 302
+    assert real["Location"].startswith(reverse("portal:acesso") + "?destino=")
+    assert inventada["Location"].replace(INEXISTENTE, str(do_joao.id)) == real["Location"]
+    assert do_joao.protocolo not in real.content.decode()
 
 
 def test_sem_sessao_o_comprovante_leva_ao_acesso_e_nada_dele(client, do_joao):

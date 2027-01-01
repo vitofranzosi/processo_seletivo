@@ -3,6 +3,7 @@
 Cada caso confere os dois lados: o que a tela diz e o que o sistema responde a quem age.
 """
 
+import re
 from datetime import timedelta
 
 import pytest
@@ -104,7 +105,8 @@ def test_o_rascunho_fechado_se_consulta_e_nao_se_continua(
     assert "Continuar inscrição" not in pagina
     # Trocar a modalidade enviava o formulário sozinho, e o sistema recusava.
     assert "data-guardar" not in rascunho
-    assert '<select id="modalidade"' in rascunho and "disabled" in rascunho
+    opcoes = re.findall(r'<input type="radio" name="modalidade"[^>]*>', rascunho)
+    assert opcoes and all(" disabled" in opcao for opcao in opcoes)
 
 
 def test_sem_data_de_nascimento_a_revisao_nao_oferece_o_envio(sessao, inscricao_de_maria):

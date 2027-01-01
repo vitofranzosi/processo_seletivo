@@ -301,7 +301,10 @@ OPCOES_DA_VALIDADE = {
 # A modalidade sem Regra Normativa não recebe os campos dela: o caminho não existiria no
 # conteúdo, e endereçá-lo seria recusado por caminho inexistente. A tela oferece exatamente o
 # que a gramática admite.
-CAMPOS_MODALIDADE = [("name", "Denominação", TEXTO), ("description", "Descrição", TEXTO)]
+CAMPOS_MODALIDADE = [
+    ("name", "Denominação", TEXTO),
+    ("description", "Explicação para o candidato", TEXTO_LONGO),
+]
 # A linha do quadro de vagas (025, FR-171). `modalityId` é `REFERENCIA` e não texto pela razão que
 # este módulo já escreve acima: digitar UUID à mão faria um erro de digitação mudar em silêncio o
 # que a linha significa — transformar a linha da PPI na linha da PcD é publicar outra repartição.
@@ -869,7 +872,7 @@ NOVA_MODALIDADE = [
     ("profileId", "Perfil", REFERENCIA),
     ("code", "Código", TEXTO),
     ("name", "Denominação", TEXTO),
-    ("description", "Descrição", TEXTO),
+    ("description", "Explicação para o candidato", TEXTO_LONGO),
     ("foundation", "Fundamento normativo", TEXTO),
     ("version", "Versão do fundamento", TEXTO),
     ("percentage", "Percentual (%)", DECIMAL),
@@ -1024,6 +1027,12 @@ def opcoes_da_sequencia(perfil):
         for modalidade in perfil.get("competitionModalities") or []
         if modalidade.get("id") and modalidade.get("code")
     )
+
+
+def _mesmo_texto(anterior, novo) -> bool:
+    """O formulário devolve a quebra de linha como `\\r\\n`, e o importado tem `\\n` (276)."""
+    antes, depois = ("" if valor is None else str(valor) for valor in (anterior, novo))
+    return antes == depois or _linhas(antes) == _linhas(depois)
 
 
 def _para_formulario(valor, tipo, opcoes=()):
@@ -2939,9 +2948,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
                 # normalização sozinha viraria "correção".
                 if "\n".join(_linhas(enviado)) == _para_formulario(anterior, LISTA_DE_TEXTO):
                     continue
-            elif str(anterior if anterior is not None else "") == str(
-                novo_valor if novo_valor is not None else ""
-            ):
+            elif _mesmo_texto(anterior, novo_valor):
                 continue
             alteracoes.append(
                 {"targetPath": campo["caminho"], "operation": "REPLACE", "newValue": novo_valor}
