@@ -10,7 +10,7 @@ quando há pendência, e recolhido em "Enviar outro arquivo" quando já há docu
   <div class="campo">
     <label for="id_arquivo" data-com-foto="Arquivo em PDF ou foto">{{ formulario.arquivo.label }}</label>
     {{ formulario.arquivo }}
-    {% comment %} Aparece com `foto.js`, em tela de toque: a foto vira PDF no aparelho (284, 286). {% endcomment %}
+    {% comment %} Aparece com `foto.js`, em tela de toque: a foto vira PDF no aparelho (284, 287). {% endcomment %}
     <button type="button" class="secundario" data-tirar-foto="id_arquivo" hidden>Tirar foto</button>
     <span class="dica" data-com-foto="PDF de até {% limite_de_arquivo %}, ou foto.">Somente PDF, até {% limite_de_arquivo %}.</span>
   </div>

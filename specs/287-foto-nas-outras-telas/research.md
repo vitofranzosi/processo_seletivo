@@ -1,4 +1,4 @@
-# Decisões da 286
+# Decisões da 287
 
 ## D-001 — O PDF fica no campo, e o envio é o da tela
 
@@ -19,3 +19,11 @@ A janela da foto já lembra o PDF original, e quem chega a ela já decidiu fotog
 ## D-005 — A identificação continua com o campo do navegador
 
 Trocar o campo pelo desenho da inscrição mudaria a tela de quem não tem JavaScript, que deixaria de ver o nome do arquivo.
+
+## D-006 — O que a pergunta ao sair não garante
+
+O Safari do iPhone não costuma mostrar a pergunta ao sair da página. Ali, quem sai com foto por enviar pode perdê-la sem aviso. Vale para a `284` também, e a tela não tem como evitar sem guardar a foto no aparelho, o que o GPS não faz.
+
+## D-007 — "Com foto", e não "com foto em PDF"
+
+A instrução da identificação pedia o documento "em PDF" logo acima do botão que tira foto. O formato continua dito ao lado do campo, onde muda conforme o navegador.

@@ -1,10 +1,11 @@
-"""A foto que vira PDF onde escolher não é enviar: a convocação e a identificação (286).
+"""A foto que vira PDF onde escolher não é enviar: a convocação e a identificação (287).
 
 As fotos são desenhadas pelo próprio navegador, como em `test_jornada_da_foto.py`.
 `NAVEGADOR_CAPTURAS=<pasta>` grava as telas.
 """
 
 import re
+import time
 from datetime import timedelta
 
 import pytest
@@ -13,6 +14,7 @@ from django.utils import timezone
 
 expect = pytest.importorskip("playwright.sync_api", reason="sem o grupo opcional navegador").expect
 
+from processo_seletivo.coincidencias.application import evidencias  # noqa: E402
 from processo_seletivo.coincidencias.models import EvidenciaDeIdentificacao  # noqa: E402
 from processo_seletivo.convocacao.models import ApresentacaoDeDocumento  # noqa: E402
 from tests.fixtures import documentos_da_convocacao as d  # noqa: E402
@@ -48,7 +50,7 @@ def abrir(tela, gestor, api_client, manager_headers, process_payload):  # noqa: 
         manager_headers,
         process_payload,
         documentos=d.documentos_do_aluno(),
-        prefixo="nav-foto-286",
+        prefixo="nav-foto-287",
     )
     pessoa, convocacao = d.convocar_primeira(
         cenario, gestor, vencimento=timezone.now() + timedelta(days=5)
@@ -274,6 +276,33 @@ def test_substituir_o_enviado_por_uma_foto(tela, abrir):  # noqa: F811
     assert nomes == ["primeiro.pdf", f"{CERTIDAO}.pdf"]
 
 
+def test_a_mesma_foto_em_dois_documentos_avisa_e_o_lote_parcial_guarda_a_segunda(abrir):
+    pagina = abrir()
+    perguntas = perguntas_ao_sair(pagina)
+    certidao, residencia = cartao(pagina, CERTIDAO), cartao(pagina, RESIDENCIA)
+    arquivo = foto(pagina)
+    for onde in (certidao, residencia):
+        fotografar(pagina, onde, arquivo)
+        usar(pagina)
+    expect(certidao.get_by_text(f"o mesmo que você escolheu para {RESIDENCIA}")).to_be_visible()
+    vezes = []
+
+    def so_a_primeira(rota):
+        vezes.append(rota.request.url)
+        rota.continue_() if len(vezes) == 1 else rota.abort()
+
+    pagina.route(re.compile(r"/convocacao/documentos/"), so_a_primeira)
+    pagina.locator("[data-enviar-os-escolhidos]").click()
+    expect(pagina.get_by_text("a conexão falhou")).to_be_visible()
+    expect(residencia.get_by_text(AINDA_NAO)).to_be_visible()
+    tentar_sair(pagina)
+    assert perguntas == ["beforeunload"]
+    residencia.get_by_role("button", name="Remover a escolha").click()
+    tentar_sair(pagina)
+    assert perguntas == ["beforeunload"], "a que chegou não conta mais"
+    assert ApresentacaoDeDocumento.objects.count() == 1
+
+
 @pytest.mark.parametrize("sem", ["script", "recursos"])
 def test_a_convocacao_sem_os_recursos_fica_como_era(abrir, sem):
     if sem == "script":
@@ -300,13 +329,21 @@ def test_o_requerimento_assinado_a_mao_vai_num_pdf_so(tela, fx):  # noqa: F811
     ).to_be_visible()
     sem_rolagem_horizontal(pagina)
     tela.capturar(pagina, "requerimento")
+    # Com outra foto escolhida, baixar o Requerimento não é sair da página.
+    perguntas = perguntas_ao_sair(pagina)
+    fotografar(pagina, cartao(pagina, "Certidão de nascimento"), foto(pagina))
+    usar(pagina)
+    with pagina.expect_download() as baixado:
+        assinado.get_by_role("link", name="Baixar o Requerimento para assinar").click()
+    assert baixado.value.path().read_bytes().startswith(b"%PDF")
+    assert perguntas == []
     fotografar(pagina, assinado, foto(pagina, "PÁGINA 1"))
     expect(paginas(pagina)).to_have_count(1)
     tocar(pagina, "Acrescentar o verso", foto(pagina, "PÁGINA 2"))
     expect(paginas(pagina)).to_have_count(2)
     usar(pagina)
     enviar(pagina)
-    recebido = ApresentacaoDeDocumento.objects.get()
+    recebido = ApresentacaoDeDocumento.objects.get(nome_original__startswith="Requerimento")
     assert recebido.nome_original.startswith("Requerimento de Matrícula assinado")
     assert len(folhas(bytes_de(recebido))) == 2
 
@@ -354,6 +391,49 @@ def test_na_identificacao_o_pdf_segue_sem_mudar_e_apaga_o_aviso(identificacao):
     evidencia = EvidenciaDeIdentificacao.objects.get()
     assert evidencia.nome_original == "identidade.pdf"
     assert bytes_de(evidencia) == pdf_de(b"documento ficticio")
+
+
+def test_na_identificacao_nao_se_comeca_foto_durante_o_envio(identificacao, monkeypatch):
+    verdadeiro = evidencias.enviar
+
+    def lento(**kwargs):
+        time.sleep(1.5)
+        return verdadeiro(**kwargs)
+
+    monkeypatch.setattr(evidencias, "enviar", lento)
+    pagina = identificacao()
+    fotografar(pagina, pagina.locator("main"), foto(pagina))
+    usar(pagina)
+    expect(pagina.get_by_text("Falta enviar")).to_be_visible()
+    pagina.evaluate(
+        """() => {
+          const enviar = document.querySelector('main form button[type=submit]');
+          enviar.form.addEventListener('submit', () => setTimeout(() => {
+            sessionStorage.travado = document.querySelector('[data-tirar-foto]').disabled;
+          }, 0));
+          enviar.click();
+        }"""
+    )
+    expect(pagina.get_by_role("heading", name="Documento recebido")).to_be_visible()
+    assert pagina.evaluate("sessionStorage.travado") == "true"
+    pagina.locator("summary", has_text="Enviar outro arquivo").click()
+    expect(pagina.get_by_role("button", name="Tirar foto")).to_be_enabled()
+
+
+def test_a_foto_arrastada_e_cancelada_devolve_o_ultimo_arquivo(identificacao):
+    pagina = identificacao(DESKTOP, has_touch=False)
+    pagina.on("dialog", lambda dialogo: dialogo.accept())
+    campo = pagina.locator("#id_arquivo")
+    for nome in ("velho.pdf", "novo.pdf"):
+        with pagina.expect_file_chooser() as janela:
+            campo.click()
+        janela.value.set_files(pdf(nome))
+    # Soltar um arquivo no campo não clica nele: o navegador troca o arquivo e avisa.
+    campo.evaluate("c => c.dispatchEvent(new DragEvent('drop', {bubbles: true}))")
+    campo.set_input_files(foto(pagina))
+    expect(paginas(pagina)).to_have_count(1)
+    pagina.get_by_role("button", name="Cancelar").click()
+    assert campo.evaluate("c => c.files[0].name") == "novo.pdf"
 
 
 def test_a_identificacao_sem_script_fica_como_era(identificacao):

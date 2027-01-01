@@ -1,4 +1,4 @@
-# Tarefas da 286
+# Tarefas da 287
 
 - [x] T001 A foto no campo, em `backend/processo_seletivo/portal/static/portal/foto.js`
 - [x] T002 A convocação, em `backend/processo_seletivo/portal/templates/portal/_cartao_do_documento_da_convocacao.html` e `backend/processo_seletivo/portal/static/portal/varios.js`
