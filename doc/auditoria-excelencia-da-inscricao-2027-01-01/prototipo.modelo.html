@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Protótipo: a inscrição, hoje e como poderia ser</title>
+<title>Protótipo: menos repetição na vaga e nos documentos</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1b1b1b;background:#eef1ef}
@@ -15,7 +15,7 @@ button{font:inherit;padding:.45rem .85rem;border:1px solid #767676;border-radius
 button[aria-pressed=true]{background:#14532d;color:#fff;border-color:#14532d}
 .lados{display:flex;gap:1.25rem;justify-content:center;align-items:flex-start;padding:.5rem 1rem 2rem;flex-wrap:wrap}
 .lado{width:min(100%,391px)}
-.computador .lado{width:min(100%,calc(50% - .75rem))}
+.computador .lado{width:min(100%,calc(50% - .75rem));max-width:44rem}
 .lado h2{font-size:1.05rem;margin:0}
 .lado p{margin:0 0 .35rem}
 .moldura{border:8px solid #222;border-radius:1.2rem;overflow:hidden;background:#fff;height:70vh;min-height:460px}
@@ -26,24 +26,21 @@ iframe{display:block;border:0;width:100%;height:100%}
 </head>
 <body>
 <header>
-  <h1>A inscrição, hoje e como poderia ser</h1>
-  <p>Páginas reais do portal, com dados fictícios, no modelo de ingresso por títulos com reserva. “Hoje” já inclui os
-    entregas 275, 276, 278 e 279. Role cada lado. Os botões das páginas não fazem nada.</p>
+  <h1>Menos repetição na vaga e nos documentos</h1>
+  <p>Telas reais do portal, com dados fictícios, no modelo de ingresso por títulos com reserva. “Hoje” já inclui as
+    entregas 276 a 283. Role cada lado e abra as setas. Os botões das páginas não fazem nada.</p>
   <div class="opcoes" role="group" aria-label="Tela" id="telas"></div>
   <div class="opcoes" role="group" aria-label="Tamanho">
     <button data-onde="celular" aria-pressed="true">Celular</button>
     <button data-onde="computador" aria-pressed="false">Computador</button>
   </div>
-  <p id="porque" role="status"></p>
 </header>
-<div class="lados">
-  <section class="lado"><h2>Hoje</h2><p data-altura="hoje"></p><div class="moldura"><iframe title="Hoje" data-lado="hoje"></iframe></div></section>
-  <section class="lado"><h2>Proposta</h2><p data-altura="proposta"></p><div class="moldura"><iframe title="Proposta" data-lado="proposta"></iframe></div></section>
-</div>
+<div class="lados" id="lados"></div>
 <script>
-const TELAS = /*TELAS*/, FOLHAS = /*FOLHAS*/, MEDIDAS = /*MEDIDAS*/, ROTEIRO = /*ROTEIRO*/;
+const TELAS = /*TELAS*/, FOLHA = /*FOLHA*/, MEDIDAS = /*MEDIDAS*/, ROTEIRO = /*ROTEIRO*/, LADOS = /*LADOS*/;
 let tela = ROTEIRO[0][0], onde = "celular";
-const area = document.getElementById("telas");
+const area = document.getElementById("telas"), lados = document.getElementById("lados");
+const numero = n => n.toFixed(1).replace(".", ",");
 ROTEIRO.forEach(([nome, titulo]) => {
   const b = document.createElement("button");
   b.textContent = titulo; b.dataset.tela = nome;
@@ -55,15 +52,24 @@ function mostrar() {
   document.body.className = onde;
   document.querySelectorAll("[data-tela]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tela === tela));
   document.querySelectorAll("[data-onde]").forEach(b => b.setAttribute("aria-pressed", b.dataset.onde === onde));
-  document.getElementById("porque").textContent = ROTEIRO.find(r => r[0] === tela)[2];
-  document.querySelectorAll("iframe").forEach(f => {
-    const lado = f.dataset.lado;
-    f.srcdoc = TELAS[`${lado}/${tela}`].replace("</head>", () => `<style>${FOLHAS[lado]}</style></head>`);
-    f.onload = () => f.contentDocument.addEventListener("click", e => { if (e.target.closest("a,button[type=submit]")) e.preventDefault(); });
-    f.contentWindow.name = lado;
-    const m = MEDIDAS[`${lado}/${onde}/${tela}`];
-    document.querySelector(`[data-altura=${lado}]`).textContent = `${String(m).replace(".", ",")} telas de altura`;
-  });
+  lados.replaceChildren(...LADOS[tela].map(([lado, titulo, porque]) => {
+    const m = MEDIDAS[`${onde}/${tela}/${lado}`], secao = document.createElement("section");
+    secao.className = "lado";
+    const h2 = document.createElement("h2"), p = document.createElement("p"), q = document.createElement("p");
+    h2.textContent = titulo; p.textContent = porque;
+    q.textContent = `${numero(m.telas)} telas de altura` + (m.botao ? `. Primeiro botão a ${numero(m.botao)}.` : ".");
+    const moldura = document.createElement("div"), f = document.createElement("iframe");
+    moldura.className = "moldura"; f.title = titulo; moldura.append(f); secao.append(h2, p, q, moldura);
+    f.srcdoc = TELAS[`${tela}/${lado}`].replace("</head>", () => `<style>${FOLHA}</style></head>`);
+    f.onload = () => {
+      const d = f.contentDocument;
+      d.addEventListener("click", e => { if (e.target.closest("a,button")) e.preventDefault(); });
+      const ver = { link: ".perfil:nth-of-type(2)", selecao: ".perfil", documentos: "#documentos" }[tela];
+      const e = d.querySelector(ver);
+      f.contentWindow.scrollTo(0, e.getBoundingClientRect().top - 12);
+    };
+    return secao;
+  }));
 }
 mostrar();
 </script>

@@ -107,18 +107,30 @@ def preencher(p):
         expect(pendentes).to_have_count(faltam - 1)
 
 
+def na_inscricao(p):
+    """Os dados do Edital estão em "Sua inscrição" (280), e não na revisão?"""
+    return p.locator("#dados-do-edital").count() > 0
+
+
 def ate_a_revisao(p):
     preencher(p)
+    if na_inscricao(p):
+        fatos(p)
     p.get_by_role("button", name="Revisar inscrição").click()
     expect(p.get_by_role("heading", name="Revisar e enviar")).to_be_visible()
 
 
 def fatos(p, meses="36", nascimento="2000-01-01"):
+    if p.locator("h1").inner_text() == "Revisar e enviar" and not p.locator(f"#fato-{MESES}").count():
+        return  # Desde a 280, a revisão só confere.
     p.locator(f"#fato-{MESES}").fill(meses)
     p.locator(f"#fato-{NASCIMENTO}").fill(nascimento)
+    p.locator(f"#fato-{NASCIMENTO}").blur()
 
 
 def valores(p):
+    if not p.locator(f"#fato-{MESES}").count():
+        return p.locator("section[aria-labelledby=fatos-exigidos]").inner_text().split("\n")
     return [p.locator(f"#fato-{f}").input_value() for f in (MESES, NASCIMENTO)]
 
 
@@ -166,10 +178,19 @@ def test_fatos_impossiveis(conectada, anotar, caso):
     p = conectada()
     respostas = []
     p.on("response", lambda r: respostas.append(r.status) if r.request.method == "POST" else None)
-    ate_a_revisao(p)
-    respostas.clear()
-    fatos(p, meses, nascimento)
-    enviar(p)
+    if na_inscricao(p):
+        preencher(p)
+        respostas.clear()
+        fatos(p, meses, nascimento)
+        p.get_by_role("button", name="Revisar inscrição").click()
+        p.wait_for_load_state("networkidle")
+        if p.locator("#veracidade").count():
+            enviar(p)
+    else:
+        ate_a_revisao(p)
+        respostas.clear()
+        fatos(p, meses, nascimento)
+        enviar(p)
     anotar("meses e nascimento digitados", [meses, nascimento, "cadastro: 2000-01-01"])
     anotar("respostas do servidor", respostas)
     anotar("onde parou", p.locator("h1").inner_text())
@@ -316,7 +337,7 @@ def test_envio_duplicado_e_lento(conectada, anotar, monkeypatch):
     verdadeiro = views.enviar_inscricao
 
     def lento(*a, **k):
-        time.sleep(2)
+        time.sleep(4)
         return verdadeiro(*a, **k)
 
     monkeypatch.setattr(views, "enviar_inscricao", lento)
@@ -332,7 +353,7 @@ def test_envio_duplicado_e_lento(conectada, anotar, monkeypatch):
     p.mouse.click(*onde)
     p.wait_for_timeout(600)
     anotar("meio segundo depois de tocar em Enviar", [
-        p.url.rsplit("/", 1)[1], main(p) == antes, botao.is_enabled(), botao.get_attribute("aria-busy")])
+        p.url.rsplit("/", 1)[1], main(p) == antes, dito(p)])
     p.mouse.click(*onde)
     p.wait_for_url("**/comprovante", timeout=20_000)
     anotar("pedidos mandados com dois toques", len(pedidos))
@@ -518,7 +539,8 @@ def test_so_teclado(tela, edital, anotar):
     anotar("tabs até o telefone", ir_ate("e.id === 'telefone'"))
     p.keyboard.type("27999990000")
     anotar("tabs até a modalidade", ir_ate("e.name === 'modalidade'"))
-    p.keyboard.press("Space")
+    with p.expect_navigation():
+        p.keyboard.press("Space")
     p.wait_for_load_state("networkidle")
     anotar("tabs até o primeiro arquivo", ir_ate("e.type === 'file'"))
 
