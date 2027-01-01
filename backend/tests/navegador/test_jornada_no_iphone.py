@@ -16,6 +16,9 @@ from tests.fixtures.tela_do_navegador import CELULAR, Tela  # noqa: E402
 pytestmark = pytest.mark.django_db(transaction=True)
 # O que sobra de um celular comum com a página ampliada a 200%.
 AMPLIADA = {"width": 190, "height": 430}
+# A letra do Linux é mais larga que a do macOS: a 190 px, só a CI via a palavra comprida passar da
+# borda. Um pouco mais estreita, a página acusa nos dois.
+MAIS_ESTREITA = {"width": 176, "height": 430}
 
 
 @pytest.fixture
@@ -78,14 +81,15 @@ def test_faltando_mais_de_um_vale_o_primeiro(abrir):
     assert pagina.evaluate("window.scrollY") == antes
 
 
-def test_ampliada_a_pagina_nao_rola_para_o_lado(abrir):
+@pytest.mark.parametrize("tamanho", [AMPLIADA, MAIS_ESTREITA], ids=["190", "176"])
+def test_ampliada_a_pagina_nao_rola_para_o_lado(abrir, tamanho):
     inscricao = Inscricao.objects.get().pk
     for caminho in (
         f"/selecoes/{abrir.edital.id}/",
         f"/selecoes/inscricoes/{inscricao}/",
         f"/selecoes/inscricoes/{inscricao}/revisao",
     ):
-        pagina = abrir(AMPLIADA, caminho)
+        pagina = abrir(tamanho, caminho)
         sobra = "document.documentElement.scrollWidth - document.documentElement.clientWidth"
         assert pagina.evaluate(sobra) <= 0, caminho
     etapas = pagina.get_by_role("navigation", name="Etapas da inscrição")

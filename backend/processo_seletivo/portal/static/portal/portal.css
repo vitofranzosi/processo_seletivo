@@ -2228,6 +2228,8 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
    cartão clicável. A marca do rádio fica na linha do nome, e a definição não herda o negrito que a
    opção marcada dá ao cartão — são duas ou três linhas de texto corrido. */
 .escolha-do-grupo{border:0;padding:0;margin:0;min-width:0}
+/* Com a página ampliada, "concorrência" não cabia ao lado da marca e alargava a página inteira (276, 283). */
+.escolha-do-grupo label>span{min-width:0;overflow-wrap:anywhere}
 .escolha-do-grupo>legend{padding:0;margin:0 0 .25rem;font-weight:600}
 .opcao-com-definicao{align-items:flex-start}
 .opcao-com-definicao input{margin-top:.2rem;flex:none}
