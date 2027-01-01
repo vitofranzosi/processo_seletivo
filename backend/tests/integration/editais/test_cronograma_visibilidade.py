@@ -24,7 +24,11 @@ from tests.fixtures.papel_de_producao import como_producao  # noqa: F401
 from tests.fixtures.publicacao import publish_original, retify
 from tests.interface.test_fluxo import texto_de_pdf_bytes
 
-pytestmark = [pytest.mark.django_db, pytest.mark.integration]
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.integration,
+    pytest.mark.usefixtures("em_dezembro_de_2026"),
+]
 
 PERIODO = "aaaaaaaa-0000-4000-8000-000000014401"
 OCULTO = "aaaaaaaa-0000-4000-8000-000000014402"
