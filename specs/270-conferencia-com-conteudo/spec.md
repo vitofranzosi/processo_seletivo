@@ -85,6 +85,7 @@ Rita vai publicar o resultado preliminar. Ela vê a lista como a página públic
 |---|---|---|
 | UX-092 | `049` | Os três grupos continuam com título próprio. Ao classificar e publicar, os títulos dizem o ato, e os que não serão praticados vêm antes. |
 | FR-13031 | `228` | Os alertas por lista continuam. Agora vêm junto do conteúdo a que se referem. |
+| FR-1856 | `083` | Na prévia de publicar uma lista só, o que acontece ao confirmar vem antes do botão, e não mais antes do formulário inteiro. A recusa continua logo depois do título. |
 
 O estudo de 31/12 previa a mudança de "faixa" para "quem avança". Ela fica para a terceira entrega, porque a palavra vem da leitura que a tela de uma lista também usa.
 
