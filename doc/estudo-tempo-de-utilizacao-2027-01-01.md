@@ -2,6 +2,10 @@
 
 *01/01/2027. Só estudo: nada foi implementado. Os roteiros e a simulação estão na [pasta do estudo](estudo-tempo-de-utilizacao-2027-01-01/).*
 
+> **A recomendação mudou no mesmo dia.** A parte 2, no fim, compara esta estimativa com uma alternativa mais simples: contar quantas inscrições chegaram ao envio em até 2, 3, 5, 10 ou 15 minutos de relógio. **Recomendo a alternativa, e não implementar a estimativa.** A parte 1 fica como registro.
+
+# Parte 1: estimar o tempo de uso
+
 ## A resposta
 
 **Dá para estimar, sem acompanhar ninguém e sem registrar passo novo.** O GPS distingue a Maria, que fez tudo em 8 minutos, do João, que levou dois dias e usou o sistema por 12. Mas é estimativa: serve para o conjunto, e não para uma pessoa. Por isso recomendo mostrar **uma faixa**, e não um número só.
@@ -126,3 +130,91 @@ Os "90% concluíram" são de **jornadas**, e não de candidatos, e contam quem s
 ## O que decidir
 
 Se a faixa entra no GPS. Não é urgente para os PRs atuais, e fica barato enquanto nenhuma jornada tiver se fechado em produção.
+
+---
+
+# Parte 2: contar quantas chegam ao envio em até 5 minutos
+
+## A resposta
+
+**É melhor do que a estimativa, e responde à pergunta certa.** "41% das jornadas concluídas chegaram ao envio em até 5 minutos" é contagem, e não suposição. E a intuição de que muita gente termina antes de 5 minutos tem base: as faixas precisam começar abaixo disso.
+
+**Uma correção é obrigatória antes de ligar a coleta.** O arredondamento de hoje inflaria esse número.
+
+## Há volume abaixo de 5 minutos?
+
+Contei, num navegador de verdade, o que as telas pedem hoje:
+
+| | Documentos | Toques | Teclas | Trabalho mínimo |
+|---|---:|---:|---:|---:|
+| Primeiro acesso, sem conta | 2 | 24 | 87 | **1 min 31 s**, mais a espera do código |
+| Já conectado, cadastro completo | 1 | 10 | 11 | **31 s** |
+
+O mínimo é de quem conhece a tela, não erra e não lê (modelo de teclas de Card, Moran e Newell). Gente de verdade leva algumas vezes isso. Supondo duas vezes e meia, quem já tem cadastro fica perto de 2 minutos, e quem é novo, perto de 5.
+
+Com uma faixa só, "até 5 minutos", os dois grupos se misturariam. Com 2, 3 e 5, aparece o que o cadastro único do GPS poupa. **Quanto é esse volume, só o primeiro Edital dirá.**
+
+## O arredondamento de hoje erra a favor do GPS
+
+A `266` arredonda para o múltiplo de 5 mais próximo. Quem levou 7 minutos e 59 segundos fica guardado como "5". Em 100 mil inscrições simuladas, com tempos **supostos**:
+
+| Até | De verdade | Com o arredondamento de hoje | Com o proposto |
+|---|---:|---:|---:|
+| 2 min | 13% | não sabe | 13% |
+| 3 min | 27% | 27% | 27% |
+| **5 min** | **49%** | **69%** | **49%** |
+| 10 min | 73% | 76% | 73% |
+| 15 min | 77% | 78% | 77% |
+| 30 min | 82% | 83% | 82% |
+| 1 h | 87% | 87% | 87% |
+| 24 h | 95% | 95% | 95% |
+
+Vinte pontos a mais, exatamente no número que iria para a apresentação.
+
+## A menor mudança
+
+Arredondar **sempre para cima**: de minuto em minuto até 5, de 5 em 5 até uma hora, de hora em hora até um dia, e depois em dias. Todas as faixas ficam exatas. É uma função do código, **sem migration, sem campo novo e sem passo novo**.
+
+Precisa estar pronta antes de a primeira jornada se fechar, trinta dias depois do último movimento: fechada, ela só guarda o arredondado. Nada se perdeu até aqui, porque a coleta nunca esteve ligada em produção.
+
+## Como ficaria
+
+![Protótipo no computador, com dados fictícios](estudo-tempo-de-utilizacao-2027-01-01/prototipo-faixas-1280.png)
+
+- A frase responde à pergunta. A tabela a sustenta.
+- No celular, ficam a faixa, a contagem e o percentual ([captura](estudo-tempo-de-utilizacao-2027-01-01/prototipo-faixas-375.png)).
+- Os três tempos medianos continuam recolhidos, e passam a dizer "até", e não "cerca de".
+- O bloco segue as omissões que já existem: nada com menos de cinco inscrições ativas, e grupo de começo com menos de cinco não se detalha.
+
+**Novos e recorrentes: sim, dá para separar.** O GPS já guarda se a pessoa começou no primeiro acesso, com cadastro incompleto ou completo.
+
+## O que o número não diz
+
+- **Só fala de quem concluiu.** Um sistema difícil, em que só os rápidos terminam, teria um número ótimo. Por isso anda sempre ao lado da taxa de conclusão.
+- **Começa no clique.** Ler o Edital e separar documentos antes não entram.
+- **Inclui as pausas.** Quem parou para almoçar conta como demorado. Este erro é **contra** o GPS, e por isso o número se defende.
+- **Um caso erra a favor:** quem clica num aparelho, desiste antes do e-mail e recomeça noutro conta como uma desistência e uma inscrição rápida.
+
+## Privacidade
+
+Nenhum dado novo e nenhum passo novo. Muda a precisão abaixo de 5 minutos: hoje o GPS guardaria "5", e passaria a guardar "2" ou "3". Quem opera o banco teria um pouco mais de facilidade para ligar o registro a uma inscrição em vaga pequena, comparando datas. Para conter isso, o tempo até abrir o formulário continua de 5 em 5. É uma linha a mais no [parecer](../specs/266-jornada-de-inscricao/dados-pessoais.md).
+
+## As duas propostas, lado a lado
+
+| | Estimar o tempo de uso | Contar por faixa |
+|---|---|---|
+| **Utilidade** | quanto esforço exigiu | quantos terminaram rápido |
+| **Confiabilidade** | depende da regra; errou a pessoa que parou três vezes com os dois limites de acordo | contagem exata |
+| **Explicar a um gestor** | pede ressalva | uma frase |
+| **Privacidade** | mais um dado, e um uso novo da trilha | o mesmo dado, mais preciso abaixo de 5 minutos |
+| **Manutenção** | dois limites a calibrar, e um teste com cronômetro | uma função |
+
+## O que recomendo
+
+1. **Implementar as faixas**: 2, 3, 5, 10, 15 e 30 minutos, 1 hora e 24 horas.
+2. **Não implementar a estimativa de uso.**
+3. **Cronometrar seis a oito pessoas** continua valendo, e não depende de código: mostra onde elas hesitam.
+
+## Uma pista para deixar mais rápido
+
+Medir não deixa nada mais simples. A contagem mostrou onde há toque a economizar: cada documento pede **quatro**, três para escolher o arquivo e mais um em "Anexar". Com seis documentos, são 24. Anexar assim que o arquivo é escolhido tiraria um por documento, e o risco de alguém escolher e esquecer de anexar. É assunto de outra entrega, com teste próprio.
