@@ -394,7 +394,7 @@ def ato_simples(natureza, ato, avanca=False):
 #: O "Por que esta" de cada regra do destaque (D-005).
 PORQUE_UNICA = "É a única ação sua disponível agora."
 #: Há outras, e elas são condicionais: estão logo abaixo, em "Se for preciso" (290).
-PORQUE_UNICA_NECESSARIA = "É a única que o andamento pede agora."
+PORQUE_UNICA_NECESSARIA = "É a única ação sua que o andamento pede agora."
 PORQUE_DESTRAVA_UMA = "É a que destrava os próximos passos. A outra ação sua corre em paralelo e "
 PORQUE_DESTRAVA_UMA += "não segura nada."
 PORQUE_DESTRAVA_VARIAS = "É a que destrava os próximos passos. As outras correm em paralelo e não "

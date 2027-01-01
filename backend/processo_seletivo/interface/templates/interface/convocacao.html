@@ -59,7 +59,7 @@ quadro das pessoas é o único que conta.
   {% if agora.situacao.complemento %}<p class="cc-onde-detalhe">{{ agora.situacao.complemento }}</p>{% endif %}
 </div>
 {% comment %} Nada a fazer nesta lista, ou só o que é condicional, não é nada a fazer: as outras podem ter titulares a chamar (290, FR-19607). Com um ato recém-praticado, o bloco do alto já o diz. {% endcomment %}
-{% if agora.nada_necessario and not resultado %}{% with proximo=proximo_nesta_lista %}{% include "interface/_nas_outras_listas.html" with outras=proximo.outras_suas %}{% endwith %}{% endif %}
+{% if recortes and pode_emitir and agora.nada_necessario and not resultado %}{% with proximo=proximo_nesta_lista %}{% include "interface/_nas_outras_listas.html" with outras=proximo.outras_suas %}{% endwith %}{% endif %}
 {% comment %} **"0 a ocupar" não é "está tudo certo"** (212, FR-11613): a apuração para de contar no teto, e a chamada em aberto nem entra nela. {% endcomment %}
 {% if leitura.aMais %}<p class="aviso" role="status"><strong>Há {{ leitura.aMais|contagem:"pessoa a mais do que as vagas desta lista,pessoas a mais do que as vagas desta lista" }}</strong>, contando quem ocupa e quem tem convocação em aberto. Ninguém perde a vaga por isso. A comissão pode acrescentar uma vaga, <a href="{% url 'interface:ocupacao' edital.id marco_id %}">na ocupação</a>, se houver de onde, ou esperar a próxima que surgir.</p>{% endif %}
 {% if leitura.ocupacao.estado == "OBSOLETE" and not sem_inscrito %}

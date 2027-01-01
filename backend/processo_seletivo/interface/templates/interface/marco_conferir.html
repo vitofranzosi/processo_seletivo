@@ -114,8 +114,8 @@ está feito, e o que o domínio impede agora. Esta tela não grava nada.
   <input type="hidden" name="autoridade" value="{{ autoridade.pk }}">
   {% endif %}
   <p class="salvar">
-    {% comment %} Recomendado aguardar, o botão principal é o de não fazer (290, FR-19608). {% endcomment %}
-    {% if esperas or reingressos or operacao == "apurar" and conteudo.esperam %}<a href="{% url 'interface:marco' edital.id marco.id %}" class="botao">Voltar sem definir</a>
+    {% comment %} Recomendado aguardar em todas as listas, o botão principal é o de não fazer (290, FR-19608); nas vagas com resultado pendente, é o da Etapa, no alto. {% endcomment %}
+    {% if recomenda_aguardar %}<a href="{% url 'interface:marco' edital.id marco.id %}" class="{% if operacao == "apurar" and conteudo.esperam %}acao{% else %}botao{% endif %}">Voltar sem definir</a>
     <button type="submit" class="acao">Definir mesmo assim em {{ a_praticar|length|contagem:"lista,listas" }}</button>
     {% else %}<button type="submit" class="botao">{{ verbo }}</button>
     <a href="{% url 'interface:marco' edital.id marco.id %}" class="acao">Cancelar e voltar</a>{% endif %}

@@ -250,7 +250,13 @@ def leitor(edital, andamento):
         quem = lidas[0].quem_pratica(responsavel, etapa_id=etapa_id, perfil_id=perfil_id)
         if quem is None:
             return "", ""
-        return (em_palavras(quem), "") if quem else ("", frase_da_falta(responsavel, lidas[0]))
+        if quem:
+            return em_palavras(quem), ""
+        falta = frase_da_falta(responsavel, lidas[0])
+        # Sem presidência, a condução não fica parada: o Centro já diz quem responde (227).
+        if responsavel in (a.CONDUZ, a.CONFERE):
+            falta += "; por enquanto, os Gestores da unidade respondem pela condução"
+        return "", falta
 
     return com_quem
 

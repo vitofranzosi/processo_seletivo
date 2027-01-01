@@ -523,7 +523,7 @@ class _Leitura:
         (290, FR-19606)."""
         nomes, falta = self.com_quem(responsavel, perfil_id=self.perfil.perfil.get("id"))
         if falta:
-            return f"{ato} espera por alguém que o faça: {falta}."
+            return f"{ato}: {falta}."
         return f"{ato} está com {nomes or papel}."
 
     # --- a situação ------------------------------------------------------------------------------

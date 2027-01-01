@@ -9117,7 +9117,12 @@ def _pagina_da_lista(
                 # Quem só voltou à página lê o que vem depois, e publica pelo registro do ato, como
                 # a página já diz: aqui há estado, e não publicação (017, SC-002).
                 "proximo_nesta_lista": _proximo_nesta_lista(
-                    edital, ator, marco_id, lista_id, publica_aqui=resultado is not None
+                    edital,
+                    ator,
+                    marco_id,
+                    lista_id,
+                    recem=resultado is not None,
+                    publica_aqui=resultado is not None,
                 ),
                 # **A recusa da `128` não é dita duas vezes** (R-4): o bloco que fica no lugar do
                 # formulário já traz a frase, e é ele que recebe o foco.
@@ -9790,6 +9795,7 @@ def _pagina_de_quem_avanca(
         else (None, "")
     )
     lido = recusa_do_envio or {}
+    resultado = request.session.pop("resultado_do_corte", None)
     return marcar_como_privada(
         render(
             request,
@@ -9868,8 +9874,10 @@ def _pagina_de_quem_avanca(
                     quem_avanca.retrato(proposta, geracao) if proposta and pode_emitir else ""
                 ),
                 "motivo": lido.get("motivo", ""),
-                "resultado": request.session.pop("resultado_do_corte", None),
-                "proximo_nesta_lista": _proximo_nesta_lista(edital, ator, marco_id, lista_id),
+                "resultado": resultado,
+                "proximo_nesta_lista": _proximo_nesta_lista(
+                    edital, ator, marco_id, lista_id, recem=resultado is not None
+                ),
                 # Qual dos dois atos voltou (126, FR-4014): chamar mais pessoas não é definir, e
                 # dizer o número dela como se fosse o total enganaria.
                 "acao": request.session.pop("acao_do_corte", None),
@@ -11409,7 +11417,12 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
             ),
         ),
         "proximo_nesta_lista": _proximo_nesta_lista(
-            edital, ator, marco_id, lista_id, depois_de=andamento.CONVOCACAO
+            edital,
+            ator,
+            marco_id,
+            lista_id,
+            depois_de=andamento.CONVOCACAO,
+            recem=resultado is not None,
         ),
         "erro": request.session.pop("erro_da_convocacao", None),
         # A recusa por validade leva ao lugar que resolve (187, UX-1103).
@@ -11969,29 +11982,52 @@ def _marco_intermediario(edital, marco_id, rota):
 
 
 def _proximo_nesta_lista(
-    edital, ator, marco_id, lista_id, *, todas_as_listas=False, depois_de=None, publica_aqui=True
+    edital,
+    ator,
+    marco_id,
+    lista_id,
+    *,
+    todas_as_listas=False,
+    depois_de=None,
+    recem=True,
+    publica_aqui=True,
 ):
-    """O "Próximo nesta lista" da mensagem de sucesso de um ato (127, FR-4090 a FR-4092, D-015).
+    """O "Próximo nesta lista": depois de um ato (127, FR-4090 a FR-4092, D-015) e para quem volta
+    à lista com o ato em dia (290, FR-19607).
 
-    **Um callable, e não o valor**: o template só o lê dentro do bloco de sucesso, uma vez, com
-    `{% with %}`. Nas telas dos atos, abrir a tela não paga a derivação; quem acabou de praticar um
-    ato paga a do Perfil do marco, e não a do Edital inteiro. A tela do sorteio não o usa: ela já
-    mostra a ação da vez no alto (264).
+    **Um callable, e não o valor**: o template só o lê onde o bloco aparece, uma vez, com
+    `{% with %}`. Quem o lê paga a derivação do Perfil do marco, e não a do Edital inteiro. A tela
+    do sorteio não o usa: ela já mostra a ação da vez no alto (264).
 
     **"Sua" é a regra do andamento** (`Andamento.e_sua`), a mesma do nível 1: a porta do papel, a
     mesa da `104` e a alocação à conferência. Refazê-la aqui era a segunda regra que diverge.
+
+    **Sem ato recém-praticado (`recem=False`), o bloco só fala quando tem o que dizer**: com o
+    Processo encerrado, nenhum ato da comissão é aceito, e sem nada em aberto a lista pode só estar
+    à espera de algo que a derivação não nomeia. E um erro de leitura não derruba a página.
     """
 
     def ler():
         lido = andamento.do_edital(edital, ator, perfis=[_perfil_do_marco(edital, marco_id)])
-        if lido is None:
+        if lido is None or (not recem and not lido.alcance.ativo):
             return None
         proximo = _o_proximo(lido, edital, marco_id, lista_id, todas_as_listas, depois_de)
-        if not publica_aqui and (proximo["desta"] or {}).get("natureza") == andamento.RESULTADO:
-            proximo["desta"]["url"] = ""
+        if not recem and proximo["desta"] is None:
+            proximo["so_as_outras"] = True
+        if not publica_aqui:
+            for item in [proximo["desta"], *(item for _, item in proximo["outras"])]:
+                if item is not None and item["natureza"] == andamento.RESULTADO:
+                    item["url"] = ""
         return proximo
 
-    return ler
+    def sem_derrubar():
+        try:
+            return ler()
+        except Exception:  # noqa: BLE001 — a mesma razão de `andamento.do_edital`
+            logger.exception("proximo_indisponivel", extra={"edital": str(edital.id)})
+            return None
+
+    return ler if recem else sem_derrubar
 
 
 def _o_proximo(atual, edital, marco_id, lista_id, todas_as_listas, depois_de=None):
@@ -12011,7 +12047,20 @@ def _o_proximo(atual, edital, marco_id, lista_id, todas_as_listas, depois_de=Non
         papel = andamento.PAPEIS.get(celula.responsavel, "")
         if celula.situacao not in andamento.A_PRATICAR or not papel:
             return ""
-        nomes, falta = com_quem(celula.responsavel, perfil_id=(perfil or {}).get("id"))
+        # A avaliação é de quem está alocado **àquela** Etapa: sem o id dela, a leitura diria que
+        # não há ninguém.
+        etapa = next(
+            (
+                ponto.etapa.get("id")
+                for no_perfil in atual.perfis
+                for ponto in no_perfil.pontos
+                if ponto.etapa and any(x is celula for x in ponto.celulas.values())
+            ),
+            None,
+        )
+        nomes, falta = com_quem(
+            celula.responsavel, etapa_id=etapa, perfil_id=(perfil or {}).get("id")
+        )
         return f" ({falta})" if falta else f", com {nomes or papel.lower()}"
 
     def item(celula):
@@ -15494,6 +15543,9 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
             for item, lista in zip(a_praticar, conteudo_da_lista["listas"], strict=True):
                 item["assinatura"] = lista["assinatura"]
                 item["retrato"] = vagas_a_definir.retrato(item["conta"])
+        corta = operacao == conducao_do_marco.CORTAR
+        esperas = _esperas_das_listas(edital, marco_id, a_praticar) if corta else []
+        reingressos = _reingressos_no_corte(edital, marco_id) if corta and a_praticar else 0
         return marcar_como_privada(
             render(
                 request,
@@ -15523,15 +15575,17 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
                         for alerta in item.get("alertas") or []
                     ],
                     # As recomendações da página de uma lista, também aqui (273, FR-17727).
-                    "esperas": (
-                        _esperas_das_listas(edital, marco_id, a_praticar)
-                        if operacao == conducao_do_marco.CORTAR
-                        else []
-                    ),
-                    "reingressos": (
-                        _reingressos_no_corte(edital, marco_id)
-                        if operacao == conducao_do_marco.CORTAR and a_praticar
-                        else 0
+                    "esperas": esperas,
+                    "reingressos": reingressos,
+                    # **Só quando vale para todas as listas da página** (290, FR-19608): com uma a
+                    # esperar e três prontas, desaconselhar o gesto inteiro desaconselharia as três.
+                    "recomenda_aguardar": bool(
+                        any(not espera["listas"] for espera in esperas)
+                        or reingressos
+                        or (
+                            operacao == conducao_do_marco.APURAR
+                            and (conteudo_da_lista or {}).get("esperam")
+                        )
                     ),
                     "em_duas_faixas": conducao_do_marco.em_mais_de_uma_faixa(a_praticar),
                     "natureza": natureza,

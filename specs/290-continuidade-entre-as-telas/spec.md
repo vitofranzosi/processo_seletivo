@@ -53,6 +53,8 @@ As telas da gestão já se explicam uma a uma. Percorrida em sequência, num Edi
 - **Ninguém com o papel**: a tela diz qual vínculo falta.
 - **Documento condicionado, ou entregue fora do portal**: o sinal dele não muda.
 - **Renúncia ou resultado já registrado**: o documento que faltou continua como estava.
+- **Quem acumula papéis**: depois de convocar, lê primeiro as outras convocações, e não a publicação que também é dele.
+- **Processo encerrado**: quem volta à página não lê próximo passo, porque nenhum ato seria aceito.
 - **Lista por refazer**: o próximo passo é refazer, e o bloco de quem volta não aparece.
 
 ## Requirements *(mandatory)*
@@ -65,7 +67,7 @@ As telas da gestão já se explicam uma a uma. Percorrida em sequência, num Edi
 - **FR-19605**: A fase Avaliação MUST NOT aparecer concluída, no Edital ou numa lista, enquanto faltar a Etapa de quem avançou. O resumo MUST dizer qual.
 - **FR-19606**: O que está com outra pessoa MUST trazer o nome dela, ou o vínculo que falta, para quem já vê os nomes no Centro. Para os demais, o papel.
 - **FR-19607**: O próximo passo MUST continuar na página da lista classificada e na de quem avança, sem depender de um ato recém-praticado. Na convocação de uma lista sem ato necessário, a página MUST dizer o que as outras listas pedem à pessoa.
-- **FR-19608**: Quando a tela recomenda aguardar antes de definir quem avança, o botão principal MUST ser o de voltar, e o de definir MUST continuar disponível, como "mesmo assim". O mesmo MUST valer na conferência das vagas.
+- **FR-19608**: Quando a tela recomenda aguardar antes de definir quem avança, o botão principal MUST ser o de voltar, e o de definir MUST continuar disponível, como "mesmo assim". Numa conferência de várias listas, isso vale quando a recomendação é para todas; quando é para algumas, o aviso diz quais, e o botão não muda. O mesmo MUST valer na conferência das vagas.
 - **FR-19609**: O documento devido que não chegou MUST aparecer como "Aguardando" enquanto o prazo não venceu. As contagens, os filtros e o que se cobra MUST NOT mudar.
 - **FR-19610**: A convocação sem data de vencimento MUST dizer isso na conferência, na lista, na página da pessoa e no Centro. Convocar sem data MUST continuar possível.
 

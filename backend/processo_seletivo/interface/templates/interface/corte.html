@@ -127,7 +127,7 @@ definição em dia**: é ela que diz por que não há como refazer nem chamar ma
     <li>A definição fica registrada em seu nome e <strong>não se apaga</strong>. Corrigir depois é refazer, com motivo.</li>
   </ul>
   {% comment %} Recomendado aguardar, o botão principal é o de não fazer (290, FR-19608), como nas vagas. {% endcomment %}
-  <p class="acoes">{% if espera_do_corte or reingressos %}<a class="botao" href="{% url 'interface:marco' edital.id marco_id %}">Voltar sem definir</a> <button type="submit" class="acao">{% if geracao %}Refazer{% else %}Definir{% endif %} mesmo assim</button>{% else %}<button type="submit" class="botao">{% if geracao %}Refazer{% else %}{% nome_do_ato "corte" governa_etapa %}{% endif %}</button>{% endif %}</p>
+  <p class="acoes">{% if espera_do_corte or reingressos %}<a class="botao" href="{% url 'interface:marco' edital.id marco_id %}">Voltar sem {% if geracao %}refazer{% else %}definir{% endif %}</a> <button type="submit" class="acao">{% if geracao %}Refazer{% else %}Definir{% endif %} mesmo assim</button>{% else %}<button type="submit" class="botao">{% if geracao %}Refazer{% else %}{% nome_do_ato "corte" governa_etapa %}{% endif %}</button>{% endif %}</p>
 </form>
 {% if geracao %}</details>{% endif %}
 {% elif proposta and conducao_para_emitir %}

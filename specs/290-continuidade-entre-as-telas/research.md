@@ -24,3 +24,7 @@ A `127` o mostrava só depois do ato, para abrir a tela não pagar a derivação
 
 - **Os dois blocos de "próximo"** (`_proximo_nesta_lista` e `_em_seguida`) leem a mesma derivação com recortes diferentes. Juntá-los é reforma, e não ajuste.
 - **Avisar o motivo já conhecido ao redefinir as vagas** fica com a `268`.
+
+## D-007 — O que a revisão independente mudou
+
+Quem não participou do código achou 17 pontos, com a suíte verde. Os de maior peso: "nenhum membro alocado a esta Etapa" com gente alocada; "Aguardando" para quem já renunciou; próximo passo em Processo encerrado; e quem preside e também publica continuava sem ver as outras convocações. Todos corrigidos, e os que dependem de estado, presos por teste.

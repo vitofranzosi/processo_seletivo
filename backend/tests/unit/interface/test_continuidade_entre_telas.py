@@ -142,12 +142,19 @@ def com_a_etapa_de_quem_avancou(situacao):
     return compor(andamento([perfil([etapa_titulos(a.FEITO), governada])], []))
 
 
-@pytest.mark.parametrize("situacao", [a.DEPOIS, a.PENDENTE, a.AGUARDA])
-def test_a_avaliacao_nao_fecha_com_a_etapa_de_quem_avancou_por_fazer(situacao):
+@pytest.mark.parametrize(
+    ("situacao", "quando"),
+    [
+        (a.DEPOIS, "depois de definir quem avança"),
+        (a.PENDENTE, "de quem avançou"),
+        (a.AGUARDA, "de quem avançou"),
+    ],
+)
+def test_a_avaliacao_nao_fecha_com_a_etapa_de_quem_avancou_por_fazer(situacao, quando):
     centro = com_a_etapa_de_quem_avancou(situacao)
     fase = next(f for f in centro.fases if f.chave == c.AVALIACAO)
     assert fase.andamento == c.EM_CURSO
-    assert fase.resumo == "Falta Análise documental, depois de definir quem avança"
+    assert fase.resumo == f"Falta Análise documental, {quando}"
     for lista in centro.perfis[0].listas:
         assert next(f for f in lista.fases if f.chave == c.AVALIACAO).valor == c.EM_CURSO
 
@@ -181,7 +188,8 @@ def test_as_bases_se_leem_uma_vez_e_a_falta_diz_o_vinculo(monkeypatch):
     monkeypatch.setattr(r, "ler", lambda edital: leituras.append(1) or r.Bases())
     ler = qf.leitor(SimpleNamespace(), SimpleNamespace(ve_a_matriz=True))
     assert ler(a.PUBLICA) == ("", "nenhum vínculo de Publicador registrado na unidade")
-    assert ler(a.CONDUZ) == ("", "comissão sem presidência")
+    # A condução sem presidência não está parada: quem responde é dito, como no Centro.
+    assert ler(a.CONDUZ)[1].startswith("comissão sem presidência; por enquanto, os Gestores")
     assert leituras == [1]
 
 
@@ -219,3 +227,42 @@ def test_a_lista_sem_ato_necessario_olha_para_as_outras(chaves, esperado):
 
     acoes = [agora.Acao(chave, "", "") for chave in chaves]
     assert agora.Agora(agora.Situacao(""), acoes=acoes).nada_necessario is esperado
+
+
+# --- o que a revisão independente achou ----------------------------------------------------------
+
+
+def test_quem_acumula_papeis_le_as_convocacoes_antes_da_publicacao_que_tambem_e_dele():
+    desta, outras, _ = a.da_lista(
+        convocada_a_ampla(),
+        "m2",
+        AMPLA,
+        preferir=lambda celula, _perfil: celula.situacao in a.A_PRATICAR,
+        depois_de=a.CONVOCACAO,
+    )
+    assert desta.ato == "Resposta de 12"
+    assert [celula.ato for _, celula in outras] == ["Convocar 4 titulares"]
+
+
+def test_de_quem_renunciou_nao_se_diz_que_ainda_pode_enviar():
+    linha = {"estado": nomes.CONVOCADO_PRAZO_EM_CURSO, "renuncia": object()}
+    falta = quadro.SINAIS[quadro.NAO_ENVIADO]
+    assert quadro._no_prazo(falta, linha) is falta
+
+
+def test_com_ato_na_etapa_de_quem_avancou_a_avaliacao_nao_diz_nada_a_fazer():
+    fase = next(f for f in com_a_etapa_de_quem_avancou(a.PENDENTE).fases if f.chave == c.AVALIACAO)
+    assert fase.em_curso and not fase.parada
+
+
+def test_a_avaliacao_de_antes_nao_destrava_a_de_quem_avancou():
+    governada = ponto(
+        a.ETAPA,
+        "Verificação",
+        a.GRUPO_DA_GOVERNADA,
+        a.DEPOIS,
+        etapa={"id": "e2", "name": "Verificação"},
+    )
+    distribuir = prov(a.DISTRIBUIR, chave=("etapa", "e1"), perfil_id="", ato="Distribuir 10")
+    centro = compor(andamento([perfil([etapa_titulos(), governada])], [distribuir]))
+    assert centro.destaque.destrava == []

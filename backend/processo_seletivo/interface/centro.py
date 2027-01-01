@@ -179,6 +179,8 @@ class PassoDoRoteiro:
     #: A semente vale para o marco inteiro, e a Etapa para o Perfil: o passo é um só.
     unico: bool
     tem_acao: bool = False
+    #: A Etapa de quem avançou: espera a definição, e não a avaliação de antes (290).
+    governada: bool = False
     #: Por que o passo ainda não começou — a razão que a derivação já dá à célula *Depois*.
     razao: str = ""
     #: A quem a Etapa restrita se aplica, pelos nomes das Modalidades (163), ou "" quando ela vale
@@ -384,8 +386,13 @@ class Macrofase:
 
     @property
     def parada(self):
-        """Em curso, mas sem nada que alguém possa fazer agora: depende de outra fase."""
-        return self.em_curso and not self.em_aberto
+        """Em curso, mas sem nada que alguém possa fazer agora: depende de outra fase.
+
+        A Etapa de quem avançou conta para a Avaliação e se pratica em Vagas (290): com ato nela,
+        "nada a fazer agora" seria falso, ainda que a providência esteja na outra fase.
+        """
+        ha_ato = any(passo.tem_acao for perfil in self.perfis for passo in perfil.roteiro)
+        return self.em_curso and not self.em_aberto and not ha_ato
 
 
 def a_que_manda_olhar(celulas):
@@ -808,6 +815,7 @@ def _roteiro(pontos, listas, perfil=None):
                 total=len(validas),
                 unico=ponto.tipo in (a.SEMENTE, a.ETAPA),
                 tem_acao=any(x.situacao in a.A_PRATICAR for x in validas),
+                governada=ponto.tipo == a.ETAPA and ponto.grupo == a.GRUPO_DA_GOVERNADA,
                 razao=next((x.razao for x in validas if x.situacao == a.DEPOIS and x.razao), ""),
                 alcance=(
                     alcance_da_etapa.nomes_do_alcance({"profiles": [perfil or {}]}, ponto.etapa)
@@ -903,9 +911,9 @@ def _fase_conclusao(edital, perfis_no_centro, *, com_aptas=False):
 
 
 def _governadas_por_fazer(perfis):
-    """Os nomes das Etapas que faltam **só** por virem depois do corte: com outra avaliação também
-    aberta, o resumo não nomeia uma e cala a outra."""
-    nomes, outras = [], False
+    """`(nomes, se ainda esperam a definição)` das Etapas que faltam **só** por virem depois do
+    corte, ou `None`: com outra avaliação também aberta, o resumo não nomeia uma e cala a outra."""
+    nomes, outras, comecou = [], False, False
     for perfil in perfis:
         for ponto in perfil.pontos:
             if ponto.tipo != a.ETAPA:
@@ -915,11 +923,18 @@ def _governadas_por_fazer(perfis):
                 for lista_id, _ in perfil.listas
                 for celula in [ponto.celula(lista_id)]
             )
+            comecou = comecou or (
+                ponto.grupo == a.GRUPO_DA_GOVERNADA
+                and any(
+                    celula is not None and celula.situacao not in (a.DEPOIS, a.NAO_SE_APLICA)
+                    for celula in ponto.celulas.values()
+                )
+            )
             if aberta and ponto.grupo != a.GRUPO_DA_GOVERNADA:
                 outras = True
             elif aberta and ponto.titulo not in nomes:
                 nomes.append(ponto.titulo)
-    return [] if outras else nomes
+    return None if outras or not nomes else (nomes, not comecou)
 
 
 def _resumo_da_fase(chave, detalhe, por_lista, andamento_perfis):
@@ -934,7 +949,9 @@ def _resumo_da_fase(chave, detalhe, por_lista, andamento_perfis):
         if palavras:
             return palavras[:1].upper() + palavras[1:]
     if chave == c.AVALIACAO and (falta := _governadas_por_fazer(andamento_perfis)):
-        return f"Falta {_lista_de(falta)}, depois de definir quem avança"
+        nomes, espera = falta
+        quando = "depois de definir quem avança" if espera else "de quem avançou"
+        return f"Falta {_lista_de(nomes)}, {quando}"
     if len(aplicaveis) > 1 and 0 < feitas < len(aplicaveis):
         return f"{feitas} de {len(aplicaveis)} listas concluídas"
     return ""
@@ -1226,6 +1243,9 @@ def destrava(item, por_chave):
         for passo in fase_no_perfil.roteiro:
             if passo.tem_acao:
                 visto_o_atual = True
+                continue
+            if passo.governada and fase.chave == c.AVALIACAO:
+                # Ela conta para a fase, e não espera por esta avaliação: espera quem avança (290).
                 continue
             if visto_o_atual and passo.andamento == c.NAO_INICIADA and passo.simples not in nomes:
                 nomes.append(passo.simples)

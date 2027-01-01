@@ -169,6 +169,8 @@ def _complemento(linhas, ativas, *, nao_preenchidas=0, nomeadas=False):
         if vencimentos:
             ate = _quando(min(vencimentos))
             frase += f", até {ate}" if quantas == 1 else f"; o primeiro prazo termina em {ate}"
+            if sem_data := quantas - len(vencimentos):
+                frase += f", e {sem_data} {'não tem' if sem_data == 1 else 'não têm'} data"
         else:
             frase += ", sem data de vencimento"
         partes.append(frase + ".")

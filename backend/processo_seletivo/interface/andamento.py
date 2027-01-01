@@ -2631,9 +2631,14 @@ def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False
             for c in [p.celula(lista)]
             if c is not None and c.situacao == AGUARDA
         ]
+        # Quem acumula papéis lê a continuação do ato antes do que deve por outro papel: convocada
+        # uma lista, as outras a convocar, e não a publicação que também é dela.
+        do_ato = {id(c) for p in pontos if p.tipo == depois_de for c in p.celulas.values()}
+        minhas = [c for c in do_marco if preferir and preferir(c, perfil.perfil)]
         candidatas = [
-            *(c for c in do_marco if preferir and preferir(c, perfil.perfil)),
+            *(c for c in minhas if id(c) in do_ato),
             *respostas,
+            *minhas,
             *(c for c in do_marco if c.situacao in A_PRATICAR),
             *espera,
             *(c for c in paralelas if preferir and preferir(c, perfil.perfil)),
@@ -2651,16 +2656,14 @@ def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False
             abertas = [
                 c for p in pontos for c in [p.celula(lista)] if c is not None and c.em_aberto
             ]
-            primeira = next(
-                iter(
-                    [
-                        *(c for c in abertas if preferir and preferir(c, perfil.perfil)),
-                        *(c for c in abertas if c.situacao in A_PRATICAR),
-                        *abertas,
-                    ]
-                ),
-                None,
-            )
+            minhas = [c for c in abertas if preferir and preferir(c, perfil.perfil)]
+            preferidas = [
+                *(c for c in minhas if id(c) in do_ato),
+                *minhas,
+                *(c for c in abertas if c.situacao in A_PRATICAR),
+                *abertas,
+            ]
+            primeira = preferidas[0] if preferidas else None
             if primeira is not None:
                 outras.append((rotulos.get(lista, rotulo), primeira))
         return desta, outras, perfil.perfil

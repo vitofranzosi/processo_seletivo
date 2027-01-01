@@ -71,7 +71,7 @@ SINAIS = {
     s.codigo: s
     for s in (
         Sinal(NAO_ENVIADO, "×", "Não enviado", "não chegou"),
-        Sinal(AGUARDANDO, "◷", "Aguardando", "ainda não chegou, e o prazo não venceu"),
+        Sinal(AGUARDANDO, "◷", "Aguardando", "ainda não chegou, e a pessoa ainda pode enviar"),
         Sinal(COMECADO, "…", "Só começado", "rascunho não é envio"),
         Sinal(PENDENTE, "!", "Pendente", "conferido e devolvido"),
         Sinal(ENVIADO, "↑", "Enviado", "chegou, e ainda não foi conferido"),
@@ -138,9 +138,13 @@ def _no_prazo(sinal, linha):
 
     **Só o desenho.** As contas, os filtros e o passo continuam lendo *Não enviado*: a pessoa deve o
     documento, e é por isso que a relação a traz. Mas o vermelho aparecia segundos depois da
-    convocação, com catorze dias pela frente, e dizia atraso onde não havia nenhum.
+    convocação, com catorze dias pela frente, e dizia atraso onde não havia nenhum. De quem
+    renunciou não se espera mais nada, e o sinal fica como era.
     """
-    corre = linha["estado"] in (nomes.CONVOCADO_PRAZO_EM_CURSO, nomes.CONVOCADO_PRAZO_NAO_INICIADO)
+    corre = linha.get("renuncia") is None and linha["estado"] in (
+        nomes.CONVOCADO_PRAZO_EM_CURSO,
+        nomes.CONVOCADO_PRAZO_NAO_INICIADO,
+    )
     return SINAIS[AGUARDANDO] if corre and sinal.codigo == NAO_ENVIADO else sinal
 
 

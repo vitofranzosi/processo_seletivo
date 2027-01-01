@@ -61,7 +61,7 @@ def test_com_quem_esta_a_publicacao_diz_o_vinculo_que_falta(client, com_quem_ava
     """FR-19606: na demonstração ninguém tem vínculo, e a tela diz isso a quem vê os nomes."""
     identificar(client, "maria", [])
     corpo = pagina(client, "marco", com_quem_avanca)
-    assert "espera por alguém que o faça: nenhum vínculo de Publicador registrado" in corpo
+    assert "Publicar o resultado: nenhum vínculo de Publicador registrado na unidade." in corpo
     assert "está com quem publica" not in corpo
 
 
@@ -81,3 +81,25 @@ def test_convocar_sem_data_avisa_e_nao_impede(
     ).content.decode()
     assert "<strong>Sem data de vencimento.</strong>" in conferir
     assert 'name="etapa" value="confirmar"' in conferir
+
+
+def test_com_o_processo_encerrado_quem_volta_nao_le_um_ato_que_seria_recusado(
+    client, com_quem_avanca
+):
+    """FR-19607: o bloco permanente só fala enquanto a comissão pode agir."""
+    from processo_seletivo.processos.models import ProcessoSeletivo
+
+    ProcessoSeletivo.objects.filter(pk=com_quem_avanca.processo_id).update(status="ENCERRADO")
+    identificar(client, "maria", ["gestor"])
+    assert PROXIMO not in pagina(client, "corte", com_quem_avanca)
+
+
+def test_um_erro_ao_ler_o_proximo_nao_derruba_a_pagina(client, com_quem_avanca, monkeypatch):
+    from processo_seletivo.interface import views
+
+    def falha(*_, **__):
+        raise RuntimeError("leitura")
+
+    monkeypatch.setattr(views, "_o_proximo", falha)
+    identificar(client, "maria", [])
+    assert PROXIMO not in pagina(client, "corte", com_quem_avanca)
