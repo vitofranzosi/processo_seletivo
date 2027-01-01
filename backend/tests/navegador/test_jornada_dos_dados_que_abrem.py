@@ -37,7 +37,7 @@ def test_um_toque_depois_dos_dados(tela, selecao, viewport):
     pagina.wait_for_url("**/acesso/codigo")
     codigo = re.search(r"\b(\d{6})\b", mail.outbox[-1].body).group(1)
     pagina.get_by_label("Código de seis dígitos").fill(codigo)
-    pagina.get_by_role("button", name="Entrar").click()
+    pagina.get_by_role("button", name="Confirmar código e continuar a inscrição").click()
 
     botao = pagina.get_by_role("button", name="Salvar dados e continuar a inscrição")
     expect(botao).to_be_visible()

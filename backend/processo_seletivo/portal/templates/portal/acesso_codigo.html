@@ -41,7 +41,21 @@
              {% if erro %}aria-invalid="true" aria-describedby="erro-codigo"{% endif %}>
       {% if erro %}<span class="recusa" id="erro-codigo">{{ erro }}</span>{% endif %}
     </div>
+    {% if destino_da_tela %}<input type="hidden" name="vaga" value="{{ destino_da_tela }}">{% endif %}
+    {% comment %}
+    **O botão diz o que faz, e por isso pode fazer** (274). Quem já tinha cadastro confirmava o código e
+    voltava à página da vaga, onde precisava tocar de novo em "Inscrever-se". A frase é a mesma para quem
+    tem conta e para quem não tem: sai da vaga, e nunca do e-mail (010, FR-020, FR-021).
+    {% endcomment %}
+    {% if continua %}
+    <input type="hidden" name="abrir" value="1">
+    <p class="ajuda" id="o-que-abre">Ao continuar, você segue para a inscrição em <strong>{{ vaga.perfil }}</strong>.
+      Ela ainda não será enviada.</p>
+    <button type="submit" class="principal" aria-describedby="o-que-abre">Confirmar código e continuar a inscrição</button>
+    <p class="ajuda">Não é esta a vaga? <a href="{{ outra_vaga }}">Ver as vagas do Edital</a>.</p>
+    {% else %}
     <button type="submit" class="principal">Entrar</button>
+    {% endif %}
   </form>
 
   <div class="reenvio-do-codigo">
@@ -54,6 +68,7 @@
         id="reenvio" data-espera="{{ espera }}">
     {% csrf_token %}
     <input type="hidden" name="email" value="{{ email }}">
+    {% if destino_da_tela %}<input type="hidden" name="destino" value="{{ destino_da_tela }}">{% endif %}
     {% comment %}
     Quando a próxima tentativa é possível — e a espera é a mesma para todo mundo (UX-006).
 

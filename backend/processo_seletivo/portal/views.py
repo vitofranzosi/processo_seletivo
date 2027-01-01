@@ -1181,7 +1181,13 @@ def acesso(request):
         return render(
             request,
             "portal/acesso_email.html",
-            {"email": "", "erro": "", "vaga": vaga, "destino_e_convocacao": convocacao},
+            {
+                "email": "",
+                "erro": "",
+                "vaga": vaga,
+                "destino_e_convocacao": convocacao,
+                "destino_da_tela": _vaga_da_tela(guardado),
+            },
         )
 
     informado = request.POST.get("email", "").strip()
@@ -1195,6 +1201,7 @@ def acesso(request):
                 "erro": "Informe um e-mail válido.",
                 "vaga": vaga,
                 "destino_e_convocacao": convocacao,
+                "destino_da_tela": _vaga_da_tela(guardado),
             },
         )
 
@@ -1259,6 +1266,12 @@ def acesso_codigo(request):
     """Informe o código — um campo só, que aceita a colagem inteira (UX-005)."""
     informado = request.session.get(CHAVE_DO_ENDERECO, "")
     if not informado:
+        nomeada = _vaga_da_tela(request.POST.get("vaga", ""))
+        if nomeada and identidade_do_candidato.identidade_autenticada(request):
+            # Já entrou por outra aba. O código daqui não se confere mais, e por isso nada se abre:
+            # a conta pode ser a de outra pessoa. A página da vaga diz com qual se entrou.
+            _guardar_a_volta(request, nomeada)
+            return redirect(_de_volta_a_vaga(nomeada))
         return redirect(reverse("portal:acesso"))
     canonico = canonizar(informado)
     finalidade = request.session.get(CHAVE_DA_FINALIDADE, DesafioDeAcesso.Finalidade.ENTRAR)
@@ -1269,6 +1282,11 @@ def acesso_codigo(request):
     )
     teto = bloqueio if bloqueio and bloqueio.e_teto else None
     recusado = request.session.get(CHAVE_DO_TETO, False)
+    # **A vaga é a que esta tela nomeou, e não a da sessão** (274, FR-17902), como em "Seus dados":
+    # noutra aba a pessoa pode ter escolhido outra.
+    destino = _vaga_da_tela(request.POST.get("vaga", "")) or request.session.get(
+        CHAVE_DO_DESTINO, ""
+    )
     contexto = {
         "email": informado,
         "erro": "",
@@ -1281,8 +1299,12 @@ def acesso_codigo(request):
         "proximo_pedido": _proximo_pedido(teto) if teto else "",
         "aviso": AVISO_NEUTRO,
         "noticia": request.session.pop(CHAVE_DO_ENVIO, ""),
-        "vaga": _vaga_do_destino(request.session.get(CHAVE_DO_DESTINO, "")),
-        "destino_e_convocacao": _destino_e_convocacao(request.session.get(CHAVE_DO_DESTINO, "")),
+        "vaga": _vaga_do_destino(destino),
+        "destino_e_convocacao": _destino_e_convocacao(destino),
+        "destino_da_tela": _vaga_da_tela(destino),
+        **(
+            _o_que_o_codigo_abre(destino) if finalidade == DesafioDeAcesso.Finalidade.ENTRAR else {}
+        ),
     }
     if request.method != "POST":
         return render(request, "portal/acesso_codigo.html", contexto)
@@ -1303,7 +1325,30 @@ def acesso_codigo(request):
         return _abrir_retomada(request, desafio)
     if finalidade == DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL:
         return _concluir_adicao(request, desafio)
-    return _decidir_a_quem_pertence(request, desafio, informado)
+    if contexto["destino_da_tela"]:
+        request.session[CHAVE_DO_DESTINO] = contexto["destino_da_tela"]
+    return _decidir_a_quem_pertence(
+        request, desafio, informado, continua=bool(request.POST.get("abrir"))
+    )
+
+
+def _vaga_da_tela(destino) -> str:
+    """O endereço da vaga que a tela nomeia, refeito pela rota — ou vazio, se não for o de uma."""
+    rota = _vaga_na_rota(destino)
+    return reverse("portal:inscrever", args=rota) if rota else ""
+
+
+def _o_que_o_codigo_abre(destino) -> dict:
+    """Se o botão do código pode dizer que continua a inscrição, e em que vaga (274).
+
+    **Só pela vaga, e nunca pelo e-mail.** Quem já se inscreveu nela ou atingiu o limite só se sabe
+    depois do código, e dizê-lo antes contaria a quem digitou o endereço que ele tem conta (010,
+    FR-020, FR-021). Para essas pessoas, quem explica é a tela seguinte.
+    """
+    rota = _vaga_na_rota(destino)
+    if rota is None or _versao_que_recebe(*rota) is None:
+        return {"continua": False}
+    return {"continua": True, "outra_vaga": reverse("portal:selecao", args=[rota[0]])}
 
 
 def _em_minutos(segundos: int) -> str:
@@ -1399,12 +1444,16 @@ def _abrir_retomada(request, desafio):
     return redirect(reverse("portal:acesso-reconciliar"))
 
 
-def _decidir_a_quem_pertence(request, desafio, email_como_informado):
-    """A decisão da FR-052, tomada **antes** de qualquer vínculo existir."""
+def _decidir_a_quem_pertence(request, desafio, email_como_informado, *, continua=False):
+    """A decisão da FR-052, tomada **antes** de qualquer vínculo existir.
+
+    `continua` é o botão que disse "continuar a inscrição" (274). Com participação anterior a
+    confirmar, ele não vai adiante: a pessoa ainda vai dizer qual conta é a dela.
+    """
     canonico = desafio.email_canonico
     ja_verificado = associacao.quem_entra_por(canonico)
     if ja_verificado is not None:
-        return _entrar(request, ja_verificado, provado_em=desafio.consumido_em)
+        return _entrar(request, ja_verificado, provado_em=desafio.consumido_em, continua=continua)
 
     correspondentes = associacao.correspondencia_historica(canonico)
     if correspondentes:
@@ -1419,7 +1468,7 @@ def _decidir_a_quem_pertence(request, desafio, email_como_informado):
     )
 
 
-def _entrar(request, identidade, *, provado_em):
+def _entrar(request, identidade, *, provado_em, continua=False):
     destino = request.session.get(CHAVE_DO_DESTINO, "")
     for chave in (
         CHAVE_DO_ENDERECO,
@@ -1449,6 +1498,17 @@ def _entrar(request, identidade, *, provado_em):
         # acrescentaria uma tela sem acrescentar nada.
         request.session[CHAVE_DO_DESTINO] = destino
         return redirect(reverse("portal:meus-dados"))
+    if continua and _destino_e_vaga(destino):
+        # Quem chegou por um endereço recebido não clicou em "Inscrever-se", e sem isto a inscrição
+        # dele não teria começo na medição (266). Já havendo clique, só dá sinal de vida.
+        jornada.clicou(
+            request.session,
+            _vaga_na_rota(destino),
+            conta=identidade,
+            completo=True,
+            recebe=lambda: True,
+        )
+        return _abrir_a_prometida(request, identidade, destino)
     _guardar_a_volta(request, destino)
     return redirect(_de_volta_a_vaga(destino))
 
@@ -1467,6 +1527,10 @@ def _de_volta_a_vaga(destino):
     apenas se identificou. O que muda é **onde** o clique acontece — na página da vaga, que nomeia
     o certame, mostra o que a vaga é e já traz o mesmo POST no lugar certo; e, se a inscrição já
     existir, o caminho para continuá-la.
+
+    **Desde a `269` e a `274`, o gesto costuma vir antes daqui**: os botões de "Seus dados" e do
+    código dizem a vaga e que a inscrição se abre. Esta página fica para quando eles não puderam
+    dizê-lo, ou para quando a vaga não abriu e é preciso explicar.
 
     Destino que não seja uma vaga nem a página do Edital volta para a lista de inscrições: nada mais
     era oferecido por aqui, e um destino inesperado não é convite a praticar ato nenhum.
@@ -2183,8 +2247,8 @@ def meus_dados(request):
         if destino and _vaga_na_rota(destino) != _vaga_na_rota(pedida):
             request.session[CHAVE_DO_DESTINO] = destino
         if prometeu:
-            return _abrir_pelo_cadastro(request, registro, pedida)
-        return _voltar_a_vaga(request, pedida)
+            return _abrir_a_prometida(request, registro, pedida, dados_guardados=True)
+        return _voltar_a_vaga(request, pedida, dados_guardados=True)
     if destino and _destino_e_vaga(destino):
         jornada.completou_o_cadastro(request.session, _vaga_na_rota(destino))
         # A confirmação vai junto da vaga, e não na tela seguinte qualquer que seja (FR-1625).
@@ -2537,38 +2601,45 @@ def _no_limite(registro, edital_id) -> bool:
     )
 
 
-def _abrir_pelo_cadastro(request, registro, pedida):
-    """Abre a inscrição que o botão de "Seus dados" prometeu (269, FR-17300).
+def _abrir_a_prometida(request, registro, pedida, *, dados_guardados=False):
+    """Abre a inscrição que o botão prometeu: o de "Seus dados" (269) ou o do código (274).
 
-    Os dados já estão guardados, e nada daqui os desfaz. O prazo e a suspensão quem confere é o
-    comando, que assim recusa e registra como no clique da página da vaga; o limite ele não confere
-    ao abrir, e por isso se pergunta antes.
+    Os dados, se havia, já estão guardados, e nada daqui os desfaz. O prazo e a suspensão quem
+    confere é o comando, que assim recusa e registra como no clique da página da vaga; o limite ele
+    não confere ao abrir, e por isso se pergunta antes.
     """
     edital_id, profile_id = _vaga_na_rota(pedida)
     try:
         if _no_limite(registro, edital_id):
-            return _voltar_a_vaga(request, pedida)
+            return _voltar_a_vaga(request, pedida, dados_guardados=dados_guardados)
         inscricao = _abrir(request, registro, edital_id, profile_id)
     except DomainError:
-        return _voltar_a_vaga(request, pedida)
-    _confirmar_o_ato(
-        request,
-        "Seus dados foram salvos, e a sua inscrição está aberta."
-        if inscricao.status == Inscricao.Status.RASCUNHO
-        else "Seus dados foram salvos.",
-    )
+        return _voltar_a_vaga(request, pedida, dados_guardados=dados_guardados)
+    em_rascunho = inscricao.status == Inscricao.Status.RASCUNHO
+    if dados_guardados:
+        _confirmar_o_ato(
+            request,
+            "Seus dados foram salvos, e a sua inscrição está aberta."
+            if em_rascunho
+            else "Seus dados foram salvos.",
+        )
+    else:
+        _confirmar_o_ato(
+            request,
+            "Sua inscrição está aberta."
+            if em_rascunho
+            else "Você já enviou a inscrição nesta vaga.",
+        )
     return redirect(reverse("portal:inscricao", args=[inscricao.id]))
 
 
-def _voltar_a_vaga(request, destino):
+def _voltar_a_vaga(request, destino, *, dados_guardados):
     """A página da vaga, que diz por que ela não abriu — ou a lista, se a vaga não existe mais."""
     if _vaga_do_destino(destino) is None:
-        _avisar(
-            request,
-            "Seus dados foram guardados. A vaga que você tinha escolhido não está mais no Edital.",
-        )
+        saiu = "A vaga que você tinha escolhido não está mais no Edital."
+        _avisar(request, f"Seus dados foram guardados. {saiu}" if dados_guardados else saiu)
         return redirect(reverse("portal:inscricoes"))
-    _guardar_a_volta(request, destino, dados_guardados=True)
+    _guardar_a_volta(request, destino, dados_guardados=dados_guardados)
     return redirect(_de_volta_a_vaga(destino))
 
 

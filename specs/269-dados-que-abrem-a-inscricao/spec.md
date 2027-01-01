@@ -35,7 +35,7 @@ O segundo clique existia por uma boa razão: abrir inscrição é ato registrado
 - **Volta dias depois**: a tela e o botão são os mesmos, enquanto a sessão durar.
 - **Endereço forjado no formulário**: os dados são guardados, e nada se abre.
 - **Formulário aberto antes da mudança**: funciona como antes.
-- **Quem já tem o cadastro completo** não passa por esta tela: continua na página da vaga.
+- **Quem já tem o cadastro completo** não passa por esta tela: para essas, é o botão do código que continua a inscrição (`274`).
 
 ## Requirements
 
@@ -62,4 +62,4 @@ O segundo clique existia por uma boa razão: abrir inscrição é ato registrado
 
 ## Fora do escopo
 
-Quem já tem o cadastro completo, que continua a clicar na página da vaga. A medição da `266` dirá quantas param ali.
+Quem já tem o cadastro completo, que continuava a clicar na página da vaga. Resolvido na [274](../274-codigo-que-continua-a-inscricao/spec.md).

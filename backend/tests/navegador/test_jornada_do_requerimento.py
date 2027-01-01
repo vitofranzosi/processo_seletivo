@@ -122,7 +122,7 @@ def entrar(pagina, email):
     pagina.get_by_role("button", name="Receber código de acesso").click()
     codigo = re.search(r"\b(\d{6})\b", mail.outbox[-1].body).group(1)
     pagina.get_by_label("Código de seis dígitos").fill(codigo)
-    pagina.get_by_role("button", name="Entrar", exact=True).click()
+    pagina.get_by_role("button", name="Confirmar código e continuar a inscrição").click()
 
 
 def anexar_os_documentos(pagina):
@@ -156,7 +156,6 @@ def test_da_vitrine_ao_comprovante_sem_o_voltar(
     pagina.locator(f"main a[href='/selecoes/{edital.id}/']").first.click()
     pagina.get_by_role("button", name="Inscrever-se nesta vaga").first.click()
     entrar(pagina, "m@ex.br")
-    pagina.get_by_role("button", name="Inscrever-se nesta vaga").first.click()
     expect(pagina.get_by_role("heading", name="Sua inscrição", exact=True)).to_be_visible()
     tela.capturar(pagina, "inscricao")
 
