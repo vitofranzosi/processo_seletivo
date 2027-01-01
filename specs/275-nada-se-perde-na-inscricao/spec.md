@@ -37,6 +37,7 @@ E cada documento pedia um toque a mais, em "Anexar".
 
 - **Sem JavaScript**: o botão "Anexar" continua na tela, e os campos se gravam ao avançar, como antes.
 - **Sem internet**: o campo espera a conexão voltar, e a tela diz que ainda não guardou.
+- **A página aparece antes dos scripts**, na conexão lenta: o arquivo escolhido e o campo respondido nesse intervalo são anexados e guardados quando eles chegam.
 - **Foto no lugar de PDF**: a recusa aparece no item, com o passo a passo, e continua lá quando outro documento chega.
 - **"Revisar" com algo por anexar**: a página fica, aponta qual e diz por quê. Um segundo toque segue sem ele: o documento pode ser facultativo.
 - **Trocar a modalidade com arquivo subindo**: a página espera terminar antes de recarregar. Com um arquivo que falhou, pergunta antes de perdê-lo.

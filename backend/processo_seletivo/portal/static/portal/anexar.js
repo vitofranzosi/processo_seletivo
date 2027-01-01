@@ -364,4 +364,12 @@
     },
   };
   desenhar();
+  /* Na conexão lenta a página aparece, e aceita arquivo, antes de este script chegar. O que já foi
+     escolhido não avisa de novo, e o botão acabou de sair da tela. Depois do htmx, que só fica pronto
+     com a página inteira lida. */
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("#documentos [data-arquivo]").forEach(function (c) {
+      escolheu({ target: c });
+    });
+  });
 })();
