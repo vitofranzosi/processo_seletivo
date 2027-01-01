@@ -70,6 +70,14 @@ class RecusaDoDominioMiddleware:
                     "reabrir": request.path,
                 }
             )
+        if exception.status == 404 and _e_pagina_da_inscricao(request):
+            # A mesma frase para a alheia e para a que não existe (009, FR-071). Quem tem dois
+            # e-mails entrava por um, abria a inscrição do outro e concluía que ela sumiu (279).
+            contexto["ajuda"] = (
+                "Se esta página é de uma inscrição sua, confira se você entrou com o mesmo e-mail "
+                "que usou nela. Se não foi, saia e entre com ele."
+            )
+            contexto["minhas_inscricoes"] = True
         resposta = render(
             request,
             template,
@@ -79,6 +87,14 @@ class RecusaDoDominioMiddleware:
         # Recusa do portal pode conter situação e dado da própria inscrição. Ela segue o mesmo
         # regime privado da tela que a originou, inclusive quando a exceção ocorreu antes da view.
         return marcar_como_privada(resposta) if request.path.startswith("/selecoes/") else resposta
+
+
+def _e_pagina_da_inscricao(request):
+    """Só as páginas em que, com sessão, o 404 é de titularidade: nas outras a pista seria falsa."""
+    from processo_seletivo.portal.views import PAGINAS_DA_INSCRICAO
+
+    rota = request.resolver_match
+    return rota is not None and rota.view_name in PAGINAS_DA_INSCRICAO
 
 
 def _tela_de_origem(request):

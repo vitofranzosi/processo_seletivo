@@ -65,8 +65,10 @@ def abrir(tela, selecao):
         )
         pagina.goto(f"{tela.servidor.url}/selecoes/inscricoes/{Inscricao.objects.get().pk}/")
         if opcoes.get("java_script_enabled", True):
-            with pagina.expect_navigation():
-                pagina.locator("#modalidade").select_option(label="Ampla concorrência")
+            ampla = pagina.get_by_label("Ampla concorrência")
+            if not ampla.is_checked():
+                with pagina.expect_navigation():
+                    ampla.check()
         return pagina
 
     return nova
@@ -346,12 +348,11 @@ def test_a_pagina_que_ia_seguir_sozinha_espera_a_foto(abrir, devagar):
 
 def test_a_troca_de_modalidade_que_esperava_fica_para_depois_da_foto(abrir, devagar):
     pagina = abrir()
-    antes = pagina.locator("#modalidade").input_value()
     subir_outro(pagina)
-    pagina.locator("#modalidade").select_option(label="Pessoas pretas, pardas e indígenas")
+    pagina.get_by_label("Pessoas pretas, pardas e indígenas").check()
     fotografar(pagina, foto(pagina))
     expect(paginas(pagina)).to_have_count(1)
-    expect(pagina.locator("#modalidade")).to_have_value(antes)
+    expect(pagina.get_by_label("Ampla concorrência")).to_be_checked()
     expect(pagina.locator("#espera-do-anexo")).to_contain_text("A modalidade não mudou")
     pagina.get_by_role("button", name="Sim, anexar").click()
     anexados(pagina, 2)

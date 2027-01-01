@@ -1,0 +1,1624 @@
+{
+ "A": {
+  "no_quadro": {
+   "fotos": 374,
+   "palavras_lidas": [
+    45093,
+    53812
+   ],
+   "kb_mediano": 227,
+   "ms_mediano": 95,
+   "folha_ocupa_mediana": 0.54
+  },
+  "fora_do_quadro": {
+   "fotos": 34,
+   "palavras_lidas": [
+    4717,
+    4892
+   ],
+   "kb_mediano": 203,
+   "ms_mediano": 94,
+   "folha_ocupa_mediana": 0.57
+  },
+  "vazias_tomadas_por_folha": [
+   0,
+   0
+  ],
+  "no_quadro_sem_desfoque": {
+   "fotos": 340,
+   "palavras_lidas": [
+    44879,
+    48920
+   ],
+   "kb_mediano": 235,
+   "ms_mediano": 95,
+   "folha_ocupa_mediana": 0.53
+  },
+  "por_grupo": {
+   "comuns": {
+    "fotos": 220,
+    "palavras_lidas": [
+     32283,
+     39138
+    ],
+    "kb_mediano": 241,
+    "ms_mediano": 95,
+    "folha_ocupa_mediana": 0.56
+   },
+   "dificeis": {
+    "fotos": 88,
+    "palavras_lidas": [
+     9777,
+     11220
+    ],
+    "kb_mediano": 203,
+    "ms_mediano": 95,
+    "folha_ocupa_mediana": 0.56
+   },
+   "ineditos": {
+    "fotos": 66,
+    "palavras_lidas": [
+     3033,
+     3454
+    ],
+    "kb_mediano": 213,
+    "ms_mediano": 95,
+    "folha_ocupa_mediana": 0.35
+   }
+  },
+  "por_condicao": {
+   "boa": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4867,
+     4892
+    ],
+    "kb_mediano": 237,
+    "ms_mediano": 94,
+    "folha_ocupa_mediana": 0.59
+   },
+   "escura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4658,
+     4892
+    ],
+    "kb_mediano": 374,
+    "ms_mediano": 111,
+    "folha_ocupa_mediana": 0.56
+   },
+   "sombra": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4835,
+     4892
+    ],
+    "kb_mediano": 222,
+    "ms_mediano": 94,
+    "folha_ocupa_mediana": 0.57
+   },
+   "reflexo": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4663,
+     4892
+    ],
+    "kb_mediano": 205,
+    "ms_mediano": 93,
+    "folha_ocupa_mediana": 0.54
+   },
+   "inclinada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4776,
+     4892
+    ],
+    "kb_mediano": 253,
+    "ms_mediano": 96,
+    "folha_ocupa_mediana": 0.46
+   },
+   "pouco-contraste": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4874,
+     4892
+    ],
+    "kb_mediano": 194,
+    "ms_mediano": 93,
+    "folha_ocupa_mediana": 0.58
+   },
+   "textura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4874,
+     4892
+    ],
+    "kb_mediano": 335,
+    "ms_mediano": 96,
+    "folha_ocupa_mediana": 0.55
+   },
+   "fora": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4717,
+     4892
+    ],
+    "kb_mediano": 203,
+    "ms_mediano": 94,
+    "folha_ocupa_mediana": 0.57
+   },
+   "desfocada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     214,
+     4892
+    ],
+    "kb_mediano": 173,
+    "ms_mediano": 94,
+    "folha_ocupa_mediana": 0.57
+   },
+   "distante": {
+    "fotos": 34,
+    "palavras_lidas": [
+     1887,
+     4892
+    ],
+    "kb_mediano": 143,
+    "ms_mediano": 94,
+    "folha_ocupa_mediana": 0.12
+   },
+   "borda-invisivel": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4863,
+     4892
+    ],
+    "kb_mediano": 190,
+    "ms_mediano": 94,
+    "folha_ocupa_mediana": 0.56
+   },
+   "curva": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4582,
+     4892
+    ],
+    "kb_mediano": 223,
+    "ms_mediano": 94,
+    "folha_ocupa_mediana": 0.55
+   }
+  }
+ },
+ "A3000": {
+  "no_quadro": {
+   "fotos": 374,
+   "palavras_lidas": [
+    45551,
+    53812
+   ],
+   "kb_mediano": 454,
+   "ms_mediano": 117,
+   "folha_ocupa_mediana": 0.54
+  },
+  "fora_do_quadro": {
+   "fotos": 34,
+   "palavras_lidas": [
+    4726,
+    4892
+   ],
+   "kb_mediano": 421,
+   "ms_mediano": 116,
+   "folha_ocupa_mediana": 0.57
+  },
+  "vazias_tomadas_por_folha": [
+   0,
+   0
+  ],
+  "no_quadro_sem_desfoque": {
+   "fotos": 340,
+   "palavras_lidas": [
+    45314,
+    48920
+   ],
+   "kb_mediano": 465,
+   "ms_mediano": 117,
+   "folha_ocupa_mediana": 0.53
+  },
+  "por_grupo": {
+   "comuns": {
+    "fotos": 220,
+    "palavras_lidas": [
+     32779,
+     39138
+    ],
+    "kb_mediano": 473,
+    "ms_mediano": 116,
+    "folha_ocupa_mediana": 0.56
+   },
+   "dificeis": {
+    "fotos": 88,
+    "palavras_lidas": [
+     9815,
+     11220
+    ],
+    "kb_mediano": 422,
+    "ms_mediano": 117,
+    "folha_ocupa_mediana": 0.56
+   },
+   "ineditos": {
+    "fotos": 66,
+    "palavras_lidas": [
+     2957,
+     3454
+    ],
+    "kb_mediano": 428,
+    "ms_mediano": 118,
+    "folha_ocupa_mediana": 0.35
+   }
+  },
+  "por_condicao": {
+   "boa": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4882,
+     4892
+    ],
+    "kb_mediano": 467,
+    "ms_mediano": 116,
+    "folha_ocupa_mediana": 0.59
+   },
+   "escura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4756,
+     4892
+    ],
+    "kb_mediano": 872,
+    "ms_mediano": 136,
+    "folha_ocupa_mediana": 0.56
+   },
+   "sombra": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4885,
+     4892
+    ],
+    "kb_mediano": 447,
+    "ms_mediano": 116,
+    "folha_ocupa_mediana": 0.57
+   },
+   "reflexo": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4685,
+     4892
+    ],
+    "kb_mediano": 411,
+    "ms_mediano": 116,
+    "folha_ocupa_mediana": 0.54
+   },
+   "inclinada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4813,
+     4892
+    ],
+    "kb_mediano": 491,
+    "ms_mediano": 118,
+    "folha_ocupa_mediana": 0.46
+   },
+   "pouco-contraste": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4881,
+     4892
+    ],
+    "kb_mediano": 411,
+    "ms_mediano": 116,
+    "folha_ocupa_mediana": 0.58
+   },
+   "textura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4878,
+     4892
+    ],
+    "kb_mediano": 606,
+    "ms_mediano": 118,
+    "folha_ocupa_mediana": 0.55
+   },
+   "fora": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4726,
+     4892
+    ],
+    "kb_mediano": 421,
+    "ms_mediano": 116,
+    "folha_ocupa_mediana": 0.57
+   },
+   "desfocada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     237,
+     4892
+    ],
+    "kb_mediano": 377,
+    "ms_mediano": 116,
+    "folha_ocupa_mediana": 0.57
+   },
+   "distante": {
+    "fotos": 34,
+    "palavras_lidas": [
+     2080,
+     4892
+    ],
+    "kb_mediano": 338,
+    "ms_mediano": 116,
+    "folha_ocupa_mediana": 0.12
+   },
+   "borda-invisivel": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4858,
+     4892
+    ],
+    "kb_mediano": 402,
+    "ms_mediano": 116,
+    "folha_ocupa_mediana": 0.56
+   },
+   "curva": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4596,
+     4892
+    ],
+    "kb_mediano": 442,
+    "ms_mediano": 116,
+    "folha_ocupa_mediana": 0.55
+   }
+  }
+ },
+ "B": {
+  "no_quadro": {
+   "fotos": 374,
+   "palavras_lidas": [
+    47656,
+    53812
+   ],
+   "kb_mediano": 204,
+   "ms_mediano": 202,
+   "folha_ocupa_mediana": 0.99,
+   "recortadas": 314,
+   "recorte_certo": 311,
+   "foto_inteira_com_aviso": 60,
+   "pediu_conferir": 125,
+   "perdeu_conteudo": 2,
+   "perdeu_conteudo_sem_aviso": [
+    "fotos-c/timbre-topo__curva",
+    "fotos-d/cracha__boa"
+   ]
+  },
+  "fora_do_quadro": {
+   "fotos": 34,
+   "palavras_lidas": [
+    4717,
+    4892
+   ],
+   "kb_mediano": 203,
+   "ms_mediano": 158,
+   "folha_ocupa_mediana": 0.57,
+   "recortadas": 0,
+   "recorte_certo": 0,
+   "foto_inteira_com_aviso": 34,
+   "pediu_conferir": 34,
+   "perdeu_conteudo": 0,
+   "perdeu_conteudo_sem_aviso": []
+  },
+  "vazias_tomadas_por_folha": [
+   0,
+   16
+  ],
+  "no_quadro_sem_desfoque": {
+   "fotos": 340,
+   "palavras_lidas": [
+    47360,
+    48920
+   ],
+   "kb_mediano": 213,
+   "ms_mediano": 200,
+   "folha_ocupa_mediana": 0.99,
+   "recortadas": 282,
+   "recorte_certo": 280,
+   "foto_inteira_com_aviso": 58,
+   "pediu_conferir": 115,
+   "perdeu_conteudo": 2,
+   "perdeu_conteudo_sem_aviso": [
+    "fotos-c/timbre-topo__curva",
+    "fotos-d/cracha__boa"
+   ]
+  },
+  "por_grupo": {
+   "comuns": {
+    "fotos": 220,
+    "palavras_lidas": [
+     34349,
+     39138
+    ],
+    "kb_mediano": 219,
+    "ms_mediano": 206,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 199,
+    "recorte_certo": 199,
+    "foto_inteira_com_aviso": 21,
+    "pediu_conferir": 31,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "dificeis": {
+    "fotos": 88,
+    "palavras_lidas": [
+     10108,
+     11220
+    ],
+    "kb_mediano": 217,
+    "ms_mediano": 203,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 70,
+    "recorte_certo": 68,
+    "foto_inteira_com_aviso": 18,
+    "pediu_conferir": 52,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-c/timbre-topo__curva"
+    ]
+   },
+   "ineditos": {
+    "fotos": 66,
+    "palavras_lidas": [
+     3199,
+     3454
+    ],
+    "kb_mediano": 168,
+    "ms_mediano": 181,
+    "folha_ocupa_mediana": 0.97,
+    "recortadas": 45,
+    "recorte_certo": 44,
+    "foto_inteira_com_aviso": 21,
+    "pediu_conferir": 42,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-d/cracha__boa"
+    ]
+   }
+  },
+  "por_condicao": {
+   "boa": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4874,
+     4892
+    ],
+    "kb_mediano": 210,
+    "ms_mediano": 207,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 34,
+    "recorte_certo": 33,
+    "foto_inteira_com_aviso": 0,
+    "pediu_conferir": 8,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-d/cracha__boa"
+    ]
+   },
+   "escura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4789,
+     4892
+    ],
+    "kb_mediano": 592,
+    "ms_mediano": 211,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 21,
+    "recorte_certo": 21,
+    "foto_inteira_com_aviso": 13,
+    "pediu_conferir": 17,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "sombra": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4884,
+     4892
+    ],
+    "kb_mediano": 266,
+    "ms_mediano": 203,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 10,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "reflexo": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4712,
+     4892
+    ],
+    "kb_mediano": 209,
+    "ms_mediano": 208,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 9,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "inclinada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4863,
+     4892
+    ],
+    "kb_mediano": 205,
+    "ms_mediano": 205,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 8,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "pouco-contraste": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4884,
+     4892
+    ],
+    "kb_mediano": 203,
+    "ms_mediano": 201,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 28,
+    "recorte_certo": 28,
+    "foto_inteira_com_aviso": 6,
+    "pediu_conferir": 8,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "textura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4846,
+     4892
+    ],
+    "kb_mediano": 211,
+    "ms_mediano": 208,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 34,
+    "recorte_certo": 34,
+    "foto_inteira_com_aviso": 0,
+    "pediu_conferir": 7,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "fora": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4717,
+     4892
+    ],
+    "kb_mediano": 203,
+    "ms_mediano": 158,
+    "folha_ocupa_mediana": 0.57,
+    "recortadas": 0,
+    "recorte_certo": 0,
+    "foto_inteira_com_aviso": 34,
+    "pediu_conferir": 34,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "desfocada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     296,
+     4892
+    ],
+    "kb_mediano": 164,
+    "ms_mediano": 209,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 32,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 2,
+    "pediu_conferir": 10,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "distante": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4002,
+     4892
+    ],
+    "kb_mediano": 67,
+    "ms_mediano": 150,
+    "folha_ocupa_mediana": 0.98,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 16,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "borda-invisivel": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4884,
+     4892
+    ],
+    "kb_mediano": 196,
+    "ms_mediano": 186,
+    "folha_ocupa_mediana": 0.97,
+    "recortadas": 19,
+    "recorte_certo": 19,
+    "foto_inteira_com_aviso": 15,
+    "pediu_conferir": 17,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "curva": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4622,
+     4892
+    ],
+    "kb_mediano": 199,
+    "ms_mediano": 187,
+    "folha_ocupa_mediana": 0.97,
+    "recortadas": 22,
+    "recorte_certo": 21,
+    "foto_inteira_com_aviso": 12,
+    "pediu_conferir": 15,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-c/timbre-topo__curva"
+    ]
+   }
+  }
+ },
+ "C1080": {
+  "no_quadro": {
+   "fotos": 374,
+   "palavras_lidas": [
+    41569,
+    53812
+   ],
+   "kb_mediano": 69,
+   "ms_mediano": 53,
+   "folha_ocupa_mediana": 0.99,
+   "recortadas": 315,
+   "recorte_certo": 314,
+   "foto_inteira_com_aviso": 59,
+   "pediu_conferir": 125,
+   "perdeu_conteudo": 1,
+   "perdeu_conteudo_sem_aviso": [
+    "fotos-c/timbre-topo__curva"
+   ]
+  },
+  "fora_do_quadro": {
+   "fotos": 34,
+   "palavras_lidas": [
+    4634,
+    4892
+   ],
+   "kb_mediano": 94,
+   "ms_mediano": 44,
+   "folha_ocupa_mediana": 0.57,
+   "recortadas": 0,
+   "recorte_certo": 0,
+   "foto_inteira_com_aviso": 34,
+   "pediu_conferir": 34,
+   "perdeu_conteudo": 0,
+   "perdeu_conteudo_sem_aviso": []
+  },
+  "vazias_tomadas_por_folha": [
+   0,
+   16
+  ],
+  "no_quadro_sem_desfoque": {
+   "fotos": 340,
+   "palavras_lidas": [
+    41378,
+    48920
+   ],
+   "kb_mediano": 72,
+   "ms_mediano": 53,
+   "folha_ocupa_mediana": 0.99,
+   "recortadas": 283,
+   "recorte_certo": 282,
+   "foto_inteira_com_aviso": 57,
+   "pediu_conferir": 116,
+   "perdeu_conteudo": 1,
+   "perdeu_conteudo_sem_aviso": [
+    "fotos-c/timbre-topo__curva"
+   ]
+  },
+  "por_grupo": {
+   "comuns": {
+    "fotos": 220,
+    "palavras_lidas": [
+     29623,
+     39138
+    ],
+    "kb_mediano": 72,
+    "ms_mediano": 54,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 200,
+    "recorte_certo": 200,
+    "foto_inteira_com_aviso": 20,
+    "pediu_conferir": 32,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "dificeis": {
+    "fotos": 88,
+    "palavras_lidas": [
+     8975,
+     11220
+    ],
+    "kb_mediano": 68,
+    "ms_mediano": 54,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 71,
+    "recorte_certo": 70,
+    "foto_inteira_com_aviso": 17,
+    "pediu_conferir": 51,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-c/timbre-topo__curva"
+    ]
+   },
+   "ineditos": {
+    "fotos": 66,
+    "palavras_lidas": [
+     2971,
+     3454
+    ],
+    "kb_mediano": 66,
+    "ms_mediano": 47,
+    "folha_ocupa_mediana": 0.98,
+    "recortadas": 44,
+    "recorte_certo": 44,
+    "foto_inteira_com_aviso": 22,
+    "pediu_conferir": 42,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   }
+  },
+  "por_condicao": {
+   "boa": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4707,
+     4892
+    ],
+    "kb_mediano": 71,
+    "ms_mediano": 54,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 33,
+    "recorte_certo": 33,
+    "foto_inteira_com_aviso": 1,
+    "pediu_conferir": 7,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "escura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4170,
+     4892
+    ],
+    "kb_mediano": 123,
+    "ms_mediano": 55,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 21,
+    "recorte_certo": 21,
+    "foto_inteira_com_aviso": 13,
+    "pediu_conferir": 17,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "sombra": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4747,
+     4892
+    ],
+    "kb_mediano": 78,
+    "ms_mediano": 54,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 10,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "reflexo": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4456,
+     4892
+    ],
+    "kb_mediano": 66,
+    "ms_mediano": 54,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 9,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "inclinada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4388,
+     4892
+    ],
+    "kb_mediano": 68,
+    "ms_mediano": 54,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 8,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "pouco-contraste": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4764,
+     4892
+    ],
+    "kb_mediano": 67,
+    "ms_mediano": 54,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 28,
+    "recorte_certo": 28,
+    "foto_inteira_com_aviso": 6,
+    "pediu_conferir": 7,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "textura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4624,
+     4892
+    ],
+    "kb_mediano": 69,
+    "ms_mediano": 56,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 33,
+    "recorte_certo": 33,
+    "foto_inteira_com_aviso": 1,
+    "pediu_conferir": 7,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "fora": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4634,
+     4892
+    ],
+    "kb_mediano": 94,
+    "ms_mediano": 44,
+    "folha_ocupa_mediana": 0.57,
+    "recortadas": 0,
+    "recorte_certo": 0,
+    "foto_inteira_com_aviso": 34,
+    "pediu_conferir": 34,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "desfocada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     191,
+     4892
+    ],
+    "kb_mediano": 46,
+    "ms_mediano": 54,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 32,
+    "recorte_certo": 32,
+    "foto_inteira_com_aviso": 2,
+    "pediu_conferir": 9,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "distante": {
+    "fotos": 34,
+    "palavras_lidas": [
+     375,
+     4892
+    ],
+    "kb_mediano": 17,
+    "ms_mediano": 35,
+    "folha_ocupa_mediana": 0.98,
+    "recortadas": 33,
+    "recorte_certo": 33,
+    "foto_inteira_com_aviso": 1,
+    "pediu_conferir": 18,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "borda-invisivel": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4747,
+     4892
+    ],
+    "kb_mediano": 72,
+    "ms_mediano": 52,
+    "folha_ocupa_mediana": 0.97,
+    "recortadas": 20,
+    "recorte_certo": 20,
+    "foto_inteira_com_aviso": 14,
+    "pediu_conferir": 17,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "curva": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4400,
+     4892
+    ],
+    "kb_mediano": 81,
+    "ms_mediano": 49,
+    "folha_ocupa_mediana": 0.97,
+    "recortadas": 22,
+    "recorte_certo": 21,
+    "foto_inteira_com_aviso": 12,
+    "pediu_conferir": 16,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-c/timbre-topo__curva"
+    ]
+   }
+  }
+ },
+ "C1440": {
+  "no_quadro": {
+   "fotos": 374,
+   "palavras_lidas": [
+    45297,
+    53812
+   ],
+   "kb_mediano": 114,
+   "ms_mediano": 77,
+   "folha_ocupa_mediana": 0.99,
+   "recortadas": 314,
+   "recorte_certo": 312,
+   "foto_inteira_com_aviso": 60,
+   "pediu_conferir": 125,
+   "perdeu_conteudo": 2,
+   "perdeu_conteudo_sem_aviso": [
+    "fotos-c/timbre-topo__curva",
+    "fotos-d/cracha__boa"
+   ]
+  },
+  "fora_do_quadro": {
+   "fotos": 34,
+   "palavras_lidas": [
+    4702,
+    4892
+   ],
+   "kb_mediano": 159,
+   "ms_mediano": 62,
+   "folha_ocupa_mediana": 0.57,
+   "recortadas": 0,
+   "recorte_certo": 0,
+   "foto_inteira_com_aviso": 34,
+   "pediu_conferir": 34,
+   "perdeu_conteudo": 0,
+   "perdeu_conteudo_sem_aviso": []
+  },
+  "vazias_tomadas_por_folha": [
+   0,
+   16
+  ],
+  "no_quadro_sem_desfoque": {
+   "fotos": 340,
+   "palavras_lidas": [
+    45013,
+    48920
+   ],
+   "kb_mediano": 118,
+   "ms_mediano": 77,
+   "folha_ocupa_mediana": 0.99,
+   "recortadas": 282,
+   "recorte_certo": 280,
+   "foto_inteira_com_aviso": 58,
+   "pediu_conferir": 115,
+   "perdeu_conteudo": 2,
+   "perdeu_conteudo_sem_aviso": [
+    "fotos-c/timbre-topo__curva",
+    "fotos-d/cracha__boa"
+   ]
+  },
+  "por_grupo": {
+   "comuns": {
+    "fotos": 220,
+    "palavras_lidas": [
+     32358,
+     39138
+    ],
+    "kb_mediano": 121,
+    "ms_mediano": 80,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 198,
+    "recorte_certo": 198,
+    "foto_inteira_com_aviso": 22,
+    "pediu_conferir": 33,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "dificeis": {
+    "fotos": 88,
+    "palavras_lidas": [
+     9744,
+     11220
+    ],
+    "kb_mediano": 114,
+    "ms_mediano": 79,
+    "folha_ocupa_mediana": 0.98,
+    "recortadas": 71,
+    "recorte_certo": 70,
+    "foto_inteira_com_aviso": 17,
+    "pediu_conferir": 51,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-c/timbre-topo__curva"
+    ]
+   },
+   "ineditos": {
+    "fotos": 66,
+    "palavras_lidas": [
+     3195,
+     3454
+    ],
+    "kb_mediano": 108,
+    "ms_mediano": 67,
+    "folha_ocupa_mediana": 0.97,
+    "recortadas": 45,
+    "recorte_certo": 44,
+    "foto_inteira_com_aviso": 21,
+    "pediu_conferir": 41,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-d/cracha__boa"
+    ]
+   }
+  },
+  "por_condicao": {
+   "boa": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4831,
+     4892
+    ],
+    "kb_mediano": 111,
+    "ms_mediano": 81,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 34,
+    "recorte_certo": 33,
+    "foto_inteira_com_aviso": 0,
+    "pediu_conferir": 6,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-d/cracha__boa"
+    ]
+   },
+   "escura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4725,
+     4892
+    ],
+    "kb_mediano": 251,
+    "ms_mediano": 74,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 21,
+    "recorte_certo": 21,
+    "foto_inteira_com_aviso": 13,
+    "pediu_conferir": 17,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "sombra": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4837,
+     4892
+    ],
+    "kb_mediano": 131,
+    "ms_mediano": 81,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 30,
+    "recorte_certo": 30,
+    "foto_inteira_com_aviso": 4,
+    "pediu_conferir": 10,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "reflexo": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4618,
+     4892
+    ],
+    "kb_mediano": 106,
+    "ms_mediano": 80,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 9,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "inclinada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4783,
+     4892
+    ],
+    "kb_mediano": 116,
+    "ms_mediano": 78,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 9,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "pouco-contraste": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4844,
+     4892
+    ],
+    "kb_mediano": 109,
+    "ms_mediano": 80,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 28,
+    "recorte_certo": 28,
+    "foto_inteira_com_aviso": 6,
+    "pediu_conferir": 7,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "textura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4824,
+     4892
+    ],
+    "kb_mediano": 111,
+    "ms_mediano": 85,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 34,
+    "recorte_certo": 34,
+    "foto_inteira_com_aviso": 0,
+    "pediu_conferir": 7,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "fora": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4702,
+     4892
+    ],
+    "kb_mediano": 159,
+    "ms_mediano": 62,
+    "folha_ocupa_mediana": 0.57,
+    "recortadas": 0,
+    "recorte_certo": 0,
+    "foto_inteira_com_aviso": 34,
+    "pediu_conferir": 34,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "desfocada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     284,
+     4892
+    ],
+    "kb_mediano": 82,
+    "ms_mediano": 80,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 32,
+    "recorte_certo": 32,
+    "foto_inteira_com_aviso": 2,
+    "pediu_conferir": 10,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "distante": {
+    "fotos": 34,
+    "palavras_lidas": [
+     2128,
+     4892
+    ],
+    "kb_mediano": 31,
+    "ms_mediano": 50,
+    "folha_ocupa_mediana": 0.98,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 17,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "borda-invisivel": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4835,
+     4892
+    ],
+    "kb_mediano": 125,
+    "ms_mediano": 74,
+    "folha_ocupa_mediana": 0.97,
+    "recortadas": 20,
+    "recorte_certo": 20,
+    "foto_inteira_com_aviso": 14,
+    "pediu_conferir": 17,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "curva": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4588,
+     4892
+    ],
+    "kb_mediano": 133,
+    "ms_mediano": 69,
+    "folha_ocupa_mediana": 0.97,
+    "recortadas": 22,
+    "recorte_certo": 21,
+    "foto_inteira_com_aviso": 12,
+    "pediu_conferir": 16,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-c/timbre-topo__curva"
+    ]
+   }
+  }
+ },
+ "C2160": {
+  "no_quadro": {
+   "fotos": 374,
+   "palavras_lidas": [
+    47379,
+    53812
+   ],
+   "kb_mediano": 214,
+   "ms_mediano": 133,
+   "folha_ocupa_mediana": 0.99,
+   "recortadas": 316,
+   "recorte_certo": 312,
+   "foto_inteira_com_aviso": 58,
+   "pediu_conferir": 124,
+   "perdeu_conteudo": 2,
+   "perdeu_conteudo_sem_aviso": [
+    "fotos-c/timbre-topo__curva",
+    "fotos-d/cracha__boa"
+   ]
+  },
+  "fora_do_quadro": {
+   "fotos": 34,
+   "palavras_lidas": [
+    4717,
+    4892
+   ],
+   "kb_mediano": 205,
+   "ms_mediano": 103,
+   "folha_ocupa_mediana": 0.57,
+   "recortadas": 0,
+   "recorte_certo": 0,
+   "foto_inteira_com_aviso": 34,
+   "pediu_conferir": 34,
+   "perdeu_conteudo": 0,
+   "perdeu_conteudo_sem_aviso": []
+  },
+  "vazias_tomadas_por_folha": [
+   0,
+   16
+  ],
+  "no_quadro_sem_desfoque": {
+   "fotos": 340,
+   "palavras_lidas": [
+    47068,
+    48920
+   ],
+   "kb_mediano": 223,
+   "ms_mediano": 133,
+   "folha_ocupa_mediana": 0.99,
+   "recortadas": 284,
+   "recorte_certo": 281,
+   "foto_inteira_com_aviso": 56,
+   "pediu_conferir": 115,
+   "perdeu_conteudo": 2,
+   "perdeu_conteudo_sem_aviso": [
+    "fotos-c/timbre-topo__curva",
+    "fotos-d/cracha__boa"
+   ]
+  },
+  "por_grupo": {
+   "comuns": {
+    "fotos": 220,
+    "palavras_lidas": [
+     34187,
+     39138
+    ],
+    "kb_mediano": 229,
+    "ms_mediano": 136,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 201,
+    "recorte_certo": 201,
+    "foto_inteira_com_aviso": 19,
+    "pediu_conferir": 30,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "dificeis": {
+    "fotos": 88,
+    "palavras_lidas": [
+     10088,
+     11220
+    ],
+    "kb_mediano": 227,
+    "ms_mediano": 137,
+    "folha_ocupa_mediana": 0.98,
+    "recortadas": 71,
+    "recorte_certo": 68,
+    "foto_inteira_com_aviso": 17,
+    "pediu_conferir": 53,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-c/timbre-topo__curva"
+    ]
+   },
+   "ineditos": {
+    "fotos": 66,
+    "palavras_lidas": [
+     3104,
+     3454
+    ],
+    "kb_mediano": 174,
+    "ms_mediano": 111,
+    "folha_ocupa_mediana": 0.98,
+    "recortadas": 44,
+    "recorte_certo": 43,
+    "foto_inteira_com_aviso": 22,
+    "pediu_conferir": 41,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-d/cracha__boa"
+    ]
+   }
+  },
+  "por_condicao": {
+   "boa": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4874,
+     4892
+    ],
+    "kb_mediano": 220,
+    "ms_mediano": 136,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 34,
+    "recorte_certo": 33,
+    "foto_inteira_com_aviso": 0,
+    "pediu_conferir": 6,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-d/cracha__boa"
+    ]
+   },
+   "escura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4775,
+     4892
+    ],
+    "kb_mediano": 596,
+    "ms_mediano": 132,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 21,
+    "recorte_certo": 21,
+    "foto_inteira_com_aviso": 13,
+    "pediu_conferir": 17,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "sombra": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4878,
+     4892
+    ],
+    "kb_mediano": 276,
+    "ms_mediano": 135,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 30,
+    "recorte_certo": 30,
+    "foto_inteira_com_aviso": 4,
+    "pediu_conferir": 10,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "reflexo": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4594,
+     4892
+    ],
+    "kb_mediano": 215,
+    "ms_mediano": 140,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 10,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "inclinada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4861,
+     4892
+    ],
+    "kb_mediano": 214,
+    "ms_mediano": 135,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 31,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 3,
+    "pediu_conferir": 8,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "pouco-contraste": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4875,
+     4892
+    ],
+    "kb_mediano": 211,
+    "ms_mediano": 135,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 28,
+    "recorte_certo": 28,
+    "foto_inteira_com_aviso": 6,
+    "pediu_conferir": 7,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "textura": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4839,
+     4892
+    ],
+    "kb_mediano": 229,
+    "ms_mediano": 139,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 33,
+    "recorte_certo": 33,
+    "foto_inteira_com_aviso": 1,
+    "pediu_conferir": 7,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "fora": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4717,
+     4892
+    ],
+    "kb_mediano": 205,
+    "ms_mediano": 103,
+    "folha_ocupa_mediana": 0.57,
+    "recortadas": 0,
+    "recorte_certo": 0,
+    "foto_inteira_com_aviso": 34,
+    "pediu_conferir": 34,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "desfocada": {
+    "fotos": 34,
+    "palavras_lidas": [
+     311,
+     4892
+    ],
+    "kb_mediano": 173,
+    "ms_mediano": 137,
+    "folha_ocupa_mediana": 0.99,
+    "recortadas": 32,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 2,
+    "pediu_conferir": 9,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "distante": {
+    "fotos": 34,
+    "palavras_lidas": [
+     3862,
+     4892
+    ],
+    "kb_mediano": 62,
+    "ms_mediano": 84,
+    "folha_ocupa_mediana": 0.98,
+    "recortadas": 32,
+    "recorte_certo": 31,
+    "foto_inteira_com_aviso": 2,
+    "pediu_conferir": 20,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "borda-invisivel": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4880,
+     4892
+    ],
+    "kb_mediano": 204,
+    "ms_mediano": 129,
+    "folha_ocupa_mediana": 0.98,
+    "recortadas": 22,
+    "recorte_certo": 22,
+    "foto_inteira_com_aviso": 12,
+    "pediu_conferir": 15,
+    "perdeu_conteudo": 0,
+    "perdeu_conteudo_sem_aviso": []
+   },
+   "curva": {
+    "fotos": 34,
+    "palavras_lidas": [
+     4630,
+     4892
+    ],
+    "kb_mediano": 203,
+    "ms_mediano": 113,
+    "folha_ocupa_mediana": 0.97,
+    "recortadas": 22,
+    "recorte_certo": 21,
+    "foto_inteira_com_aviso": 12,
+    "pediu_conferir": 15,
+    "perdeu_conteudo": 1,
+    "perdeu_conteudo_sem_aviso": [
+     "fotos-c/timbre-topo__curva"
+    ]
+   }
+  }
+ }
+}

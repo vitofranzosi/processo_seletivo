@@ -224,3 +224,34 @@ def test_o_impedimento_e_o_feito_ficam_sem_fragmento():
     assert resumo.url == "/convocacao?lista=1"
     feito, providencias = convocacao(convocadas=2, desfechadas=2)
     assert (feito.situacao, feito.url, providencias) == (a.FEITO, "/convocacao?lista=1", [])
+
+
+# --- as telas que mostram uma lista por vez ---------------------------------------------------
+
+
+@pytest.mark.parametrize("natureza", [a.ORDEM, a.CORTE])
+def test_em_varias_listas_classificar_e_definir_quem_avanca_levam_a_tela_de_todas(natureza):
+    """Sem a lista, o endereço abre a ampla. Com ela pronta e as cotas por fazer, o Centro mandava
+    à única lista em que não havia o que fazer, e de volta ao mesmo lugar."""
+    itens = [
+        prov("X", sua=True, natureza=natureza, lista=nome, url=f"/x?lista={n}", url_do_marco="/m")
+        for n, nome in enumerate(("EP", "PCD", "PPP"), 1)
+    ]
+    [item] = p.Nivel1(itens).itens
+    assert item.url == "/m" and item.listas == ("EP", "PCD", "PPP")
+
+
+@pytest.mark.parametrize("natureza", [a.ORDEM, a.CORTE, a.CONVOCACAO])
+def test_sem_a_tela_de_todas_leva_a_primeira_lista_que_falta(natureza):
+    """A convocação não tem tela de todas as listas; e quem pratica o que não é seu não recebe o
+    endereço da condução. A primeira que falta, e nunca a ampla já pronta."""
+    itens = [
+        prov("X", sua=True, natureza=natureza, lista="EP", url="/x?lista=1#agir"),
+        prov("X", sua=True, natureza=natureza, lista="PPP", url="/x?lista=2#agir"),
+    ]
+    assert p.Nivel1(itens).itens[0].url == "/x?lista=1#agir"
+
+
+def test_uma_lista_so_continua_indo_a_tela_dela():
+    itens = [prov("X", sua=True, natureza=a.ORDEM, lista="EP", url="/x?lista=1", url_do_marco="/m")]
+    assert p.Nivel1(itens).itens[0].url == "/x?lista=1"

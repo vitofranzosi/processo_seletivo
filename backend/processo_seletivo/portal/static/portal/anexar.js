@@ -33,7 +33,6 @@
   var atual = null; // o que está subindo; `{}` quando é uma remoção
   var problemas = new Map(); // id do campo → {arquivo, recados}; sem arquivo, não há o que repetir
   var esperando = null;
-  var desfazer = null; // o que volta atrás se a espera for abandonada
   var saindo = false;
   var avisada = false;
   var antesDaTroca = null; // painéis abertos e lugar do foco, para devolvê-los depois dela
@@ -285,19 +284,19 @@
   }
 
   function terminar() {
-    var seguir = esperando;
-    esperando = desfazer = null;
-    if (!seguir) return;
+    var pedido = esperando;
+    esperando = null;
+    if (!pedido) return;
     dizer("");
-    seguir();
+    pedido.seguir();
   }
 
   /* Uma coisa por vez, e a última pedida vale: quem trocou a modalidade e tocou em "Revisar" quer
      revisar, e a revisão grava a modalidade também. */
-  function depois(seguir, desistir) {
+  function depois(seguir, trocada, desistir) {
     if (!quantos()) return seguir();
-    esperando = seguir;
-    desfazer = desistir || null;
+    if (esperando && esperando.trocada) esperando.trocada();
+    esperando = { seguir: seguir, trocada: trocada, desistir: desistir };
     dizer(daEspera());
   }
 
@@ -355,8 +354,9 @@
       enfileirar(id, arquivo);
       return true;
     },
-    /* A página vai recarregar: espera o que sobe, e pergunta antes de perder o que falhou. */
-    antesDeRecarregar: function (seguir, desistir) {
+    /* A página vai recarregar: espera o que sobe, e pergunta antes de perder o que falhou. `trocada`
+       avisa que outro gesto tomou o lugar deste. */
+    antesDeRecarregar: function (seguir, desistir, trocada) {
       depois(function () {
         var nomes = [];
         problemas.forEach(function (problema) {
@@ -373,16 +373,16 @@
         }
         saindo = true;
         seguir();
-      }, desistir);
+      }, trocada, desistir);
     },
     /* Começar uma foto é ficar (284): a página que ia seguir sozinha levaria a conferência junto. */
     ficar: function () {
-      if (!esperando) return;
-      var voltar = desfazer;
-      esperando = desfazer = null;
+      var pedido = esperando;
+      esperando = null;
+      if (!pedido) return;
       dizer("");
-      if (!voltar) return;
-      voltar();
+      if (!pedido.desistir) return;
+      pedido.desistir();
       dizer("A modalidade não mudou. Escolha de novo depois de anexar a foto.");
     },
   };

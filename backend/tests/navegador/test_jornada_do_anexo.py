@@ -46,8 +46,10 @@ def abrir(tela, selecao):
             [{"name": "sessionid", "value": cookie, "url": tela.servidor.url}]
         )
         pagina.goto(f"{tela.servidor.url}/selecoes/inscricoes/{Inscricao.objects.get().pk}/")
-        with pagina.expect_navigation():
-            pagina.locator("#modalidade").select_option(label="Ampla concorrência")
+        ampla = pagina.get_by_label("Ampla concorrência")
+        if not ampla.is_checked():
+            with pagina.expect_navigation():
+                ampla.check()
         return pagina
 
     return nova_aba
@@ -202,7 +204,7 @@ def test_trocar_a_modalidade_nao_interrompe_o_arquivo_e_revisar_depois_vale(abri
     devagar()
     escolher(pagina, 0)
     escolher(pagina, 1)
-    pagina.locator("#modalidade").select_option(label="Pessoas pretas, pardas e indígenas")
+    pagina.get_by_label("Pessoas pretas, pardas e indígenas").check()
     revisar(pagina)
     expect(pagina.get_by_role("heading", name=NA_REVISAO)).to_be_visible(timeout=10_000)
     assert DocumentoSubmetido.objects.count() == 2
@@ -279,12 +281,11 @@ def test_trocar_a_modalidade_com_algo_por_anexar_pergunta(abrir, continuar):
         dialogo.accept() if continuar else dialogo.dismiss()
 
     pagina.on("dialog", responder)
-    antes = pagina.locator("#modalidade").input_value()
-    pagina.locator("#modalidade").select_option(label="Pessoas pretas, pardas e indígenas")
+    pagina.get_by_label("Pessoas pretas, pardas e indígenas").click()
     if continuar:
         expect(pagina.get_by_text("Escolha guardada.")).to_be_visible()
     else:
-        expect(pagina.locator("#modalidade")).to_have_value(antes)
+        expect(pagina.get_by_label("Ampla concorrência")).to_be_checked()
         expect(pagina.get_by_role("button", name="Tentar de novo")).to_be_visible()
     assert len(perguntas) == 1 and "identidade.pdf" in perguntas[0]
 
@@ -398,7 +399,7 @@ def test_a_lista_mostra_o_documento_que_outra_aba_passou_a_exigir(abrir):
     """A contagem dizia 2 de 3, e o terceiro não aparecia na lista."""
     uma, outra = abrir(), abrir()
     with outra.expect_navigation():
-        outra.locator("#modalidade").select_option(label="Pessoas pretas, pardas e indígenas")
+        outra.get_by_label("Pessoas pretas, pardas e indígenas").check()
     escolher(uma, 0)
     contagem(uma, 1, de=3)
     expect(uma.locator("li.requisito")).to_have_count(3)
@@ -530,11 +531,12 @@ def test_o_aviso_nao_empurra_o_botao_de_quem_ja_vai_toca_lo(abrir):
     """O clique se perdia: a página descia entre apertar e soltar o mouse."""
     pagina = abrir(DESKTOP)
     botao = pagina.get_by_role("button", name="Revisar inscrição")
-    antes = botao.bounding_box()["y"]
+    lugar = "b => b.getBoundingClientRect().top + window.scrollY"
+    antes = botao.evaluate(lugar)
     pagina.locator("#telefone").press_sequentially("27999990000")
     pagina.locator("#telefone").blur()
     expect(pagina.locator(".estado-do-campo")).to_have_text("Guardado.")
-    assert botao.bounding_box()["y"] == antes
+    assert botao.evaluate(lugar) == antes
 
 
 def test_com_sinal_ruim_se_tenta_de_novo_sozinho(abrir):

@@ -49,7 +49,7 @@ def test_a_escolha_sobrevive_a_sair_e_voltar(client, inscricao_de_maria):
 
     corpo = client.get(reverse("portal:inscricao", args=[inscricao_de_maria.id])).content.decode()
 
-    assert f'value="{MODALIDADE_PPP}" selected' in corpo
+    assert f'value="{MODALIDADE_PPP}" required checked' in corpo
 
 
 def test_o_aviso_verde_deixa_de_mentir(client, inscricao_de_maria):
@@ -81,7 +81,9 @@ def test_guardar_volta_para_a_inscricao_e_avancar_vai_para_a_revisao(client, ins
         {"modalidade": MODALIDADE_AC, "telefone": TELEFONE},
     )
 
-    assert guardou["Location"] == reverse("portal:inscricao", args=[inscricao_de_maria.id])
+    assert guardou["Location"] == (
+        reverse("portal:inscricao", args=[inscricao_de_maria.id]) + "#concorrencia"
+    )
     assert avancou["Location"] == reverse("portal:revisao", args=[inscricao_de_maria.id])
 
 
@@ -111,7 +113,9 @@ def test_a_confirmacao_de_descarte_devolve_para_onde_a_pessoa_estava(client, ins
         },
     )
 
-    assert confirmou["Location"] == reverse("portal:inscricao", args=[inscricao_de_maria.id])
+    assert confirmou["Location"] == (
+        reverse("portal:inscricao", args=[inscricao_de_maria.id]) + "#concorrencia"
+    )
 
 
 def test_sem_javascript_nada_muda(client, inscricao_de_maria):

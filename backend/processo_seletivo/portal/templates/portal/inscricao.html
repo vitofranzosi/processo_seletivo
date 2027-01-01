@@ -15,8 +15,11 @@ voltar à página anterior para lembrar.
 
 {% if guardado %}<p class="situacao aberto" role="status">Seus dados estão guardados. Você pode
   fechar esta página e continuar depois.</p>{% endif %}
+{% comment %} A data, e não só "enquanto estiverem abertas" (279): é ela que diz até quando se pode voltar.
+Fato, e não "envie até": quem já atingiu o limite de inscrições do Edital não vai poder enviar. {% endcomment %}
 {% if not fechada %}<p class="ajuda">Seus dados e arquivos ficam guardados enquanto as inscrições estiverem abertas.
-  Você pode sair e voltar quantas vezes precisar.</p>{% endif %}
+  Você pode sair e voltar quantas vezes precisar.{% if selecao.periodo.fim %} <strong>As inscrições
+  terminam em {{ selecao.periodo.fim|date:"d/m/Y" }} às {{ selecao.periodo.fim|date:"H\hi" }}.</strong>{% endif %}</p>{% endif %}
 {% comment %}
 Recebe o foco depois de uma recusa (L2 da auditoria): quem acionou o botão estava no fim da página,
 e `role=alert` sozinho não anuncia o que já veio no HTML da resposta.
@@ -105,32 +108,31 @@ o foco vai para ele. Quem esqueceu o telefone precisa cair onde ele se digita.
   {% elif modalidades %}
   <section class="painel" aria-labelledby="concorrencia">
     <h2 id="concorrencia">Concorrência</h2>
-    <p class="ajuda">Escolha como você concorre nesta vaga. A escolha decide quais documentos
-      serão pedidos a você.</p>
-    <p class="campo">
-      <label for="modalidade">Modalidade{% if escolha_obrigatoria %} <span class="obrigatorio" aria-hidden="true">*</span>{% endif %}</label>
-      {% comment %}
-      A opção vazia tem dois sentidos, e o Perfil decide qual. Quando ele oferece a ampla sem
-      Modalidade — só cotas declaradas e vaga na linha geral —, ela **é** a ampla concorrência: vem
-      primeiro e marcada, porque é o que um rascunho sem modalidade é, e o servidor a lê como
-      ausência de reserva (FR-039; DP-14). Nos demais, é só o convite a escolher: quando o Edital
-      declara a ampla, é a dele que aparece na lista, e o vazio é recusado pelo servidor, porque a
-      aplicabilidade dos documentos depende desta escolha.
-      {% endcomment %}
-      {% comment %}
-      `data-guardar` liga o campo ao script que submete a escolha na hora, com `acao=guardar`: a
-      lista de documentos é recalculada e a escolha persiste. Sem JavaScript nada muda — a pessoa
-      escolhe e clica em "Revisar inscrição", como sempre —, e por isso a promessa da linha acima
-      ("a escolha decide quais documentos serão pedidos") passa a valer nos dois casos: com script,
-      na hora; sem script, no passo seguinte.
-      {% endcomment %}
-      <select id="modalidade" name="modalidade" {% if escolha_obrigatoria %}required aria-required="true"{% endif %} {% if fechada %}disabled{% else %}data-guardar{% endif %}>
-        {% if escolha_obrigatoria %}<option value="">Selecione a modalidade</option>{% endif %}
-        {% for modalidade in modalidades %}
-        <option value="{{ modalidade.id }}" {% if modalidade.selecionada %}selected{% endif %}>{{ modalidade.nome }}</option>
-        {% endfor %}
-      </select>
-    </p>
+    {% comment %}
+    **Cartões, e não um seletor** (276). O seletor mostrava só os nomes, e quem podia concorrer a uma
+    reserva precisava conhecer a sigla. A explicação é a que o Edital cadastrou em cada Modalidade.
+
+    O vazio tem dois sentidos, e o Perfil decide qual. Quando ele oferece a ampla sem Modalidade — só
+    cotas declaradas e vaga na linha geral —, ela **é** a ampla concorrência: vem primeiro e marcada,
+    porque é o que um rascunho sem modalidade é, e o servidor a lê como ausência de reserva (FR-039;
+    DP-14). Nos demais, nada vem marcado, e o vazio é recusado pelo servidor.
+
+    `data-guardar` liga o grupo ao script que guarda a escolha na hora, com `acao=guardar`: a lista de
+    documentos é recalculada e a escolha persiste. Sem JavaScript, a pessoa escolhe e toca em "Revisar
+    inscrição", como sempre.
+    {% endcomment %}
+    <fieldset class="escolha-do-grupo" role="radiogroup"{% if escolha_obrigatoria %} aria-required="true"{% endif %} id="modalidade" tabindex="-1"
+              aria-describedby="sobre-a-modalidade"{% if not fechada %} data-guardar{% endif %}>
+      <legend>Como você deseja concorrer?{% if escolha_obrigatoria %} <span class="obrigatorio" aria-hidden="true">*</span>{% endif %}</legend>
+      <p class="ajuda" id="sobre-a-modalidade">A escolha decide quais documentos serão pedidos a você.{% if concorre_tambem_a_ampla %}
+        Quem escolhe uma reserva também concorre à ampla concorrência.{% endif %}</p>
+      {% for modalidade in modalidades %}
+      <label class="opcao-grande opcao-com-definicao"><input type="radio" name="modalidade" value="{{ modalidade.id }}"{% if escolha_obrigatoria %} required{% endif %}{% if modalidade.selecionada %} checked{% if escolha_guardada %} aria-describedby="escolha-guardada"{% endif %}{% endif %}{% if fechada %} disabled{% endif %}>
+        <span><strong>{{ modalidade.nome }}</strong>{% if modalidade.explicacao %} <span class="definicao-do-grupo">{{ modalidade.explicacao|linebreaksbr }}</span>{% endif %}</span></label>
+      {% endfor %}
+      {% if alguma_explicada %}<p class="ajuda">As explicações são um resumo. Vale o que está no <a href="{% url 'public-document' selecao.publicacao_id %}" target="_blank" rel="noopener">Edital (PDF)</a>.</p>{% endif %}
+      <p class="dica" id="escolha-guardada">{% if escolha_guardada %}Escolha guardada. A lista de documentos foi atualizada.{% endif %}</p>
+    </fieldset>
   </section>
   {% endif %}
 

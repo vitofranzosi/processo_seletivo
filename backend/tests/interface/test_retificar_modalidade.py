@@ -260,3 +260,24 @@ def test_a_tela_do_ato_diz_a_linha_do_quadro_acrescentada(client, seletor_ligado
     ).content.decode()
 
     assert "0 vaga(s)" in corpo
+
+
+def test_a_explicacao_de_duas_linhas_nao_muda_sozinha(
+    client, seletor_ligado, api_client, manager_headers, process_payload
+):
+    """O campo de uma linha colava as frases num ato que não se corrige (276)."""
+    rascunho = rascunho_completo()
+    _perfil(rascunho)["competitionModalities"][0]["description"] = "Quem pode.\nHá entrevista."
+    edital, vigente = _publicar(api_client, manager_headers, process_payload, rascunho)
+    identificar(client, "ana.elaboradora", ["elaborador"])
+    corpo = client.get(reverse("interface:retificar", args=[edital.id])).content.decode()
+    assert re.search(r"<textarea[^>]*>\s*Quem pode\.\nHá entrevista\.</textarea>", corpo)
+
+    grupos = campos_editaveis(vigente.content)
+    enviados = {
+        f"campo:{c['referencia']}": str(c["valor"]).replace("\n", "\r\n")
+        for g in grupos
+        for c in g["campos"]
+    }
+    resultado = diferencas(vigente.content, {"base": str(vigente.id), **enviados})
+    assert not [a for a in resultado[0] if a["targetPath"].endswith("/description")]

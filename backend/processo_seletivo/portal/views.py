@@ -53,6 +53,7 @@ from processo_seletivo.editais.domain import cadastro_de_reserva
 from processo_seletivo.editais.domain import contato as contato_do_edital
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
+from processo_seletivo.editais.domain.alcance import explicacao_da_modalidade
 from processo_seletivo.editais.domain.documentos import (
     NA_CONVOCACAO,
     NA_INSCRICAO,
@@ -112,6 +113,7 @@ from processo_seletivo.inscricoes.application.suspensao import (
     suspensao_aberta,
     suspensoes_abertas,
 )
+from processo_seletivo.inscricoes.domain import fatos as fatos_do_edital
 from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.domain.autenticidade import codigo_de_verificacao
 from processo_seletivo.inscricoes.domain.periodo import (
@@ -1109,6 +1111,9 @@ CHAVE_DO_TETO = "portal_acesso_teto"
 # portal, e não uma por tela: quatro atos mudavam a página em silêncio, e silêncio depois de uma
 # ação é indistinguível de falha.
 CHAVE_DO_AVISO = "portal_aviso"
+# A modalidade acabou de ser guardada. Não é `CHAVE_DO_AVISO`: dita no alto, a frase ficava fora da
+# tela de quem escolheu no meio da página (276).
+CHAVE_DA_ESCOLHA = "portal_escolha_guardada"
 CHAVE_DA_RECUSA = "portal_recusa"
 # **Sucesso não é aviso** (189, FR-9112): a confirmação de um ato saía na mesma moldura amarela da
 # pendência, e "enviado" e "ainda falta" tinham o mesmo peso na tela.
@@ -1528,6 +1533,19 @@ def _entrar(request, identidade, *, provado_em, continua=False):
     return redirect(_de_volta_a_vaga(destino))
 
 
+#: As páginas da inscrição a que o acesso devolve a pessoa (121, FR-3878; 180; 279, FR-18402). Abrir
+#: uma delas não pratica ato, e todas conferem a titularidade de novo.
+PAGINAS_DA_INSCRICAO = frozenset(
+    {
+        "portal:inscricao",
+        "portal:revisao",
+        "portal:comprovante",
+        "portal:acompanhamento",
+        "portal:convocacao",
+    }
+)
+
+
 def _de_volta_a_vaga(destino):
     """A página da vaga que a pessoa escolheu, com a vaga à vista.
 
@@ -1565,15 +1583,13 @@ def _de_volta_a_vaga(destino):
 
     **E a revisão, desde a `180`** (FR-8303): a quarta rota da lista. Quem a revisão mandou a "Seus
     dados" para informar a data de nascimento volta ao envio; é GET e não pratica ato.
+
+    **E as outras páginas da inscrição, desde a `279`** (FR-18402). O link da confirmação prometia
+    voltar ao comprovante (181, FR-8357) e caía na lista, porque a rota não estava aqui.
     """
     rota = _rota_do_destino(destino)
-    if rota is not None and rota.view_name == "portal:convocacao":
-        return reverse("portal:convocacao", args=[rota.kwargs["inscricao_id"]])
-    if rota is not None and rota.view_name == "portal:revisao":
-        # **E a revisão, desde a `180`** (FR-8303): quem foi a "Seus dados" informar a data que o
-        # envio pediu volta ao envio. É GET, não pratica ato, e a titularidade é conferida de novo
-        # pela própria revisão, ao abrir — como a convocação.
-        return reverse("portal:revisao", args=[rota.kwargs["inscricao_id"]])
+    if rota is not None and rota.view_name in PAGINAS_DA_INSCRICAO:
+        return reverse(rota.view_name, args=[rota.kwargs["inscricao_id"]])
     if rota is not None and rota.view_name == "portal:selecao":
         selecao = reverse("portal:selecao", args=[rota.kwargs["edital_id"]])
         return f"{selecao}#resultados-titulo"
@@ -1662,6 +1678,11 @@ def _vaga_na_rota(destino):
 def _destino_e_revisao(destino):
     rota = _rota_do_destino(destino) if destino else None
     return rota is not None and rota.view_name == "portal:revisao"
+
+
+def _destino_e_da_inscricao(destino):
+    rota = _rota_do_destino(destino) if destino else None
+    return rota is not None and rota.view_name in PAGINAS_DA_INSCRICAO
 
 
 def _destino_e_convocacao(destino):
@@ -2162,9 +2183,10 @@ def meus_dados(request):
             # a pessoa volta depois de guardar (FR-8303). Só a revisão: a lista fechada de destinos
             # continua a de `_de_volta_a_vaga`, e um `?destino=` qualquer não é guardado.
             request.session[CHAVE_DO_DESTINO] = volta
-        elif _destino_e_revisao(request.session.get(CHAVE_DO_DESTINO, "")):
+        elif _destino_e_da_inscricao(request.session.get(CHAVE_DO_DESTINO, "")):
             # A volta à revisão vale para **esta** visita. Quem desistiu e volta dias depois por
-            # "Sua conta" não pode ser levado a uma revisão que nem lembra mais.
+            # "Sua conta" não pode ser levado a uma revisão que nem lembra mais. O mesmo para as
+            # outras páginas da inscrição, que outra aba pode ter deixado aqui (279).
             request.session.pop(CHAVE_DO_DESTINO, None)
         # Com o cadastro completo, quem está aqui veio corrigir um dado: o destino de uma vaga
         # esquecido na sessão não pode trocar "corrigir" por "abrir a inscrição" (269).
@@ -2726,7 +2748,12 @@ def inscricao(request, inscricao_id):
     Nome, CPF e e-mail chegam da identidade e aparecem como **informação**, não como campo
     desabilitado sem explicação (FR-037). O bloco de concorrência só existe quando há escolha
     relevante: um Perfil sem modalidade declarada não faz pergunta nenhuma (FR-038, FR-039).
+
+    **Sem sessão, o acesso, e a volta para cá** (279, FR-18400): quem deixou a página aberta e a
+    recarregava lia "Recurso não encontrado", como se a inscrição tivesse sumido.
     """
+    if (ao_acesso := _ao_acesso_sem_sessao(request)) is not None:
+        return ao_acesso
     identidade = identidade_do_candidato.identidade_da_sessao(request)
     registro = Inscricao.objects.filter(pk=inscricao_id).select_related("edital").first()
     if registro is None:
@@ -2840,11 +2867,13 @@ def inscricao(request, inscricao_id):
                     # terceiro na revisão, quando já se considerava pronta; quem saía e voltava
                     # reencontrava o campo em branco. Guardar na hora e recarregar resolve as duas
                     # coisas, e o redirecionamento evita que atualizar a página reenvie o POST.
-                    _avisar(request, "Escolha guardada. A lista de documentos foi atualizada.")
+                    request.session[CHAVE_DA_ESCOLHA] = True
                     # Com o município pela metade, a página sai daqui mesmo: o redirecionamento
                     # leria o banco e apagaria o que a pessoa estava escrevendo (SC-UX-007).
                     if not onde_mora_pela_metade:
-                        return redirect(reverse("portal:inscricao", args=[registro.id]))
+                        # De volta ao ponto em que ela escolheu, e não ao alto da página (276).
+                        inscricao_dela = reverse("portal:inscricao", args=[registro.id])
+                        return redirect(f"{inscricao_dela}#concorrencia")
                 elif telefone and not falta_o_grupo:
                     return redirect(reverse("portal:revisao", args=[registro.id]))
             except DomainError as exc:
@@ -2885,6 +2914,10 @@ def inscricao(request, inscricao_id):
             "grupos": _grupos_ofertados(conteudo, grupo_marcado),
             "falta_o_grupo": falta_o_grupo,
             "modalidades": modalidades,
+            "concorre_tambem_a_ampla": any(m["ampla"] for m in modalidades)
+            and any(not m["ampla"] for m in modalidades),
+            "alguma_explicada": any(m["explicada"] for m in modalidades),
+            "escolha_guardada": request.session.pop(CHAVE_DA_ESCOLHA, False),
             # Sem a ampla sem Modalidade entre as opções, o vazio é recusa, e não resposta.
             "escolha_obrigatoria": all(modalidade["id"] for modalidade in modalidades),
             "modalidade_unica": _modalidade_unica(conteudo, perfil),
@@ -2965,6 +2998,7 @@ def _conferencia(request, registro, versao):
         "portal/inscricao_enviada.html",
         {
             "inscricao": registro,
+            "dados_exigidos": _fatos_informados(conteudo, registro),
             # **O começo da tela sai da versão vigente** (177, FR-8110, D-008), como o do
             # Acompanhamento: as duas telas são irmãs e levam o mesmo cabeçalho, e depois de uma
             # Retificação que renomeie o Perfil ou o Processo, ler a aceita aqui e a vigente lá
@@ -3062,6 +3096,8 @@ def acompanhamento(request, inscricao_id):
     por Retificação precisa aparecer remarcada. Os dados da inscrição continuam vindo da versão
     **aceita**, e é justamente por lerem versões diferentes que o aviso da `FR-078` existe.
     """
+    if (ao_acesso := _ao_acesso_sem_sessao(request)) is not None:
+        return ao_acesso
     registro, _identidade, versao = _inscricao_do_titular(request, inscricao_id)
     if registro.status != Inscricao.Status.SUBMETIDA:
         return redirect(reverse("portal:inscricao", args=[registro.id]))
@@ -3591,13 +3627,53 @@ def _modalidades_ofertadas(conteudo, perfil, inscricao=None):
     que ele é.
     """
     atual = "" if inscricao is None or inscricao.modality_id is None else str(inscricao.modality_id)
+    geral = str(perfil.get("generalCompetitionModalityId") or "")
     declaradas = [
-        {"id": str(modalidade.get("id")), "nome": modalidade.get("name", "")}
+        {
+            "id": str(modalidade.get("id")),
+            "nome": modalidade.get("name", ""),
+            # A que o Perfil aponta. O nome decide só onde nada foi apontado, como no Apoio.
+            "ampla": str(modalidade.get("id")) == geral
+            if geral
+            else (modalidade.get("name") or "").strip().casefold() == NOME_DA_AMPLA.casefold(),
+            "explicacao": explicacao_da_modalidade(modalidade),
+        }
         for modalidade in perfil.get("competitionModalities") or []
     ]
     if declaradas and oferece_a_ampla_sem_modalidade(conteudo, perfil.get("id")):
-        declaradas = [{"id": "", "nome": NOME_DA_AMPLA}, *declaradas]
-    return [{**opcao, "selecionada": opcao["id"] == atual} for opcao in declaradas]
+        sem_modalidade = {"id": "", "nome": NOME_DA_AMPLA, "ampla": True, "explicacao": ""}
+        declaradas = [sem_modalidade, *declaradas]
+    return [
+        {
+            **opcao,
+            "selecionada": opcao["id"] == atual,
+            "explicacao": opcao["explicacao"] or (PARA_TODOS if opcao["ampla"] else ""),
+            "explicada": bool(opcao["explicacao"]),
+        }
+        for opcao in declaradas
+    ]
+
+
+#: O que a ampla é, quando o Edital não a explicou: não depende dele.
+PARA_TODOS = "Para todos os candidatos."
+
+
+def _consequencia_da_modalidade(modalidades):
+    """O que a escolha decide, dita na revisão (276, FR-18105) — ou vazio, onde não houve escolha.
+
+    Quem concorre a uma reserva concorre também à ampla, quando a vaga a tem: a lista geral reúne
+    todas as inscrições do Perfil (`classificacao/application/calculo.py`).
+    """
+    escolhida = next((m for m in modalidades if m["selecionada"]), None)
+    reservas = [m for m in modalidades if not m["ampla"]]
+    tem_ampla = len(reservas) < len(modalidades)
+    if escolhida is None or not reservas:
+        return ""
+    if escolhida["ampla"]:
+        return "Você não vai concorrer às vagas reservadas."
+    if tem_ampla:
+        return "Você concorre pela lista reservada e também pela ampla concorrência."
+    return ""
 
 
 def _grupos_ofertados(conteudo, marcado=""):
@@ -4784,6 +4860,8 @@ def revisao(request, inscricao_id):
     O aviso de Retificação aparece **aqui**, antes das declarações: confirmar que leu o Edital
     atualizado é parte do ato, e mostrá-lo depois seria pedir concordância com o que ela não viu.
     """
+    if (ao_acesso := _ao_acesso_sem_sessao(request)) is not None:
+        return ao_acesso
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
     if registro.status in ENVIADAS:
         # A cancelada também: ela nunca volta a ser rascunho (190, FR-9204).
@@ -4864,6 +4942,11 @@ def revisao(request, inscricao_id):
             **_fechamento_para_a_tela(registro, conteudo, agora),
             "perfil": _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id)),
             "modalidade": _modalidade_da_inscricao(conteudo, registro),
+            "consequencia": _consequencia_da_modalidade(
+                _modalidades_ofertadas(
+                    conteudo, _perfil_do_conteudo(conteudo, registro.profile_id), registro
+                )
+            ),
             "grupo": grupos_de_prioridade.nome(conteudo, registro.grupo_id),
             "falta_o_grupo": not grupos_de_prioridade.escolha_valida(conteudo, registro.grupo_id),
             "identidade": identidade,
@@ -4887,7 +4970,11 @@ def revisao(request, inscricao_id):
             # Cada fato com o que a pessoa digitou: uma recusa não pode custar o que já estava
             # certo, pela mesma razão que as declarações voltam marcadas (SC-UX-007).
             "fatos": [
-                {**fato, "valor": fatos_informados.get(str(fato["id"]), "")}
+                {
+                    **fato,
+                    **fatos_do_edital.limites(fato["type"]),
+                    "valor": fatos_informados.get(str(fato["id"]), ""),
+                }
                 for fato in fatos_exigidos
             ],
             "etapas": etapas_ate(1),
@@ -5186,6 +5273,22 @@ def _fatos_do_perfil(conteudo, inscricao):
     """O que o Edital exige do candidato neste Perfil, na versão que o conteúdo carrega (D-2)."""
     perfil = _perfil_do_conteudo(conteudo, inscricao.profile_id)
     return list(perfil.get("declaredFacts") or [])
+
+
+def _fatos_informados(conteudo, inscricao):
+    """O que a pessoa declarou nos dados exigidos, com o nome da versão aceita (278, FR-18303).
+
+    Era a única parte do ato que a conferência calava, e é ela que desempata.
+    """
+    exigidos = _fatos_do_perfil(conteudo, inscricao)
+    if not exigidos:
+        return []  # Sem ir ao banco: a maior parte dos Editais não exige dado nenhum.
+    valores = {str(valor.fato_id): valor for valor in inscricao.fatos.all()}
+    return [
+        (fato.get("label", ""), valores[str(fato["id"])])
+        for fato in exigidos
+        if str(fato["id"]) in valores
+    ]
 
 
 def _modalidade_da_inscricao(conteudo, inscricao):

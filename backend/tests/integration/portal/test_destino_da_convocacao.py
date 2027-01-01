@@ -132,7 +132,7 @@ class TestOsDestinosHostis:
             "https://outro.exemplo/selecoes/inscricoes/{id}/convocacao",
             "javascript:alert(1)",
             "//outro.exemplo/selecoes/inscricoes/{id}/convocacao",
-            "/selecoes/inscricoes/{id}/acompanhamento",
+            "/selecoes/inscricoes/{id}/recorrer",
             "/selecoes/nao-existe/",
         ],
     )

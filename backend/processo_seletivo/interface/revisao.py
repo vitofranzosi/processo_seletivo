@@ -150,8 +150,12 @@ def _perfil(perfil, snapshot):
             partes.append(f"vigente desde {_dia(regra['effectiveFrom'])}")
         # A descrição que só repete o nome não é informação: é o que o catálogo grava quando
         # ninguém escreveu outra, e imprimi-la dobraria a linha sem dizer nada.
-        if modalidade.get("description") and modalidade["description"] != modalidade.get("name"):
-            partes.append(modalidade["description"])
+        explicacao = alcance_da_etapa.explicacao_da_modalidade(modalidade)
+        if explicacao:
+            partes.append(explicacao)
+        elif str(modalidade.get("id")) != str(perfil.get("generalCompetitionModalityId") or ""):
+            # Não impede nada: o candidato verá só o nome da reserva (276).
+            partes.append("sem explicação para o candidato")
         # O arredondamento da reserva, quando declarado (051, FR-933): é ele que decide quantas
         # vagas a sugestão do quadro propõe, e não se corrige depois de publicado.
         if regra.get("rounding"):

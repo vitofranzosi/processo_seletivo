@@ -1,0 +1,683 @@
+{
+ "arquivos_que_nao_servem": [
+  [
+   "foto JPG",
+   [
+    "guardou: False",
+    [
+     "Este arquivo é uma imagem (JPEG), e não um PDF — é o que o celular produz ao fotografar um documento. Converta a imagem em PDF e envie novamente."
+    ]
+   ]
+  ],
+  [
+   "foto HEIC",
+   [
+    "guardou: False",
+    [
+     "Este arquivo é uma imagem (HEIC), e não um PDF — é o que o celular produz ao fotografar um documento. Converta a imagem em PDF e envie novamente."
+    ]
+   ]
+  ],
+  [
+   "Word",
+   [
+    "guardou: False",
+    [
+     "O arquivo enviado não é um PDF. Envie o documento em PDF."
+    ]
+   ]
+  ],
+  [
+   "Word renomeado para pdf",
+   [
+    "guardou: False",
+    [
+     "O arquivo enviado não é um PDF. Envie o documento em PDF."
+    ]
+   ]
+  ],
+  [
+   "vazio",
+   [
+    "guardou: False",
+    [
+     "O arquivo está vazio."
+    ]
+   ]
+  ],
+  [
+   "11 MB",
+   [
+    "guardou: False",
+    [
+     "O arquivo tem 11,0 MB e o limite é 10,0 MB. Reduza o tamanho e envie novamente."
+    ]
+   ]
+  ],
+  [
+   "PDF cortado",
+   [
+    "guardou: True",
+    []
+   ]
+  ]
+ ],
+ "cadastro_digitado_e_recarregado": [
+  [
+   "nome, CPF e nascimento digitados, e a página recarregou",
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  [
+   "CPF inválido: o que ficou nos campos",
+   [
+    "Maria de Oliveira Santos",
+    "111.111.111-11",
+    "01/01/2000"
+   ]
+  ],
+  [
+   "CPF inválido: o que se diz",
+   [
+    "Estes números não formam um CPF válido. Confira o que digitou."
+   ]
+  ]
+ ],
+ "codigo_errado_vencido_e_reenviado": [
+  [
+   "código errado, 1ª vez",
+   [
+    "Código incorreto. Restam 4 tentativas antes de este código ser cancelado."
+   ]
+  ],
+  [
+   "código errado, 2ª vez",
+   [
+    "Código incorreto. Restam 3 tentativas antes de este código ser cancelado."
+   ]
+  ],
+  [
+   "código errado, 3ª vez",
+   [
+    "Código incorreto. Restam 2 tentativas antes de este código ser cancelado."
+   ]
+  ],
+  [
+   "código errado, 4ª vez",
+   [
+    "Código incorreto. Resta 1 tentativa antes de este código ser cancelado."
+   ]
+  ],
+  [
+   "código errado, 5ª vez",
+   [
+    "As tentativas deste código acabaram e ele foi cancelado — mesmo o código certo não vale mais. Peça um novo código abaixo."
+   ]
+  ],
+  [
+   "código errado, 6ª vez",
+   [
+    "As tentativas deste código acabaram e ele foi cancelado — mesmo o código certo não vale mais. Peça um novo código abaixo."
+   ]
+  ],
+  [
+   "reenviar está desligado durante a espera",
+   true
+  ],
+  [
+   "código vencido",
+   [
+    "Este código expirou. Peça um novo código abaixo."
+   ]
+  ],
+  [
+   "colado com espaços",
+   "Sua inscrição"
+  ]
+ ],
+ "conexao_lenta": [
+  [
+   "página da seleção: segundos e KB",
+   [
+    4.3,
+    175
+   ]
+  ],
+  [
+   "ao e-mail: segundos e KB",
+   [
+    1.0,
+    3
+   ]
+  ],
+  [
+   "ao código: segundos e KB",
+   [
+    1.4,
+    8
+   ]
+  ],
+  [
+   "aos dados: segundos e KB",
+   [
+    1.9,
+    30
+   ]
+  ],
+  [
+   "à inscrição: segundos e KB",
+   [
+    3.5,
+    103
+   ]
+  ]
+ ],
+ "duas_vagas_em_duas_abas": [
+  [
+   "outra vaga na segunda aba",
+   [
+    "Sua inscrição",
+    "Processo Seletivo 2026 · Edital 01/2026\nTécnico de Laboratório"
+   ]
+  ],
+  [
+   "a primeira aba continua na dela",
+   true
+  ],
+  [
+   "rascunhos",
+   2
+  ]
+ ],
+ "fatos_impossiveis-absurdo": [
+  [
+   "meses e nascimento digitados",
+   [
+    "36",
+    "0200-01-01",
+    "cadastro: 2000-01-01"
+   ]
+  ],
+  [
+   "respostas do servidor",
+   [
+    302
+   ]
+  ],
+  [
+   "onde parou",
+   "Comprovante de inscrição"
+  ],
+  [
+   "a tela diz",
+   [
+    "✓ Inscrição enviada"
+   ]
+  ],
+  [
+   "enviadas",
+   1
+  ],
+  [
+   "gravado",
+   [
+    [
+     "None",
+     36
+    ],
+    [
+     "0200-01-01",
+     null
+    ]
+   ]
+  ]
+ ],
+ "fatos_impossiveis-enorme": [
+  [
+   "meses e nascimento digitados",
+   [
+    "99999999999",
+    "2000-01-01",
+    "cadastro: 2000-01-01"
+   ]
+  ],
+  [
+   "respostas do servidor",
+   [
+    500
+   ]
+  ],
+  [
+   "onde parou",
+   "O sistema falhou ao abrir esta página"
+  ],
+  [
+   "a tela diz",
+   "O sistema falhou ao abrir esta página O erro foi nosso, e não seu. Se um prazo está acabando, não espere: tente de novo agora. Se você estava enviando ou gravando algo, volte à página e confira se foi registrado antes de repetir. Se o erro continuar, escreva para o contato do Edital e informe este c"
+  ],
+  [
+   "enviadas",
+   0
+  ],
+  [
+   "gravado",
+   []
+  ]
+ ],
+ "fatos_impossiveis-futuro": [
+  [
+   "meses e nascimento digitados",
+   [
+    "36",
+    "2040-01-01",
+    "cadastro: 2000-01-01"
+   ]
+  ],
+  [
+   "respostas do servidor",
+   [
+    302
+   ]
+  ],
+  [
+   "onde parou",
+   "Comprovante de inscrição"
+  ],
+  [
+   "a tela diz",
+   [
+    "✓ Inscrição enviada"
+   ]
+  ],
+  [
+   "enviadas",
+   1
+  ],
+  [
+   "gravado",
+   [
+    [
+     "None",
+     36
+    ],
+    [
+     "2040-01-01",
+     null
+    ]
+   ]
+  ]
+ ],
+ "fatos_impossiveis-negativo": [
+  [
+   "meses e nascimento digitados",
+   [
+    "-5",
+    "2000-01-01",
+    "cadastro: 2000-01-01"
+   ]
+  ],
+  [
+   "respostas do servidor",
+   [
+    302
+   ]
+  ],
+  [
+   "onde parou",
+   "Comprovante de inscrição"
+  ],
+  [
+   "a tela diz",
+   [
+    "✓ Inscrição enviada"
+   ]
+  ],
+  [
+   "enviadas",
+   1
+  ],
+  [
+   "gravado",
+   [
+    [
+     "None",
+     -5
+    ],
+    [
+     "2000-01-01",
+     null
+    ]
+   ]
+  ]
+ ],
+ "fatos_impossiveis-outra-pessoa": [
+  [
+   "meses e nascimento digitados",
+   [
+    "36",
+    "1950-05-05",
+    "cadastro: 2000-01-01"
+   ]
+  ],
+  [
+   "respostas do servidor",
+   [
+    302
+   ]
+  ],
+  [
+   "onde parou",
+   "Comprovante de inscrição"
+  ],
+  [
+   "a tela diz",
+   [
+    "✓ Inscrição enviada"
+   ]
+  ],
+  [
+   "enviadas",
+   1
+  ],
+  [
+   "gravado",
+   [
+    [
+     "None",
+     36
+    ],
+    [
+     "1950-05-05",
+     null
+    ]
+   ]
+  ]
+ ],
+ "fatos_impossiveis-seiscentos-anos": [
+  [
+   "meses e nascimento digitados",
+   [
+    "7200",
+    "2000-01-01",
+    "cadastro: 2000-01-01"
+   ]
+  ],
+  [
+   "respostas do servidor",
+   [
+    302
+   ]
+  ],
+  [
+   "onde parou",
+   "Comprovante de inscrição"
+  ],
+  [
+   "a tela diz",
+   [
+    "✓ Inscrição enviada"
+   ]
+  ],
+  [
+   "enviadas",
+   1
+  ],
+  [
+   "gravado",
+   [
+    [
+     "None",
+     7200
+    ],
+    [
+     "2000-01-01",
+     null
+    ]
+   ]
+  ]
+ ],
+ "fatos_perdidos": [
+  [
+   "digitou e a página recarregou",
+   [
+    "",
+    ""
+   ]
+  ],
+  [
+   "tocou em Editar e voltou pela revisão",
+   [
+    "",
+    ""
+   ]
+  ],
+  [
+   "tocou em Editar e voltou pelo botão voltar",
+   [
+    "36",
+    "2000-01-01"
+   ]
+  ]
+ ],
+ "letra_ampliada": [
+  [
+   "zoom 200% (188 px), selecao: sobra de lado",
+   67
+  ],
+  [
+   "zoom 200% (188 px), inscricao: sobra de lado",
+   37
+  ],
+  [
+   "320 px, selecao: sobra de lado",
+   0
+  ],
+  [
+   "320 px, inscricao: sobra de lado",
+   0
+  ],
+  [
+   "letra do sistema 200%, selecao: sobra de lado e corpo",
+   [
+    0,
+    "16px"
+   ]
+  ],
+  [
+   "letra do sistema 200%, inscricao: sobra de lado e corpo",
+   [
+    46,
+    "16px"
+   ]
+  ]
+ ],
+ "link_direto_da_campanha": [
+  [
+   "link com campanha e âncora da vaga",
+   200
+  ],
+  [
+   "o cartão da vaga aparece no alto da tela (em telas)",
+   0.16
+  ],
+  [
+   "o botão está à vista",
+   true
+  ],
+  [
+   "prazo à vista no cartão",
+   false
+  ],
+  [
+   "quem abre o endereço do botão (GET)",
+   [
+    405,
+    ""
+   ]
+  ]
+ ],
+ "prazo_a_vista": [
+  [
+   "prazo escrito em Sua inscrição",
+   []
+  ],
+  [
+   "prazo escrito na revisão",
+   []
+  ]
+ ],
+ "prazo_encerra_no_meio": [
+  [
+   "enviar depois do fim",
+   [
+    "Revisar e enviar",
+    [
+     "O período de inscrições terminou em 01/01/2027 às 15h41. Esta inscrição não foi enviada e não pode mais ser. Ela continua disponível só para consulta.",
+     "Esta seleção não está recebendo inscrições."
+    ]
+   ]
+  ],
+  [
+   "a inscrição depois do fim",
+   [
+    "O período de inscrições terminou em 01/01/2027 às 15h41. Esta inscrição não foi enviada e não pode mais ser. Ela continua disponível só para consulta.",
+    "2 de 2 documentos obrigatórios anexados."
+   ]
+  ]
+ ],
+ "sair_em_computador_compartilhado": [
+  [
+   "sair leva a",
+   "selecoes/"
+  ],
+  [
+   "voltar depois de sair mostra dados da pessoa",
+   false
+  ]
+ ],
+ "sem_internet_ao_enviar": [
+  [
+   "sem internet, a tela",
+   "chrome-error://chromewebdata/"
+  ],
+  [
+   "voltou: o que ficou",
+   "http://localhost:60036/selecoes/inscricoes/·/"
+  ],
+  [
+   "enviadas",
+   0
+  ]
+ ],
+ "sessao_que_acaba_no_meio": [
+  [
+   "sessão acabou e tocou em Enviar",
+   [
+    "selecoes/inscricoes/·/revisao",
+    "O formulário não pôde ser enviado",
+    "O formulário não pôde ser enviado Nada foi gravado. O formulário expirou ou foi enviado de outra página, e por segurança o envio foi recusado. Volte à página do formulário, recarregue-a e envie de novo. Ao recarregar, o que você digitou e não foi gravado se perde: copie antes o que quiser manter. Abrir a página do formulário de novo Voltar às seleções"
+   ]
+  ]
+ ],
+ "so_teclado": [
+  [
+   "tabs até o primeiro Inscrever-se, e foco visível",
+   [
+    11,
+    true
+   ]
+  ],
+  [
+   "do CPF à data, tabs",
+   [
+    1,
+    true
+   ]
+  ],
+  [
+   "Enter nos dados leva a",
+   "Sua inscrição"
+  ],
+  [
+   "tabs até o telefone",
+   [
+    6,
+    true
+   ]
+  ],
+  [
+   "tabs até a modalidade",
+   [
+    1,
+    true
+   ]
+  ],
+  [
+   "tabs até o primeiro arquivo",
+   [
+    1,
+    true
+   ]
+  ]
+ ],
+ "teclado_virtual_aberto": [
+  [
+   "código: do campo ao fim do botão, em px (cabe em 420?)",
+   224
+  ],
+  [
+   "dados: da data ao fim do botão, em px",
+   263
+  ]
+ ],
+ "voltar_no_dia_seguinte": [
+  [
+   "abre o endereço da inscrição sem sessão",
+   [
+    "Recurso não encontrado",
+    "Recurso não encontrado Recurso não encontrado. Voltar às seleções"
+   ]
+  ],
+  [
+   "botão do código",
+   "Entrar"
+  ],
+  [
+   "depois do código",
+   [
+    "Minhas inscrições",
+    "selecoes/inscricoes/"
+   ]
+  ],
+  [
+   "telefone e documentos",
+   [
+    "não está na tela",
+    2
+   ]
+  ],
+  [
+   "na página da seleção, a vaga começada oferece",
+   [
+    "Continuar inscrição"
+   ]
+  ],
+  [
+   "Minhas inscrições",
+   "Minhas inscrições Acesso à conta Processo Seletivo 2026 Edital 01/2026 · Professor de Informática Inscrição não enviada Prazo: até 11/01/2027, às 15h43 Continuar inscrição"
+  ]
+ ],
+ "enviar_lento": [
+  [
+   "a última coisa que a revisão mostrou, enquanto esperava",
+   "{\"ms\":5003,\"igual\":true,\"ocupado\":false}"
+  ],
+  [
+   "pedidos com dois toques",
+   2
+  ]
+ ]
+}
