@@ -8,9 +8,9 @@
 > 2. **Dois gatilhos para retomar**, e basta um: editais com várias condições de elegibilidade combinadas; ou sinais de que os candidatos continuam com dificuldade mesmo depois de simplificada a escolha da modalidade.
 > 3. **A ampla continua marcada por enquanto.** Deixar de marcá-la é decisão separada e está em aberto. A DP-14 e o banco não mudam.
 >
-> **Próximo passo:** as explicações de cada modalidade, em cartões, seguem como entrega própria, depois dos problemas apontados na auditoria da inscrição (PR #856). Identificar a dissertação da seção 4 pode esperar.
+> **Próximo passo:** as explicações de cada modalidade, em cartões, seguem como entrega própria, depois dos problemas apontados na auditoria da inscrição (PR #856). A dissertação lembrada foi identificada pelo usuário no mesmo dia, e a seção 4 foi corrigida com ela.
 >
-> O texto abaixo é o do estudo, como foi escrito antes da decisão.
+> O texto abaixo é o do estudo, como foi escrito antes da decisão. Só a seção 4 e as referências a ela mudaram depois.
 
 ## 1. Resposta
 
@@ -82,19 +82,23 @@ O melhor precedente está na própria tela: os grupos de prioridade já aparecem
 
 ## 4. O que dizem as pesquisas
 
-**A dissertação que você lembra pode ser esta, e é do próprio Ifes:** Jeane de Almeida Alves, *Políticas de ação afirmativa: a democratização do acesso de alunos ao Ifes?*, mestrado, 2020 ([registro](https://repositorio.ifes.edu.br/handle/123456789/783)). O produto dela é o e-book [*Ação afirmativa para ingresso de alunos no Ifes: eu posso?*](http://educapes.capes.gov.br/handle/capes/585674).
-
-Não li a dissertação: o repositório bloqueia acesso automático. Li o e-book inteiro e o que outras duas dissertações citam dela. Se não for essa, não achei a que você lembra.
+**A dissertação lembrada é a de Carlos Henrique Morellato**, *A comunicação como potencializadora do acesso de pessoas com autismo nos cursos de nível médio do Instituto Federal do Espírito Santo* (mestrado, UFBA, 2025), sobre os processos seletivos do próprio Ifes. Li a seleção dos participantes, no método, e o capítulo de resultados.
 
 Os estudos falam de três coisas diferentes:
 
 | Fenômeno | O que encontrei | Força |
 |---|---|---|
-| **Tinha direito e não usou** | Nenhum número confiável. Só inferências e relatos | fraca |
+| **Podia ter direito e não usou** | Números do Ifes que indicam o problema, e relatos de estudantes. Nenhum mede quantos tinham mesmo direito | média |
 | **Escolheu a reserva errada ou não comprovou** | Medido em três institutos, inclusive no Ifes | forte |
 | **Cotista que entrou pela ampla** | É a regra funcionando, e não perda de direito | — |
 
-**Tinha direito e não usou**
+**Podia ter direito e não usou**
+- **Ifes, pessoas com autismo, 2020 a 2024** (Morellato, 2025):
+  - Dos 212 estudantes com autismo acompanhados pelo Ifes, 101 não entraram pela reserva para pessoas com deficiência. Em 2023 e 2024, eles foram a maioria: 81 contra 61 (gráfico 7, p. 125).
+  - Foram 2.454 vagas reservadas para pessoas com deficiência e 848 inscritos nelas (p. 124).
+  - Dos dez estudantes entrevistados, três não sabiam que a reserva existia. Outra a achou complicada, e outra teve medo de não conseguir entrar nem se adaptar (p. 138).
+  - Oito dos dez tiveram ajuda da família para se inscrever (p. 137).
+- **O que esses números não provam.** Não dá para dizer que os 101 tinham direito à reserva. A reserva também exige escola pública, e a análise não separa quem cumpria isso. O texto também fala em estudantes identificados como autistas só depois de entrar (p. 105). O autor escreve que o dado *sugere* uma barreira, e avisa que dez entrevistas ilustram, mas não generalizam (p. 125 e 129).
 - **Ifes São Mateus, Engenharia Mecânica** ([capítulo](https://atenaeditora.com.br/catalogo/download-file/4619), p. 20 do PDF). De 2010 a 2012, todos entraram pela ampla, apesar da reserva. Os autores não perguntaram o motivo. O texto diz: "É possível inferir que a falta de inscrição nas vagas reservadas possa ter ocorrido" por desconhecimento, ou porque as pessoas acharam que disputariam menos vagas. É inferência, e não medida.
 - O capítulo se apoia na tese de Dyane Brito Reis Santos (UFBA, 2009). Fui ao texto ([registro na UFBA](https://repositorio.ufba.br/handle/ri/11778)), p. 110: ela diz que muitos estudantes desconheciam o sistema, mas que lá não havia opção a marcar na inscrição. **A tese sustenta menos do que o capítulo lhe atribui.**
 - **IFC Concórdia** ([Vasconcelos, 2024](https://profept.ifc.edu.br/wp-content/uploads/sites/54/2024/10/Dissertacao-Maria-Vasconcelos.pdf)). De 172 estudantes, 32% nunca tinham ouvido falar em cotas antes da inscrição (p. 44). Mais da metade teve dúvidas sobre elas (p. 46). Só ouviu quem entrou, e não mediu quem tinha direito e deixou de usar.
@@ -106,9 +110,15 @@ Os estudos falam de três coisas diferentes:
 
 **Não usar a cota já foi estratégia.** Pela regra antiga, declarar todas as condições podia piorar a chance ([Aygün e Bó](https://eprints.whiterose.ac.uk/id/eprint/163090/1/AygunBo2020.pdf), p. 2 e 3 do PDF). E, em 2021, 32 de 60 universidades federais não deixavam claro se o cotista concorria também à ampla ([Figueiredo, 2023](https://doi.org/10.24109/2176-6681.rbep.104.5598), resumo).
 
-**O que isso muda:** a orientação precisa evitar dois erros, e não um. Empurrar para a reserva quem não atende é tão ruim quanto deixar de avisar quem atende.
+**O que a dissertação acrescenta à proposta**
+- Ela reforça a alternativa mínima: dizer que a reserva existe, para quem é, e em linguagem simples.
+- O texto da reserva para pessoas com deficiência deve citar o autismo. O Edital 72/2025 já o inclui (p. 8).
+- Quem preenche muitas vezes é a família. A explicação precisa servir também a quem ajuda.
+- **Ela não aciona o segundo gatilho da decisão.** Os dados são dos editais técnicos, fora do GPS, e de antes de qualquer simplificação.
 
-**E o Ifes já desenhou estas perguntas.** O e-book de 2020 traz um quadro (p. 15) que lista todas as opções compatíveis, inclusive a ampla, melhor que o do edital de 2025. Ele também mostra o risco de fazer isso à mão: quem não é PPI nem tem deficiência, com renda acima do limite, recebe a sigla de PPI com deficiência.
+**O que as pesquisas mostram juntas:** a orientação precisa evitar dois erros, e não um. Empurrar para a reserva quem não atende é tão ruim quanto deixar de avisar quem atende.
+
+**E o Ifes já desenhou estas perguntas.** O e-book [*Ação afirmativa para ingresso de alunos no Ifes: eu posso?*](http://educapes.capes.gov.br/handle/capes/585674), de 2020, acompanha a dissertação de Jeane de Almeida Alves ([registro](https://repositorio.ifes.edu.br/handle/123456789/783)). Ele traz um quadro (p. 15) que lista todas as opções compatíveis, inclusive a ampla, melhor que o do edital de 2025. Ele também mostra o risco de fazer isso à mão: quem não é PPI nem tem deficiência, com renda acima do limite, recebe a sigla de PPI com deficiência.
 
 ## 5. Como seria a experiência com perguntas
 
@@ -172,7 +182,7 @@ A modalidade escolhida já fica guardada hoje e já revela cor ou deficiência. 
 **Você**
 1. A ampla deixa de vir marcada, com o campo novo no banco? Muda a DP-14. *(Em aberto, como decisão separada.)*
 2. O GPS vai conduzir os editais técnicos com oito reservas? É o que decide se as perguntas se justificam. *(Respondida em 01/01/2027: sem previsão no início.)*
-3. A dissertação que você lembrava é a de Jeane Alves? *(Pode esperar.)*
+3. Qual era a dissertação lembrada? *(Respondida em 01/01/2027: a de Carlos Henrique Morellato.)*
 
 **A instituição**
 4. Quem aprova o texto que explica cada reserva? Ele entra no PDF do edital? Hoje a descrição não é impressa.
@@ -187,11 +197,11 @@ A modalidade escolhida já fica guardada hoje e já revela cor ou deficiência. 
 **Verificado**
 - As duas primeiras configurações da seção 2, na tela real. Os seis modelos, na versão mais recente de cada um.
 - Os editais citados, no PDF. Do IFPE, só o guia em linguagem simples.
-- As páginas citadas das pesquisas. Exceções: Alves (2020), citada por terceiros, e Figueiredo (2023), só o resumo.
+- As páginas citadas das pesquisas. Na de Morellato, refiz as somas do gráfico 7, e elas fecham. Exceções: Alves (2020), citada por terceiros, e Figueiredo (2023), só o resumo.
 - Os protótipos, a 375 e 1280 px: nove telas e cinco percursos com pessoas de exemplo, sem rolagem lateral nem erro no navegador.
 
 **Suposto**
-- Que explicar muda a escolha. Nenhuma pesquisa que li mediu isso.
+- Que explicar muda a escolha. Nenhuma pesquisa que li mediu isso. A de Morellato propõe um plano de comunicação, e não testa o efeito dele.
 - Que há, nos editais do Cefor, gente com direito que não usa a reserva. Não há produção nem dado.
 - Como o gestor nomearia oito reservas no GPS. A tela "Hoje" do curso técnico é uma simulação.
 
