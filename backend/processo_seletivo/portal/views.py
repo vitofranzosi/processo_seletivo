@@ -3094,7 +3094,12 @@ def _conferencia(request, registro, versao):
         "portal/inscricao_enviada.html",
         {
             "inscricao": registro,
-            "dados_exigidos": _fatos_informados(conteudo, registro),
+            # Os que o comprovante não diz: os outros já vêm entre os campos dele (282).
+            "dados_exigidos": [
+                (nome, valor)
+                for nome, valor, no_papel in _fatos_informados(conteudo, registro)
+                if not no_papel
+            ],
             # **O começo da tela sai da versão vigente** (177, FR-8110, D-008), como o do
             # Acompanhamento: as duas telas são irmãs e levam o mesmo cabeçalho, e depois de uma
             # Retificação que renomeie o Perfil ou o Processo, ler a aceita aqui e a vigente lá
@@ -5213,6 +5218,7 @@ def _dados_do_comprovante(request, registro, conteudo, versao, *, nomes=None):
             ("Perfil de Vaga", perfil["nome"]),
             *([("Grupo", grupo)] if grupo else []),
             ("Concorrência", modalidade),
+            *_fatos_do_comprovante(conteudo, registro),
             *(nomes or _nome_no_ato(registro, registro.submitted_at)),
             ("CPF", formatar_cpf(registro.cpf)),
             ("E-mail", registro.email),
@@ -5285,6 +5291,7 @@ def comprovante(request, inscricao_id):
     # O comprovante é a prova de um ato, e o ato aconteceu sob uma versão. Ler a vigente faria o
     # Perfil e a modalidade impressos mudarem depois de uma Retificação — um comprovante que se
     # reescreve não prova nada (FR-058, FR-063).
+    vigente = versao
     versao = registro.versao_aceita or versao
     conteudo = versao.content
     from processo_seletivo.coincidencias.application.evidencias import acoes_por_inscricao
@@ -5308,6 +5315,9 @@ def comprovante(request, inscricao_id):
             "selecao": _selecao(versao),
             "unidade": _unidade_da_versao(versao),
             "perfil": _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id)),
+            "localidade": _perfil_do_conteudo(conteudo, registro.profile_id).get("locality", ""),
+            "agora_para_a_pessoa": _o_que_acontece_agora(registro, vigente, timezone.now()),
+            "dados_exigidos": _fatos_do_comprovante(conteudo, registro),
             "modalidade": _modalidade_da_inscricao(conteudo, registro),
             "grupo": grupos_de_prioridade.nome(conteudo, registro.grupo_id),
             "identidade": identidade,
@@ -5390,17 +5400,67 @@ def _fatos_para_conferir(conteudo, registro, identidade):
     ]
 
 
-def _fatos_informados(conteudo, inscricao):
-    """O que a pessoa declarou nos dados exigidos, com o nome da versão aceita (278, FR-18303).
+def _fatos_do_comprovante(conteudo, registro):
+    """`[(nome, valor)]` para o papel (282, FR-18706)."""
+    return [
+        (nome, f"{valor.valor_data:%d/%m/%Y}" if valor.valor_data else str(valor.valor_inteiro))
+        for nome, valor, no_papel in _fatos_informados(conteudo, registro)
+        if no_papel
+    ]
 
-    Era a única parte do ato que a conferência calava, e é ela que desempata.
+
+def _o_que_acontece_agora(registro, vigente, agora):
+    """O que vem depois do envio, **pelo que este Edital configurou** (282, FR-18703).
+
+    Da mesma leitura do acompanhamento, e não de outra: quem volta meses depois pode ter renunciado,
+    sido eliminado ou confirmado a vaga, e uma segunda conta diria "há uma convocação aberta" a quem
+    já respondeu. O que já foi decidido não se resume aqui: a tela leva a quem o explica.
+    """
+    if registro.status != Inscricao.Status.SUBMETIDA:
+        return None
+    from processo_seletivo.convocacao.domain.nomes import CONVOCADO_VENCIMENTO_DECORRIDO
+
+    lida = ler_a_situacao(registro, vigente, agora=agora)
+    situacao = lida["situacao"]
+    terminou = registro.edital.status in (Edital.Status.ENCERRADO, Edital.Status.CANCELADO)
+    proximos = []
+    if situacao.provisoria and not terminou:
+        proximos = leitura.agora_e_proximo(
+            vigente.content, agora, suspensao=suspensao_aberta(registro.edital_id)
+        )["proximos"]
+    return {
+        "sem_efeito": bool(lida["efeito_de_cpf"] and lida["efeito_de_cpf"]["sem_efeito"]),
+        "convocacao_aberta": situacao.codigo == situacao_da_inscricao.CONVOCADO
+        and registro.edital.processo.status not in PROCESSO_FINAL,
+        "convocacao_vencida": lida["estado"] == CONVOCADO_VENCIMENTO_DECORRIDO,
+        "passo": next((p for p in lida["passos"] if p.estado == passo_da_etapa.FALTA), None)
+        if situacao.codigo == situacao_da_inscricao.PASSO_PENDENTE
+        else None,
+        "prazo_do_passo": situacao.prazo_do_passo.rstrip("."),
+        "cancelado": registro.edital.status == Edital.Status.CANCELADO,
+        "terminou": terminou,
+        "so_enviada": situacao.codigo == situacao_da_inscricao.INSCRICAO_ENVIADA,
+        "proxima": next(iter(proximos), None),
+    }
+
+
+def _fatos_informados(conteudo, inscricao):
+    """`[(nome, valor, no papel)]` dos dados exigidos, com o nome da versão aceita (278, 282).
+
+    Fora do papel ficam os de quem enviou antes da `282`, cujo comprovante já foi mostrado sem eles,
+    e a data de nascimento do cadastro: o papel circula, e a `180` decidiu que ele não a mostra. O
+    código de verificação a protege, e a conferência da inscrição a diz à titular (FR-18708).
     """
     exigidos = fatos_do_edital.do_perfil(conteudo, inscricao.profile_id)
     if not exigidos:
         return []  # Sem ir ao banco: a maior parte dos Editais não exige dado nenhum.
     valores = {str(valor.fato_id): valor for valor in inscricao.fatos.all()}
     return [
-        (fato.get("label", ""), valores[str(fato["id"])])
+        (
+            fato.get("label", ""),
+            valores[str(fato["id"])],
+            inscricao.comprovante_com_dados and fato.get("type") != tipos_de_dado.NASCIMENTO,
+        )
         for fato in exigidos
         if str(fato["id"]) in valores
     ]

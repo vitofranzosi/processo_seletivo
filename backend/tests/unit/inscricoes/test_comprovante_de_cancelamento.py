@@ -27,6 +27,7 @@ INSCRICAO = SimpleNamespace(
     profile_id=uuid.UUID(int=2),
     modality_id=None,
     submitted_at=datetime(2026, 12, 10, 17, 5, tzinfo=UTC),
+    comprovante_com_dados=False,
 )
 ATO = SimpleNamespace(pk=uuid.UUID(int=3), cancelada_em=datetime(2026, 12, 11, 12, 30, tzinfo=UTC))
 

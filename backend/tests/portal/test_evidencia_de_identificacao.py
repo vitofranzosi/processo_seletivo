@@ -113,7 +113,7 @@ def test_comprovante_confirma_envio_antes_de_indicar_a_acao(client, caso_de_cpf_
         reverse("portal:comprovante", args=[caso_de_cpf_da_maria.inscricao.id])
     ).content.decode()
 
-    assert "Inscrição enviada" in corpo
+    assert "Sua inscrição foi enviada" in corpo
     assert "Há uma ação de identificação" in corpo
     assert "Ela não cancela o envio" in corpo
 

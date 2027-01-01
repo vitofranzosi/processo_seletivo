@@ -1171,6 +1171,32 @@ form.convite{margin:.75rem 0 0}
   flex:0 0 auto}
 .resumo-do-arquivo code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
   overflow-wrap:anywhere;word-break:break-all;line-height:1.4}
+/* A conclusão do envio (282): o que aconteceu, a prova a um toque e o que vem depois. Sóbria de propósito:
+   é um ato administrativo registrado, e não um prêmio. */
+.envio-concluido{margin:0 0 1rem;padding:1.1rem 1.1rem 1.25rem;background:var(--branco);
+  border:1px solid var(--borda);border-top:4px solid var(--sucesso);border-radius:var(--raio)}
+.envio-concluido h1{display:flex;align-items:center;gap:.6rem;margin:0 0 .5rem}
+.marca-do-envio{display:inline-grid;place-items:center;flex:0 0 2rem;height:2rem;border-radius:50%;
+  background:var(--sucesso);color:var(--branco);font-size:1.1rem;line-height:1}
+.inscrito-em{margin:0 0 .75rem;overflow-wrap:anywhere}
+.resumo-do-envio{margin:0 0 1rem;display:grid;gap:.35rem}
+.resumo-do-envio>div{display:flex;flex-wrap:wrap;gap:0 .5rem}
+.resumo-do-envio dt{color:var(--texto-fraco);min-width:6.5rem}
+.resumo-do-envio dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.resumo-do-envio dd.codigo{font-size:1.05rem;color:var(--texto)}
+.envio-concluido .acoes-da-tela{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 .75rem}
+.envio-concluido .acoes-da-tela a{display:inline-flex;align-items:center;justify-content:center;
+  min-height:var(--controle-g);width:auto;text-decoration:none}
+.envio-concluido .ajuda{margin:0}
+.depois-do-envio{margin:0 0 1rem}
+.depois-do-envio h2{margin:0 0 .35rem}
+.depois-do-envio p{margin:0 0 .5rem}
+.comprovante-completo>summary{cursor:pointer;min-height:44px;display:list-item;padding:.6rem 0;
+  font-weight:600;color:var(--verde)}
+@media (max-width:39.99rem){
+  .envio-concluido .acoes-da-tela a{width:100%;}
+}
+
 /* O comprovante em uma página.
 
    Duas páginas fazem um documento de uma dobra virar dois papéis que se separam — e o que ficava
@@ -1184,7 +1210,7 @@ form.convite{margin:.75rem 0 0}
 @media print{
   /* Navegação, ações e etapas não são o documento: no papel, um "Etapa 3 de 3" faz o comprovante
      parecer a captura de uma tela pela metade. */
-  header.topo, .nao-imprime, .pular, .etapas{display:none}
+  header.topo, .nao-imprime, .pular, .etapas, .comprovante-completo>summary{display:none}
   @page{margin:12mm 14mm}
   html,body{font-size:10.5pt;line-height:1.35;background:#fff}
   main{max-width:none;padding:0}
