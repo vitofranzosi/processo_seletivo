@@ -5,7 +5,7 @@
 | Requisito | Prova |
 |---|---|
 | FR-18600 | `U::test_o_tipo_novo_passa_pela_elaboracao_e_pela_publicacao`, `U::test_duas_datas_de_nascimento_no_mesmo_perfil_sao_recusadas`, `C::test_a_escolha_sobrevive_ao_rascunho_e_aparece_na_revisao` |
-| FR-18601 | `R::test_a_data_do_cadastro_diz_de_onde_vem` |
+| FR-18601 | `R::test_a_data_do_cadastro_diz_de_onde_vem`, `backend/tests/unit/publicacoes/test_agrupamento_seguro.py::test_a_data_do_cadastro_nao_se_manda_informar` |
 | FR-18602, SC-11600 | `P::test_a_pessoa_ve_a_data_e_nao_a_digita`, `P::test_o_envio_congela_a_mesma_data_nos_dois_lugares`, `P::test_a_data_nao_se_guarda_no_rascunho_nem_por_pedido_montado` |
 | FR-18603 | `P::test_corrigir_em_seus_dados_volta_a_inscricao_com_a_data_nova`, `P::test_com_a_data_congelada_a_tela_diz_com_quem_falar`, `P::test_sem_data_no_cadastro_o_envio_leva_ate_ela` |
 | FR-18604 | `P::test_mudar_o_cadastro_depois_nao_muda_a_enviada` |

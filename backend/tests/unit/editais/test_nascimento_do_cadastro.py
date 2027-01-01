@@ -24,7 +24,9 @@ def conteudo(*exigidos):
 
 def test_o_tipo_novo_passa_pela_elaboracao_e_pela_publicacao():
     validate_declared_facts([fato("NASCIMENTO")])
-    assert DeclaredFactSerializer(data={**fato("NASCIMENTO"), "id": None}).fields["type"].choices
+    enviado = {**fato("NASCIMENTO"), "id": "00000000-0000-0000-0000-000000000281"}
+    assert DeclaredFactSerializer(data=enviado).is_valid()
+    assert not DeclaredFactSerializer(data={**enviado, "type": "OUTRO"}).is_valid()
     assert _coerencia_dos_fatos(conteudo(fato("NASCIMENTO"))) == []
 
 

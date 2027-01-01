@@ -21,3 +21,9 @@ Uma Retificação pode corrigir "Experiência" para "Experiência docente" sem m
 ## D-005 — Sem prazo de descarte inventado
 
 O GPS não apaga rascunhos, e o prazo é da instituição. Criar um só para estes dados deixaria o telefone e os documentos da mesma pessoa para trás, e uma prorrogação ou retomada devolveria um rascunho incompleto.
+
+## D-006 — O formulário diz de onde partiu, e a revisão diz o que mostrou
+
+A revisão independente achou dois caminhos em que a correção feita numa aba se perdia noutra. No primeiro, trocar a modalidade mandava o formulário inteiro, com o valor antigo. Agora cada dado leva também o valor de que a tela partiu, e só se grava o que difere dele. No segundo, a revisão aberta congelava um valor que não mostrava. Agora ela leva a marca da inscrição que mostrou, com a data de nascimento do cadastro, e o envio a confere sob a trava. A marca não traz valor nenhum a gravar.
+
+O telefone tem o primeiro problema desde a `275`. Ele não entra na classificação e não congela nenhum critério, e por isso ficou registrado, e não corrigido, aqui.

@@ -147,6 +147,16 @@ def test_duas_abas_a_atrasada_nao_desfaz_a_mais_nova(tela):
     assert tela.guardados == {OUTRO: "40"}
 
 
+def test_guardar_um_dado_que_o_edital_ja_trocou_nao_diz_guardado(tela, api_client):
+    _trocar_a_pergunta(api_client, tela.edital)
+
+    resposta = tela.guardar({OUTRO: "36"})
+
+    assert resposta.status_code == 409
+    assert "Recarregue a página" in resposta.json()["motivo"]
+    assert tela.guardados == {}
+
+
 def test_a_trilha_registra_a_gravacao_sem_o_valor(tela):
     tela.guardar({NASCIMENTO: "1990-05-20"})
     tela.guardar({NASCIMENTO: "1990-05-20"})
@@ -193,6 +203,17 @@ def test_limpar_o_campo_e_seguir_apaga(tela):
     tela.avancar({NASCIMENTO: "1990-05-20", OUTRO: ""})
 
     assert tela.guardados == {NASCIMENTO: "1990-05-20"}
+
+
+@pytest.mark.parametrize("acao", ["", "guardar"], ids=["revisar", "trocar de modalidade"])
+def test_a_aba_antiga_nao_devolve_o_dado_que_outra_corrigiu(tela, acao):
+    tela.guardar(CERTOS)
+    partida = {f"antes-fato-{chave}": valor for chave, valor in CERTOS.items()}
+    tela.guardar({OUTRO: "40"})
+
+    tela.avancar({**CERTOS, NASCIMENTO: "1991-06-21"}, acao=acao, **partida)
+
+    assert tela.guardados == {NASCIMENTO: "1991-06-21", OUTRO: "40"}
 
 
 def test_trocar_de_modalidade_conserva_os_dados(tela):
@@ -325,6 +346,37 @@ def test_o_envio_congela_o_do_rascunho_e_o_esvazia(tela):
     conferencia = tela.ler("inscricao")
     assert re.search(r"<dt>Dado NASCIMENTO</dt>\s*<dd>20/05/1990</dd>", conferencia)
     assert re.search(r"<dt>Dado MESES</dt>\s*<dd>36</dd>", conferencia)
+
+
+def test_o_que_mudou_depois_da_revisao_nao_congela_sem_ser_lido(tela):
+    """Outra aba corrige um dado com a revisão aberta: a declaração era sobre o valor de antes."""
+
+    def conferido():
+        return re.search(r'name="conferido" value="([^"]+)"', tela.ler("revisao")).group(1)
+
+    tela.guardar(CERTOS)
+    de_antes = conferido()
+    tela.guardar({OUTRO: "3"})
+
+    recusada = tela.enviar(conferido=de_antes).content.decode()
+
+    assert "Confira de novo antes de enviar." in recusada
+    assert "<dd>3</dd>" in recusada
+    assert not re.search(r'id="veracidade"[^>]*checked', recusada)
+    assert re.search(r'id="ciencia"[^>]*checked', " ".join(recusada.split()))
+    assert not ValorDeFato.objects.exists()
+    assert TentativaNaoConcluida.objects.latest("pk").motivo == "review_outdated"
+    assert tela.enviar(conferido=conferido()).status_code == 302
+
+
+def test_a_data_do_cadastro_tambem_e_conferida(tela):
+    from processo_seletivo.identidade.models import CandidateIdentity
+
+    tela.guardar(CERTOS)
+    marca = re.search(r'name="conferido" value="([^"]+)"', tela.ler("revisao")).group(1)
+    CandidateIdentity.objects.filter(subject=MARIA.subject).update(data_nascimento="1981-02-03")
+
+    assert "Confira de novo" in tela.enviar(conferido=marca).content.decode()
 
 
 def test_sem_o_dado_o_envio_e_recusado_registrado_e_nada_congela(tela):

@@ -16,6 +16,7 @@ MOTIVOS = {
     "duplicate_submission": "A inscrição já tinha sido enviada",
     "submission_is_final": "A inscrição já tinha sido enviada, e não se altera",
     "edital_updated": "O Edital tinha sido atualizado, e faltava confirmar a leitura",
+    "review_outdated": "Os dados mudaram em outra página, e faltava conferir de novo",
     "registration_limit_reached": "Já tinha enviado o máximo de inscrições que o Edital admite",
     "profile_not_available": "O Perfil não existe mais no Edital vigente",
     # O que faltava

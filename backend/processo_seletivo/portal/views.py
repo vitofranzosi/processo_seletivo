@@ -105,6 +105,7 @@ from processo_seletivo.inscricoes.application.submissao import (
     edital_foi_retificado,
     enviar_inscricao,
     falta_dizer_onde_mora,
+    o_que_se_confere,
     outras_enviadas_no_edital,
     pendencias_dos_fatos,
     pendencias_para_enviar,
@@ -2795,6 +2796,12 @@ def inscricao(request, inscricao_id):
     # dizem, por dado, o que há de errado com o que a pessoa escreveu.
     fatos_exigidos = fatos_do_edital.do_perfil(conteudo, registro.profile_id)
     fatos_digitados = _fatos_do_formulario(request, fatos_exigidos)
+    # Os que esta tela não mudou ficam de fora da gravação: outra aba pode já os ter corrigido.
+    fatos_mudados = {
+        chave: valor
+        for chave, valor in fatos_digitados.items()
+        if request.POST.get(f"antes-fato-{chave}") != valor
+    }
     fatos_recusados = {}
     descartes = []
     if request.method == "POST":
@@ -2816,7 +2823,7 @@ def inscricao(request, inscricao_id):
                     "telefone": request.POST.get("telefone", "").strip(),
                     "grupo": request.POST.get("grupo", "").strip(),
                     "onde_mora": onde_mora,
-                    "fatos": list(fatos_digitados.items()),
+                    "fatos": list(fatos_mudados.items()),
                     # Levada adiante para que confirmar o descarte devolva a pessoa para onde ela
                     # estava indo: guardar a escolha volta à tela da inscrição; avançar vai à
                     # revisão. Perder isto na confirmação mandaria todo mundo para a revisão.
@@ -2868,7 +2875,7 @@ def inscricao(request, inscricao_id):
                         # vazio, e o último valor bom continua no rascunho.
                         "fatos": {
                             chave: valor
-                            for chave, valor in fatos_digitados.items()
+                            for chave, valor in fatos_mudados.items()
                             if valor or not guardando
                         },
                         **(
@@ -2999,6 +3006,8 @@ def _fatos_nos_campos(registro, exigidos, digitados, recusados):
             "valor": digitados.get(
                 str(fato["id"]), guardados.get(str(fato["id"]), {}).get("valor", "")
             ),
+            # O valor de que a tela partiu, para ela não devolver o que outra aba já mudou.
+            "guardado": guardados.get(str(fato["id"]), {}).get("valor", ""),
             "recusa": recusados.get(str(fato["id"]), ""),
             "foco": str(fato["id"]) == primeiro,
             # Só ajuda de leitura: quem soma experiência erra entre anos e meses.
@@ -3817,6 +3826,12 @@ def guardar_campos(request, inscricao_id):
             dados["residencia"] = onde_mora
     exigidos = fatos_do_edital.do_perfil(versao.content, registro.profile_id)
     digitados = _fatos_do_formulario(request, exigidos)
+    # A Retificação trocou o dado com a página aberta: dizer "Guardado." seria mentira.
+    if any(c.startswith("fato-") and c[len("fato-") :] not in digitados for c in request.POST):
+        return JsonResponse(
+            {"guardado": False, "motivo": "O que o Edital pede mudou. Recarregue a página."},
+            status=409,
+        )
     recusas = _recusas_dos_fatos(registro, exigidos, digitados, faltar_e_recusa=False)
     for chave in digitados:
         if chave in recusas:
@@ -4998,6 +5013,7 @@ def revisao(request, inscricao_id):
                         # vezes reserva a mesma chave, e a segunda tentativa devolve o mesmo
                         # resultado.
                         idempotency_key=f"envio-{registro.id}-{registro.revision}",
+                        conferido=request.POST.get("conferido", ""),
                         correlation_id=getattr(request, "correlation_id", ""),
                     )
                 _confirmar_por_email(request, registro, identidade)
@@ -5006,6 +5022,9 @@ def revisao(request, inscricao_id):
                 erros.append(exc.detail)
                 registro.refresh_from_db()
                 retificado = edital_foi_retificado(registro, versao)
+                if exc.code == "review_outdated":
+                    # Ela declarou verdadeiro o que lia antes, e não o que a página mostra agora.
+                    declaracoes["veracidade"] = False
     fatos_para_conferir = _fatos_para_conferir(conteudo, registro, identidade)
     agora = timezone.now()
     # **O teto, dito antes do envio que ele limita** (015, FR-063; RC-12). Atingido, a tela troca o
@@ -5052,6 +5071,7 @@ def revisao(request, inscricao_id):
             "modelos_alterados": (_modelos_alterados(registro, conteudo) if retificado else []),
             "erros": erros,
             "declaracoes": declaracoes,
+            "conferido": o_que_se_confere(registro, identidade),
             # Os dados exigidos, para conferir: eles se preenchem em "Sua inscrição" (280).
             "fatos": fatos_para_conferir,
             "falta_dado_do_edital": any(fato["falta"] for fato in fatos_para_conferir),
