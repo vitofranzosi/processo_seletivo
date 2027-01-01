@@ -31,7 +31,7 @@ Pede mais: a declaração no conteúdo do Edital, com degrau de esquema e Retifi
 ## Ordem
 
 1. Respostas às perguntas 1 e 2.
-2. Testes dos cenários C1 a C11, falhando onde o comportamento é novo.
+2. Provar a lacuna do ato da `155` com o recurso de uma classificação anterior, e testar os cenários C1 a C12, falhando onde o comportamento é novo.
 3. A apuração e a destinação.
 4. As telas, o Centro e as prévias.
 5. Revisão independente, e só então o PR de código.

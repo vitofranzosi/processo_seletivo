@@ -38,6 +38,10 @@ A `265` evitou que a vaga passasse com gente ainda por avaliar ou com recurso j�
 
 A entrega A protege a vaga nos três casos medidos. A B só serve ao Edital que permite parar de chamar com gente ainda na lista. Separá-las evita que a proteção espere a discussão jurídica do encerramento.
 
+## Uma lacuna que já existe no ato da `155`
+
+A revisão da `265` viu, pelo código e num teste parcial, que o ato de destinar só pergunta pelos recursos ligados à última classificação. O recurso de quem parou numa classificação anterior não aparece como impedimento. Isso alcança a reversão que já usa o ato, e estendê-lo ao saldo sem corrigir levaria a lacuna junto. Por isso a entrega A corrige as duas formas. **Falta provar o caso até o fim**, com o resultado definitivo divulgado: é a primeira tarefa dela.
+
 ## Cenários
 
 Duas vagas na reserva, salvo quando dito.
@@ -55,6 +59,7 @@ Duas vagas na reserva, salvo quando dito.
 | C9 | Sobram suplentes, e o Edital permite encerrar a chamada (entrega B) | — | Só depois do encerramento registrado |
 | C10 | Alguém da reserva ainda vai fazer a Etapa seguinte | Sim, quem já está habilitado | Não |
 | C11 | Ninguém se inscreveu na reserva | — | Sim, com o resultado definitivo |
+| C12 | Quem parou na primeira classificação recorre, e a vaga é da segunda | Sim, quem já está habilitado | Não, até o recurso ser julgado e a primeira classificação o ler |
 
 O **C10** muda o que a `265` faz: hoje a definição inteira espera, e a convocação de quem está habilitado espera junto.
 
@@ -109,7 +114,7 @@ O Edital tem cláusula que permite parar de chamar suplentes. Quem tem autoridad
 - **FR-17200**: Definir quem ocupa as vagas de uma lista reservada MUST NOT mover vaga, em nenhuma forma de reversão.
 - **FR-17201**: A passagem à ampla pelo saldo MUST ser o ato de destinação da `155`: com conferência, a frase publicada, autoria, registro e o mesmo desfazimento.
 - **FR-17202**: Enquanto houver quem possa ocupar a vaga pela reserva, a passagem MUST NOT ser oferecida nem aceita. Estar além do limite de chamada MUST NOT, sozinho, tirar a pessoa dessa conta.
-- **FR-17203**: Os impedimentos da FR-6306 da `155` MUST valer para o saldo. MUST impedir também, nas duas formas: inscrição que ainda pode entrar na classificação, classificação por refazer, limite de chamada por definir ou por refazer, e pessoa chamada à Etapa seguinte sem resultado nela.
+- **FR-17203**: Os impedimentos da FR-6306 da `155` MUST valer para o saldo. MUST impedir também, nas duas formas: inscrição que ainda pode entrar na classificação, classificação por refazer, limite de chamada por definir ou por refazer, e pessoa chamada à Etapa seguinte sem resultado nela. O recurso de quem parou numa classificação **anterior** MUST contar, pendente ou deferido e ainda não lido por ela, inclusive quando a anterior é por sorteio.
 - **FR-17204**: Com a passagem impedida, quem já está habilitado MUST continuar podendo ser convocado, e a definição da ocupação MUST NOT ser recusada por causa da vaga que sobra.
 - **FR-17205**: A tela, o Centro e Minhas atividades MUST dizer que a vaga sobrou, por que ainda não passa, e o que a libera.
 - **FR-17206**: Os movimentos gravados antes MUST continuar válidos e legíveis, e a vaga que eles levaram MUST NOT passar outra vez.
@@ -177,7 +182,7 @@ As cláusulas foram lidas na pesquisa da `155`. A leitura delas aqui é de quem 
 
 ## Success Criteria *(mandatory)*
 
-- **SC-10200**: Nos cenários C1 a C11, as duas colunas da tabela se confirmam por teste, nas duas formas de reversão onde se aplicam.
+- **SC-10200**: Nos cenários C1 a C12, as duas colunas da tabela se confirmam por teste, nas duas formas de reversão onde se aplicam.
 - **SC-10201**: Nenhuma definição de ocupação grava passagem de vaga.
 - **SC-10202**: A soma das vagas do Perfil não muda em nenhum cenário.
 - **SC-10203**: Os registros de vaga passada antes da mudança são lidos com os mesmos números.
