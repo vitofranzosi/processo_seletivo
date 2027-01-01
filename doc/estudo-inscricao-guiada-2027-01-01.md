@@ -2,6 +2,16 @@
 
 *01/01/2027, sobre a `main` em `de8b6efa6`. Só estudo e protótipos: nenhuma linha do produto mudou.*
 
+> **Decisão do usuário, em 01/01/2027, depois deste estudo**
+>
+> 1. **As perguntas não serão construídas agora.** Não há previsão de o GPS conduzir, no início, editais técnicos com oito reservas. O estudo fica como referência para o futuro.
+> 2. **Dois gatilhos para retomar**, e basta um: editais com várias condições de elegibilidade combinadas; ou sinais de que os candidatos continuam com dificuldade mesmo depois de simplificada a escolha da modalidade.
+> 3. **A ampla continua marcada por enquanto.** Deixar de marcá-la é decisão separada e está em aberto. A DP-14 e o banco não mudam.
+>
+> **Próximo passo:** as explicações de cada modalidade, em cartões, seguem como entrega própria, depois dos problemas apontados na auditoria da inscrição (PR #856). Identificar a dissertação da seção 4 pode esperar.
+>
+> O texto abaixo é o do estudo, como foi escrito antes da decisão.
+
 ## 1. Resposta
 
 **Perguntas, ainda não. Explicar cada opção e parar de marcar a ampla, sim.**
@@ -160,9 +170,9 @@ A modalidade escolhida já fica guardada hoje e já revela cor ou deficiência. 
 ## 7. Perguntas que só você ou a instituição respondem
 
 **Você**
-1. A ampla deixa de vir marcada, com o campo novo no banco? Muda a DP-14.
-2. O GPS vai conduzir os editais técnicos com oito reservas? É o que decide se as perguntas se justificam.
-3. A dissertação que você lembrava é a de Jeane Alves?
+1. A ampla deixa de vir marcada, com o campo novo no banco? Muda a DP-14. *(Em aberto, como decisão separada.)*
+2. O GPS vai conduzir os editais técnicos com oito reservas? É o que decide se as perguntas se justificam. *(Respondida em 01/01/2027: sem previsão no início.)*
+3. A dissertação que você lembrava é a de Jeane Alves? *(Pode esperar.)*
 
 **A instituição**
 4. Quem aprova o texto que explica cada reserva? Ele entra no PDF do edital? Hoje a descrição não é impressa.
