@@ -133,6 +133,8 @@ dita como traço e motivo, e nunca como zero.
 </section>
 {% endif %}
 
+{% if relatorio.jornada %}{% include "interface/_jornada_de_inscricao.html" with jornada=relatorio.jornada only %}{% endif %}
+
 {% if distribuicao %}
 {% comment %}
 De onde vêm os inscritos (205, FR-10926 a FR-10932). O filtro é um formulário de leitura: funciona

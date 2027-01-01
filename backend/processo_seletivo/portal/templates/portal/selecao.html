@@ -354,7 +354,7 @@ documentos, que é a ordem das perguntas de quem decide.
         um endereço compartilhado de criar inscrição em nome de alguém —; o que muda é a tela dizer.
         {% endcomment %}
         {% if volta and volta.perfil == perfil.id %}
-        <p class="volta-da-identificacao" role="status">{% if volta.dados_guardados %}Seus dados foram guardados. {% endif %}Você entrou como <strong>{{ volta.email }}</strong>.{% if volta.recebe %} Para abrir sua inscrição nesta vaga, toque em “Inscrever-se nesta vaga”.{% else %} As inscrições desta vaga não estão recebendo pedidos agora.{% endif %}</p>
+        <p class="volta-da-identificacao" role="status">{% if volta.dados_guardados %}Seus dados foram guardados. {% endif %}Você entrou como <strong>{{ volta.email }}</strong>.{% if volta.recebe %} Para abrir sua inscrição nesta vaga, toque em “Inscrever-se nesta vaga”.{% elif volta.no_limite %} Você já enviou o máximo de inscrições deste Edital.{% else %} As inscrições desta vaga não estão recebendo pedidos agora.{% endif %}</p>
         {% endif %}
 
         <div class="corpo-vaga">

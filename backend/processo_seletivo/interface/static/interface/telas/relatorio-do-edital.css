@@ -87,3 +87,24 @@
 .filtro-da-distribuicao{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:0 0 1rem}
 .filtro-da-distribuicao label{font-weight:600}
 .filtro-da-distribuicao select{width:auto;max-width:100%;min-width:0}
+/* A jornada de inscrição (266): a barra repete a coluna "Do total", e some onde não cabe. A largura é
+   atributo do SVG, porque a política de conteúdo recusa estilo no texto. */
+.jornada-de-inscricao .interrupcao-da-jornada{margin:1rem 0;padding:.1rem 0 .1rem 1rem;
+  border-left:3px solid var(--borda)}
+.jornada-de-inscricao .interrupcao-da-jornada p{margin:.15rem 0}
+.jornada-de-inscricao .numeros-do-relatorio{margin-bottom:1rem}
+.barra-da-jornada{width:34%;min-width:8rem}
+.barra-da-jornada svg{display:block;width:100%;height:14px}
+.barra-da-jornada rect{fill:var(--verde)}
+.jornada-de-inscricao details{margin-top:.9rem}
+.jornada-de-inscricao summary{cursor:pointer;font-weight:600}
+.jornada-de-inscricao details>:not(summary){margin-top:.5rem}
+@media (max-width:40rem){
+  /* No celular ficam a etapa e as duas contagens: o percentual de cada uma não cabe com folga. */
+  .barra-da-jornada,.jornada-de-inscricao .do-total{display:none}
+  .jornada-de-inscricao .tabela th,.jornada-de-inscricao .tabela td{padding-inline:.3rem}
+  /* A maior palavra de cada coluna decide a largura mínima: em caixa alta, "avançaram" passava da
+     tela onde a fonte do sistema é mais larga. */
+  .jornada-de-inscricao .tabela thead th{font-size:.75rem;letter-spacing:0;text-transform:none}
+  .jornada-de-inscricao .tabela tbody th{font-size:.875rem}
+}
