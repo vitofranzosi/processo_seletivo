@@ -221,6 +221,23 @@ def test_muitos_passos_perdidos_tiram_a_taxa_ainda_com_cobertura_cheia(client, s
     )
 
 
+@pytest.mark.parametrize("aberto", [True, False])
+def test_com_todos_os_cliques_perdidos_nao_se_diz_que_ninguem_clicou(selecao, aberto):
+    from types import SimpleNamespace
+
+    from processo_seletivo.interface.jornada_de_inscricao import montar
+
+    relatorio = SimpleNamespace(edital=selecao, periodo_aberto=aberto)
+    ninguem = montar(relatorio)
+    assert (ninguem.aviso if ninguem else None) == (
+        "Ninguém clicou em “Inscrever-se” até agora." if aberto else None
+    )
+    perder(selecao, 3, 12)
+    assert montar(relatorio).aviso.startswith(
+        "Por falha do GPS, 3 passos não foram gravados em 12/08/2026"
+    )
+
+
 def test_sem_medicao_bastante_a_taxa_nao_se_calcula(client, seletor_ligado):
     cenario = montar_cenario()
     medir(cenario.edital, so_as_primeiras=20)

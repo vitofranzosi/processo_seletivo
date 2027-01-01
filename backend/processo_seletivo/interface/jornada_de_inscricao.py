@@ -118,6 +118,9 @@ def montar(relatorio):
         return None
     lido = leitura.numeros(edital.pk)
     if not lido.iniciadas:
+        if lido.perdas.quantas:
+            # Nenhum clique gravado, e cliques perdidos: "ninguém clicou" seria o contrário do fato.
+            return Secao(aviso=f"{_das_perdas(lido.perdas)} A taxa não se calcula.")
         if relatorio.periodo_aberto and ligada():
             return Secao(aviso="Ninguém clicou em “Inscrever-se” até agora.")
         return None

@@ -56,7 +56,7 @@ Ferramenta de analytics, visita a páginas, aparelho, origem do clique, mensagem
 
 - **Outro aparelho, depois do e-mail**: é a mesma jornada. **Antes do e-mail**: são duas, e a página o diz.
 - **Reenvio do código e e-mail corrigido**: a mesma jornada.
-- **Computador compartilhado**: "Sair" encerra a jornada da sessão, e clicar de novo depois de alguém informar o e-mail começa outra. Só contam como uma as duas pessoas que clicam na mesma vaga antes de a primeira informar o e-mail.
+- **Computador compartilhado**: "Sair" encerra a jornada da sessão, e clicar de novo depois de alguém informar o e-mail começa outra. Contam como uma só as duas pessoas que clicam na mesma vaga antes de a primeira informar o e-mail, e quem entra pelo cabeçalho depois de alguém largar uma vaga a meio caminho, sem "Sair".
 - **Quem volta a clicar e desiste antes de informar o e-mail outra vez**: conta duas, porque não se sabe se é a mesma pessoa.
 - **Código barrado pelo limite de envios**: o e-mail foi informado, e conta.
 - **Troca do e-mail da conta, recuperação de acesso e contas juntadas**: a jornada continua da mesma pessoa.
@@ -87,12 +87,12 @@ Ferramenta de analytics, visita a páginas, aparelho, origem do clique, mensagem
 
 ### O que se conta
 
-- **FR-17020**: O passo que não se consegue gravar MUST ficar anotado noutra tabela, com o Edital, o passo e o instante, e sem pessoa nem vaga.
+- **FR-17020**: O passo que não se consegue gravar MUST ficar anotado noutra tabela, com o Edital, o passo e o instante, e sem pessoa nem vaga. Fica só no registro técnico a falha ao ligar jornadas à conta, que não pertence a um Edital só: ela pode separar os dois aparelhos da mesma pessoa.
 - **FR-17008**: Quem abriu e quem enviou MUST ser contado pelas inscrições, e MUST NOT depender da medição.
 - **FR-17009**: As linhas da mesma pessoa na mesma vaga MUST contar uma vez, juntadas pela conta ou pelo e-mail do pedido de código. O clique de quem já tinha inscrição na vaga MUST NOT começar jornada.
 - **FR-17010**: Conclusão, cancelamento, reinscrição e inscrição ativa MUST ser números separados.
 - **FR-17011**: Com menos de 95% das inscrições abertas medidas, a taxa MUST NOT ser calculada, e a página MUST dizer quantas foram.
-- **FR-17021**: Havendo passo perdido, a página MUST dizer quantos e entre que datas. Passando de 5% das jornadas, contado cada passo perdido como uma jornada que faltou, a taxa MUST NOT ser calculada, ainda que toda inscrição aberta tenha o clique medido.
+- **FR-17021**: Havendo passo perdido, a página MUST dizer quantos e entre que datas, ainda que nenhum clique tenha sido gravado. Passando de 5% das jornadas, contado cada passo perdido como uma jornada que faltou, a taxa MUST NOT ser calculada, ainda que toda inscrição aberta tenha o clique medido.
 
 ### O que se esquece
 

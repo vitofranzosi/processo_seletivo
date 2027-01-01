@@ -17,7 +17,7 @@
 | FR-17010 | `J::test_cancelar_e_refazer_e_uma_jornada_so` |
 | FR-17011 | `R::test_sem_medicao_bastante_a_taxa_nao_se_calcula` |
 | FR-17020 | `J::test_com_a_tabela_travada_a_pessoa_segue_em_menos_de_um_segundo`, `J::test_a_falha_ao_gravar_nao_chega_a_pessoa_e_aparece_na_cobertura` |
-| FR-17021 | `R::test_poucos_passos_perdidos_se_dizem_ao_lado_dos_numeros`, `R::test_muitos_passos_perdidos_tiram_a_taxa_ainda_com_cobertura_cheia` |
+| FR-17021 | `R::test_com_todos_os_cliques_perdidos_nao_se_diz_que_ninguem_clicou`, `R::test_poucos_passos_perdidos_se_dizem_ao_lado_dos_numeros`, `R::test_muitos_passos_perdidos_tiram_a_taxa_ainda_com_cobertura_cheia` |
 | FR-17012 | `J::test_o_banco_recusa_a_fechada_com_pessoa`, `J::test_fechar_nao_muda_numero_nenhum_e_nao_deixa_ligacao` |
 | FR-17013 | `J::test_a_volta_na_mesma_sessao_adia_o_fechamento`, `J::test_quem_ainda_anda_nao_se_fecha`, `J::test_quem_volta_depois_de_fechada_comeca_outra` |
 | FR-17014 | `J::test_o_rascunho_espera_o_fim_das_inscricoes`, `J::test_o_edital_que_ainda_recebe_segura_o_rascunho` |
