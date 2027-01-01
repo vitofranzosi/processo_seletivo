@@ -30,7 +30,7 @@ acrescenta; o outro a substitui.
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Nada foi gravado:</strong> {{ erro }}</p>{% endif %}
 {% comment %} O que foi feito, em qual lista, quantas pessoas e até que lugar (126, FR-4014). {% endcomment %}
 {% if resultado %}<p class="sucesso" role="status" tabindex="-1">{% if acao == "continuacao" %}<strong>{{ resultado.progrediram|contagem:"pessoa chamada a mais,pessoas chamadas a mais" }}</strong>{% else %}<strong>Definido {% o_que_o_corte_define governa_etapa %}</strong>{% endif %}{% if recorte_atual %}: {{ recorte_atual.rotulo }}{% endif %}{% if acao != "continuacao" %}, {{ resultado.progrediram|contagem:"pessoa,pessoas" }}{% endif %}{% if resultado.ultimaPosicao %}, até o {{ resultado.ultimaPosicao }}º lugar{% endif %}.</p>{% endif %}
-{% if resultado %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
+{% if resultado or geracao and not corte_obsoleto and not recusada and not erro %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
 
 {% if recusada %}
 <section class="aviso" role="alert" tabindex="-1" autofocus aria-labelledby="mudou-desde-a-leitura">
@@ -126,7 +126,8 @@ definição em dia**: é ela que diz por que não há como refazer nem chamar ma
     {% endif %}
     <li>A definição fica registrada em seu nome e <strong>não se apaga</strong>. Corrigir depois é refazer, com motivo.</li>
   </ul>
-  <p class="acoes"><button type="submit" class="botao">{% if geracao %}Refazer{% else %}{% nome_do_ato "corte" governa_etapa %}{% endif %}</button></p>
+  {% comment %} Recomendado aguardar, o botão principal é o de não fazer (290, FR-19608), como nas vagas. {% endcomment %}
+  <p class="acoes">{% if espera_do_corte or reingressos %}<a class="botao" href="{% url 'interface:marco' edital.id marco_id %}">Voltar sem definir</a> <button type="submit" class="acao">{% if geracao %}Refazer{% else %}Definir{% endif %} mesmo assim</button>{% else %}<button type="submit" class="botao">{% if geracao %}Refazer{% else %}{% nome_do_ato "corte" governa_etapa %}{% endif %}</button>{% endif %}</p>
 </form>
 {% if geracao %}</details>{% endif %}
 {% elif proposta and conducao_para_emitir %}

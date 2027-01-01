@@ -648,9 +648,21 @@ class Centro:
 
     @property
     def demais_suas(self):
-        """As suas, sem a destacada — o "Também sua"."""
+        """As que pedem o ato dela, sem a destacada — o "Também sua"."""
         destacada = self.destaque.item if self.destaque else None
-        return [i for i in self.suas if i is not destacada]
+        return [i for i in self.suas if i is not destacada and not i.p.condicional]
+
+    @property
+    def se_preciso(self):
+        """As que o estado permite, e não exige, no grupo que Minhas atividades já tinha
+        (290, FR-19601)."""
+        destacada = self.destaque.item if self.destaque else None
+        return [i for i in self.suas if i is not destacada and i.p.condicional]
+
+    @property
+    def quantas_necessarias(self):
+        """O número de "Suas ações": a conta do topo, sem as condicionais, que têm o próprio."""
+        return self.quantas_suas - len(self.se_preciso)
 
     @property
     def quantas_suas(self):
@@ -663,8 +675,12 @@ class Centro:
         return acoes_por_fase(self.demais_suas)
 
     @property
+    def acoes_se_preciso(self):
+        return acoes_por_fase(self.se_preciso)
+
+    @property
     def explicacoes(self):
-        return explicacoes(self.demais_suas)
+        return explicacoes([*self.demais_suas, *self.se_preciso])
 
     @property
     def de_outros(self):
@@ -886,6 +902,26 @@ def _fase_conclusao(edital, perfis_no_centro, *, com_aptas=False):
     return Macrofase(c.CONCLUSAO, c.NAO_INICIADA, c.CONCLUSAO_DEPOIS, nota)
 
 
+def _governadas_por_fazer(perfis):
+    """Os nomes das Etapas que faltam **só** por virem depois do corte: com outra avaliação também
+    aberta, o resumo não nomeia uma e cala a outra."""
+    nomes, outras = [], False
+    for perfil in perfis:
+        for ponto in perfil.pontos:
+            if ponto.tipo != a.ETAPA:
+                continue
+            aberta = any(
+                celula is not None and celula.situacao not in (a.FEITO, a.NAO_SE_APLICA)
+                for lista_id, _ in perfil.listas
+                for celula in [ponto.celula(lista_id)]
+            )
+            if aberta and ponto.grupo != a.GRUPO_DA_GOVERNADA:
+                outras = True
+            elif aberta and ponto.titulo not in nomes:
+                nomes.append(ponto.titulo)
+    return [] if outras else nomes
+
+
 def _resumo_da_fase(chave, detalhe, por_lista, andamento_perfis):
     if not detalhe:
         return "Não há neste Edital"
@@ -897,6 +933,8 @@ def _resumo_da_fase(chave, detalhe, por_lista, andamento_perfis):
         palavras = a._resultado_em_palavras(andamento_perfis[0])
         if palavras:
             return palavras[:1].upper() + palavras[1:]
+    if chave == c.AVALIACAO and (falta := _governadas_por_fazer(andamento_perfis)):
+        return f"Falta {_lista_de(falta)}, depois de definir quem avança"
     if len(aplicaveis) > 1 and 0 < feitas < len(aplicaveis):
         return f"{feitas} de {len(aplicaveis)} listas concluídas"
     return ""
@@ -911,6 +949,11 @@ def compor(edital, andamento, *, documentos=(), em_curso=(), alcance=None):
         pontos = {chave: [] for chave in c.POR_LISTA}
         for ponto in perfil.pontos:
             pontos[fase_do_ponto(ponto)].append(ponto)
+            if ponto.tipo == a.ETAPA and fase_do_ponto(ponto) == c.VAGAS:
+                # **A Etapa de quem avançou também conta para a Avaliação** (290, FR-19605): os atos
+                # dela continuam em Vagas, que é onde ela acontece, e a fase Avaliação dizia
+                # "Concluída" com ela inteira por fazer.
+                pontos[c.AVALIACAO].append(ponto)
         por_fase_e_lista = {chave: [] for chave in c.POR_LISTA}
         listas = []
         # O rótulo curto é o do nível 1 (D-020 da `127`): "Ampla concorrência" e o código de cada
@@ -1131,6 +1174,9 @@ def destaque(suas, por_chave, *, retificacoes=0):
        que depende de outro ato é *Depois*, e nem vira providência —, e o GPS não tem como saber
        qual importa mais.
 
+    **A condicional não concorre com a necessária** (290, FR-19601): havendo um ato que o certame
+    pede, o critério olha só para eles; a condicional só se destaca quando é a única coisa a fazer.
+
     `retificacoes` são os atos da pessoa em Retificações em curso (104, FR-2819). Contam como ações
     suas, e nenhuma é paralela: uma Retificação pode mudar datas, vagas ou regras de qualquer fase,
     e o "corre em paralelo e não segura nada" da regra 2 seria falso. Elas mesmas não se destacam —
@@ -1140,12 +1186,19 @@ def destaque(suas, por_chave, *, retificacoes=0):
     geral. A regra 1 só fica segura com a `135`: no C08 ela destaca a ordem de uma lista sem
     inscritos, e é a providência que precisa dizê-lo.
     """
-    if not suas:
+    suas, todas = [i for i in suas if not i.p.condicional], suas
+    if not todas:
         return None, ""
     quantas = len(suas) + retificacoes
+    if quantas == 0:
+        unica = todas[0] if len(todas) == 1 else None
+        return (Destaque(unica, c.PORQUE_UNICA) if unica else None), ""
+    if not suas:
+        return None, ""
     if quantas == 1:
         item = suas[0]
-        return Destaque(item, c.PORQUE_UNICA, destrava(item, por_chave)), ""
+        porque = c.PORQUE_UNICA if len(todas) == 1 else c.PORQUE_UNICA_NECESSARIA
+        return Destaque(item, porque, destrava(item, por_chave)), ""
     principais = [i for i in suas if not i.paralela]
     if not retificacoes and len(principais) == 1:
         item = principais[0]

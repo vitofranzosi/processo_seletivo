@@ -3,8 +3,10 @@ O próximo passo da lista, logo abaixo da mensagem de sucesso de um ato (127, FR
 tela confirmava e não conduzia (`J-08`): depois de emitir o corte, o botão de maior peso era outro
 "Emitir corte". Aqui vem a primeira providência em aberto desta lista, pela mesma derivação do
 detalhe do Edital — link se é da pessoa, o papel se não é, a razão se espera — e o que falta nas
-outras listas do mesmo marco. Sem nada em aberto, diz isso, e não inventa passo (FR-4091).
-`proximo_nesta_lista` é um callable: o `with` o lê uma vez, e só depois de um ato.
+outras listas da mesma classificação. Sem nada em aberto, diz isso, e não inventa passo (FR-4091).
+`proximo_nesta_lista` é um callable: o `with` o lê uma vez, e só onde o bloco aparece. Desde a `290`,
+ele aparece também em quem volta depois, com o ato da lista em dia (FR-19607): a mensagem do ato some
+ao recarregar, e quem retomava na segunda-feira não achava o passo seguinte.
 
 **O próximo alcançável, e a volta** (139, FR-4768 a FR-4770). O item das outras listas que é da
 pessoa vira link — o endereço dele já é vazio quando não é —, e leva ao lugar do ato pelo mesmo
@@ -13,7 +15,8 @@ resultado e o próximo, e voltar custava dois cliques, pela migalha e pelo detal
 muda.
 {% endcomment %}
 {% with proximo=proximo_nesta_lista %}{% if proximo %}
-<p class="proximo-nesta-lista">{% if proximo.desta %}<strong>Próximo nesta lista:</strong> {% if proximo.desta.url %}<a href="{{ proximo.desta.url }}">{{ proximo.desta.ato }}</a>{% elif proximo.desta.situacao == "aguarda" or proximo.desta.situacao == "impedido" or proximo.desta.situacao == "depois" %}{{ proximo.desta.ato_minusculo }} ({{ proximo.desta.rotulo|lower }}{% if proximo.desta.razao %}: {{ proximo.desta.razao }}{% endif %}){% else %}{{ proximo.desta.ato_minusculo }}, com {{ proximo.desta.papel|lower }}{% endif %}.{% else %}Nada mais em aberto nesta lista.{% endif %}</p>
-{% if proximo.outras %}<p class="ainda-neste-marco"><strong>Ainda neste marco:</strong> {% for rotulo, item in proximo.outras %}{% if not forloop.first %}; {% endif %}{% if item.url %}<a href="{{ item.url }}">{{ rotulo }} — {{ item.ato_minusculo }}</a>{% else %}{{ rotulo }} — {{ item.ato_minusculo }}{% endif %}{% if item.situacao == "aguarda" or item.situacao == "impedido" %} ({{ item.rotulo|lower }}){% elif not item.sua and item.papel %}, com {{ item.papel|lower }}{% endif %}{% endfor %}.</p>{% endif %}
+{% if proximo.desta.condicional %}{% include "interface/_nas_outras_listas.html" with outras=proximo.outras %}{% endif %}
+<p class="proximo-nesta-lista">{% if proximo.desta %}<strong>{% if proximo.desta.condicional %}Se for preciso, nesta lista:{% else %}Próximo nesta lista:{% endif %}</strong> {% if proximo.desta.url %}<a href="{{ proximo.desta.url }}">{{ proximo.desta.ato }}</a>{% elif proximo.desta.situacao == "aguarda" or proximo.desta.situacao == "impedido" or proximo.desta.situacao == "depois" %}{{ proximo.desta.ato_minusculo }} ({{ proximo.desta.rotulo|lower }}{% if proximo.desta.razao %}: {{ proximo.desta.razao }}{% endif %}){% else %}{{ proximo.desta.ato_minusculo }}{{ proximo.desta.com_quem }}{% endif %}.{% else %}Nada mais em aberto nesta lista.{% endif %}</p>
+{% if not proximo.desta.condicional %}{% include "interface/_nas_outras_listas.html" with outras=proximo.outras %}{% endif %}
 {% if proximo.centro %}<p class="retorno-ao-centro"><a href="{{ proximo.centro }}">Voltar ao Centro de Controle do Edital</a></p>{% endif %}
 {% endif %}{% endwith %}

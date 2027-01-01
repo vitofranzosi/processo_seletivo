@@ -335,11 +335,16 @@ def ordenar(providencias):
     na ordem da derivação — a do Perfil e a da jornada, que é estável. As de outros papéis, por
     papel, para que a pessoa leia "quem publica resultado" uma vez. As que esperam, na ordem da
     derivação. Nada aqui sugere urgência que o sistema não sabe.
+
+    **A condicional vem depois de toda necessária** (290, FR-19600): chamar o suplente da ampla
+    aparecia antes dos titulares das reservadas, só porque a ampla é lida primeiro. É a separação
+    que Minhas atividades já fazia ("Se for preciso").
     """
     indice = {id(item): n for n, item in enumerate(providencias)}
     suas = sorted(
         (p for p in providencias if p.grupo == SUA),
         key=lambda p: (
+            p.condicional,
             p.ate is None,
             p.ate.timestamp() if p.ate else 0,
             p.desde is None,
@@ -350,7 +355,11 @@ def ordenar(providencias):
     ordem_dos_papeis = {papel: n for n, papel in enumerate(a.ORDEM_DOS_PAPEIS)}
     outras = sorted(
         (p for p in providencias if p.grupo == DE_OUTRO),
-        key=lambda p: (ordem_dos_papeis.get(p.responsavel, len(ordem_dos_papeis)), indice[id(p)]),
+        key=lambda p: (
+            ordem_dos_papeis.get(p.responsavel, len(ordem_dos_papeis)),
+            p.condicional,
+            indice[id(p)],
+        ),
     )
     espera = [p for p in providencias if p.grupo == EM_ESPERA]
     return suas + outras + espera

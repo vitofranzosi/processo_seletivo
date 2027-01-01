@@ -27,6 +27,8 @@ para os titulares.
 {% if texto_mudou %}<p class="aviso" role="alert" tabindex="-1" autofocus>{{ texto_mudou }}</p>{% endif %}
 {% if recusa_do_campo %}<p class="erro" role="alert"><strong>Nada foi convocado nem publicado.</strong> {{ recusa_do_campo.detalhe }}</p>{% endif %}
 {% if conferencia.prazo.curto %}<p class="aviso" role="status"><strong>Prazo de {{ conferencia.prazo.tempo }}.</strong> Confira se é isso que o Edital manda. Para mudar, use «Alterar o prazo».</p>{% endif %}
+{% comment %} Convocar sem data é permitido (050, FR-866): a tela diz o que o GPS deixa de fazer, e não impede (290, FR-19610). {% endcomment %}
+{% if not conferencia.prazo.informado %}<p class="aviso" role="status"><strong>Sem data de vencimento.</strong> O GPS não enviará lembrete nem dirá quando o prazo acabou. Para informar a data, use «Alterar o prazo».</p>{% endif %}
 
 <form method="post" action="{% url acao edital.id marco_id %}" class="confirmar conferencia-da-convocacao">
   {% csrf_token %}

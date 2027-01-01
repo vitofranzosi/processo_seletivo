@@ -25,6 +25,9 @@ from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 #: As seções da tela que têm o formulário da ação: com uma ação só, a seção vem no lugar da lista.
 TITULARES, PENDENTES, FILA = "titulares", "pendentes", "fila"
 
+#: O que o estado permite, e não exige: as que a derivação do Centro marca como condicionais.
+CONDICIONAIS = frozenset({"vaga_sem_chamada", "faixa"})
+
 NAO_APURADA, SEM_QUADRO, OBSOLETA = "NOT_APPRAISED", "NO_VACANCY_TABLE", "OBSOLETE"
 
 
@@ -68,6 +71,11 @@ class Agora:
         if len(self.acoes) != 1 or self.porque or self.aviso_a_explicar:
             return ""
         return self.acoes[0].secao
+
+    @property
+    def nada_necessario(self):
+        """Se a lista não pede ato desta pessoa: o que há é condicional, ou não há (290)."""
+        return all(acao.chave in CONDICIONAIS for acao in self.acoes)
 
     @property
     def acao_unica(self):
@@ -143,25 +151,26 @@ def _complemento(linhas, ativas, *, nao_preenchidas=0, nomeadas=False):
         )
     if no_prazo:
         quantas = len(no_prazo)
+        vencimentos = [x["convocacao"].vencimento for x in no_prazo if x["convocacao"].vencimento]
+        # "No prazo de resposta" afirma um prazo que ninguém informou (290, FR-19610).
+        uma_so, varias_ = (
+            ("está no prazo de resposta", "estão no prazo de resposta")
+            if vencimentos
+            else ("aguarda resposta", "aguardam resposta")
+        )
         if nomeadas and quantas == ativas:
-            frase = f"{'Ela está' if quantas == 1 else 'Todas estão'} no prazo de resposta"
+            frase = f"Ela {uma_so}" if quantas == 1 else f"Todas {varias_}"
         elif confirmadas or prontas:
-            uma, varias = "Outra", f"Outras {quantas}"
-            frase = f"{uma if quantas == 1 else varias} " + (
-                "pessoa está no prazo de resposta"
-                if quantas == 1
-                else "pessoas estão no prazo de resposta"
+            frase = (
+                f"Outra pessoa {uma_so}" if quantas == 1 else f"Outras {quantas} pessoas {varias_}"
             )
         else:
-            frase = _n(
-                quantas,
-                "pessoa convocada está no prazo de resposta",
-                "pessoas convocadas estão no prazo de resposta",
-            )
-        vencimentos = [x["convocacao"].vencimento for x in no_prazo if x["convocacao"].vencimento]
+            frase = _n(quantas, f"pessoa convocada {uma_so}", f"pessoas convocadas {varias_}")
         if vencimentos:
             ate = _quando(min(vencimentos))
             frase += f", até {ate}" if quantas == 1 else f"; o primeiro prazo termina em {ate}"
+        else:
+            frase += ", sem data de vencimento"
         partes.append(frase + ".")
     return " ".join(partes)
 

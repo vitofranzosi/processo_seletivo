@@ -257,6 +257,7 @@ from processo_seletivo.interface import (
     providencias,
     quadro_da_convocacao,
     quem_avanca,
+    quem_faz_o_que,
     relatorio_do_edital,
     revisao,
     vagas_a_definir,
@@ -9033,6 +9034,7 @@ def _pagina_da_lista(
     vazia = lista_vazia.da_proposta(estado["proposta"]) if estado["proposta"] else None
     sem_resultado = _ordem_sem_resultado(edital, estado, pode_emitir, vazia=vazia)
     erro = request.session.pop("erro_da_ordenacao", None)
+    resultado = request.session.pop("resultado_da_ordenacao", None)
     corte = _corte_do_marco(edital, marco_id, estado["marco"], lista_id=lista_id)
     return marcar_como_privada(
         render(
@@ -9111,8 +9113,12 @@ def _pagina_da_lista(
                     if recusa and recusa["retrato"]
                     else None
                 ),
-                "resultado": request.session.pop("resultado_da_ordenacao", None),
-                "proximo_nesta_lista": _proximo_nesta_lista(edital, ator, marco_id, lista_id),
+                "resultado": resultado,
+                # Quem só voltou à página lê o que vem depois, e publica pelo registro do ato, como
+                # a página já diz: aqui há estado, e não publicação (017, SC-002).
+                "proximo_nesta_lista": _proximo_nesta_lista(
+                    edital, ator, marco_id, lista_id, publica_aqui=resultado is not None
+                ),
                 # **A recusa da `128` não é dita duas vezes** (R-4): o bloco que fica no lugar do
                 # formulário já traz a frase, e é ele que recebe o foco.
                 "erro": None if sem_resultado and erro == sem_resultado["frase"] else erro,
@@ -11402,7 +11408,9 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
                 )
             ),
         ),
-        "proximo_nesta_lista": _proximo_nesta_lista(edital, ator, marco_id, lista_id),
+        "proximo_nesta_lista": _proximo_nesta_lista(
+            edital, ator, marco_id, lista_id, depois_de=andamento.CONVOCACAO
+        ),
         "erro": request.session.pop("erro_da_convocacao", None),
         # A recusa por validade leva ao lugar que resolve (187, UX-1103).
         "caminho_da_validade": _caminho_da_validade(request, edital),
@@ -11960,7 +11968,9 @@ def _marco_intermediario(edital, marco_id, rota):
     }
 
 
-def _proximo_nesta_lista(edital, ator, marco_id, lista_id, *, todas_as_listas=False):
+def _proximo_nesta_lista(
+    edital, ator, marco_id, lista_id, *, todas_as_listas=False, depois_de=None, publica_aqui=True
+):
     """O "Próximo nesta lista" da mensagem de sucesso de um ato (127, FR-4090 a FR-4092, D-015).
 
     **Um callable, e não o valor**: o template só o lê dentro do bloco de sucesso, uma vez, com
@@ -11976,16 +11986,33 @@ def _proximo_nesta_lista(edital, ator, marco_id, lista_id, *, todas_as_listas=Fa
         lido = andamento.do_edital(edital, ator, perfis=[_perfil_do_marco(edital, marco_id)])
         if lido is None:
             return None
-        return _o_proximo(lido, edital, marco_id, lista_id, todas_as_listas)
+        proximo = _o_proximo(lido, edital, marco_id, lista_id, todas_as_listas, depois_de)
+        if not publica_aqui and (proximo["desta"] or {}).get("natureza") == andamento.RESULTADO:
+            proximo["desta"]["url"] = ""
+        return proximo
 
     return ler
 
 
-def _o_proximo(atual, edital, marco_id, lista_id, todas_as_listas):
+def _o_proximo(atual, edital, marco_id, lista_id, todas_as_listas, depois_de=None):
     """O bloco do "Próximo nesta lista", lido de um andamento já derivado."""
     desta, outras, perfil = andamento.da_lista(
-        atual, marco_id, lista_id, preferir=atual.e_sua, todas_as_listas=todas_as_listas
+        atual,
+        marco_id,
+        lista_id,
+        preferir=atual.e_sua,
+        todas_as_listas=todas_as_listas,
+        depois_de=depois_de,
     )
+    com_quem = quem_faz_o_que.leitor(edital, atual)
+
+    def de_quem(celula):
+        """Quem pratica o que não é da pessoa: o nome, a falta, ou o papel (290, FR-19606)."""
+        papel = andamento.PAPEIS.get(celula.responsavel, "")
+        if celula.situacao not in andamento.A_PRATICAR or not papel:
+            return ""
+        nomes, falta = com_quem(celula.responsavel, perfil_id=(perfil or {}).get("id"))
+        return f" ({falta})" if falta else f", com {nomes or papel.lower()}"
 
     def item(celula):
         sua = atual.e_sua(celula, perfil)
@@ -11998,17 +12025,24 @@ def _o_proximo(atual, edital, marco_id, lista_id, todas_as_listas):
         return {
             "ato": ato,
             "ato_minusculo": ato[:1].lower() + ato[1:],
+            "natureza": celula.natureza,
+            "condicional": celula.condicional,
             "situacao": celula.situacao,
             "rotulo": celula.rotulo,
             "razao": celula.razao,
             "sua": sua,
             "url": celula.url if sua else "",
-            "papel": andamento.PAPEIS.get(celula.responsavel, ""),
+            "com_quem": "" if sua else de_quem(celula),
         }
 
+    das_outras = [(rotulo, item(celula)) for rotulo, celula in outras]
+    # A condicional por último, como no Centro (290, FR-19600).
+    das_outras.sort(key=lambda par: par[1]["condicional"])
     return {
         "desta": item(desta) if desta is not None else None,
-        "outras": [(rotulo, item(celula)) for rotulo, celula in outras],
+        "outras": das_outras,
+        # As que a própria pessoa resolve, para quem só voltou à página (290, FR-19607).
+        "outras_suas": [par for par in das_outras if par[1]["url"] and not par[1]["condicional"]],
         # **O retorno vem com o bloco, e não de cada tela** (139, FR-4768): a tela que passar a
         # mostrá-lo ganha a volta sem lembrar dela, e a volta nunca aparece sem ele. Desde a
         # `138` o Centro é a página do Edital (FR-4864), cuja porta é o escopo do Edital, a
@@ -15362,6 +15396,7 @@ def _agora_na_classificacao(
                 )
             ),
             estado_final=edital.processo.get_status_display().lower(),
+            com_quem=quem_faz_o_que.leitor(edital, lido),
         )
     except Exception:  # noqa: BLE001 — a mesma razão de `andamento.do_edital`
         logger.exception("conducao_sem_orientacao", extra={"edital": str(edital.id)})

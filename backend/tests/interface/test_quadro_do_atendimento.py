@@ -84,7 +84,9 @@ def test_a_matriz_diz_o_que_cada_uma_enviou_e_o_que_se_faz(client, seletor_ligad
     linhas = quadro(tela(client, tres.edital)).split("<tbody>")[1].split("</tr>")
 
     assert "sinal-enviado" in linhas[0] and "sinal-nao_enviado" not in linhas[0]
-    assert "sinal-nao_enviado" in linhas[1] and "sinal-enviado" not in linhas[1]
+    # No prazo, o que não chegou é "Aguardando", e não falta (290, FR-19609).
+    assert "sinal-aguardando" in linhas[1] and "sinal-enviado" not in linhas[1]
+    assert "sinal-nao_enviado" not in "".join(linhas)
     documentos = reverse(
         "interface:documentos-da-convocacao", args=[tres.edital.id, MARCO, tres.chamadas[0].id]
     )
@@ -206,7 +208,7 @@ def test_a_linha_diz_quando_nao_ha_vencimento_e_nao_traz_contato_nem_motivo(
 
     pagina = quadro(tela(client, edital))
 
-    assert "sem vencimento" in pagina
+    assert "sem data de vencimento" in pagina
     assert "sinal-pendente" in pagina and "Falta a página 2." not in pagina
     assert "@exemplo.test" not in pagina
     assert "Falta a página 2." in pagina_da_pessoa(client, chamada)

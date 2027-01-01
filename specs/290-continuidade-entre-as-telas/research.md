@@ -1,0 +1,26 @@
+# Decisões da 290
+
+## D-001 — A ordem é de leitura
+
+A condicional vai para depois na lista, e não some nem espera. O comando de chamar o suplente aceita o que aceitava. O usuário pediu que a prioridade visual não virasse sequência obrigatória.
+
+## D-002 — A Etapa de quem avançou conta para a Avaliação, e os atos dela continuam em Vagas
+
+A `136` pôs essa Etapa em Vagas, porque é onde quem conduz a pratica. Os atos ficam lá. O que muda é a conta da fase Avaliação: ela só fecha quando essa Etapa também termina, e o detalhe da fase a mostra entre os passos.
+
+## D-003 — "Aguardando" é só desenho
+
+O filtro "quem não enviou", a contagem da coluna e o passo da pessoa continuam lendo que o documento falta. Trocar o estado faria a relação perder quem ainda deve.
+
+## D-004 — O nome sai de onde o Centro já o tira
+
+`quem_faz_o_que.leitor` lê as bases do bloco "Quem faz o quê", uma vez, e só quando há o que nomear. Quem não vê aquele bloco não passa a ver nomes aqui.
+
+## D-005 — O bloco de quem volta custa a leitura de um curso
+
+A `127` o mostrava só depois do ato, para abrir a tela não pagar a derivação. A tela da classificação inteira já a paga desde a `267`. As duas páginas de uma lista passam a pagá-la quando o ato está em dia, que é quando não há outra orientação nelas.
+
+## D-006 — Registrado, e não feito
+
+- **Os dois blocos de "próximo"** (`_proximo_nesta_lista` e `_em_seguida`) leem a mesma derivação com recortes diferentes. Juntá-los é reforma, e não ajuste.
+- **Avisar o motivo já conhecido ao redefinir as vagas** fica com a `268`.

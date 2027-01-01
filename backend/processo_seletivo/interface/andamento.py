@@ -2088,7 +2088,8 @@ def situacoes_da_convocacao(f):
                         else ""
                     )
                     if f.get("ate")
-                    else "o prazo do candidato está correndo"
+                    # Sem data, não há prazo que o GPS saiba acompanhar (290, FR-19610).
+                    else "o prazo do candidato não tem data de vencimento informada"
                 ),
                 url=_relacao(f, "em_curso"),
                 ate=f.get("ate"),
@@ -2564,8 +2565,12 @@ def do_edital(edital, ator, *, agora=None, em_curso=None, perfis=None, trabalho=
         return None
 
 
-def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False):
+def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False, depois_de=None):
     """`(primeira em aberto desta lista, [(rótulo, célula)] das outras listas do marco, Perfil)`.
+
+    `depois_de` é o tipo do ato que acabou de ser praticado: se ele agora espera a resposta de
+    alguém, é essa a continuação da lista, e não o ato que outro papel deve ao marco (290,
+    FR-19603) — convocadas doze pessoas, a tela mandava "publicar o resultado definitivo".
 
     É a leitura das transições (R-012). `todas_as_listas` lê o marco inteiro — a semente vale para
     todas as listas, e depois de observá-la o próximo passo é do marco, e não de uma lista (item 4
@@ -2618,8 +2623,17 @@ def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False
             # A lista já sorteada não espera a semente: a que falta é da sucessora de outra.
             and not any(q.tipo == SORTEIO and feita(q.celula(lista)) for q in pontos)
         ]
+        respostas = [
+            c
+            for p in pontos
+            if p.tipo == depois_de
+            for lista in listas
+            for c in [p.celula(lista)]
+            if c is not None and c.situacao == AGUARDA
+        ]
         candidatas = [
             *(c for c in do_marco if preferir and preferir(c, perfil.perfil)),
+            *respostas,
             *(c for c in do_marco if c.situacao in A_PRATICAR),
             *espera,
             *(c for c in paralelas if preferir and preferir(c, perfil.perfil)),
@@ -2631,16 +2645,26 @@ def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False
         for lista, rotulo in [] if todas_as_listas else perfil.listas:
             if _chave(lista) == alvo:
                 continue
+            # **A mesma preferência desta lista** (290, FR-19602): a primeira em aberto era a
+            # publicação do definitivo, que vem antes da convocação na jornada, e a tela calava os
+            # titulares que a própria pessoa tinha a chamar.
+            abertas = [
+                c for p in pontos for c in [p.celula(lista)] if c is not None and c.em_aberto
+            ]
             primeira = next(
-                (p.celula(lista) for p in pontos if (p.celula(lista) or _VAZIA).em_aberto), None
+                iter(
+                    [
+                        *(c for c in abertas if preferir and preferir(c, perfil.perfil)),
+                        *(c for c in abertas if c.situacao in A_PRATICAR),
+                        *abertas,
+                    ]
+                ),
+                None,
             )
             if primeira is not None:
                 outras.append((rotulos.get(lista, rotulo), primeira))
         return desta, outras, perfil.perfil
     return None, [], None
-
-
-_VAZIA = Celula(DEPOIS)
 
 
 class _Leitor:
