@@ -234,7 +234,10 @@ def test_depois_de_chamar_mais_o_limite_e_as_contas_sao_os_de_agora(client, cena
     lido = _texto(_tela(client, edital, MARCO))
 
     assert "empatada no último lugar" not in lido
-    assert "Avançam 6 pessoas, até o 6º lugar: 3 na definição e 3 chamadas depois." in lido
+    assert (
+        "Avançam 6 pessoas, até o 6º lugar: 3 na definição (2 pelo número fixo do Edital e 1 a "
+        "mais pelo empate no 2º lugar) e 3 chamadas depois." in lido
+    )
 
 
 def test_a_conferencia_de_chamar_mais_tem_uma_celula_por_coluna(client, cenario, gestor):
@@ -336,3 +339,24 @@ def test_sem_etapa_seguinte_a_recusa_nao_promete_avanco(client, cenario):
     lido = _texto(_tela(client, edital, MARCO))
 
     assert "Esta lista ainda não foi classificada." in lido and "vança" not in lido
+
+
+def test_definida_a_pagina_continua_dizendo_como_se_chegou_ao_numero(client, cenario, gestor):
+    """FR-17734: do que o registro guardou; sem os dados nele, só o número."""
+    corte = regra(tieOutcome="ADMITS_SURPLUS")
+    edital, _, _ = cenario(cut=corte, pontuacoes=("95.0000", "90.0000", "90.0000", "80.0000"))
+    emitir(edital, gestor)
+    identificar(client, "maria", ["gestor"])
+
+    assert (
+        "Avançam 3 pessoas, até o 2º lugar: 2 pelo número fixo do Edital e 1 a mais pelo empate "
+        "no 2º lugar." in _texto(_tela(client, edital, MARCO))
+    )
+
+    from processo_seletivo.interface import quem_avanca
+
+    definida = Corte.objects.get()
+    definida.universo = {
+        chave: valor for chave, valor in definida.universo.items() if chave != "target"
+    }
+    assert quem_avanca.frase_de_hoje([definida]) == "Avançam 3 pessoas, até o 2º lugar."

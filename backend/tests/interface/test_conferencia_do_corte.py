@@ -91,7 +91,7 @@ def test_a_pagina_explica_o_numero_mostra_o_limite_e_confirma(cliente_no_corte):
     botao = pagina.index('<button type="submit" class="botao">Definir quem avança</button>')
     assert pagina.index("Quem está no limite") < pagina.index("Todas as pessoas") < botao
     for antiga in ("faixa", "alvo", "geração", "progri", "corte "):
-        assert antiga not in lido.lower().replace("no gps: emitir o corte", ""), antiga
+        assert antiga not in lido.lower(), antiga
 
 
 def test_sem_etapa_seguinte_fala_de_quem_pode_ser_convocado(
@@ -207,7 +207,10 @@ def test_chamar_mais_pessoas_passa_pela_conferencia(cliente_no_corte):  # noqa: 
     assert Corte.objects.count() == 2
     depois = _texto(_tela(client, edital, marco))
     assert "1 pessoa chamada a mais" in depois
-    assert "Avançam 3 pessoas, até o 3º lugar: 2 na definição e 1 chamada depois." in depois
+    assert (
+        "Avançam 3 pessoas, até o 3º lugar: 2 na definição (2 pelo número fixo do Edital) e 1 "
+        "chamada depois." in depois
+    )
     assert "e as chamadas depois dela deixam de valer" in depois, "refazer diz o que apaga"
 
 

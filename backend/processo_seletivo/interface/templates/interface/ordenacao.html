@@ -89,9 +89,9 @@ Etapa, só a quem a alcança. A ordem calculada continua abaixo (FR-4214).
     <thead><tr><th scope="col">Pessoa</th><th scope="col">Antes</th><th scope="col">Nota antes</th><th scope="col">Agora</th><th scope="col">Nota agora</th></tr></thead>
     <tbody>{% for item in posicoes_divergentes %}<tr>
       <td>{{ item.nome }}<span class="protocolo">{{ item.protocolo|default:item.inscricao_id }}</span></td>
-      <td>{% if item.antes.posicao %}{{ item.antes.posicao }}º{% elif item.antes %}Sem posição — {{ item.antes.motivo }}{% else %}<span class="nenhuma">Não estava</span>{% endif %}</td>
+      <td>{% if item.antes.posicao %}{{ item.antes.posicao }}º{% elif item.antes %}Sem posição — {{ item.antes.motivo|motivo_sem_jargao }}{% else %}<span class="nenhuma">Não estava</span>{% endif %}</td>
       <td>{% if item.antes %}{{ item.antes.pontuacao|pontuacao }}{% else %}<span class="nenhuma">—</span>{% endif %}</td>
-      <td>{% if item.agora.posicao %}{{ item.agora.posicao }}º{% elif item.agora %}Sem posição — {{ item.agora.motivo|default:"não está mais na lista" }}{% else %}<span class="nenhuma">Não está mais</span>{% endif %}</td>
+      <td>{% if item.agora.posicao %}{{ item.agora.posicao }}º{% elif item.agora %}Sem posição — {{ item.agora.motivo|motivo_sem_jargao|default:"não está mais na lista" }}{% else %}<span class="nenhuma">Não está mais</span>{% endif %}</td>
       <td>{% if item.agora %}{{ item.agora.pontuacao|pontuacao }}{% else %}<span class="nenhuma">—</span>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table>
@@ -156,7 +156,6 @@ quando ela precisa ser refeita, quando há decisão de recurso a cumprir e quand
     <li>O público só vê o resultado quando ele for publicado.</li>
   </ul>
   <p class="acoes"><button type="submit" class="botao">{% if ato_vigente %}Refazer a classificação{% else %}{% nome_do_ato "ordem" %}{% endif %}</button></p>
-  <p class="meta">no GPS: {% termo_do_ato "ordem" %}</p>
 </form>
 {% if ato_vigente %}</details>{% endif %}
 {% elif not pode_emitir and recomputavel and not sem_resultado %}

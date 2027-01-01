@@ -386,7 +386,10 @@ def _frase_da_faixa(lida):
             f"{lida['palavras']['ato']} em outro ato, depois deste."
         )
     if especie == RECUSADA:
-        return "não dá para prever: um empate sem solução cai no último lugar."
+        return (
+            "não dá para prever: um empate cai no último lugar, e o Edital manda esperar o "
+            "desempate."
+        )
     if especie == SEM_LINHA:
         return "não dá para prever: o quadro de vagas não tem linha para esta lista."
     return f"ninguém por enquanto: {lida['descricao']}." if lida["descricao"] else "ninguém."
@@ -560,7 +563,7 @@ def alertas(proposta, lida, explicada, textos, *, edital=None, pode_distribuir=F
         empate = lida["empate"]
         saida.append(
             {
-                "forte": f"Um empate sem solução cai no {palavras['limite']}.",
+                "forte": f"Um empate cai no {palavras['limite']}.",
                 "texto": (
                     f" {_plural(empate['quantas'], 'pessoa divide,pessoas dividem')} o "
                     f"{empate['posicao']}º lugar, e o Edital manda esperar o desempate. A lista "

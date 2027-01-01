@@ -12,7 +12,7 @@ envio, e voltar a ela pediria o reenvio; e `sufixo`, porque a mesma pessoa apare
     <tbody>
     {% for item in posicoes %}
       <tr{% if item.empate_residual %} class="grupo-empatado"{% endif %}>
-        <td>{{ item.posicao }}º{% if item.empate_residual %}<span class="situacao s-EM_REVISAO">Empate residual</span>{% endif %}</td>
+        <td>{{ item.posicao }}º{% if item.empate_residual %}<span class="situacao s-EM_ELABORACAO">Posição dividida</span>{% endif %}</td>
         <td><a href="{% url 'interface:percurso' edital.id item.inscricao_id %}"{% if em_outra_aba %} target="_blank" rel="noopener"{% endif %}>{{ item.nome }}</a><span class="protocolo">{{ item.protocolo|default:item.inscricao_id }}</span>{% if item.sobre %}<span class="sobre-a-pessoa">{{ item.sobre }}</span>{% endif %}</td>
         {% if tem_grupos_na_ordem %}<td>{{ item.grupo|default:"—" }}</td>{% endif %}
         <td>{% if item.modalidade_id %}{{ item.modalidade|default:"Modalidade fora da versão vigente" }}{% else %}<span class="nenhuma">Não declarada</span>{% endif %}</td>
