@@ -9955,6 +9955,18 @@ def _esperas_das_listas(edital, marco_id, itens):
     ]
 
 
+def _alcanca_todas(grupos, quantas):
+    """Se a recomendação de aguardar vale para todas as listas da página (290, FR-19608).
+
+    `grupos` são os rótulos de cada aviso, vazios quando ele vale para todas. Duas listas com
+    prazos diferentes são dois avisos, e as duas esperam do mesmo jeito.
+    """
+    grupos = list(grupos)
+    return any(not rotulos for rotulos in grupos) or (
+        len({rotulo for rotulos in grupos for rotulo in rotulos}) == quantas > 0
+    )
+
+
 def _nota_do_cadastro(edital, perfil_id):
     """A nota do cadastro legado (162, FR-6947), lida do conteúdo vigente; `None` fora do legado."""
     from processo_seletivo.ocupacao.application.selectors import nota_do_cadastro_legado
@@ -15580,7 +15592,7 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
                     # **Só quando vale para todas as listas da página** (290, FR-19608): com uma a
                     # esperar e três prontas, desaconselhar o gesto inteiro desaconselharia as três.
                     "recomenda_aguardar": bool(
-                        any(not espera["listas"] for espera in esperas)
+                        _alcanca_todas((espera["listas"] for espera in esperas), len(a_praticar))
                         or reingressos
                         or (
                             operacao == conducao_do_marco.APURAR

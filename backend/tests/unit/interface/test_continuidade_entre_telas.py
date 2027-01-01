@@ -266,3 +266,10 @@ def test_a_avaliacao_de_antes_nao_destrava_a_de_quem_avancou():
     distribuir = prov(a.DISTRIBUIR, chave=("etapa", "e1"), perfil_id="", ato="Distribuir 10")
     centro = compor(andamento([perfil([etapa_titulos(), governada])], [distribuir]))
     assert centro.destaque.destrava == []
+
+
+def test_a_recomendacao_vale_para_todas_tambem_quando_as_razoes_diferem():
+    from processo_seletivo.interface.views import _alcanca_todas
+
+    assert _alcanca_todas([[]], 2) and _alcanca_todas([["Ampla"], ["PPP"]], 2)
+    assert not _alcanca_todas([["PPP"]], 2) and not _alcanca_todas([], 2)
