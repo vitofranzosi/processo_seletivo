@@ -216,6 +216,7 @@ from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.interface import (
     acoes,
     agenda_na_distribuicao,
+    agora_na_classificacao,
     agora_na_convocacao,
     alcance_da_desistencia,
     andamento,
@@ -11758,7 +11759,11 @@ def _o_proximo(atual, edital, marco_id, lista_id, todas_as_listas):
     def item(celula):
         sua = atual.e_sua(celula, perfil)
         # O nome do Centro, e não o termo do GPS (U2, B7): "Próximo nesta lista" é o mesmo ato.
-        ato = conceitos.ato_simples(celula.natureza, celula.ato) if celula.ato else celula.rotulo
+        ato = (
+            conceitos.ato_simples(celula.natureza, celula.ato, celula.avanca)
+            if celula.ato
+            else celula.rotulo
+        )
         return {
             "ato": ato,
             "ato_minusculo": ato[:1].lower() + ato[1:],
@@ -15032,7 +15037,7 @@ def _gestos_oferecidos(conteudo, perfil, marco_publicado, pode, indicador, *, de
     if pode["publicar"]:
         gestos.append(conducao_do_marco.PUBLICAR)
     return [
-        {"operacao": item, "nome": conducao_do_marco.NOMES[item]}
+        {"operacao": item, "nome": conducao_do_marco.nome_do_gesto(item, marco_publicado)}
         for item in gestos
         if item in faltam
     ]
@@ -15060,6 +15065,10 @@ def marco(request, edital_id, marco_id):
         pode_publicar=pode["publicar"],
     )
     definitivo = pode["publicar"] and conducao_do_marco.ha_definitivo_a_publicar(edital, indicador)
+    gestos = _gestos_oferecidos(
+        conteudo, perfil, marco_publicado, pode, indicador, definitivo=definitivo
+    )
+    sorteia = conducao_do_marco.sorteia(conteudo, perfil, marco_publicado)
     return marcar_como_privada(
         render(
             request,
@@ -15069,11 +15078,12 @@ def marco(request, edital_id, marco_id):
                 "edital": edital,
                 "perfil": perfil,
                 "marco": marco_publicado,
-                "sorteia": conducao_do_marco.sorteia(conteudo, perfil, marco_publicado),
-                "indicador": indicador,
-                "gestos": _gestos_oferecidos(
-                    conteudo, perfil, marco_publicado, pode, indicador, definitivo=definitivo
+                "sorteia": sorteia,
+                "agora": _agora_na_classificacao(
+                    edital, ator, conteudo, perfil, marco_publicado, indicador, gestos, sorteia
                 ),
+                "indicador": indicador,
+                "gestos": gestos,
                 "naturezas": list(Natureza.choices),
                 # Já escolhida quando é a única que falta: com o preliminar em todos os recortes,
                 # deixá-lo selecionado levaria a uma conferência que não tem o que praticar.
@@ -15090,7 +15100,7 @@ def marco(request, edital_id, marco_id):
                     if pode["emitir"]
                     else frase_do_aviso(
                         BASES_DA_GESTAO_DA_COMISSAO,
-                        acao="Ordenar, cortar e apurar o marco",
+                        acao="Classificar, definir o corte e as vagas desta classificação",
                         que="os pratique",
                     )
                 ),
@@ -15099,21 +15109,48 @@ def marco(request, edital_id, marco_id):
                     if pode["publicar"]
                     else frase_do_aviso(
                         (BASE_DE_PUBLICAR_RESULTADO,),
-                        acao="Publicar o resultado do marco",
+                        acao="Publicar o resultado desta classificação",
                         que="o publique",
                     )
                 ),
-                "desfecho": (desfecho := request.session.pop(_chave_do_desfecho(marco_id), None)),
+                "desfecho": request.session.pop(_chave_do_desfecho(marco_id), None),
                 "erro": request.session.pop(f"erro_do_gesto_{marco_id}", None),
-                # O bloco do marco depois de um gesto (198, FR-10027): o gesto vale para todas as
-                # listas do marco, e o próximo passo também.
-                "proximo_nesta_lista": (
-                    _proximo_nesta_lista(edital, ator, marco_id, None, todas_as_listas=True)
-                    if desfecho
-                    else None
-                ),
             },
         )
+    )
+
+
+def _agora_na_classificacao(
+    edital, ator, conteudo, perfil, marco_publicado, indicador, gestos, sorteia
+):
+    """A situação e a ação da vez, pela derivação do Centro, e só a deste Perfil (267).
+
+    `None` quando ela não responde: a tela volta à tabela e aos gestos de antes (FR-17112).
+    """
+    if indicador["nada_a_conduzir"]:
+        return None
+    from processo_seletivo.classificacao.domain.faixa import etapa_governada
+
+    lido = andamento.do_edital(edital, ator, perfis=[perfil["id"]])
+    if lido is None or not lido.perfis:
+        return None
+    (do_perfil,) = lido.perfis
+    governada = etapa_governada(marco_publicado.get("cutRule"))
+    return agora_na_classificacao.ler(
+        lido,
+        do_perfil,
+        marco_publicado,
+        indicador,
+        gestos,
+        sorteia=sorteia,
+        nome_da_etapa=next(
+            (
+                etapa.get("name") or ""
+                for etapa in conteudo.get("stages") or []
+                if str(etapa.get("id")) == governada
+            ),
+            "",
+        ),
     )
 
 
@@ -15204,11 +15241,13 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
                     "perfil": perfil,
                     "marco": marco_publicado,
                     "operacao": operacao,
-                    "nome": conducao_do_marco.NOMES[operacao],
+                    "nome": conducao_do_marco.nome_do_gesto(operacao, marco_publicado),
                     "a_praticar": a_praticar,
                     "fora": grupos[conducao_do_marco.FORA],
                     "impedidos": grupos[conducao_do_marco.IMPEDIDO],
-                    "verbo": conducao_do_marco.verbo_da_confirmacao(operacao, len(a_praticar)),
+                    "verbo": conducao_do_marco.verbo_da_confirmacao(
+                        operacao, len(a_praticar), marco_publicado
+                    ),
                     # Quantas pessoas estão em mais de uma faixa prevista (228, FR-13032).
                     # Os alertas de cada lista, com o nome dela (228, FR-13031).
                     "alertas_das_listas": [
@@ -15249,7 +15288,7 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
         _dizer_o_que_mudou(request, edital, perfil, marco_publicado, desfechos)
     request.session[_chave_do_desfecho(marco_id)] = {
         "operacao": operacao,
-        "nome": conducao_do_marco.NOMES[operacao],
+        "nome": conducao_do_marco.nome_do_gesto(operacao, marco_publicado),
         "feitos": sum(1 for item in desfechos if item["feito"]),
         "recusados": sum(1 for item in desfechos if not item["feito"]),
         # **Os recusados primeiro** (`UX-093`): o que pede ação vem antes do que já está feito.

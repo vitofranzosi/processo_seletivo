@@ -211,7 +211,7 @@ _ESPERA_O_ATO = frozenset({a.AGUARDA, a.IMPEDIDO})
 
 def _nome_da_celula(celula):
     if celula.situacao in a.A_PRATICAR or (celula.ato and celula.situacao in _ESPERA_O_ATO):
-        return c.ato_simples(celula.natureza, celula.ato)
+        return c.ato_simples(celula.natureza, celula.ato, celula.avanca)
     return celula.ato
 
 
@@ -756,11 +756,19 @@ class Centro:
 # ---------------------------------------------------------------------------------------------
 
 
+def _alimenta_uma_etapa(marco):
+    from processo_seletivo.classificacao.domain.faixa import etapa_governada
+
+    return bool(etapa_governada((marco or {}).get("cutRule")))
+
+
 def _passo(ponto):
     """`(nome simples, termo, conceito)` de um ponto. A Etapa usa o nome que tem no Edital."""
     dados = c.CONCEITOS.get(ponto.tipo) or c.CONCEITOS[a.ETAPA]
     if ponto.tipo == a.ETAPA:
         return ponto.titulo, dados["termo"], dados
+    if ponto.tipo == a.CORTE:
+        return c.nome_do_corte(_alimenta_uma_etapa(ponto.marco)), dados["termo"], dados
     return dados["simples"], dados["termo"], dados
 
 

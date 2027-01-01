@@ -104,6 +104,14 @@ def etapa_governada(regra):
     return str(declarada)
 
 
+def o_que_o_corte_define(regra):
+    """O que o ato de cortar define, na língua de quem conduz (267, FR-17108).
+
+    Com Etapa seguinte, o corte decide quem vai a ela. Sem Etapa, só limita a convocação.
+    """
+    return "quem avança" if etapa_governada(regra) else "até onde se chama"
+
+
 def admite_continuacao(regra):
     return bool(regra) and regra.get("continuation") == CONTINUACAO_ADMITIDA
 

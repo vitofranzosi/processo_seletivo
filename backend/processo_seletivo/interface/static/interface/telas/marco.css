@@ -1,3 +1,40 @@
 /* Os gestos lado a lado, alinhados pelo botão: o de publicar traz dois campos acima do dele (057, FR-1048). */
 .gestos{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-end}
 .gestos .conferencia{margin:0}
+
+/* A situação, em uma frase, e a ação da vez (267): as duas primeiras coisas da tela. */
+.situacao-da-classificacao{background:var(--cinza-fundo);border-radius:6px;padding:.75rem 1rem;
+  margin:1rem 0 .75rem}
+.situacao-da-classificacao p{margin:0}
+.acao-da-vez{margin:0 0 1rem}
+.acao-da-vez h2{margin:0 0 .4rem;font-size:1.125rem}
+.acao-da-vez>p{margin:0 0 .6rem}
+.gesto-da-classificacao{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-end;margin:0}
+.gesto-da-classificacao .campo{margin:0}
+.depois-da-acao{margin:.75rem 0 0;color:var(--texto-fraco)}
+.acao-da-vez>.depois-da-acao{margin-bottom:0}
+.tambem-agora{border-top:1px solid var(--borda);margin:.9rem 0 0;padding:.9rem 0 0}
+.tambem-agora h3,.outra-acao h3{margin:0 0 .4rem;font-size:1rem}
+.com-outros{margin:0 0 .5rem}
+.quem-pode,.outras-acoes{margin:.5rem 0}
+.quem-pode summary,.outras-acoes>summary{cursor:pointer;color:var(--verde-texto);font-weight:600}
+.outra-acao{border-top:1px solid var(--borda);padding:.75rem 0}
+.outra-acao:first-of-type{border-top:0}
+.outra-acao p{margin:0 0 .4rem}
+
+/* No computador, o cabeçalho da coluna já diz a operação. */
+.listas-da-classificacao .nome-da-coluna{display:none}
+.listas-da-classificacao td .detalhe{display:block}
+/* A pílula do andamento não quebra; aqui a célula diz uma frase, e a tabela passava da tela. */
+.listas-da-classificacao .situacao-do-andamento{white-space:normal;display:inline}
+@media(max-width:600px){
+  .listas-da-classificacao,.listas-da-classificacao tbody,.listas-da-classificacao tr,
+  .listas-da-classificacao th,.listas-da-classificacao td{display:block}
+  .listas-da-classificacao thead{display:none}
+  .listas-da-classificacao tr{border:1px solid var(--borda);border-radius:6px;padding:.6rem .8rem;
+    margin:0 0 .6rem}
+  .listas-da-classificacao th,.listas-da-classificacao td{border:0;padding:.15rem 0}
+  .listas-da-classificacao td{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 .6rem}
+  .listas-da-classificacao .nome-da-coluna{display:block;color:var(--texto-fraco);font-size:.875rem}
+  .listas-da-classificacao td .detalhe{grid-column:2}
+}

@@ -364,7 +364,12 @@ def conceito_da_providencia(natureza, ato):
     )
 
 
-def ato_simples(natureza, ato):
+def nome_do_corte(avanca):
+    """O nome do corte: "Definir quem avança" quando ele alimenta uma Etapa (267, FR-17108)."""
+    return "Definir quem avança" if avanca else CONCEITOS[a.CORTE]["simples"]
+
+
+def ato_simples(natureza, ato, avanca=False):
     """O nome do ato na língua de quem conduz: "Classificar a lista", e não "Emitir a ordem".
 
     Só o jargão muda (FR-4729); os demais atos já se chamam como quem os pratica os chama. Uma
@@ -374,7 +379,7 @@ def ato_simples(natureza, ato):
     if ato in CONCEITOS_DE_ATO:
         return ato
     if natureza in JARGAO:
-        simples = CONCEITOS[natureza]["simples"]
+        simples = nome_do_corte(avanca) if natureza == a.CORTE else CONCEITOS[natureza]["simples"]
         # A frase que já fala com o verbo do nome fica inteira (U2): "Congelar a relação sucessora"
         # e "Classificar a lista, declarando que ninguém concorreu nela" dizem o nome e o que ele
         # tem a mais, e trocá-las pelo nome só perderia o resto (FR-4672 da `135`).

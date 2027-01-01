@@ -1,83 +1,85 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
-{% block titulo %}Condução do marco — {{ marco.name }}, {{ perfil.name }}{% endblock %}
+{% block titulo %}{{ marco.name }} — {{ perfil.name }}{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">{{ marco.name }}</span></nav>{% endblock %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/marco.css' %}">{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/andamento.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/marco.css' %}">{% endblock %}
 {% block conteudo %}
 {% comment %}
-**O Perfil entra no título** porque o marco mora nele, e os marcos de Perfis diferentes costumam
-ter o mesmo nome — no percurso de 28/09, os dois polos tinham "Classificação por títulos", e só o
-subtítulo dizia qual era qual.
+**A tela responde a três perguntas, nesta ordem** (267): em que pé a classificação está, o que fazer
+agora e o que vem depois. Ela mostrava o estado de cada operação sem saber o que depende do quê, e
+contradizia o Centro: 16 "Falta" com nada a fazer, e um botão verde que o Centro mandava esperar. A
+situação, a ação e as células são agora as da derivação da `127` (`agora_na_classificacao.py`), e os
+gestos, a conferência e as condições são os da `049`.
+
+**O Perfil entra no título** porque o marco mora nele, e os marcos de Perfis diferentes costumam ter
+o mesmo nome.
 {% endcomment %}
 <h1>{{ marco.name }} — {{ perfil.name }}</h1>
-<p class="sub">Edital {{ edital.number }}/{{ edital.year }}. Os recortes deste marco, o que já foi feito em cada um e o que falta.</p>
-{% comment %} Recolhido, no mesmo lugar e com o mesmo texto (057, FR-1051, D-009): serve ao primeiro contato e
-   ficava na frente da ação em todos os outros. O rótulo não usa os termos que o bloco define — senão
-   ele seria o primeiro uso, fora do `dfn`. {% endcomment %}
-<details class="como-preencher">
-  <summary>Termos desta tela</summary>
-  <p class="definicoes"><dfn>Recorte</dfn> é a lista em que a pessoa concorre — a ampla
-    concorrência, ou uma Modalidade de Concorrência declarada. Cada recorte tem a sua ordem, a sua
-    faixa, a sua apuração e o seu resultado publicado.</p>
-{% passo_a_passo %}</details>
+<p class="sub">Edital {{ edital.number }}/{{ edital.year }}</p>
 
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível conferir:</strong> {{ erro }}</p>{% endif %}
 
 {% if desfecho %}
 {% comment %}
-**A contagem vem primeiro, e os recusados antes dos feitos** (049, `UX-093`). Quem acabou de
-confirmar um gesto precisa saber, numa leitura, se ele terminou inteiro — e o que pede ação é o
-recusado. Os feitos continuam gravados, e o indicador abaixo os mostra de novo: esta seção aparece
-uma vez, e o indicador é a verdade que sobrevive a ela (`FR-823`, `FR-824`).
+**A contagem vem primeiro, e os recusados antes dos feitos** (049, `UX-093`). Os feitos continuam
+gravados (`FR-823`, `FR-824`). O próximo passo é a situação e a ação, logo abaixo (267, FR-17110).
 {% endcomment %}
 <section aria-labelledby="desfecho-titulo" class="consequencias" tabindex="-1" autofocus>
   <h2 id="desfecho-titulo">{{ desfecho.nome }}: {{ desfecho.feitos }} feito{{ desfecho.feitos|pluralize }}, {{ desfecho.recusados }} recusado{{ desfecho.recusados|pluralize }}</h2>
-  <ul>
-    {% for item in desfecho.itens %}
-    <li>{% if item.feito %}<strong>Feito</strong> — {{ item.rotulo }}. <a href="{{ item.url }}">Ver o ato</a>{% else %}<strong>Recusado</strong> — {{ item.rotulo }}: {{ item.razao }}{% if item.url %} <a href="{{ item.url }}">Abrir este recorte</a>{% endif %}{% endif %}</li>
-    {% endfor %}
-  </ul>
+  {% comment %} O recusado diz a razão. O feito já está na tabela, com a data e o caminho. {% endcomment %}
+  {% if desfecho.recusados %}<ul>
+    {% for item in desfecho.itens %}{% if not item.feito %}
+    <li><strong>Recusado</strong> — {{ item.rotulo }}: {{ item.razao }}{% if item.url %} <a href="{{ item.url }}">Abrir esta lista</a>{% endif %}</li>
+    {% endif %}{% endfor %}
+  </ul>{% endif %}
+  {% if desfecho.feitos %}<p><strong>Feito</strong> — {% for item in desfecho.itens %}{% if item.feito %}<a href="{{ item.url }}">{{ item.rotulo }}</a>{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}.</p>{% endif %}
+  <p class="retorno-ao-centro"><a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Centro de Controle do Edital</a></p>
 </section>
-{% include "interface/_proximo_nesta_lista.html" %}
 {% endif %}
 
-<p class="imutavel">Abrir esta tela <strong>não pratica nada</strong>. Cada célula diz o estado do ato vigente daquele recorte, e leva à tela onde ele se faz.</p>
+{% if indicador.nada_a_conduzir %}
+{% comment %} Nada a conduzir, e por quê (126, FR-4022): o trabalho nunca existiu. {% endcomment %}
+<p class="nota"><strong>Nada a fazer nesta classificação.</strong> Nenhuma inscrição enviada declarou as listas dela.</p>
+{% elif agora %}
+<div class="situacao-da-classificacao"><p><strong>{{ agora.frase }}</strong></p>{% if agora.complemento %}<p>{{ agora.complemento }}</p>{% endif %}</div>
 
-{% comment %}
-**Uma linha por recorte e uma coluna por operação** (049, `UX-091`). Os recortes vêm da derivação
-única, na ordem dela — a ampla primeiro —, e os rótulos são os que o Edital publica. A célula só é
-link para quem abre aquela tela: oferecer o que se vai recusar é o beco que a `033` fechou.
+{% if agora.acao %}
+<section class="cartao acao-da-vez" aria-labelledby="titulo-da-acao">
+  <h2 id="titulo-da-acao">{{ agora.acao.titulo }}</h2>
+  {% include "interface/_gesto_da_classificacao.html" with acao=agora.acao principal=True %}
+  {% if agora.depois %}<p class="depois-da-acao">{{ agora.depois }}</p>{% endif %}
+  {% for acao in agora.tambem %}
+  <div class="tambem-agora">
+    <h3>Também pode ser feito agora: {{ acao.titulo_no_meio }}</h3>
+    {% include "interface/_gesto_da_classificacao.html" with principal=False %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% for frase in agora.com_outros %}<p class="com-outros">{{ frase }}</p>{% endfor %}
+{% if conducao_para_emitir or conducao_para_publicar %}
+<details class="quem-pode">
+  <summary>Quem pratica estes atos</summary>
+  {% if conducao_para_emitir %}<p>{{ conducao_para_emitir }} A presidência não é papel: ela vem da composição da comissão.</p>{% endif %}
+  {% if conducao_para_publicar %}<p>{{ conducao_para_publicar }}</p>{% endif %}
+</details>
+{% endif %}
 
-*Obsoleto* não é *feito*: é o ato que o sistema já sabe estar para trás, e contá-lo como feito faria
-o marco parecer pronto (`FR-814`).
-{% endcomment %}
-<section aria-labelledby="indicador-titulo" id="divulgacao">
-  <h2 id="indicador-titulo">Recortes deste marco</h2>
-  {% comment %} A mesma moldura da Lista: a 375 px a tabela rola dentro dela, e não a página (058, FR-1073).
-  Focável e nomeada porque, ao contrário da Lista, há células sem link ("Não se aplica"): sem foco, quem
-  usa só o teclado não rolaria até elas. {% endcomment %}
-  <div class="rolavel-no-estreito" tabindex="0" role="region" aria-labelledby="indicador-titulo">
-  <table>
-    {% comment %} Sem "0 de 0" (126, FR-4022): o marco cujas listas ninguém declarou não tem operação a contar. {% endcomment %}
-    <caption class="sub">{% if indicador.nada_a_conduzir %}Nenhuma operação se aplica a este marco.{% else %}Feitos por operação:
-      ordem {{ indicador.totais.ordenar.feitos }} de {{ indicador.totais.ordenar.aplicaveis }} ·
-      {% if indicador.totais.cortar.se_aplica %}corte {{ indicador.totais.cortar.feitos }} de {{ indicador.totais.cortar.aplicaveis }} · {% endif %}
-      apuração {{ indicador.totais.apurar.feitos }} de {{ indicador.totais.apurar.aplicaveis }} ·
-      publicação {{ indicador.totais.publicar.feitos }} de {{ indicador.totais.publicar.aplicaveis }}{% endif %}</caption>
-    <thead>
-      <tr>
-        <th scope="col">Recorte</th>
-        <th scope="col">Ordem{% if sorteia %}<span class="detalhe">pelo sorteio</span>{% endif %}</th>
-        <th scope="col">Corte</th>
-        <th scope="col">Apuração</th>
-        <th scope="col">Publicação</th>
-      </tr>
-    </thead>
+<section aria-labelledby="listas-titulo" id="divulgacao">
+  <h2 id="listas-titulo">{{ agora.linhas|length|plural:"A lista,As listas" }}</h2>
+  {% comment %}
+  Uma linha por lista e uma coluna por operação que se aplica (049, `UX-091`; 267, FR-17107). A célula
+  é link só para quem abre aquela tela. No celular, cada lista vira um cartão, com o nome da operação
+  antes do estado (UX-5603).
+  {% endcomment %}
+  <div class="rolavel-no-estreito" tabindex="0" role="region" aria-labelledby="listas-titulo">
+  <table class="listas-da-classificacao">
+    <thead><tr><th scope="col">Lista</th>{% for operacao, nome in agora.colunas %}<th scope="col">{{ nome }}</th>{% endfor %}</tr></thead>
     <tbody>
-      {% for linha in indicador.linhas %}
+      {% for linha in agora.linhas %}
       <tr>
         <th scope="row">{{ linha.rotulo }}</th>
-        {% for operacao, celula in linha.celulas.items %}
-        <td data-operacao="{{ operacao }}" data-estado="{{ celula.estado }}">{% if celula.url %}<a href="{{ celula.url }}">{% endif %}{% if celula.estado == "feito" %}Feito{% elif celula.estado == "obsoleto" %}<strong>Obsoleto</strong>{% elif celula.estado == "falta" %}<strong>Falta</strong>{% else %}Não se aplica{% endif %}{% if celula.url %}</a>{% endif %}{% if celula.nota %}<span class="detalhe">{{ celula.nota }}</span>{% endif %}</td>
+        {% for celula in linha.celulas %}
+        <td data-operacao="{{ celula.operacao }}" data-estado="{{ celula.estado }}" data-situacao="{{ celula.situacao }}"><span class="nome-da-coluna">{{ celula.coluna }}</span> <span class="situacao-do-andamento s-{{ celula.classe }}"><span aria-hidden="true">{{ celula.sinal }}</span> {% if celula.url %}<a href="{{ celula.url }}">{{ celula.texto }}</a>{% else %}{{ celula.texto }}{% endif %}</span>{% if celula.detalhe %}<span class="detalhe">{{ celula.detalhe }}</span>{% endif %}</td>
         {% endfor %}
       </tr>
       {% endfor %}
@@ -86,51 +88,28 @@ o marco parecer pronto (`FR-814`).
   </div>
 </section>
 
-{% if not indicador.nada_a_conduzir %}
-{% if conducao_para_emitir %}<p class="ajuda">{{ conducao_para_emitir }} A presidência não é papel: ela vem da composição da comissão.</p>{% endif %}
-{% if conducao_para_publicar %}<p class="ajuda">{{ conducao_para_publicar }}</p>{% endif %}
-{% endif %}
-
-{% if indicador.nada_a_conduzir %}
+{% if agora.outras %}
 {% comment %}
-**Nada a conduzir, e por quê** (126, FR-4022). "Nenhum recorte em falta" diria que o trabalho foi
-feito; aqui ele nunca existiu, porque nenhuma inscrição enviada declarou as listas do marco.
+O que o comando aceita e a derivação manda esperar (267, FR-17105). Recolhido, com a razão de
+esperar e a consequência de antecipar ao lado de cada botão: disponível, e não escondido nem sugerido.
 {% endcomment %}
-<p class="nota"><strong>Nada a conduzir neste marco.</strong> Nenhuma inscrição enviada declarou as listas dele.</p>
-{% elif not gestos %}{% if not conducao_para_emitir or not conducao_para_publicar %}
-<p class="nota">Nenhum recorte deste marco está em falta nas operações que você pratica. Suceder um ato já emitido se faz na tela do recorte, com motivo.</p>
-{% endif %}{% endif %}
-{% if gestos %}
-{% comment %}
-**Cada gesto tem duas fases, e esta é a primeira** (049, `FR-818`). O botão abaixo não pratica ato
-nenhum: ele abre a conferência, que diz recorte a recorte o que será feito, o que fica de fora e o
-que está impedido. Só a confirmação, lá, pratica — um ato por recorte, cada um com o seu autor.
-{% endcomment %}
-<section aria-labelledby="gestos-titulo">
-  <h2 id="gestos-titulo">Conduzir o marco inteiro</h2>
-  <p class="ajuda">Cada ação pratica o ato em todos os recortes que ainda não o têm, e só neles. Antes de gravar, a conferência mostra o alcance recorte a recorte. Suceder um ato já emitido continua na tela do recorte, com motivo.</p>
-  {% comment %}
-  **Um gesto cheio, e não quatro** (057, FR-1048). Os gestos chegam na ordem das operações — ordem,
-  corte, apuração, publicação —, e o primeiro é o que o marco pede a seguir; os demais são
-  secundários, lado a lado. Quatro botões primários empilhados não diziam por onde começar.
-  {% endcomment %}
-  <div class="gestos">
-  {% for gesto in gestos %}
-  <form method="post" action="{% url 'interface:gesto-do-marco' edital.id marco.id gesto.operacao %}" class="conferencia">
-    {% csrf_token %}
-    {% if gesto.operacao == "publicar" %}
-    <p class="campo">
-      <label for="natureza">Natureza do resultado</label>
-      <select id="natureza" name="natureza" required>
-        {% for valor, rotulo in naturezas %}<option value="{{ valor }}"{% if valor == natureza_sugerida %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
-      </select>
-    </p>
-    {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade signatária" ajuda="A mesma para todas as publicações deste gesto. Nome, cargo e ato de nomeação ficam gravados em cada uma." %}
-    {% endif %}
-    <button type="submit" class="botao{% if not forloop.first %} secundario{% endif %}"{% if gesto.operacao == "publicar" and not escolha_da_autoridade.opcoes %} disabled{% endif %}>{{ gesto.nome }}…</button>
-  </form>
-  {% endfor %}
+<details class="outras-acoes">
+  <summary>Outras ações disponíveis</summary>
+  {% for acao in agora.outras %}
+  <div class="outra-acao">
+    <h3>{{ acao.titulo }}</h3>
+    {% if acao.razao %}<p><strong>Por que esperar:</strong> {{ acao.razao }}</p>{% endif %}
+    <p><strong>Se for feita agora:</strong> {{ acao.se_for_agora }}</p>
+    {% include "interface/_gesto_da_classificacao.html" with principal=False sem_razao=True %}
   </div>
-</section>
+  {% endfor %}
+</details>
+{% endif %}
+<details class="como-preencher">
+  <summary>Ajuda desta tela</summary>
+  <p>Cada lista é classificada, publicada e ocupada separadamente. O botão abre uma conferência com o que será feito em cada lista, e só depois dela o ato é gravado. Refazer um ato se faz na página da lista, com motivo.</p>
+{% passo_a_passo %}</details>
+{% else %}
+{% include "interface/_marco_sem_andamento.html" %}
 {% endif %}
 {% endblock %}

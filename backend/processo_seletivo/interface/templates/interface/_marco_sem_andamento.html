@@ -1,0 +1,104 @@
+{% load interface_extras %}{% comment %}
+A condução como era antes da `267`, para quando a derivação do andamento não responde (FR-17112): a
+orientação não pode levar junto a tabela e os gestos. Com a derivação, a tela é a de `marco.html`.
+{% endcomment %}
+<details class="como-preencher">
+  <summary>Termos desta tela</summary>
+  <p class="definicoes"><dfn>Recorte</dfn> é a lista em que a pessoa concorre — a ampla
+    concorrência, ou uma Modalidade de Concorrência declarada. Cada recorte tem a sua ordem, a sua
+    faixa, a sua apuração e o seu resultado publicado.</p>
+{% passo_a_passo %}</details>
+
+<p class="imutavel">Abrir esta tela <strong>não pratica nada</strong>. Cada célula diz o estado do ato vigente daquele recorte, e leva à tela onde ele se faz.</p>
+
+{% comment %}
+**Uma linha por recorte e uma coluna por operação** (049, `UX-091`). Os recortes vêm da derivação
+única, na ordem dela — a ampla primeiro —, e os rótulos são os que o Edital publica. A célula só é
+link para quem abre aquela tela: oferecer o que se vai recusar é o beco que a `033` fechou.
+
+*Obsoleto* não é *feito*: é o ato que o sistema já sabe estar para trás, e contá-lo como feito faria
+o marco parecer pronto (`FR-814`).
+{% endcomment %}
+<section aria-labelledby="indicador-titulo" id="divulgacao">
+  <h2 id="indicador-titulo">Recortes deste marco</h2>
+  {% comment %} A mesma moldura da Lista: a 375 px a tabela rola dentro dela, e não a página (058, FR-1073).
+  Focável e nomeada porque, ao contrário da Lista, há células sem link ("Não se aplica"): sem foco, quem
+  usa só o teclado não rolaria até elas. {% endcomment %}
+  <div class="rolavel-no-estreito" tabindex="0" role="region" aria-labelledby="indicador-titulo">
+  <table>
+    {% comment %} Sem "0 de 0" (126, FR-4022): o marco cujas listas ninguém declarou não tem operação a contar. {% endcomment %}
+    <caption class="sub">{% if indicador.nada_a_conduzir %}Nenhuma operação se aplica a este marco.{% else %}Feitos por operação:
+      ordem {{ indicador.totais.ordenar.feitos }} de {{ indicador.totais.ordenar.aplicaveis }} ·
+      {% if indicador.totais.cortar.se_aplica %}corte {{ indicador.totais.cortar.feitos }} de {{ indicador.totais.cortar.aplicaveis }} · {% endif %}
+      apuração {{ indicador.totais.apurar.feitos }} de {{ indicador.totais.apurar.aplicaveis }} ·
+      publicação {{ indicador.totais.publicar.feitos }} de {{ indicador.totais.publicar.aplicaveis }}{% endif %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Recorte</th>
+        <th scope="col">Ordem{% if sorteia %}<span class="detalhe">pelo sorteio</span>{% endif %}</th>
+        <th scope="col">Corte</th>
+        <th scope="col">Apuração</th>
+        <th scope="col">Publicação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for linha in indicador.linhas %}
+      <tr>
+        <th scope="row">{{ linha.rotulo }}</th>
+        {% for operacao, celula in linha.celulas.items %}
+        <td data-operacao="{{ operacao }}" data-estado="{{ celula.estado }}">{% if celula.url %}<a href="{{ celula.url }}">{% endif %}{% if celula.estado == "feito" %}Feito{% elif celula.estado == "obsoleto" %}<strong>Obsoleto</strong>{% elif celula.estado == "falta" %}<strong>Falta</strong>{% else %}Não se aplica{% endif %}{% if celula.url %}</a>{% endif %}{% if celula.nota %}<span class="detalhe">{{ celula.nota }}</span>{% endif %}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{% if not indicador.nada_a_conduzir %}
+{% if conducao_para_emitir %}<p class="ajuda">{{ conducao_para_emitir }} A presidência não é papel: ela vem da composição da comissão.</p>{% endif %}
+{% if conducao_para_publicar %}<p class="ajuda">{{ conducao_para_publicar }}</p>{% endif %}
+{% endif %}
+
+{% if indicador.nada_a_conduzir %}
+{% comment %}
+**Nada a conduzir, e por quê** (126, FR-4022). "Nenhum recorte em falta" diria que o trabalho foi
+feito; aqui ele nunca existiu, porque nenhuma inscrição enviada declarou as listas do marco.
+{% endcomment %}
+<p class="nota"><strong>Nada a conduzir neste marco.</strong> Nenhuma inscrição enviada declarou as listas dele.</p>
+{% elif not gestos %}{% if not conducao_para_emitir or not conducao_para_publicar %}
+<p class="nota">Nenhum recorte deste marco está em falta nas operações que você pratica. Suceder um ato já emitido se faz na tela do recorte, com motivo.</p>
+{% endif %}{% endif %}
+{% if gestos %}
+{% comment %}
+**Cada gesto tem duas fases, e esta é a primeira** (049, `FR-818`). O botão abaixo não pratica ato
+nenhum: ele abre a conferência, que diz recorte a recorte o que será feito, o que fica de fora e o
+que está impedido. Só a confirmação, lá, pratica — um ato por recorte, cada um com o seu autor.
+{% endcomment %}
+<section aria-labelledby="gestos-titulo">
+  <h2 id="gestos-titulo">Conduzir o marco inteiro</h2>
+  <p class="ajuda">Cada ação pratica o ato em todos os recortes que ainda não o têm, e só neles. Antes de gravar, a conferência mostra o alcance recorte a recorte. Suceder um ato já emitido continua na tela do recorte, com motivo.</p>
+  {% comment %}
+  **Um gesto cheio, e não quatro** (057, FR-1048). Os gestos chegam na ordem das operações — ordem,
+  corte, apuração, publicação —, e o primeiro é o que o marco pede a seguir; os demais são
+  secundários, lado a lado. Quatro botões primários empilhados não diziam por onde começar.
+  {% endcomment %}
+  <div class="gestos">
+  {% for gesto in gestos %}
+  <form method="post" action="{% url 'interface:gesto-do-marco' edital.id marco.id gesto.operacao %}" class="conferencia">
+    {% csrf_token %}
+    {% if gesto.operacao == "publicar" %}
+    <p class="campo">
+      <label for="natureza">Natureza do resultado</label>
+      <select id="natureza" name="natureza" required>
+        {% for valor, rotulo in naturezas %}<option value="{{ valor }}"{% if valor == natureza_sugerida %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+      </select>
+    </p>
+    {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade signatária" ajuda="A mesma para todas as publicações deste gesto. Nome, cargo e ato de nomeação ficam gravados em cada uma." %}
+    {% endif %}
+    <button type="submit" class="botao{% if not forloop.first %} secundario{% endif %}"{% if gesto.operacao == "publicar" and not escolha_da_autoridade.opcoes %} disabled{% endif %}>{{ gesto.nome }}…</button>
+  </form>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}

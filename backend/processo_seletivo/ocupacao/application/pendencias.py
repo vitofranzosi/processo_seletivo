@@ -9,7 +9,11 @@ de uma desistência, é a decisão D-015 da `155`, em aberto, e nada aqui a resp
 cessão é a de antes. A lista sem inscrito, ou em que todos já foram decididos, também cede.
 """
 
-from processo_seletivo.classificacao.application.corte import estado_do_corte, regra_do_marco
+from processo_seletivo.classificacao.application.corte import (
+    estado_do_corte,
+    o_que_o_corte_define,
+    regra_do_marco,
+)
 from processo_seletivo.classificacao.application.selectors import ORIGEM_SORTEIO, estado_do_marco
 from processo_seletivo.classificacao.domain.universo import por_identidade
 from processo_seletivo.inscricoes.models import Inscricao
@@ -86,12 +90,13 @@ def da_cessao(
 def _da_classificacao(edital, conteudo, perfil_id, marco, marco_id, lista_id, ato):
     """Quem a ordem ainda não traz, ou traz sem posição por falta de resultado."""
     sorteada = (ato.universo or {}).get("origem") == ORIGEM_SORTEIO
+    define = o_que_o_corte_define(marco.get("cutRule"))
     # **O sorteio que ficou para trás vem antes de quem está fora dele**: com a relação nova já
     # congelada, falta sortear, e não registrar resultado.
     if sorteada and _ficou_para_tras(edital, marco_id, lista_id):
         return (
             f"O sorteio desta lista está desatualizado. {CONSEQUENCIA} Sorteie de novo, com a "
-            "relação nova, e, depois, defina até onde se chama."
+            "relação nova, e, depois, defina {define}."
         )
     if sorteada:
         fora = _fora_do_sorteio(edital, conteudo, perfil_id, marco, lista_id, ato)
@@ -121,7 +126,7 @@ def _da_classificacao(edital, conteudo, perfil_id, marco, marco_id, lista_id, at
         if _ficou_para_tras(edital, marco_id, lista_id):
             return (
                 f"A classificação desta lista está desatualizada. {CONSEQUENCIA} Refaça a "
-                "classificação e, depois, defina até onde se chama."
+                f"classificação e, depois, defina {define}."
             )
     return None
 
@@ -186,7 +191,9 @@ def _sem_resultado_numa_enumerada(edital, marco, ato):
 
 
 def _de_quem_avanca(edital, conteudo, perfil_id, marco_id, lista_id, ato, corte):
-    """A lista classificada em que ninguém disse ainda até onde se chama, ou disse e mudou."""
+    """A lista classificada em que ninguém definiu ainda o corte, ou definiu e mudou."""
+    regra = regra_do_marco(conteudo, perfil_id=perfil_id, marco_id=marco_id)
+    define = o_que_o_corte_define(regra)
     if corte is None:
         classificadas = ato.posicoes.filter(posicao__isnull=False).count()
         if not classificadas:
@@ -196,10 +203,10 @@ def _de_quem_avanca(edital, conteudo, perfil_id, marco_id, lista_id, ato, corte)
             if classificadas == 1
             else f"há {classificadas} pessoas classificadas"
         )
-        if regra_do_marco(conteudo, perfil_id=perfil_id, marco_id=marco_id):
+        if regra:
             return (
-                f"Nesta lista {quem}, e falta definir até onde se chama. {CONSEQUENCIA} Defina "
-                "primeiro até onde se chama nesta lista."
+                f"Nesta lista {quem}, e falta definir {define}. {CONSEQUENCIA} Defina primeiro "
+                f"{define} nesta lista."
             )
         # Sem a regra publicada, a conta das ocupadas é sempre zero: o GPS não sabe quem ocupa, e
         # não saber não é a vaga ter sobrado.
@@ -213,8 +220,8 @@ def _de_quem_avanca(edital, conteudo, perfil_id, marco_id, lista_id, ato, corte)
     )
     if estado["obsoleto"]:
         return (
-            "Até onde se chama nesta lista precisa ser definido de novo: a classificação ou a "
-            f"regra mudou depois. {CONSEQUENCIA}"
+            f"Nesta lista, {define} precisa ser definido de novo: a classificação ou a regra mudou "
+            f"depois. {CONSEQUENCIA}"
         )
     return None
 

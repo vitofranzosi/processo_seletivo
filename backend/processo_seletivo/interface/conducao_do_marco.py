@@ -57,6 +57,7 @@ from processo_seletivo.classificacao.application.emissao_do_corte import (
 )
 from processo_seletivo.classificacao.application.emissao_do_corte import emitir_corte
 from processo_seletivo.classificacao.application.selectors import ato_vigente, estado_do_marco
+from processo_seletivo.classificacao.domain.faixa import etapa_governada
 from processo_seletivo.classificacao.models import AtoDeOrdenacao, Corte
 from processo_seletivo.divulgacao.application.publicar import (
     assinatura_da_previa,
@@ -74,6 +75,7 @@ from processo_seletivo.divulgacao.models import Natureza, PublicacaoResultado
 from processo_seletivo.editais.domain import marcos
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
 from processo_seletivo.interface import mudanca_do_calculo, porque_da_ordem
+from processo_seletivo.interface.conceitos import nome_do_corte
 from processo_seletivo.interface.templatetags.interface_extras import contagem
 from processo_seletivo.ocupacao.application.emissao import conferir_apuracao, emitir_apuracao
 from processo_seletivo.ocupacao.application.selectors import (
@@ -107,7 +109,7 @@ AMPLA = "ampla"
 #: Os nomes são os de `conceitos.CONCEITOS` (U2, B7): o lote pratica o mesmo ato, lista a lista.
 VERBOS = {
     ORDENAR: ("Classificar {n} lista", "Classificar {n} listas"),
-    CORTAR: ("Definir até onde se chama em {n} lista", "Definir até onde se chama em {n} listas"),
+    CORTAR: ("{corte} em {n} lista", "{corte} em {n} listas"),
     APURAR: (
         "Definir quem ocupa cada vaga em {n} lista",
         "Definir quem ocupa cada vaga em {n} listas",
@@ -115,10 +117,10 @@ VERBOS = {
     PUBLICAR: ("Publicar {n} resultado", "Publicar {n} resultados"),
 }
 NOMES = {
-    ORDENAR: "Classificar as listas do marco",
-    CORTAR: "Definir até onde se chama no marco",
-    APURAR: "Definir quem ocupa cada vaga no marco",
-    PUBLICAR: "Publicar o resultado do marco",
+    ORDENAR: "Classificar as listas",
+    CORTAR: "{corte}",
+    APURAR: "Definir quem ocupa cada vaga",
+    PUBLICAR: "Publicar o resultado",
 }
 
 JA_TEM_ORDEM = (
@@ -167,6 +169,11 @@ def sorteia(conteudo, perfil, marco):
 
 def corta(marco):
     return bool((marco or {}).get("cutRule"))
+
+
+def avanca(marco):
+    """Se o corte do marco decide quem vai a uma Etapa: é o que lhe dá o nome (267, FR-17108)."""
+    return bool(etapa_governada(marco.get("cutRule")))
 
 
 def lista_para_o_formulario(lista_id):
@@ -309,6 +316,7 @@ def _celula_da_ordem(edital, marco, lista_id, ato, versao, do_sorteio, pode_clas
     return {
         "estado": OBSOLETO if _ordem_obsoleta(edital, marco, lista_id, ato, versao) else FEITO,
         "nota": nota,
+        "quando": ato.emitido_em,
         "url": url if pode_classificar else "",
     }
 
@@ -344,7 +352,12 @@ def _celula_do_corte(edital, perfil_id, marco_id, lista_id, com_corte, pode_clas
         situacao = FALTA
     else:
         situacao = OBSOLETO if estado["obsoleto"] else FEITO
-    return {"estado": situacao, "nota": "", "url": url if pode_classificar else ""}
+    return {
+        "estado": situacao,
+        "nota": "",
+        "url": url if pode_classificar else "",
+        "quando": estado["geracao"][0].emitido_em if estado["geracao"] else None,
+    }
 
 
 def _celula_da_apuracao(edital, conteudo, perfil_id, marco_id, lista_id, pode_classificar):
@@ -372,7 +385,12 @@ def _celula_da_apuracao(edital, conteudo, perfil_id, marco_id, lista_id, pode_cl
         situacao = FALTA
     else:
         situacao = OBSOLETO if causas_de_obsolescencia(vigente) else FEITO
-    return {"estado": situacao, "nota": "", "url": url}
+    return {
+        "estado": situacao,
+        "nota": "",
+        "url": url,
+        "quando": vigente.emitida_em if vigente is not None else None,
+    }
 
 
 def _celula_da_publicacao(edital, marco_id, lista_id, ato, historico, pode_publicar):
@@ -1149,9 +1167,15 @@ def _publicar(
 _DESPACHO = {ORDENAR: _ordenar, CORTAR: _cortar, APURAR: _apurar, PUBLICAR: _publicar}
 
 
-def verbo_da_confirmacao(operacao, quantidade):
+def verbo_da_confirmacao(operacao, quantidade, marco):
     singular, plural = VERBOS[operacao]
-    return (singular if quantidade == 1 else plural).format(n=quantidade)
+    return (singular if quantidade == 1 else plural).format(
+        n=quantidade, corte=nome_do_corte(avanca(marco))
+    )
+
+
+def nome_do_gesto(operacao, marco):
+    return NOMES[operacao].format(corte=nome_do_corte(avanca(marco)))
 
 
 __all__ = [
