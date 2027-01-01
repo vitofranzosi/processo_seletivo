@@ -63,7 +63,11 @@ from processo_seletivo.avaliacoes.domain.previsao import (
 from processo_seletivo.avisos.application import lembretes
 from processo_seletivo.avisos.application import pendencias as avisos_pendencias
 from processo_seletivo.classificacao.application import explicacao as explicacao_da_ordem
-from processo_seletivo.classificacao.application import lista_vazia, ordem_sem_resultado
+from processo_seletivo.classificacao.application import (
+    lista_vazia,
+    ordem_antes_da_verificacao,
+    ordem_sem_resultado,
+)
 from processo_seletivo.classificacao.application.calculo import calcular_ordem
 from processo_seletivo.classificacao.application.corte import (
     calcular_corte,
@@ -9438,6 +9442,18 @@ def _ordem_sem_resultado(edital, estado, pode_emitir, *, vazia=None):
         return None
     achado = ordem_sem_resultado.impedimento(estado["proposta"])
     if achado is None:
+        # **O cotista à espera da verificação também impede** (225), e a frase é a do comando: sem
+        # ela, a página diria "pronta" do que ele recusa. Em dia, não há o que prever.
+        if estado["vigente"] is None or estado["obsoleto"]:
+            try:
+                ordem_antes_da_verificacao.recusar(
+                    edital=edital,
+                    conteudo=estado["proposta"]["versao"].content,
+                    perfil_id=estado["proposta"]["perfil"]["id"],
+                    marco_id=estado["proposta"]["marco"]["id"],
+                )
+            except DomainError as recusa:
+                return {"frase": recusa.detail, "etapas": [], "distribuicoes": []}
         # **A lista vazia com alguém ainda à espera é a mesma situação** (265): falta resultado, e o
         # caminho é a Etapa que o deve.
         vazia = vazia or lista_vazia.da_proposta(estado["proposta"])

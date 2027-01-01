@@ -16,8 +16,8 @@ from tests.interface.conftest import identificar
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
-# O botão da tela da ordem abre a conferência, e o rótulo o diz desde o polimento de 11/11; o da
-# conferência continua "Emitir a ordem". A ausência de qualquer dos dois é o que os casos provam.
+# A página da lista é a conferência dela (273): o botão dela confirma, e é a ausência dele que os
+# casos provam.
 BOTAO_DE_EMITIR = re.compile(
     r"<button[^>]*>\s*(Classificar a lista|Conferir antes de classificar)\s*</button>"
 )

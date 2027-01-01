@@ -12,6 +12,7 @@ pediria o reenvio.
 {% if lista.limite and lista.rola %}<p class="ate-o-limite"><a href="#{{ lista.sufixo }}limite">Ir até a linha do limite, no {{ lista.limite }}º lugar</a></p>{% endif %}
 {% include "interface/_tabela_da_ordem.html" with posicoes=lista.posicoes explicada=lista.explicada tem_grupos_na_ordem=lista.tem_grupos colunas_da_ordem=lista.colunas marca_da_faixa=lista.marca_da_faixa moldura=lista.rotulo sufixo=lista.sufixo %}
 {% if lista.conta %}<p class="nota-da-moldura">São {{ lista.posicoes|length }} pessoas ao todo.{% if lista.rola %} Role o quadro para ver as outras.{% endif %}</p>{% endif %}
+{% if lista.empatadas %}<p class="nota-da-moldura">Os critérios do Edital acabaram sem separar as pessoas empatadas, e elas dividem a posição.</p>{% endif %}
 {% else %}
 <p>Nenhuma pessoa recebe posição nesta lista.</p>
 {% endif %}

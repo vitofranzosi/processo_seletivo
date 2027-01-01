@@ -311,10 +311,7 @@ def estado_do_corte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         causas.append(
             {
                 "tipo": "ordem_sucedida",
-                "descricao": (
-                    "A ordem que este corte leu foi sucedida. A faixa continua vigente e "
-                    "produzindo efeito até que a geração sucessora seja emitida."
-                ),
+                "descricao": ("A lista foi classificada de novo."),
             }
         )
     versao = effective_version(edital_id=edital.id, at=at)
@@ -324,8 +321,8 @@ def estado_do_corte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             {
                 "tipo": "regra_alterada",
                 "descricao": (
-                    "A regra de corte publicada mudou desde esta emissão: o alvo, o excedente, o "
-                    "desfecho do empate ou a Etapa governada já não são os que a faixa congelou."
+                    "O Edital mudou depois dela quantas pessoas entram, o que fazer no empate ou a "
+                    "que Etapa se vai."
                 ),
             }
         )
@@ -354,8 +351,7 @@ def _quadro_alterado(raiz, versao, *, perfil_id, lista_id):
         {
             "tipo": "quadro_alterado",
             "descricao": (
-                "A linha do quadro de vagas de onde este corte tirou o alvo mudou, ou deixou de "
-                "existir na versão vigente."
+                "As vagas desta lista mudaram no quadro do Edital, ou deixaram de existir nele."
             ),
         }
     ]
@@ -438,10 +434,7 @@ def _reingressou(edital, geracao, conteudo):
     return [
         {
             "tipo": "participante_reingressou",
-            "descricao": (
-                "Um participante reingressou no universo da ordem por decisão recursal deferida: "
-                "a faixa pode não ser mais a que a norma produz."
-            ),
+            "descricao": ("Alguém voltou à lista por recurso deferido, e pode mudar quem entra."),
         }
     ]
 

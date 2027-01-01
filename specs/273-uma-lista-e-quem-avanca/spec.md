@@ -120,6 +120,7 @@ Helena vai definir quem avança. Lê "Avançam 33 pessoas: as 20 vagas da lista,
 | FR-1051 | `057` | O bloco "Termos desta tela" sai da página da lista e da de quem avança: as palavras dele deixam de ser usadas. |
 | FR-5825 a FR-5828, UX-531 | `152` | A definição e a sucessão se conferem na própria página. A faixa seguinte mantém a conferência dela. |
 | FR-1002 | `055` | Os seis números dão lugar à frase da FR-17720. |
+| FR-424 | `030` | A definição no primeiro uso sai da página da lista: a frase da situação e as regras recolhidas dizem o mesmo. "No GPS: emitir a ordem" continua junto do botão. |
 | FR-17108 | `267` | O nome sem Etapa seguinte muda para "Definir até quem pode ser convocado". |
 
 ## Operação e ajuda *(mandatory)*

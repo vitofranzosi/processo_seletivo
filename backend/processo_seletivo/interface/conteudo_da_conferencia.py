@@ -124,7 +124,14 @@ def pessoas_da_lista(edital, proposta, leitura, *, campo, rotulo, vazia):
         "limite": ultima,
         "de_fora": de_fora,
         "quantas_de_fora": sum(len(grupo["pessoas"]) for grupo in de_fora),
-        "vazia": lista_vazia.por_extenso(vazia) if vazia is not None else "",
+        # Com gente à espera, a página já diz o que falta: dizê-la vazia prometeria a classificação
+        # que o comando recusa.
+        "vazia": (
+            lista_vazia.por_extenso(vazia)
+            if vazia is not None and vazia.motivo != lista_vazia.ESPERAM
+            else ""
+        ),
+        "empatadas": empatadas,
         "tamanho": len(posicoes) + len(sem_posicao),
         "conta": len(posicoes) > CONTA,
         "rola": len(posicoes) > ROLA,

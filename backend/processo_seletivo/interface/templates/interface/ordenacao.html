@@ -36,7 +36,7 @@ pessoa tinha escrito.
 <section class="aviso" role="alert" tabindex="-1" autofocus aria-labelledby="mudou-desde-a-leitura">
   <h2 id="mudou-desde-a-leitura">Nada foi gravado: {% if ja_classificada %}esta lista já está classificada{% else %}a lista mudou depois que você a abriu{% endif %}</h2>
   {% if mudanca_desde_a_leitura %}{% include "interface/_o_que_mudou.html" with mudanca=mudanca_desde_a_leitura quando="Quando você leu" %}{% endif %}
-  <p>{% if ja_classificada %}A classificação está em dia, e você não precisa fazer nada aqui.{% else %}O que está abaixo é a lista de agora. Confira e, se estiver certo, confirme de novo.{% endif %}</p>
+  <p>{% if ja_classificada and decisoes_a_citar %}A classificação está em dia, mas ainda há decisão de recurso a cumprir. Para cumpri-la, marque-a abaixo e refaça, com motivo.{% elif ja_classificada %}A classificação está em dia, e você não precisa fazer nada aqui.{% else %}O que está abaixo é a lista de agora. Confira e, se estiver certo, confirme de novo.{% endif %}</p>
 </section>
 {% endif %}
 
@@ -53,11 +53,12 @@ pessoa tinha escrito.
   não é desta página (017, SC-002).
   {% endcomment %}
   {% if divulgacao %}
-  <p>{% if divulgacao.nunca_divulgado %}O resultado ainda não foi divulgado.{% elif divulgacao.defasadas %}{% for publicacao in divulgacao.defasadas %}O público ainda lê o {{ publicacao.get_natureza_display|lower }} de {{ publicacao.publicado_em|date:"d/m/Y" }}, de uma classificação anterior. {% endfor %}{% else %}O público lê esta classificação: {% for publicacao in divulgacao.vigentes %}{{ publicacao.get_natureza_display|lower }} de {{ publicacao.publicado_em|date:"d/m/Y" }}{% if not forloop.last %}; {% endif %}{% endfor %}.{% endif %}{% if not pode_divulgar %} {% if divulgacao.nunca_divulgado or divulgacao.defasadas %}Peça a alguém com a permissão de publicar resultado que publique esta classificação.{% else %}Uma nova publicação é de quem tem a permissão de publicar resultado.{% endif %}{% endif %}</p>
+  <p>{% if divulgacao.nunca_divulgado %}O resultado ainda não foi divulgado.{% elif divulgacao.defasadas %}{% for publicacao in divulgacao.defasadas %}O público ainda lê o {{ publicacao.get_natureza_display|lower }} de {{ publicacao.publicado_em|date:"d/m/Y" }}, de uma classificação anterior. {% endfor %}{% else %}O público lê esta classificação: {% for publicacao in divulgacao.vigentes %}{{ publicacao.get_natureza_display|lower }} de {{ publicacao.publicado_em|date:"d/m/Y" }}{% if not forloop.last %}; {% endif %}{% endfor %}.{% endif %}{% if not pode_divulgar %} {% if divulgacao.nunca_divulgado or divulgacao.defasadas %}Peça a alguém com a permissão de publicar resultado que publique esta classificação.{% else %}Uma nova publicação é de quem tem a permissão de publicar resultado.{% endif %}{% elif divulgacao.nunca_divulgado or divulgacao.defasadas %} Publica-se pelo registro desta classificação.{% endif %}</p>
   {% endif %}
   {% if corte_obsoleto %}
   {% comment %} A obsolescência do corte, vista ao abrir e com as causas nomeadas (014, UX-027). {% endcomment %}
-  <p><strong>{% nome_do_ato "corte" avanca %} de novo.</strong> Até lá, a definição anterior vale, e a Etapa seguinte não recebe trabalho novo: {% for causa in causas_do_corte %}{{ causa.descricao }}{% if not forloop.last %}; {% endif %}{% endfor %} <a href="{{ url_de_quem_avanca }}">Abrir</a></p>
+  <p><strong>{% nome_do_ato "corte" avanca %} de novo.</strong> Até lá, a definição anterior continua valendo{% if avanca %}, e a Etapa seguinte não recebe trabalho novo{% endif %}. <a href="{{ url_de_quem_avanca }}">Abrir</a></p>
+  <ul>{% for causa in causas_do_corte %}<li>{{ causa.descricao }}</li>{% endfor %}</ul>
   {% endif %}
 </section>
 
@@ -116,9 +117,9 @@ Etapa, só a quem a alcança. A ordem calculada continua abaixo (FR-4214).
 {% if pode_emitir and recomputavel and not sem_resultado %}
 {% comment %}
 **Refazer, recolhido enquanto a lista está em dia** (126, FR-4010, FR-4011): é exceção, com motivo. Abre
-quando ela precisa ser refeita, quando há decisão de recurso a cumprir e na volta de um envio recusado.
+quando ela precisa ser refeita, quando há decisão de recurso a cumprir e quando um motivo já foi escrito.
 {% endcomment %}
-{% if ato_vigente %}<details class="sucessao"{% if obsoleto or decisoes_a_citar %} open{% endif %}><summary>Refazer a classificação, com motivo</summary>{% endif %}
+{% if ato_vigente %}<details class="sucessao"{% if obsoleto or decisoes_a_citar or motivo %} open{% endif %}><summary>Refazer a classificação, com motivo</summary>{% endif %}
 <form method="post" action="{% url 'interface:emitir-ordenacao' edital.id marco.id %}" class="confirmar">
   {% csrf_token %}
   {% comment %}
@@ -149,17 +150,16 @@ quando ela precisa ser refeita, quando há decisão de recurso a cumprir e na vo
   <ul aria-labelledby="ao-classificar">
     {% if ato_vigente %}
     <li>Esta classificação substitui a de {{ ato_vigente.emitido_em|date:"d/m/Y" }}, que continua no registro.</li>
-    {% if divulgacao and not divulgacao.nunca_divulgado %}<li>O público só lê a nova depois que ela for publicada.</li>{% endif %}
     {% if geracao_do_corte %}<li>{% nome_do_ato "corte" avanca %} precisará ser feito de novo nesta lista.</li>{% endif %}
-    {% else %}
+    {% endif %}
     <li>A classificação fica registrada em seu nome e <strong>não se apaga</strong>. Corrigir depois é refazer, com motivo.</li>
     <li>O público só vê o resultado quando ele for publicado.</li>
-    {% endif %}
   </ul>
   <p class="acoes"><button type="submit" class="botao">{% if ato_vigente %}Refazer a classificação{% else %}{% nome_do_ato "ordem" %}{% endif %}</button></p>
+  <p class="meta">no GPS: {% termo_do_ato "ordem" %}</p>
 </form>
 {% if ato_vigente %}</details>{% endif %}
-{% elif not pode_emitir %}
+{% elif not pode_emitir and recomputavel and not sem_resultado %}
 {% comment %} Quem lê e não pratica sabe a quem pedir, pelo mecanismo único; a presidência não é papel (033, FR-484, FR-485; 037). {% endcomment %}
 <p class="ajuda">{{ conducao_para_emitir }} A presidência não é papel: ela vem da composição da comissão.</p>
 {% endif %}
@@ -167,9 +167,9 @@ quando ela precisa ser refeita, quando há decisão de recurso a cumprir e na vo
 {% if regras_da_ordem %}
 <details class="regras-recolhidas"><summary>Como a nota e o desempate se formam</summary>
   <dl class="regras-da-ordem">{% for rotulo, texto in regras_da_ordem %}<div><dt>{{ rotulo }}:</dt> <dd>{{ texto }}</dd></div>{% endfor %}</dl>
-  {% passo_a_passo %}
 </details>
 {% endif %}
+{% passo_a_passo %}
 {% if historico %}
 {% comment %} O histórico é da lista, e não da classificação inteira (034, FR-490). {% endcomment %}
 <details class="regras-recolhidas"{% if not recomputavel %} open{% endif %}><summary>Registro e histórico</summary>

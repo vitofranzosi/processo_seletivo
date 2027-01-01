@@ -68,7 +68,7 @@ CONVOCAR = {
     "limite": "último lugar que poderia ser convocado",
     "entra": "passa a poder ser convocada",
     "sai": "deixa de poder ser convocada",
-    "pelas_duas": "pode ser convocado pelas duas listas",
+    "pelas_duas": "pode estar dentro do limite nas duas listas",
 }
 
 # "informado na inscrição" diz ao candidato de onde veio o valor; aqui, repetido em cada linha, ele
@@ -375,7 +375,7 @@ def _frase_da_faixa(lida):
             else ""
         )
         return (
-            f"iria até o {lida['ultima']}º lugar, por {lida['descricao']}.{extra} É previsão: "
+            f"até o {lida['ultima']}º lugar, por {lida['descricao']}.{extra} É previsão: "
             f"{lida['palavras']['ato']} em outro ato, depois deste."
         )
     if especie == RECUSADA:
@@ -406,7 +406,7 @@ def regras(
     if de_fora:
         quem += (
             f" {_plural(de_fora, 'inscrição não chegou,inscrições não chegaram')} até aqui, e os "
-            "motivos estão no fim da página."
+            "motivos estão nesta página."
         )
     pares = [("Quem entra", quem)] + regras_da_nota(conteudo, marco, textos)
     if lida is not None:
@@ -540,8 +540,8 @@ def alertas(proposta, lida, explicada, textos, *, edital=None, pode_distribuir=F
                 "forte": f"Um empate sem solução cai no {palavras['limite']}.",
                 "texto": (
                     f" {_plural(empate['quantas'], 'pessoa divide,pessoas dividem')} o "
-                    f"{empate['posicao']}º lugar, e o Edital manda esperar o desempate: a lista "
-                    f"pode ser classificada, mas só depois dele {palavras['ato']}."
+                    f"{empate['posicao']}º lugar, e o Edital manda esperar o desempate. A lista "
+                    f"pode ser classificada agora, e {palavras['ato']} depois dele."
                 ),
             }
         )
@@ -550,7 +550,7 @@ def alertas(proposta, lida, explicada, textos, *, edital=None, pode_distribuir=F
             {
                 "forte": "Um empate no último lugar traria mais gente do que o previsto.",
                 "texto": (
-                    f" O Edital manda que todos os empatados nele sigam, e "
+                    f" O Edital manda incluir todos os empatados nele, e "
                     f"{_plural(lida['excedentes'], 'pessoa entraria,pessoas entrariam')} a mais."
                 ),
             }
