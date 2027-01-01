@@ -80,9 +80,9 @@ Rita publica resultados e não preside. Ela abre a tela e encontra quais listas 
 - **FR-17100**: A tela MUST começar pela situação daquela classificação, em uma frase, que conta só as listas com inscrições.
 - **FR-17101**: A situação, a ação e o estado de cada operação MUST sair da derivação do andamento, a mesma do Centro e de Minhas atividades. A tela MUST NOT ter regra própria de precedência. As condições de cada ato, o alcance de cada gesto e a conferência MUST continuar os mesmos.
 - **FR-17102**: MUST haver no máximo uma ação principal: a primeira providência daquela classificação que cabe a quem abriu a tela. Ela MUST dizer em quantas listas age e, quando não são todas, em quais.
-- **FR-17103**: A lista desatualizada MUST vir antes das outras ações, com o motivo em uma frase, e a ação MUST levar à tela dela. O gesto em lote continua sem refazer ato (`049`).
+- **FR-17103**: A lista desatualizada MUST ser dita na situação, e a ação de refazê-la, com o motivo em uma frase, MUST levar à tela dela. A ordem entre ela e as outras é a do Centro. O gesto em lote continua sem refazer ato (`049`).
 - **FR-17104**: A tela MUST dizer o que vem depois da ação e com quem está. Sem ação agora, MUST dizer o que se espera e, havendo prazo, até quando.
-- **FR-17105**: Outra ação que também cabe agora MUST aparecer como secundária. O que o Centro manda esperar, e o comando aceitaria, MUST ficar recolhido em "Outras ações disponíveis". Cada uma MUST dizer, ao lado do botão, por que se recomenda esperar e o que acontece se for feita agora.
+- **FR-17105**: Outra ação que também cabe agora MUST aparecer como secundária. O que o Centro manda esperar, e o comando aceitaria, MUST NOT aparecer como ação do momento, e MUST ficar recolhido em "Outras ações disponíveis". Cada uma MUST dizer, ao lado do botão, por que se recomenda esperar e o que acontece se for feita agora.
 - **FR-17106**: O formulário de publicar MUST aparecer só para quem publica e só quando há lista a divulgar.
 - **FR-17107**: A tabela MUST ter uma linha por lista e uma coluna por operação que se aplica a alguma delas. Cada célula MUST dizer uma destas coisas, com o caminho de hoje: feita, com a data; falta; espera, com o que se espera; ou precisa ser refeita, com o motivo.
 - **FR-17108**: Quando o limite de chamada decide quem vai a uma Etapa seguinte, o ato MUST se chamar "Definir quem avança", com o nome da Etapa quando couber. Sem Etapa seguinte, continua "Definir até onde se chama". O nome MUST ser o mesmo no Centro, em Minhas atividades, nesta tela, na conferência e nas mensagens do GPS, e MUST sair de um lugar só.
@@ -124,7 +124,7 @@ Ficam como estavam as regras do gesto da `049` (alcance, conferência, idempotê
 - **SC-10100**: Em cada estado do percurso, a ação principal é a primeira providência do Centro para aquela classificação e aquela pessoa.
 - **SC-10101**: Em todo estado com ação, o botão está na primeira tela, a 1280 por 900 e a 390 por 844.
 - **SC-10102**: Nenhuma célula diz "Falta" onde o Centro manda esperar.
-- **SC-10103**: Nenhum destino, formulário ou campo que a tela oferecia a cada papel se perde.
+- **SC-10103**: Nenhum ato que o comando aceite, nem destino ou campo que a tela oferecia a cada papel, se perde. Sai só o botão que levava sempre a uma recusa, o dos atos que leem uma classificação que ainda não existe.
 - **SC-10104**: A tela não tem mais palavras do que hoje em nenhum estado com ação.
 - **SC-10105**: O número de consultas não cresce com a quantidade de Perfis do Edital, e o custo antes e depois é medido e declarado.
 - **SC-10106**: Três pessoas do Cefor que nunca usaram a tela dizem, sem ajuda, a situação, o que fariam e o que vem depois. Depende de sessão com a equipe, e não segura o merge.
