@@ -36,6 +36,23 @@
       : [todos.get(nome) || ""];
   }
 
+  /* O que veio do servidor, e não o que já está na tela: na conexão lenta a pessoa responde antes de
+     este script chegar. */
+  function mudouAntes(campo) {
+    if (campo.type === "radio") return campo.checked !== campo.defaultChecked;
+    if (!campo.options) return campo.value !== campo.defaultValue;
+    var era = Array.from(campo.options).findIndex(function (opcao) {
+      return opcao.defaultSelected;
+    });
+    return campo.selectedIndex !== Math.max(era, 0);
+  }
+
+  function doServidor(nome) {
+    if (nome === "telefone") return formulario.elements.telefone.defaultValue;
+    var marcado = formulario.querySelector("[name=" + nome + "][checked]");
+    return marcado ? marcado.value : "";
+  }
+
   /* O aviso tem lugar reservado: inserido na hora, empurrava a página entre apertar e soltar o mouse,
      e o clique em "Revisar inscrição" se perdia. */
   NOMES.forEach(function (nome) {
@@ -43,7 +60,7 @@
       nome === "residencia" ? "#residencia-municipio, #residencia-estado" : "[name=" + nome + "]"
     );
     if (!campo) return;
-    podem[nome] = [valores(nome)[0]];
+    if (nome !== "residencia") podem[nome] = [doServidor(nome)];
     var lugar = document.createElement("span");
     lugar.className = "dica estado-do-campo";
     lugar.setAttribute("aria-hidden", "true");
@@ -208,4 +225,13 @@
   window.addEventListener("online", function () {
     guardar();
   });
+
+  Array.from(formulario.elements).forEach(function (campo) {
+    var nome = campo.name && nomeDe(campo);
+    if (!lugares[nome] || !mudouAntes(campo)) return;
+    mudaram.add(nome);
+    /* Quem ainda está no campo não terminou: o aviso vem ao sair dele. */
+    if (document.activeElement !== campo) dizer(nome, falta(nome));
+  });
+  guardar();
 })();
