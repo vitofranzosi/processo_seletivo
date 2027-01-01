@@ -1,6 +1,6 @@
 # Atualização de 01/01/2027 da Visão do Sistema: a classificação e as vagas
 
-Descreve os PRs #841 (265), #848 (267), #840 e #842. Nenhuma migration.
+Descrita sobre a `main` em `abb390493`, com os PRs #841 (265), #848 (267), #840 e #842. Nenhuma migration.
 
 - **Duas partes novas**: `#conducao-que-orienta`, no lugar da descrição do indicador, e `#vaga-e-lista-que-esperam`, em Reversão de cota.
 - **O nome do corte**: *Definir quem avança* quando ele alimenta uma Etapa, e *Definir até onde se chama* quando não.
