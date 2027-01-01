@@ -31,6 +31,7 @@ MOTIVOS = {
     "group_not_available": "O grupo escolhido não é deste Edital",
     "declared_fact_required": "Faltava um dado que o Edital pede",
     "declared_fact_invalid": "Um dado que o Edital pede não estava na forma esperada",
+    "declared_fact_out_of_range": "Um dado que o Edital pede tinha um valor impossível",
     "document_not_applicable": "Havia documento que não se aplica mais à inscrição",
     "discard_not_confirmed": "A lista de documentos a descartar tinha mudado",
     "matriculation_request_required": "Faltava enviar o Requerimento de Matrícula",
