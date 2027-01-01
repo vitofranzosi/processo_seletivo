@@ -122,7 +122,7 @@ Ferramenta de analytics, visita a páginas, aparelho, origem do clique, mensagem
 ### A experiência
 
 - **UX-5500**: A ordem MUST ser: os três números, a interrupção, a tabela, e o resto recolhido.
-- **UX-5501**: A barra MUST repetir a coluna "Do total", funcionar sob a política de conteúdo e sumir no celular.
+- **UX-5501**: A barra MUST repetir a coluna "Do total", funcionar sob a política de conteúdo e sumir no celular, com a coluna "Do total": ali ficam a etapa e as duas contagens, e a taxa está no cartão.
 - **UX-5502**: A 375 px a página MUST NOT rolar de lado, e nenhuma coluna da tabela das etapas MUST ficar cortada.
 
 ## Success Criteria

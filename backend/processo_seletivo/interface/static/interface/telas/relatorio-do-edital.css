@@ -100,7 +100,11 @@
 .jornada-de-inscricao summary{cursor:pointer;font-weight:600}
 .jornada-de-inscricao details>:not(summary){margin-top:.5rem}
 @media (max-width:40rem){
-  .barra-da-jornada{display:none}
+  /* No celular ficam a etapa e as duas contagens: o percentual de cada uma não cabe com folga. */
+  .barra-da-jornada,.jornada-de-inscricao .do-total{display:none}
   .jornada-de-inscricao .tabela th,.jornada-de-inscricao .tabela td{padding-inline:.3rem}
-  .jornada-de-inscricao .tabela thead th{font-size:.7rem;letter-spacing:0}
+  /* A maior palavra de cada coluna decide a largura mínima: em caixa alta, "avançaram" passava da
+     tela onde a fonte do sistema é mais larga. */
+  .jornada-de-inscricao .tabela thead th{font-size:.75rem;letter-spacing:0;text-transform:none}
+  .jornada-de-inscricao .tabela tbody th{font-size:.875rem}
 }

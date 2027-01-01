@@ -91,7 +91,18 @@ def test_a_secao_cabe_e_as_barras_dizem_a_coluna(tela, final, agora):
         else:
             expect(barras.first).to_be_hidden()
             tabela = secao.locator(".tabela-rolavel").first
-            assert tabela.evaluate("t => t.scrollWidth <= t.clientWidth"), "coluna cortada"
+            # O mínimo que a tabela ocupa, e não se ela coube: a fonte do sistema muda de uma
+            # máquina para outra, e o que passa justo aqui não cabe ali.
+            minima, area = tabela.evaluate(
+                """t => {
+                  const tabela = t.querySelector('table');
+                  tabela.style.width = 'min-content';
+                  const minima = tabela.offsetWidth;
+                  tabela.style.width = '';
+                  return [minima, t.clientWidth];
+                }"""
+            )
+            assert minima <= 0.85 * area, f"coluna cortada: {minima} de {area}"
         secao.scroll_into_view_if_needed()
         tela.capturar(pagina, f"{final}-{largura}")
         if tela._capturas:

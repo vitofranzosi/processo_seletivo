@@ -30,7 +30,7 @@ não a traz (FR-17035).
     <th scope="col">Etapa</th>
     <th scope="col" class="numero">Jornadas</th>
     <th scope="col" class="barra-da-jornada"><span class="oculto">Proporção, a mesma da coluna seguinte</span></th>
-    <th scope="col" class="numero">Do total</th>
+    <th scope="col" class="numero do-total">Do total</th>
     <th scope="col" class="numero">{{ jornada.coluna }}</th>
   </tr></thead>
   <tbody>
@@ -39,7 +39,7 @@ não a traz (FR-17035).
       <th scope="row">{{ linha.rotulo }}{% if linha.dispensa %}<span class="detalhe">{{ linha.dispensa }}</span>{% endif %}</th>
       <td class="numero">{{ linha.jornadas }}</td>
       <td class="barra-da-jornada"><svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="{{ linha.largura }}" height="14"/></svg></td>
-      <td class="numero">{{ linha.do_total }}</td>
+      <td class="numero do-total">{{ linha.do_total }}</td>
       <td class="numero">{{ linha.ficaram|default:"—" }}</td>
     </tr>
     {% endfor %}
