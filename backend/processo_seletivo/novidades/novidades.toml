@@ -114,8 +114,8 @@ resumo = """
 Faltando marcar uma opção, a página agora vai até ela e mostra o aviso. E quem aumenta a letra da tela não precisa mais
 rolar para o lado.
 """
-prs = [876]
-specs = ["283"]
+prs = [876, 885]
+specs = ["276", "283"]
 
 [[nota]]
 id = "conferir-quem-ocupa-cada-vaga"
