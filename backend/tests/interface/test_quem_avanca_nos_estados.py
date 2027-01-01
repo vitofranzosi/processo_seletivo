@@ -12,7 +12,7 @@ from django.urls import reverse
 
 from processo_seletivo.classificacao.application.corte import geracao_vigente
 from processo_seletivo.classificacao.application.emissao_do_corte import continuar_corte
-from processo_seletivo.classificacao.models import Corte
+from processo_seletivo.classificacao.models import AtoDeOrdenacao, Corte
 from processo_seletivo.comissoes.models import MembroComissao
 from processo_seletivo.resultados.application.consolidacao import consolidar
 from tests.fixtures.corte import MARCO, emitir, montar_cenario_do_corte, regra
@@ -360,3 +360,39 @@ def test_definida_a_pagina_continua_dizendo_como_se_chegou_ao_numero(client, cen
         chave: valor for chave, valor in definida.universo.items() if chave != "target"
     }
     assert quem_avanca.frase_de_hoje([definida]) == "Avançam 3 pessoas, até o 2º lugar."
+
+
+def test_a_lista_que_acaba_antes_diz_que_acabou_quando_se_definiu(client, cenario, gestor):
+    """Com a lista classificada de novo, "todas as pessoas" sem data seria falso."""
+    edital, etapa, inscricoes = cenario(cut=regra(targetCount=8, surplusCount=2))
+    emitir(edital, gestor)
+    identificar(client, "maria", ["gestor"])
+    frase = (
+        "Avançam 3 pessoas, até o 3º lugar: todas as pessoas com posição quando se definiu. O "
+        "Edital permitia até 10: 8 pelo número fixo do Edital e 2 suplentes."
+    )
+    assert frase in _texto(_tela(client, edital, MARCO))
+
+    _avaliar_quem_faltava(edital, gestor, etapa, inscricoes[3])
+    _classificar_de_novo(client, edital)
+
+    lido = _texto(_tela(client, edital, MARCO))
+    assert frase in lido and "Avançam todas as 4 pessoas com posição." in lido
+
+
+def test_o_motivo_de_quem_nao_tem_nota_se_le_sem_jargao_nos_registros(client, cenario, gestor):
+    """FR-17733: o registro da definição, o da classificação refeita e o percurso da pessoa."""
+    edital, etapa, inscricoes = cenario()
+    emitir(edital, gestor)
+    identificar(client, "maria", ["gestor"])
+    registro = reverse("interface:corte-historico", args=[edital.id, Corte.objects.get().id])
+    percurso = reverse("interface:percurso", args=[edital.id, inscricoes[3].id])
+    lidos = [_texto(client.get(url).content.decode()) for url in (registro, percurso)]
+    _avaliar_quem_faltava(edital, gestor, etapa, inscricoes[3])
+    _classificar_de_novo(client, edital)
+    ato = AtoDeOrdenacao.objects.get(edital=edital, sucessores=None)
+    endereco = reverse("interface:ato-de-ordenacao", args=[edital.id, MARCO, ato.id])
+    lidos.append(_texto(client.get(endereco).content.decode()))
+
+    for lido in lidos:
+        assert "Sem nota em:" in lido and "Etapas enumeradas" not in lido

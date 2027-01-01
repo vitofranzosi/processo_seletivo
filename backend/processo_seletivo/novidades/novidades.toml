@@ -28,7 +28,7 @@ exemplo = """
 Você abre a lista e lê: “Avançam 33 pessoas: as 20 vagas da lista, 10 suplentes e 3 a mais pelo empate no 30º lugar.”
 Logo abaixo, vê quem foi a primeira a ficar de fora e o que a separou.
 """
-onde = "Na tela da classificação, ao abrir uma lista."
+onde = "Na tela da classificação, em Definir quem avança."
 documentacao = "quem-avanca"
 prs = [860, 863]
 specs = ["273"]

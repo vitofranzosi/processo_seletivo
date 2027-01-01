@@ -60,7 +60,7 @@ CASOS = {
     ),
     "valor_ausente": (
         "Valor ausente",
-        "Uma candidata sem nota numa Etapa enumerada, um candidato eliminado na Etapa do marco, e "
+        "Uma candidata sem nota numa Etapa que soma, um candidato eliminado na Etapa do marco, e "
         "dois empatados na pontuação em que um deles não tem o fato de data.",
     ),
 }

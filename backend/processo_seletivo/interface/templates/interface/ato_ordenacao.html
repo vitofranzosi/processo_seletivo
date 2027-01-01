@@ -73,8 +73,8 @@ contagem de quem foi empurrado. Uma nota corrigida desloca dezenas, e listar tod
     <thead><tr><th scope="col">Participante</th><th scope="col">Na anterior</th><th scope="col">Nesta</th></tr></thead>
     <tbody>{% for pessoa in mudancas.pessoas %}<tr>
       <td>{{ pessoa.nome }}<span class="protocolo">{{ pessoa.protocolo }}</span></td>
-      <td>{% if pessoa.antes.posicao %}{{ pessoa.antes.posicao }}º{% if pessoa.antes.pontuacao is not None %}, com {{ pessoa.antes.pontuacao|pontuacao }}{% endif %}{% elif pessoa.antes %}Sem posição — {{ pessoa.antes.motivo }}{% else %}Não estava{% endif %}</td>
-      <td>{% if pessoa.nesta.posicao %}{{ pessoa.nesta.posicao }}º{% if pessoa.nesta.pontuacao is not None %}, com {{ pessoa.nesta.pontuacao|pontuacao }}{% endif %}{% elif pessoa.nesta %}Sem posição — {{ pessoa.nesta.motivo }}{% else %}Não está mais{% endif %}</td>
+      <td>{% if pessoa.antes.posicao %}{{ pessoa.antes.posicao }}º{% if pessoa.antes.pontuacao is not None %}, com {{ pessoa.antes.pontuacao|pontuacao }}{% endif %}{% elif pessoa.antes %}Sem posição — {{ pessoa.antes.motivo|motivo_sem_jargao }}{% else %}Não estava{% endif %}</td>
+      <td>{% if pessoa.nesta.posicao %}{{ pessoa.nesta.posicao }}º{% if pessoa.nesta.pontuacao is not None %}, com {{ pessoa.nesta.pontuacao|pontuacao }}{% endif %}{% elif pessoa.nesta %}Sem posição — {{ pessoa.nesta.motivo|motivo_sem_jargao }}{% else %}Não está mais{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
   {% endif %}

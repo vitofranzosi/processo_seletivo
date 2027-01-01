@@ -26,7 +26,10 @@ from processo_seletivo.editais.domain import marcos as marcos_do_edital
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import porque_da_ordem
-from processo_seletivo.interface.templatetags.interface_extras import pontuacao
+from processo_seletivo.interface.templatetags.interface_extras import (
+    motivo_sem_jargao,
+    pontuacao,
+)
 from processo_seletivo.ocupacao.application.selectors import apuracao_vigente
 from processo_seletivo.ocupacao.domain.apuracao import (
     chave_da_inscricao,
@@ -347,7 +350,7 @@ class _Leitura:
             # Sem consequência é quem espera resultado; definida a faixa, já não há o que esperar.
             espera = not posicao.consequencia and not self._faixa_em_vigor(marco, lista)
             lido.update(situacao=ESPERA if espera else PAROU)
-            lido["textos"].append(f"Sem posição: {posicao.motivo}")
+            lido["textos"].append(f"Sem posição: {motivo_sem_jargao(posicao.motivo)}")
         else:
             lido["posicao"] = posicao.posicao
             self._com_a_posicao(lido, marco, lista, ato, posicao, sorteia)
