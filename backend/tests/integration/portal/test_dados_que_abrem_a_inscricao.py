@@ -326,7 +326,7 @@ def test_a_medicao_da_jornada_continua_certa(edital, relogio):
     assert lido.medidas == lido.abertas == 1
     assert lido.minutos_ate_abrir == (), "só das concluídas"
     pela_tela_nova.enviar()
-    assert numeros(edital.pk).minutos_ate_abrir == (5,), "sete minutos, arredondados"
+    assert numeros(edital.pk).minutos_ate_abrir == (10,), "sete minutos, para cima"
 
 
 def test_a_retomada_dias_depois_abre_pela_mesma_tela(edital, relogio):

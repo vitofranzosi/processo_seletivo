@@ -48,6 +48,34 @@ não a traz (FR-17035).
 </table>
 </div>
 {% for nota in jornada.notas %}<p class="nota">{{ nota }}</p>{% endfor %}
+{% if jornada.ate_o_envio %}
+<h3>Quanto tempo leva para se inscrever</h3>
+<p><strong>{{ jornada.ate_o_envio.frase }}</strong> {{ jornada.ate_o_envio.metade }}</p>
+<div class="tabela-rolavel">
+<table class="tabela tempo-ate-o-envio">
+  <caption class="oculto">Jornadas concluídas que chegaram ao envio em até cada tempo</caption>
+  <thead><tr>
+    <th scope="col">Do clique ao envio</th>
+    <th scope="col" class="numero">Jornadas</th>
+    <th scope="col" class="barra-da-jornada"><span class="oculto">Proporção, a mesma da coluna seguinte</span></th>
+    <th scope="col" class="numero">Das concluídas</th>
+    {% for coluna in jornada.ate_o_envio.colunas %}<th scope="col" class="numero do-total">{{ coluna }}</th>{% endfor %}
+  </tr></thead>
+  <tbody>
+    {% for linha in jornada.ate_o_envio.faixas %}
+    <tr>
+      <th scope="row">{{ linha.rotulo }}</th>
+      <td class="numero">{{ linha.jornadas }}</td>
+      <td class="barra-da-jornada"><svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="{{ linha.largura }}" height="14"/></svg></td>
+      <td class="numero">{{ linha.das_concluidas }}</td>
+      {% for parte in linha.por_comeco %}<td class="numero do-total">{{ parte }}</td>{% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% for nota in jornada.ate_o_envio.notas %}<p class="nota">{{ nota }}</p>{% endfor %}
+{% endif %}
 {% if jornada.depois_do_envio %}
 <details><summary>Depois do envio</summary>
 <dl class="validade-do-relatorio">
@@ -56,12 +84,11 @@ não a traz (FR-17035).
 </details>
 {% endif %}
 {% if jornada.tempos %}
-<details><summary>Quanto tempo as pessoas levam para se inscrever</summary>
+<details><summary>Quanto tempo leva cada parte</summary>
 <dl class="validade-do-relatorio">
   {% for rotulo, valor in jornada.tempos %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
 </dl>
-<p class="nota">O tempo é o do relógio e inclui todas as pausas: quem começa à tarde e envia no dia seguinte aparece com cerca de um dia.</p>
-<p class="nota">São medianas das jornadas concluídas: metade levou menos, e metade, mais. Por isso as duas partes não precisam somar o total.</p>
+<p class="nota">São medianas das jornadas concluídas, e o tempo inclui todas as pausas: metade coube nesse tempo. As duas partes não precisam somar o total, e a primeira se guarda de 5 em 5 minutos.</p>
 </details>
 {% endif %}
 {% if jornada.comecos %}
@@ -69,10 +96,10 @@ não a traz (FR-17035).
 <div class="tabela-rolavel">
 <table class="tabela">
   <caption class="oculto">Jornadas pelo cadastro com que a pessoa começou</caption>
-  <thead><tr><th scope="col">Começou com</th><th scope="col" class="numero">Jornadas</th><th scope="col" class="numero">Concluídas</th><th scope="col" class="numero">Taxa</th><th scope="col">Tempo total, com as pausas</th></tr></thead>
+  <thead><tr><th scope="col">Começou com</th><th scope="col" class="numero">Jornadas</th><th scope="col" class="numero">Concluídas</th><th scope="col" class="numero">Taxa</th>{% if jornada.comecos_com_tempo %}<th scope="col">Tempo total, com as pausas</th>{% endif %}</tr></thead>
   <tbody>
     {% for linha in jornada.comecos %}
-    <tr><th scope="row">{{ linha.rotulo }}</th>{% if linha.omissao %}<td colspan="4">{{ linha.omissao|capfirst }}</td>{% else %}<td class="numero">{{ linha.iniciadas }}</td><td class="numero">{{ linha.enviadas }}</td><td class="numero">{{ linha.taxa }}</td><td>{{ linha.tempo }}</td>{% endif %}</tr>
+    <tr><th scope="row">{{ linha.rotulo }}</th>{% if linha.omissao %}<td colspan="{% if jornada.comecos_com_tempo %}4{% else %}3{% endif %}">{{ linha.omissao|capfirst }}</td>{% else %}<td class="numero">{{ linha.iniciadas }}</td><td class="numero">{{ linha.enviadas }}</td><td class="numero">{{ linha.taxa }}</td>{% if jornada.comecos_com_tempo %}<td>{{ linha.tempo|default:"—" }}</td>{% endif %}{% endif %}</tr>
     {% endfor %}
   </tbody>
 </table>
