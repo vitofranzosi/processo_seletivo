@@ -145,7 +145,7 @@ def test_a_tela_do_marco_mostra_cada_recorte_em_cada_operacao(client, cenario, g
 
     pagina = tela(client, edital).content.decode()
 
-    linhas = re.findall(r'<th scope="row">([^<]+)</th>', pagina)
+    linhas = re.findall(r'<th scope="row"[^>]*>([^<]+)</th>', pagina)
     assert linhas == [nome.split(" (")[0] for nome in (AMPLA, PCD, PPI)], "o nome curto do Centro"
     assert estados(pagina, "ordenar") == ["feito", "falta", "falta"]
     assert estados(pagina, "apurar") == ["falta", "falta", "falta"]
@@ -212,7 +212,7 @@ def test_o_publico_lendo_um_ato_anterior_aparece_como_obsoleto(client, cenario, 
     pagina = tela(client, edital).content.decode()
 
     assert estados(pagina, "publicar") == ["obsoleto", "feito", "feito"]
-    assert "Espera a classificação" in pagina or "Precisa ser refeita" in pagina
+    assert "O público lê o anterior" in pagina
 
 
 def test_recorte_acrescentado_aparece_como_falta(cenario):

@@ -6,5 +6,5 @@
 - [x] T004 A tabela por lista, e o que cada papel lê (FR-17106, FR-17107, FR-17110, FR-17111)
 - [x] T005 A tela de quando a derivação não responde (FR-17112)
 - [x] T006 Testes de percurso, comparação com o Centro e custo
-- [ ] T007 Revisão independente
+- [x] T007 Revisão independente
 - [ ] T008 Novidades, Guia, treinamento e Visão do Sistema, depois do merge

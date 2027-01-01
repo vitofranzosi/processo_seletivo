@@ -11,6 +11,20 @@ Em todas as classificações dos 30 Editais de treinamento e do Edital fictício
 
 `tests/interface/test_conducao_que_orienta.py` repete a comparação em cada estado do percurso.
 
+A primeira versão desta comparação dizia zero divergência e deixava de fora dois passos do sorteio, congelar a relação e obter a semente. A revisão independente o apontou; eles entraram na tela e na comparação.
+
+## Revisão independente
+
+Uma passada antes do PR achou 17 pontos, todos tratados, os de comportamento com teste. Os mais importantes:
+
+- com uma lista por refazer, o gesto em lote das outras sumia da tela;
+- o corte por refazer aparecia como nunca feito, com uma frase sem sentido;
+- "Também pode ser feito agora" e "Outras ações" ofereciam o que o comando recusaria;
+- com o Processo encerrado, a tela ainda mostrava ação;
+- no sorteio, a tela não levava ao passo da vez e falava em classificar;
+- com tudo feito, faltava dizer o próximo lugar;
+- a tela anunciava prazo de recurso em Edital que não o prevê.
+
 ## Antes e depois
 
 Edital de 120 inscrições e quatro listas, pela tela.

@@ -40,7 +40,7 @@ gravados (`FR-823`, `FR-824`). O próximo passo é a situação e a ação, logo
 {% comment %} Nada a conduzir, e por quê (126, FR-4022): o trabalho nunca existiu. {% endcomment %}
 <p class="nota"><strong>Nada a fazer nesta classificação.</strong> Nenhuma inscrição enviada declarou as listas dela.</p>
 {% elif agora %}
-<div class="situacao-da-classificacao"><p><strong>{{ agora.frase }}</strong></p>{% if agora.complemento %}<p>{{ agora.complemento }}</p>{% endif %}</div>
+<div class="situacao-da-classificacao" id="divulgacao"><p><strong>{{ agora.frase }}</strong></p>{% if agora.complemento %}<p>{{ agora.complemento }}</p>{% endif %}</div>
 
 {% if agora.acao %}
 <section class="cartao acao-da-vez" aria-labelledby="titulo-da-acao">
@@ -55,6 +55,10 @@ gravados (`FR-823`, `FR-824`). O próximo passo é a situação e a ação, logo
   {% endfor %}
 </section>
 {% endif %}
+{% if agora.proximo %}
+{% comment %} Nada a fazer aqui: o próximo ato da pessoa, com o caminho (267, FR-17104). {% endcomment %}
+<p class="com-outros"><strong>Próximo:</strong> <a href="{{ agora.proximo.url }}">{{ agora.proximo.nome }}</a>{% if agora.proximo.listas %}, em {{ agora.proximo.listas|join:", " }}{% endif %}.</p>
+{% endif %}
 {% for frase in agora.com_outros %}<p class="com-outros">{{ frase }}</p>{% endfor %}
 {% if conducao_para_emitir or conducao_para_publicar %}
 <details class="quem-pode">
@@ -64,22 +68,23 @@ gravados (`FR-823`, `FR-824`). O próximo passo é a situação e a ação, logo
 </details>
 {% endif %}
 
-<section aria-labelledby="listas-titulo" id="divulgacao">
+<section aria-labelledby="listas-titulo">
   <h2 id="listas-titulo">{{ agora.linhas|length|plural:"A lista,As listas" }}</h2>
   {% comment %}
   Uma linha por lista e uma coluna por operação que se aplica (049, `UX-091`; 267, FR-17107). A célula
   é link só para quem abre aquela tela. No celular, cada lista vira um cartão, com o nome da operação
-  antes do estado (UX-5603).
+  antes do estado (UX-5603). Os papéis são ditos porque ali a folha troca o desenho da tabela, e o
+  navegador deixaria de anunciá-la como tabela.
   {% endcomment %}
   <div class="rolavel-no-estreito" tabindex="0" role="region" aria-labelledby="listas-titulo">
-  <table class="listas-da-classificacao">
-    <thead><tr><th scope="col">Lista</th>{% for operacao, nome in agora.colunas %}<th scope="col">{{ nome }}</th>{% endfor %}</tr></thead>
-    <tbody>
+  <table class="listas-da-classificacao" role="table">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Lista</th>{% for operacao, nome in agora.colunas %}<th scope="col" role="columnheader">{{ nome }}</th>{% endfor %}</tr></thead>
+    <tbody role="rowgroup">
       {% for linha in agora.linhas %}
-      <tr>
-        <th scope="row">{{ linha.rotulo }}</th>
+      <tr role="row">
+        <th scope="row" role="rowheader">{{ linha.rotulo }}</th>
         {% for celula in linha.celulas %}
-        <td data-operacao="{{ celula.operacao }}" data-estado="{{ celula.estado }}" data-situacao="{{ celula.situacao }}"><span class="nome-da-coluna">{{ celula.coluna }}</span> <span class="situacao-do-andamento s-{{ celula.classe }}"><span aria-hidden="true">{{ celula.sinal }}</span> {% if celula.url %}<a href="{{ celula.url }}">{{ celula.texto }}</a>{% else %}{{ celula.texto }}{% endif %}</span>{% if celula.detalhe %}<span class="detalhe">{{ celula.detalhe }}</span>{% endif %}</td>
+        <td role="cell" data-operacao="{{ celula.operacao }}" data-estado="{{ celula.estado }}" data-situacao="{{ celula.situacao }}"><span class="nome-da-coluna">{{ celula.coluna }}</span> <span class="situacao-do-andamento s-{{ celula.classe }}"><span aria-hidden="true">{{ celula.sinal }}</span> {% if celula.url %}<a href="{{ celula.url }}">{{ celula.texto }}</a>{% else %}{{ celula.texto }}{% endif %}</span>{% if celula.detalhe %}<span class="detalhe">{{ celula.detalhe }}</span>{% endif %}</td>
         {% endfor %}
       </tr>
       {% endfor %}

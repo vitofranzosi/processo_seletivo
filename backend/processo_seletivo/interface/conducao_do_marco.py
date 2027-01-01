@@ -176,6 +176,27 @@ def avanca(marco):
     return bool(etapa_governada(marco.get("cutRule")))
 
 
+def admite_classificar_antes(edital, conteudo, perfil, marco):
+    """Se o comando aceitaria classificar alguma lista agora, com parte dos resultados (267).
+
+    As duas recusas que valem para o marco inteiro: nenhum resultado nas Etapas que ele lê (128) e a
+    verificação da reserva por terminar (225). A de cada lista é dita na conferência.
+    """
+    from processo_seletivo.resultados.models import ResultadoEtapa
+
+    if not ResultadoEtapa.vigentes.filter(
+        edital=edital, etapa_id__in=marco.get("stages") or [], inscricao__profile_id=perfil["id"]
+    ).exists():
+        return False
+    try:
+        ordem_antes_da_verificacao.recusar(
+            edital=edital, conteudo=conteudo, perfil_id=perfil["id"], marco_id=str(marco["id"])
+        )
+    except DomainError:
+        return False
+    return True
+
+
 def lista_para_o_formulario(lista_id):
     return str(lista_id) if lista_id else AMPLA
 

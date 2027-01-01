@@ -4,9 +4,14 @@
 do Centro e de Minhas atividades, e a ação é a primeira providência dela que a pessoa pratica: este
 módulo não decide precedência, não autoriza, não recusa e não grava (FR-17101). Ele escolhe **onde**
 cada gesto da `049` aparece: o da vez no alto, o que também cabe ao lado, e o que se recomenda
-esperar, recolhido. Nenhum some.
+esperar, recolhido.
+
+**Refazer e praticar são ações separadas**, ainda que da mesma operação: refazer se faz numa lista,
+com motivo, e o gesto pratica nas que ainda não têm o ato. Com uma só das duas, a outra sumia.
 """
 
+import re
+from collections import namedtuple
 from dataclasses import dataclass, field
 
 from django.utils import timezone
@@ -15,13 +20,15 @@ from processo_seletivo.interface import andamento as a
 from processo_seletivo.interface import conceitos
 from processo_seletivo.interface import conducao_do_marco as conducao
 
-#: O ponto da derivação de cada operação da condução. Na ordem, vale o do sorteio quando há um.
+#: O ponto da derivação que dá a célula de cada operação. Na ordem, o do sorteio, quando há um.
 PONTOS = {
     conducao.ORDENAR: (a.ORDEM, a.SORTEIO),
     conducao.CORTAR: (a.CORTE,),
     conducao.APURAR: (a.APURACAO,),
     conducao.PUBLICAR: (a.RESULTADO,),
 }
+#: Os passos do sorteio antes dele. Praticam-se na tela do sorteio, e a ação é o caminho até lá.
+DO_SORTEIO = (a.RELACAO, a.SEMENTE, a.SORTEIO)
 
 #: O que acontece ao praticar antes da hora: o comando aceita, e o preço é refazer (FR-17105).
 SE_FOR_AGORA = {
@@ -34,7 +41,6 @@ SE_FOR_AGORA = {
     conducao.PUBLICAR: "Se a classificação mudar, será preciso publicar de novo.",
 }
 
-
 #: Por que o ato se refaz. A derivação diz o que o sistema comparou ("a regra ou o universo mudaram
 #: depois da emissão"); aqui, o que isso quer dizer para quem conduz.
 MUDOU = {
@@ -44,13 +50,19 @@ MUDOU = {
     conducao.PUBLICAR: "O público ainda lê o resultado anterior.",
 }
 
-
 AMPLA = "Ampla concorrência"
+
+REFAZER, PRATICAR = "refazer", "praticar"
+
+#: O que se espera. `curta` é a expressão que esta tela redigiu, e que cabe em "Falta …"; a que veio
+#: do comando ou da derivação já é uma frase, e não ganha prefixo.
+Espera = namedtuple("Espera", ("texto", "curta"))
+NADA_A_ESPERAR = Espera("", False)
 
 
 @dataclass(frozen=True)
 class Acao:
-    """O que se faz agora: um gesto da condução, ou o caminho à lista que se refaz nela."""
+    """O que se faz agora: um gesto da condução, ou o caminho à tela em que o ato se pratica."""
 
     operacao: str
     titulo: str
@@ -76,159 +88,261 @@ class Agora:
     tambem: list = field(default_factory=list)
     outras: list = field(default_factory=list)
     depois: str = ""
+    #: Sem ação aqui, a primeira da pessoa noutro lugar deste Perfil, com o caminho (FR-17104).
+    proximo: object = None
     com_outros: list = field(default_factory=list)
     colunas: list = field(default_factory=list)
     linhas: list = field(default_factory=list)
 
 
-def ler(atual, perfil, marco, indicador, gestos, *, sorteia, nome_da_etapa=""):
-    """O alto da tela e a tabela, ou `None` quando a derivação não trouxe este marco (FR-17112)."""
+Lista = namedtuple("Lista", ("rotulo", "celulas", "indicador", "id"))
+
+
+def ler(
+    atual,
+    perfil,
+    marco,
+    indicador,
+    gestos,
+    *,
+    sorteia,
+    nome_da_etapa="",
+    admite_ordenar=lambda: True,
+):
+    """O alto da tela e a tabela, ou `None` quando a derivação não trouxe este marco (FR-17112).
+
+    `admite_ordenar` diz se o comando aceitaria classificar antes da hora; só é perguntado quando a
+    resposta importa.
+    """
     pontos = {
         ponto.tipo: ponto
         for ponto in perfil.pontos
         if ponto.marco and str(ponto.marco.get("id")) == str(marco["id"])
     }
-    por_operacao = {
-        operacao: next((pontos[tipo] for tipo in tipos if tipo in pontos), None)
-        for operacao, tipos in PONTOS.items()
-    }
-    if por_operacao[conducao.ORDENAR] is None:
+    if not any(tipo in pontos for tipo in PONTOS[conducao.ORDENAR]):
         return None
-    leitura = _Leitura(atual, perfil, marco, por_operacao, indicador, gestos, nome_da_etapa)
-    return leitura.montar(sorteia)
+    return _Leitura(
+        atual, perfil, marco, pontos, indicador, gestos, sorteia, nome_da_etapa, admite_ordenar
+    ).montar()
 
 
 class _Leitura:
-    def __init__(self, atual, perfil, marco, pontos, indicador, gestos, nome_da_etapa):
-        self.atual, self.perfil, self.marco = atual, perfil, marco
+    def __init__(
+        self,
+        atual,
+        perfil,
+        marco,
+        pontos,
+        indicador,
+        gestos,
+        sorteia,
+        nome_da_etapa,
+        admite_ordenar,
+    ):
+        self.atual, self.perfil, self.marco, self.pontos = atual, perfil, marco, pontos
+        self.sorteia, self.etapa, self.admite_ordenar = sorteia, nome_da_etapa, admite_ordenar
         self.avanca = conducao.avanca(marco)
-        #: O que o corte define, como sujeito da frase: "quem avança", "o limite da chamada".
+        #: O que o corte define, como sujeito da frase, e como ele se chama na tabela.
         self.o_corte = "quem avança" if self.avanca else "o limite da chamada"
-        self.etapa = nome_da_etapa
+        self.a_ordem = "o sorteio" if sorteia else "a classificação"
         self.gestos = {gesto["operacao"] for gesto in gestos}
-        #: `[(rótulo, {operação: célula}, {operação: célula do indicador})]`, das listas com gente.
-        self.listas = []
-        self.sem_gente = []
+        #: Só as listas com gente contam nas frases.
+        self.listas, self.sem_gente = [], []
         nomes = _nomes(perfil.perfil)
+        das_operacoes = {
+            operacao: next((pontos[tipo] for tipo in tipos if tipo in pontos), None)
+            for operacao, tipos in PONTOS.items()
+        }
         for linha in indicador["linhas"]:
             celulas = {
                 operacao: ponto.celula(linha["lista_id"]) if ponto is not None else None
-                for operacao, ponto in pontos.items()
+                for operacao, ponto in das_operacoes.items()
             }
-            destino = self.sem_gente if linha["sem_inscrito"] else self.listas
             rotulo = nomes.get(str(linha["lista_id"] or ""), linha["rotulo"])
-            destino.append((rotulo, celulas, linha["celulas"]))
+            destino = self.sem_gente if linha["sem_inscrito"] else self.listas
+            destino.append(Lista(rotulo, celulas, linha["celulas"], linha["lista_id"]))
 
-    def montar(self, sorteia):
-        self.a_ordem = "o sorteio" if sorteia else "a classificação"
-        da_vez = self._operacoes_da_vez()
-        frase, complemento = self._situacao(sorteia, da_vez)
-        agora = Agora(frase, complemento)
-        if da_vez:
-            agora.acao = self._acao(da_vez[0])
-            agora.tambem = [self._acao(operacao) for operacao in da_vez[1:]]
-            agora.depois = self._depois(da_vez[0])
-        agora.outras = [
-            self._antecipada(operacao)
-            for operacao in conducao.OPERACOES
-            if operacao in self.gestos and operacao not in da_vez and self._aceitaria(operacao)
-        ]
-        agora.com_outros = self._com_outros()
-        agora.colunas = self._colunas(sorteia)
+    def montar(self):
+        ativo = self.atual.alcance.ativo
+        self.da_vez = self._da_vez() if ativo else []
+        agora = Agora(*self._situacao())
+        if self.da_vez:
+            acoes = [acao for acao, _ in self.da_vez]
+            agora.acao, agora.tambem = acoes[0], acoes[1:]
+            agora.depois = self._depois(agora.acao.operacao)
+        elif ativo:
+            agora.proximo = self._noutro_lugar()
+        if ativo:
+            praticaveis = {acao.operacao for acao, tipo in self.da_vez if tipo == PRATICAR}
+            agora.outras = [
+                self._antecipada(operacao, listas)
+                for operacao in conducao.OPERACOES
+                if operacao in self.gestos
+                and operacao not in praticaveis
+                and (listas := self._que_antecipam(operacao))
+            ]
+            agora.com_outros = self._com_outros()
+        agora.colunas = self._colunas()
         agora.linhas = [
             {
-                "rotulo": rotulo,
+                "rotulo": lista.rotulo,
                 "celulas": _sem_repetir_a_nota(
-                    {"coluna": nome, **self._na_tabela(operacao, celulas, indicador[operacao])}
+                    {"coluna": nome, **self._na_tabela(operacao, lista)}
                     for operacao, nome in agora.colunas
                 ),
             }
-            for rotulo, celulas, indicador in [*self.listas, *self.sem_gente]
+            for lista in [*self.listas, *self.sem_gente]
         ]
         return agora
 
     # --- o que fazer agora ----------------------------------------------------------------------
 
+    def _pode(self, celula):
+        return celula is not None and self.atual.pode_praticar(celula, self.perfil.perfil)
+
     def _a_praticar(self, operacao):
-        """`[(rótulo, célula)]` das listas em que a pessoa pratica a operação agora."""
+        """As listas em que a pessoa pratica a operação agora.
+
+        **O corte e as vagas da lista cuja classificação está por refazer ficam de fora**: o comando
+        os recusa, e o que se faz agora é a classificação.
+        """
         return [
-            (rotulo, celulas[operacao])
-            for rotulo, celulas, _ in self.listas
-            if celulas[operacao] is not None
-            and self.atual.pode_praticar(celulas[operacao], self.perfil.perfil)
+            lista
+            for lista in self.listas
+            if self._pode(lista.celulas[operacao])
+            and (operacao == conducao.ORDENAR or self._ordem_em_dia(lista))
         ]
 
-    def _operacoes_da_vez(self):
-        """As operações que cabem à pessoa agora, **na ordem das providências do Centro**.
+    def _ordem_em_dia(self, lista):
+        ordem = lista.celulas[conducao.ORDENAR]
+        return ordem is not None and ordem.situacao == a.FEITO
+
+    def _da_vez(self):
+        """`[(ação, tipo)]` que cabem à pessoa, **na ordem das providências do Centro** (FR-17102).
 
         Primeiro as que são dela; depois as que ela só pode praticar (o Gestor, com presidência
-        ativa). A ordem entre elas é a da derivação, e não a da condução (FR-17102).
+        ativa).
         """
-        ordem = [
-            operacao
-            for item in self.perfil.providencias
-            if item.marco_id == str(self.marco["id"]) and item.sua
-            for operacao, tipos in PONTOS.items()
-            if item.natureza in tipos
-        ]
-        cabem = [o for o in dict.fromkeys([*ordem, *conducao.OPERACOES]) if self._a_praticar(o)]
-        # O sorteio tem tela própria, e a divulgação sem gesto também: o que não é gesto daqui só
-        # entra com endereço.
-        return [o for o in cabem if o in self.gestos or self._refazer(o) or self._fora_daqui(o)]
+        possiveis = self._do_sorteio() if self.sorteia else {}
+        for operacao in conducao.OPERACOES:
+            if self.sorteia and operacao == conducao.ORDENAR:
+                continue
+            listas = self._a_praticar(operacao)
+            # Republicar é o mesmo gesto de publicar: a conferência leva as duas.
+            refazer = [
+                lista
+                for lista in listas
+                if lista.celulas[operacao].situacao == a.OBSOLETO
+                and not (operacao == conducao.PUBLICAR and operacao in self.gestos)
+            ]
+            praticar = [lista for lista in listas if lista not in refazer]
+            if refazer:
+                possiveis[(operacao, REFAZER)] = self._refazer(operacao, refazer)
+            if praticar and operacao in self.gestos:
+                possiveis[(operacao, PRATICAR)] = self._gesto(operacao, praticar)
+        # As dela primeiro; as que só têm o caminho, depois. A ordem de cada grupo é a do Centro.
+        daqui = [i for i in self.perfil.providencias if i.marco_id == str(self.marco["id"])]
+        ordem = [self._chave(item) for item in sorted(daqui, key=lambda item: not item.sua)]
+        chaves = [chave for chave in dict.fromkeys(ordem) if chave in possiveis]
+        chaves += [chave for chave in possiveis if chave not in chaves]
+        return [(possiveis[chave], chave[1]) for chave in chaves]
 
-    def _refazer(self, operacao):
-        return [(r, c) for r, c in self._a_praticar(operacao) if c.situacao == a.OBSOLETO]
+    def _chave(self, providencia):
+        if self.sorteia and providencia.natureza in DO_SORTEIO:
+            return (providencia.natureza, PRATICAR)
+        operacao = next((o for o, t in PONTOS.items() if providencia.natureza in t), None)
+        republica = operacao == conducao.PUBLICAR and operacao in self.gestos
+        refaz = providencia.situacao == a.OBSOLETO and not republica
+        return (operacao, REFAZER if refaz else PRATICAR)
 
-    def _fora_daqui(self, operacao):
-        return [(r, c) for r, c in self._a_praticar(operacao) if c.url]
-
-    def _acao(self, operacao):
-        refazer = self._refazer(operacao)
-        todas = self._a_praticar(operacao)
-        if refazer or operacao not in self.gestos:
-            listas = refazer or todas
-            rotulo, celula = listas[0]
-            nome = conceitos.ato_simples(celula.natureza, celula.ato, celula.avanca)
-            return Acao(
-                operacao,
-                self._titulo_de_refazer(operacao, [r for r, _ in listas]) if refazer else nome,
-                f"Abrir {rotulo}" if refazer else f"Abrir: {nome[:1].lower()}{nome[1:]}",
+    def _do_sorteio(self):
+        """Os passos do sorteio que a pessoa pratica: congelar, obter a semente, sortear. A ação é o
+        caminho à tela dele, que tem a situação e o formulário de cada um (264)."""
+        possiveis = {}
+        for tipo in DO_SORTEIO:
+            ponto = self.pontos.get(tipo)
+            listas = [
+                lista
+                for lista in self.listas
+                if ponto is not None and self._pode(ponto.celula(lista.id))
+            ]
+            if not listas:
+                continue
+            celula = ponto.celula(listas[0].id)
+            possiveis[(tipo, PRATICAR)] = Acao(
+                conducao.ORDENAR,
+                conceitos.ato_simples(celula.natureza, celula.ato),
+                "Abrir o sorteio",
+                quais="" if tipo == a.SEMENTE else self._quais(listas),
                 url=celula.url,
-                razao=MUDOU[operacao] if refazer else "",
             )
-        rotulos = [rotulo for rotulo, _ in todas]
+        return possiveis
+
+    def _refazer(self, operacao, listas):
         return Acao(
             operacao,
-            self._titulo(operacao, len(rotulos)),
-            self._botao(operacao, len(rotulos)),
-            quais="" if len(rotulos) == len(self.listas) else _juntos(rotulos),
+            self._titulo_de_refazer(operacao, [lista.rotulo for lista in listas]),
+            f"Abrir {listas[0].rotulo}",
+            url=listas[0].celulas[operacao].url,
+            razao=MUDOU[operacao],
         )
 
-    def _aceitaria(self, operacao):
-        """Se o comando aceitaria antecipar: os outros três leem a classificação da lista, e sem ela
-        recusam. Oferecer o que sempre falha é o que a `034` proibiu."""
-        return operacao == conducao.ORDENAR or any(
-            indicador[operacao]["estado"] == conducao.FALTA
-            and indicador[conducao.ORDENAR]["estado"] != conducao.FALTA
-            for _, _, indicador in self.listas
+    def _gesto(self, operacao, listas):
+        razoes = []
+        if operacao == conducao.PUBLICAR:
+            # O gesto publica numa natureza só. Com listas em momentos diferentes, conta as que não
+            # têm resultado, e diz as que já podem ter o definitivo.
+            nunca = [x for x in listas if x.celulas[operacao].divulgado == a.NADA]
+            demais = [
+                x for x in listas if x not in nunca and x.celulas[operacao].situacao != a.OBSOLETO
+            ]
+            if nunca and demais:
+                listas = [x for x in listas if x not in demais]
+                razoes.append(
+                    f"O definitivo de {_juntos(x.rotulo for x in demais)} também já pode sair: "
+                    "escolha a natureza."
+                )
+        vazias = [x for x in listas if x.celulas[operacao].lista_vazia]
+        if vazias:
+            razoes.append(f"{_maiuscula(_juntos(x.rotulo for x in vazias))} sairá sem ninguém.")
+        return Acao(
+            operacao,
+            self._titulo(operacao, len(listas)),
+            self._botao(operacao, len(listas)),
+            quais=self._quais(listas),
+            razao=" ".join(razoes),
         )
 
-    def _antecipada(self, operacao):
-        """O gesto que o comando aceita e a derivação manda esperar: a razão e a consequência."""
-        razoes = dict.fromkeys(
-            self._espera(operacao, celulas)
-            for _, celulas, indicador in self.listas
-            if indicador[operacao]["estado"] == conducao.FALTA
-            and (
-                operacao == conducao.ORDENAR
-                or indicador[conducao.ORDENAR]["estado"] != conducao.FALTA
-            )
-        )
+    def _quais(self, listas):
+        todas = len(listas) == len(self.listas)
+        return "" if todas else _juntos(lista.rotulo for lista in listas)
+
+    def _que_antecipam(self, operacao):
+        """As listas em que o comando aceitaria antecipar e a derivação manda esperar.
+
+        Oferecer o que sempre falha é o que a `034` proibiu: sem classificação em dia os outros três
+        são recusados, o impedido também, e classificar sem resultado nenhum é recusa (128).
+        """
+        listas = [
+            lista
+            for lista in self.listas
+            if lista.indicador[operacao]["estado"] == conducao.FALTA
+            and lista.celulas[operacao] is not None
+            and lista.celulas[operacao].situacao in (a.DEPOIS, a.AGUARDA)
+            and (operacao == conducao.ORDENAR or self._ordem_em_dia(lista))
+        ]
+        if listas and operacao == conducao.ORDENAR and not self.admite_ordenar():
+            return []
+        return listas
+
+    def _antecipada(self, operacao, listas):
+        razoes = dict.fromkeys(self._espera(operacao, lista.celulas) for lista in listas)
         return Acao(
             operacao,
             self._titulo(operacao, 0),
             self._botao(operacao, 0),
-            razao=" ".join(_por_que_esperar(razao) for razao in razoes if razao),
+            quais=self._quais(listas),
+            razao=" ".join(_por_que_esperar(razao) for razao in razoes if razao.texto),
             se_for_agora=SE_FOR_AGORA[operacao],
         )
 
@@ -256,21 +370,20 @@ class _Leitura:
 
     def _titulo_de_refazer(self, operacao, rotulos):
         o_que = {
-            conducao.ORDENAR: "a classificação",
-            conducao.CORTAR: conceitos.nome_do_corte(self.avanca).removeprefix("Definir "),
-            conducao.APURAR: "quem ocupa cada vaga",
-            conducao.PUBLICAR: "a publicação do resultado",
+            conducao.ORDENAR: "Refazer a classificação",
+            conducao.CORTAR: "Redefinir "
+            + conceitos.nome_do_corte(self.avanca).removeprefix("Definir "),
+            conducao.APURAR: "Redefinir quem ocupa cada vaga",
+            conducao.PUBLICAR: "Publicar o resultado de novo",
         }[operacao]
-        verbo = "Refazer" if operacao in (conducao.ORDENAR, conducao.PUBLICAR) else "Redefinir"
-        return f"{verbo} {o_que}: {_juntos(rotulos)}"
+        return f"{o_que}: {_juntos(rotulos)}"
 
     # --- o que vem depois, e com quem está -------------------------------------------------------
 
     def _depois(self, operacao):
-        corta = self._se_aplica(conducao.CORTAR)
-        define = conceitos.nome_do_corte(self.avanca).removeprefix("Definir ")
         if operacao == conducao.ORDENAR:
-            passo = f" e a comissão define {define}" if corta else ""
+            define = conceitos.nome_do_corte(self.avanca).removeprefix("Definir ")
+            passo = f" e a comissão define {define}" if self._celulas(conducao.CORTAR) else ""
             return f"Depois, quem publica divulga o resultado{passo}."
         if operacao == conducao.CORTAR:
             if self.avanca:
@@ -279,135 +392,199 @@ class _Leitura:
             return "Depois, a comissão define quem ocupa cada vaga."
         if operacao == conducao.APURAR:
             return "Depois, a comissão convoca quem ocupa as vagas."
-        return "Depois, o candidato lê o resultado, e corre o prazo de recurso que o Edital prevê."
+        cabe_recurso = (self.marco.get("appealWindow") or {}).get("admits")
+        primeiro = any(c.divulgado == a.NADA for _, c in self._celulas(conducao.PUBLICAR))
+        prazo = ", e o prazo de recurso do preliminar começa a correr" if cabe_recurso else ""
+        return f"Depois, o candidato lê o resultado{prazo if primeiro else ''}."
+
+    def _noutro_lugar(self):
+        """A primeira providência fora desta tela: convocar, avaliar quem avançou. A que é da pessoa
+        vem antes da que ela só pode praticar."""
+        daqui = {tipo for tipos in PONTOS.values() for tipo in tipos} | set(DO_SORTEIO)
+        return next(
+            (
+                item
+                for item in sorted(self.perfil.providencias, key=lambda item: not item.sua)
+                if item.url
+                and item.situacao in a.A_PRATICAR
+                and not (item.marco_id == str(self.marco["id"]) and item.natureza in daqui)
+            ),
+            None,
+        )
 
     def _com_outros(self):
-        """O que alguém pratica agora e não é desta pessoa, uma frase por papel (FR-17111)."""
+        """O que alguém pratica agora e não é desta pessoa, uma frase por ato (FR-17111)."""
         frases = []
         for operacao in conducao.OPERACOES:
             abertas = [
-                rotulo
-                for rotulo, celulas, _ in self.listas
-                if celulas[operacao] is not None
-                and celulas[operacao].situacao in a.A_PRATICAR
-                and not self.atual.pode_praticar(celulas[operacao], self.perfil.perfil)
+                lista
+                for lista in self.listas
+                if (celula := lista.celulas[operacao]) is not None
+                and celula.situacao in a.A_PRATICAR
+                and not self._pode(celula)
+                and (operacao == conducao.ORDENAR or self._ordem_em_dia(lista))
             ]
             if not abertas:
                 continue
             quem = "quem publica resultados" if operacao == conducao.PUBLICAR else "a comissão"
-            titulo = self._titulo(operacao, 0)
-            quais = "" if len(abertas) == len(self.listas) else f" ({_juntos(abertas)})"
-            frases.append(f"{titulo}{quais} está com {quem}.")
+            sorteio = self.sorteia and operacao == conducao.ORDENAR
+            titulo = "Realizar o sorteio" if sorteio else self._titulo(operacao, 0)
+            quais = self._quais(abertas)
+            frases.append(f"{titulo}{f' ({quais})' if quais else ''} está com {quem}.")
         return frases
 
     # --- a situação ------------------------------------------------------------------------------
 
-    def _situacao(self, sorteia, da_vez):
-        """Em que pé a classificação está, na primeira operação que não terminou (FR-17100)."""
-        total = len(self.listas)
-        feitas_em = "sorteadas" if sorteia else "classificadas"
-        feita_em = "sorteada" if sorteia else "classificada"
+    def _situacao(self):
+        """`(frase, complemento)`: em que pé a classificação está (FR-17100)."""
+        if not self.atual.alcance.ativo:
+            return (
+                "O Processo está encerrado.",
+                "O que foi feito nesta classificação continua aqui, para consulta.",
+            )
         ordem = self._celulas(conducao.ORDENAR)
-        refazer = [r for r, c in ordem if c.situacao == a.OBSOLETO or c.vigente_para_tras]
-        if refazer:
-            frase = f"{_maiuscula(_juntos(refazer))}: a classificação precisa ser refeita."
-            # A razão vem com a ação; sem ação, aqui. Em três lugares, ela afogava o que fazer.
-            espera = _unica(c.razao for _, c in ordem if c.vigente_para_tras)
-            return frase, espera if espera else ("" if da_vez else MUDOU[conducao.ORDENAR])
         if not ordem:
             return "Ninguém concorre nesta classificação até agora.", ""
-        faltam = [(r, c) for r, c in ordem if c.situacao != a.FEITO]
-        if faltam and len(faltam) < total:
-            # Parte das listas já tem a sua: o que importa é quais faltam, e por quê.
-            verbo = "sortear" if sorteia else "classificar"
-            razao = _unica(
-                self._espera(conducao.ORDENAR, {conducao.ORDENAR: c})
-                for _, c in faltam
-                if c.situacao != a.PENDENTE
-            )
-            falta = f"Falta {verbo} {_juntos([r for r, _ in faltam])}."
-            if da_vez and da_vez[0] != conducao.ORDENAR:
+        por_refazer = self._por_refazer()
+        if por_refazer:
+            return por_refazer
+        if any(celula.situacao != a.FEITO for _, celula in ordem):
+            return self._por_classificar(ordem)
+        return self._classificadas(len(ordem))
+
+    def _por_refazer(self):
+        """A lista que ficou para trás, dita a todos os papéis. **A frase acompanha a ação**: com
+        mais de uma operação por refazer, a da ação vem primeiro."""
+        da_vez = [acao.operacao for acao, tipo in self.da_vez if tipo == REFAZER]
+        frases = []
+        for operacao in dict.fromkeys(
+            [*da_vez, conducao.ORDENAR, conducao.CORTAR, conducao.APURAR]
+        ):
+            listas = [
+                lista.rotulo
+                for lista in self.listas
+                if (celula := lista.celulas[operacao]) is not None
+                and (celula.situacao == a.OBSOLETO or celula.vigente_para_tras)
+                and (operacao == conducao.ORDENAR or self._ordem_em_dia(lista))
+            ]
+            if listas:
+                frases.append(f"{_maiuscula(_juntos(listas))}: {self._precisa(operacao)}.")
+        if not frases:
+            return None
+        esperas = {
+            self._espera(conducao.ORDENAR, lista.celulas)
+            for lista in self.listas
+            if (ordem := lista.celulas[conducao.ORDENAR]) is not None and ordem.vigente_para_tras
+        }
+        demais = [*frases[1:], *(_por_que_esperar(espera) for espera in esperas)]
+        return frases[0], " ".join(demais)
+
+    def _precisa(self, operacao):
+        return {
+            conducao.ORDENAR: f"{self.a_ordem} precisa ser "
+            + ("refeito" if self.sorteia else "refeita"),
+            conducao.CORTAR: f"{self.o_corte} precisa ser redefinido",
+            conducao.APURAR: "quem ocupa cada vaga precisa ser redefinido",
+            conducao.PUBLICAR: "o resultado precisa ser publicado de novo",
+        }[operacao]
+
+    def _por_classificar(self, ordem):
+        """Parte das listas, ou todas, ainda sem a classificação."""
+        verbo, feita = ("sortear", "sorteada") if self.sorteia else ("classificar", "classificada")
+        total = len(ordem)
+        feitas = [rotulo for rotulo, celula in ordem if celula.situacao == a.FEITO]
+        faltam = [(rotulo, celula) for rotulo, celula in ordem if celula.situacao != a.FEITO]
+        prontas = [rotulo for rotulo, celula in faltam if celula.situacao == a.PENDENTE]
+        esperam = [
+            (rotulo, self._espera(conducao.ORDENAR, {conducao.ORDENAR: celula}))
+            for rotulo, celula in faltam
+            if celula.situacao != a.PENDENTE
+        ]
+        razoes = dict.fromkeys(espera for _, espera in esperam if espera.texto)
+        uma_razao = _por_que_esperar(next(iter(razoes))) if len(razoes) == 1 else ""
+        if feitas:
+            falta = f"Falta {verbo} {_juntos(rotulo for rotulo, _ in faltam)}."
+            if self.da_vez and self.da_vez[0][0].operacao != conducao.ORDENAR:
                 # A frase acompanha a ação: falar de uma lista e mandar agir noutra confunde.
-                feitas = [r for r, c in ordem if c.situacao == a.FEITO]
-                ja = f"já está {feita_em}" if len(feitas) == 1 else f"já estão {feitas_em}"
-                return f"{_maiuscula(_juntos(feitas))} {ja}.", f"{falta} {razao}".strip()
-            return falta, razao
-        if faltam:
-            prontas = [r for r, c in faltam if c.situacao == a.PENDENTE]
-            esperam = [(r, c) for r, c in faltam if c.situacao != a.PENDENTE]
-            quem_espera = " ".join(
-                f"{_maiuscula(_juntos(rotulos))}: {razao}."
-                for razao, rotulos in _por_razao(
-                    (r, self._espera(conducao.ORDENAR, {conducao.ORDENAR: c})) for r, c in esperam
-                )
-            )
-            if not prontas:
-                if len({c.razao for _, c in esperam}) == 1:
-                    quem_espera = _por_que_esperar(
-                        self._espera(conducao.ORDENAR, {conducao.ORDENAR: esperam[0][1]})
-                    )
-                acao = "sortear" if sorteia else "classificar"
-                return f"Ainda não é hora de {acao}.", quem_espera
-            if len(prontas) == total:
-                frase = "A lista está pronta" if total == 1 else f"As {total} listas estão prontas"
-                return f"{frase} para classificar.", ""
-            verbo = "está pronta" if len(prontas) == 1 else "estão prontas"
-            return f"{len(prontas)} de {total} listas {verbo} para classificar.", quem_espera
-        todas = f"A lista está {feita_em}" if total == 1 else f"As {total} listas estão {feitas_em}"
-        if self._falta_divulgar_antes():
+                ja = f"já está {feita}" if len(feitas) == 1 else f"já estão {feita}s"
+                return f"{_maiuscula(_juntos(feitas))} {ja}.", f"{falta} {uma_razao}".strip()
+            return falta, uma_razao
+        if not prontas:
+            return f"Ainda não é hora de {verbo}.", uma_razao or self._cada_uma(esperam)
+        if len(prontas) == total:
+            quantas = "A lista está pronta" if total == 1 else f"As {total} listas estão prontas"
+            return f"{quantas} para {verbo}.", ""
+        estao = "está pronta" if len(prontas) == 1 else "estão prontas"
+        return f"{len(prontas)} de {total} listas {estao} para {verbo}.", self._cada_uma(esperam)
+
+    def _cada_uma(self, esperam):
+        """O motivo de cada lista que espera, uma vez por motivo."""
+        por_razao = {}
+        for rotulo, espera in esperam:
+            por_razao.setdefault(espera, []).append(rotulo)
+        return " ".join(
+            f"{_maiuscula(_juntos(rotulos))}: {_por_que_esperar(espera, no_meio=True)}"
+            for espera, rotulos in por_razao.items()
+            if espera.texto
+        )
+
+    def _classificadas(self, total):
+        feita = "sorteada" if self.sorteia else "classificada"
+        todas = f"A lista está {feita}." if total == 1 else f"As {total} listas estão {feita}s."
+        cortes = [celula for _, celula in self._celulas(conducao.CORTAR)]
+        resultados = [celula for _, celula in self._celulas(conducao.PUBLICAR)]
+        nada_divulgado = bool(resultados) and all(c.divulgado == a.NADA for c in resultados)
+        # O corte que só espera a divulgação não falta: dizer que falta apontaria o passo errado.
+        if (
+            nada_divulgado
+            and cortes
+            and all(c.situacao == a.AGUARDA and c.ate is None for c in cortes)
+        ):
             return (
-                f"{todas}. Falta divulgar o resultado.",
+                f"{todas} Falta divulgar o resultado.",
                 f"{_maiuscula(self.o_corte)} se define depois do prazo de recurso, que começa na "
                 "divulgação.",
             )
-        if da_vez[:1] == [conducao.PUBLICAR] and all(
-            c.divulgado == a.NADA for _, c in self._celulas(conducao.PUBLICAR)
-        ):
-            return f"{todas}. Falta divulgar o resultado.", ""
-        pronta = f"{todas}."
-        cortadas = "Quem avança está definido." if self.avanca else "O limite da chamada está dito."
+        if nada_divulgado and self.da_vez and self.da_vez[0][0].operacao == conducao.PUBLICAR:
+            return f"{todas} Falta divulgar o resultado.", ""
+        pronta = todas
         for operacao, falta, feito in (
             (
                 conducao.CORTAR,
-                f"Falta definir {conceitos.nome_do_corte(self.avanca).removeprefix('Definir ')}.",
-                cortadas,
+                f"Falta definir {self.o_corte}.",
+                f"{_maiuscula(self.o_corte)} está definido.",
             ),
             (conducao.APURAR, "Falta definir quem ocupa cada vaga.", "As vagas estão definidas."),
         ):
-            celulas = self._celulas(operacao)
-            if not celulas:
-                continue
-            abertas = [(r, c) for r, c in celulas if c.situacao != a.FEITO]
+            abertas = [
+                lista
+                for lista in self.listas
+                if (celula := lista.celulas[operacao]) is not None
+                and celula.situacao not in (a.FEITO, a.NAO_SE_APLICA)
+            ]
             if abertas:
-                espera = _unica(
-                    self._espera(operacao, celulas_)
-                    for _, celulas_, _ in self.listas
-                    if celulas_[operacao] is not None
-                    and celulas_[operacao].situacao not in (a.FEITO, a.NAO_SE_APLICA)
-                )
+                esperas = {
+                    self._espera(operacao, lista.celulas)
+                    for lista in abertas
+                    if lista.celulas[operacao].situacao != a.PENDENTE
+                }
+                espera = _por_que_esperar(esperas.pop()) if len(esperas) == 1 else ""
                 return f"{pronta} {falta}", espera or self._do_resultado()
-            pronta = feito
+            if self._celulas(operacao):
+                pronta = feito
         return pronta, self._do_resultado()
 
-    def _falta_divulgar_antes(self):
-        """O corte só espera a divulgação: dizer que ele falta apontaria o passo errado."""
-        cortes = self._celulas(conducao.CORTAR)
-        return (
-            bool(cortes)
-            and all(corte.situacao == a.AGUARDA and corte.ate is None for _, corte in cortes)
-            and any(c.divulgado == a.NADA for _, c in self._celulas(conducao.PUBLICAR))
-        )
-
     def _do_resultado(self):
-        celulas = self._celulas(conducao.PUBLICAR)
-        ditos = [c.divulgado for _, c in celulas]
-        if not ditos or all(d == a.NADA for d in ditos):
-            return "O resultado ainda não foi divulgado." if ditos else ""
-        if all(d == a.DEFINITIVO for d in ditos):
+        ditos = [celula.divulgado for _, celula in self._celulas(conducao.PUBLICAR)]
+        if not ditos:
+            return ""
+        if all(dito == a.NADA for dito in ditos):
+            return "O resultado ainda não foi divulgado."
+        if all(dito == a.DEFINITIVO for dito in ditos):
             return "O resultado definitivo está divulgado."
-        if all(d == a.PRELIMINAR for d in ditos):
+        if all(dito == a.PRELIMINAR for dito in ditos):
             return "O resultado preliminar está divulgado."
-        divulgadas = sum(1 for d in ditos if d != a.NADA)
+        divulgadas = sum(1 for dito in ditos if dito != a.NADA)
         if divulgadas < len(ditos):
             return f"O resultado foi divulgado em {divulgadas} de {len(ditos)} listas."
         return "O resultado está divulgado, definitivo em parte das listas."
@@ -415,18 +592,17 @@ class _Leitura:
     # --- a tabela --------------------------------------------------------------------------------
 
     def _celulas(self, operacao):
+        """`[(rótulo, célula)]` das listas em que a operação se aplica."""
         return [
-            (rotulo, celulas[operacao])
-            for rotulo, celulas, _ in self.listas
-            if celulas[operacao] is not None and celulas[operacao].situacao != a.NAO_SE_APLICA
+            (lista.rotulo, celula)
+            for lista in self.listas
+            if (celula := lista.celulas[operacao]) is not None
+            and celula.situacao != a.NAO_SE_APLICA
         ]
 
-    def _se_aplica(self, operacao):
-        return bool(self._celulas(operacao))
-
-    def _colunas(self, sorteia):
+    def _colunas(self):
         nomes = {
-            conducao.ORDENAR: "Sorteio" if sorteia else "Classificação",
+            conducao.ORDENAR: "Sorteio" if self.sorteia else "Classificação",
             conducao.CORTAR: "Quem avança" if self.avanca else "Até onde se chama",
             conducao.APURAR: "Vagas",
             conducao.PUBLICAR: "Resultado",
@@ -434,43 +610,35 @@ class _Leitura:
         return [
             (operacao, nome)
             for operacao, nome in nomes.items()
-            if operacao == conducao.ORDENAR or self._se_aplica(operacao)
+            if operacao == conducao.ORDENAR or self._celulas(operacao)
         ]
 
-    def _na_tabela(self, operacao, celulas, indicador):
+    def _na_tabela(self, operacao, lista):
         """O texto da célula: feita, falta, espera o quê, ou precisa ser refeita (FR-17107)."""
-        celula = celulas[operacao]
+        celula, indicador = lista.celulas[operacao], lista.indicador[operacao]
         situacao = celula.situacao if celula is not None else a.NAO_SE_APLICA
         detalhe = ""
-        preliminar = celula is not None and celula.divulgado == a.PRELIMINAR
-        if situacao == a.FEITO or (preliminar and situacao != a.OBSOLETO):
+        # O que o público já lê se diz em toda situação, menos quando é o ato anterior.
+        divulgado = celula is not None and celula.divulgado in (a.PRELIMINAR, a.DEFINITIVO)
+        if situacao == a.FEITO or (divulgado and situacao != a.OBSOLETO):
             texto = self._feita(operacao, indicador)
-            if operacao != conducao.PUBLICAR:
-                detalhe = indicador["nota"]
-        elif situacao == a.OBSOLETO:
-            texto = "Precisa ser refeita"
-            if operacao == conducao.CORTAR:
-                texto = "Precisa ser redefinido"
-            elif operacao == conducao.APURAR:
-                texto = "Precisam ser redefinidas"
+            detalhe = "" if operacao == conducao.PUBLICAR else indicador["nota"]
+        elif situacao == a.OBSOLETO or (celula is not None and celula.vigente_para_tras):
+            texto = self._a_refazer(operacao)
+            if situacao != a.OBSOLETO:
+                detalhe = _por_que_esperar(self._espera(operacao, lista.celulas))
         elif situacao == a.PENDENTE:
             texto = "Falta"
+            detalhe = celula.nota if celula.lista_vazia else ""
         elif situacao == a.IMPEDIDO:
-            texto, detalhe = celula.rotulo, celula.razao
+            texto, detalhe = celula.rotulo, self._impedimento(operacao, lista)
         elif situacao == a.NAO_SE_APLICA:
             texto, detalhe = "Não se aplica", indicador["nota"]
-        elif celula.vigente_para_tras:
-            texto, detalhe = (
-                "Precisa ser refeita",
-                _por_que_esperar(self._espera(operacao, celulas)),
-            )
         else:
-            # A espera curta vem junto da palavra; a frase do comando, embaixo.
-            espera = self._espera(operacao, celulas)
-            curta = espera[:1].islower() and len(espera) <= 60
-            texto, detalhe = (f"Espera {espera}", "") if curta else ("Espera", espera)
-            if espera.startswith("falta "):
-                texto, detalhe = _maiuscula(espera), ""
+            espera = self._espera(operacao, lista.celulas)
+            texto, detalhe = (
+                (f"Espera {espera.texto}", "") if espera.curta else ("Espera", _frase(espera.texto))
+            )
         return {
             "operacao": operacao,
             "estado": indicador["estado"],
@@ -482,48 +650,63 @@ class _Leitura:
             "classe": a.NAO_SE_APLICA if celula is None else celula.classe,
         }
 
+    def _a_refazer(self, operacao):
+        return {
+            conducao.ORDENAR: "Precisa ser refeito" if self.sorteia else "Precisa ser refeita",
+            conducao.CORTAR: "Precisa ser redefinido",
+            conducao.APURAR: "Precisam ser redefinidas",
+            conducao.PUBLICAR: "O público lê o anterior",
+        }[operacao]
+
     def _feita(self, operacao, indicador):
         if operacao == conducao.PUBLICAR:
             return _maiuscula(indicador["nota"] or "divulgado")
+        nome = {
+            conducao.ORDENAR: "Feito" if self.sorteia else "Feita",
+            conducao.CORTAR: "Definido",
+            conducao.APURAR: "Definidas",
+        }[operacao]
         quando = indicador.get("quando")
-        nome = {conducao.CORTAR: "Definido", conducao.APURAR: "Definidas"}.get(operacao, "Feita")
-        if operacao == conducao.ORDENAR and self.a_ordem == "o sorteio":
-            nome = "Feito"
         return f"{nome} em {timezone.localtime(quando):%d/%m/%Y}" if quando else nome
+
+    def _impedimento(self, operacao, lista):
+        """A razão da derivação, menos a que fala de corte e de geração (UX-5601)."""
+        corte = lista.celulas[conducao.CORTAR]
+        if operacao == conducao.PUBLICAR and corte is not None and corte.situacao == a.OBSOLETO:
+            return f"{_maiuscula(self.o_corte)} precisa ser redefinido antes."
+        return _frase(lista.celulas[operacao].razao)
 
     def _espera(self, operacao, celulas):
         """O que a célula espera, na língua da tela: a razão da derivação fala de ordem, corte e
-        faixa (UX-5601). O que ela não traduz fica como o comando escreveu."""
+        faixa (UX-5601). O que ela não traduz fica como foi escrito, sem prefixo."""
         celula = celulas.get(operacao)
-        if celula is None:
-            return ""
+        if celula is None or not (celula.razao or celula.situacao in (a.DEPOIS, a.AGUARDA)):
+            return NADA_A_ESPERAR
         if operacao == conducao.CORTAR and celula.situacao == a.AGUARDA:
             if celula.ate:
-                return f"o fim do prazo de recurso, em {timezone.localtime(celula.ate):%d/%m/%Y}"
+                dia = timezone.localtime(celula.ate)
+                return Espera(f"o fim do prazo de recurso, em {dia:%d/%m/%Y}", True)
             resultado = celulas.get(conducao.PUBLICAR)
             if resultado is not None and resultado.divulgado == a.NADA:
-                return "a divulgação do resultado"
-            return "a decisão dos recursos"
-        if operacao == conducao.PUBLICAR and celula.situacao == a.DEPOIS and not celula.divulgado:
-            return self.a_ordem
+                return Espera("a divulgação do resultado", True)
+            return Espera("a decisão dos recursos", True)
         if operacao != conducao.ORDENAR and celula.situacao == a.DEPOIS:
-            ordem = celulas.get(conducao.ORDENAR)
-            if ordem is not None and ordem.situacao != a.FEITO:
-                return self.a_ordem
-            corte = celulas.get(conducao.CORTAR)
-            if (
-                operacao == conducao.APURAR
-                and corte is not None
-                and corte.situacao not in (a.FEITO, a.NAO_SE_APLICA)
-            ):
-                return "a definição de quem avança" if self.avanca else self.o_corte
-            if operacao == conducao.APURAR and "governada" in celula.razao:
-                return f"o resultado de quem avançou, em {self.etapa or 'a Etapa seguinte'}"
-        if celula.razao.startswith("a ordem lê "):
-            return celula.razao.replace("a ordem lê ", "os resultados de ", 1).split(", que ")[0]
-        if celula.razao == a.REINGRESSO_NO_CORTE:
-            return "o resultado de quem voltou por recurso, e a classificação refeita"
-        return celula.razao
+            ordem, corte = celulas.get(conducao.ORDENAR), celulas.get(conducao.CORTAR)
+            if ordem is None or ordem.situacao != a.FEITO:
+                return Espera(self.a_ordem, True)
+            if operacao == conducao.APURAR:
+                if corte is not None and corte.situacao not in (a.FEITO, a.NAO_SE_APLICA):
+                    quem = "a definição de quem avança" if self.avanca else self.o_corte
+                    return Espera(quem, True)
+                if "governada" in celula.razao:
+                    onde = self.etapa or "a Etapa seguinte"
+                    return Espera(f"o resultado de quem avançou, em {onde}", True)
+        le = re.search(r"\blê (.+?), que ainda não est", celula.razao)
+        if le:
+            return Espera(f"os resultados de {le[1]}", True)
+        if a.REINGRESSO_NO_CORTE in celula.razao:
+            return Espera(f"o resultado de quem voltou por recurso, e {self.a_ordem} com ele", True)
+        return Espera(celula.razao, False)
 
 
 # --- texto ---------------------------------------------------------------------------------------
@@ -531,7 +714,7 @@ class _Leitura:
 
 def _nomes(perfil):
     """`{lista: nome}` como a pessoa o diz, sem "(linha geral do quadro)" e sem o código. Com duas
-    Modalidades de mesmo nome, ninguém é encurtado: o código é o que as separa."""
+    Modalidades de mesmo nome, nenhuma é encurtada: o código é o que as separa."""
     modalidades = [m for m in perfil.get("competitionModalities") or [] if m.get("id")]
     nomes = [m.get("name") or "" for m in modalidades] + [AMPLA]
     return {"": AMPLA} | {
@@ -568,26 +751,13 @@ def _frase(texto):
     return texto if not texto or texto.endswith((".", "!", "?")) else f"{texto}."
 
 
-def _por_que_esperar(razao):
-    """A espera curta vira frase; a que o comando escreveu já é uma."""
-    if not razao[:1].islower() or razao.startswith("falta ") or len(razao) > 90:
-        return _frase(razao)
-    return f"{'Faltam' if razao.startswith('os ') else 'Falta'} {razao}."
-
-
-def _por_razao(pares):
-    grupos = {}
-    for rotulo, razao in pares:
-        grupos.setdefault(razao, []).append(rotulo)
-    return grupos.items()
-
-
-def _unica(razoes):
-    """A razão, quando é uma só: com várias, a tabela diz a de cada lista."""
-    razoes = {razao for razao in razoes if razao}
-    if len(razoes) != 1:
-        return ""
-    return _por_que_esperar(razoes.pop())
+def _por_que_esperar(espera, *, no_meio=False):
+    """A espera curta vira "Falta …"; a que o comando ou a derivação escreveu já é uma frase."""
+    if espera.curta:
+        falta = "faltam" if espera.texto.startswith("os ") else "falta"
+        frase = f"{falta} {espera.texto}."
+        return frase if no_meio else _maiuscula(frase)
+    return _frase(espera.texto)
 
 
 __all__ = ["Acao", "Agora", "ler"]

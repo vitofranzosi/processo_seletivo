@@ -15125,33 +15125,34 @@ def _agora_na_classificacao(
 ):
     """A situação e a ação da vez, pela derivação do Centro, e só a deste Perfil (267).
 
-    `None` quando ela não responde: a tela volta à tabela e aos gestos de antes (FR-17112).
+    `None` quando ela não responde: a tela volta à tabela e aos gestos de antes (FR-17112). A
+    leitura daqui também não derruba a tela: orientação que falha não leva os atos junto.
     """
-    if indicador["nada_a_conduzir"]:
-        return None
     from processo_seletivo.classificacao.domain.faixa import etapa_governada
 
+    if indicador["nada_a_conduzir"]:
+        return None
     lido = andamento.do_edital(edital, ator, perfis=[perfil["id"]])
     if lido is None or not lido.perfis:
         return None
-    (do_perfil,) = lido.perfis
     governada = etapa_governada(marco_publicado.get("cutRule"))
-    return agora_na_classificacao.ler(
-        lido,
-        do_perfil,
-        marco_publicado,
-        indicador,
-        gestos,
-        sorteia=sorteia,
-        nome_da_etapa=next(
-            (
-                etapa.get("name") or ""
-                for etapa in conteudo.get("stages") or []
-                if str(etapa.get("id")) == governada
+    nomes = {str(e.get("id")): e.get("name") or "" for e in conteudo.get("stages") or []}
+    try:
+        return agora_na_classificacao.ler(
+            lido,
+            lido.perfis[0],
+            marco_publicado,
+            indicador,
+            gestos,
+            sorteia=sorteia,
+            nome_da_etapa=nomes.get(governada, ""),
+            admite_ordenar=lambda: conducao_do_marco.admite_classificar_antes(
+                edital, conteudo, perfil, marco_publicado
             ),
-            "",
-        ),
-    )
+        )
+    except Exception:  # noqa: BLE001 — a mesma razão de `andamento.do_edital`
+        logger.exception("conducao_sem_orientacao", extra={"edital": str(edital.id)})
+        return None
 
 
 def _itens_confirmados(request, conteudo, perfil):
