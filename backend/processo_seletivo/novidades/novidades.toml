@@ -12,7 +12,60 @@
 # A regra que não se negocia: uma nota só entra depois de TODOS os PRs que ela cita estarem na main,
 # e descreve só o que eles entregaram. É o que garante que nenhum ambiente anuncie o que não roda.
 
+# ---- janeiro de 2027 -----------------------------------------------------------------------------
+
+[[nota]]
+id = "classificacao-que-orienta"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Conduza a classificação sabendo qual é o próximo passo"
+resumo = """
+A tela da classificação agora diz em uma frase o que falta e traz um botão só, o da vez. Quando convém esperar, ela
+explica por quê e o que acontece se você seguir mesmo assim.
+"""
+exemplo = """
+Um recurso mudou uma nota ontem. Você abre a tela e lê: “Ampla concorrência: a classificação precisa ser refeita.” O
+botão leva direto a essa lista, e as outras continuam como estavam.
+"""
+onde = "Na página do Edital, na ação de classificar."
+documentacao = "conducao-que-orienta"
+prs = [848]
+specs = ["267"]
+
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
+
+[[nota]]
+id = "vaga-reservada-espera"
+data = 2026-12-31
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "A vaga reservada espera quem ainda pode ocupá-la"
+resumo = """
+O GPS não passa mais a vaga reservada para a ampla concorrência enquanto alguém da lista espera avaliação ou resposta de
+recurso. Ele diz quantas pessoas faltam e em que etapa, antes de você decidir.
+"""
+exemplo = """
+A lista de PPI tem 10 vagas, e 3 pessoas ainda esperam a análise documental. Ao definir quem ocupa as vagas, você lê
+que faltam esses 3 resultados, e as vagas continuam na reserva.
+"""
+documentacao = "vaga-e-lista-que-esperam"
+prs = [841]
+specs = ["265"]
+
+[[nota]]
+id = "concurso-antigo-no-texto"
+data = 2026-12-31
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: o Edital não sai mais com dois concursos de sorteio"
+resumo = """
+Se o texto que veio do Edital anterior citar outro concurso da loteria, o GPS avisa antes da publicação, mostra os dois
+números e leva você ao campo.
+"""
+documentacao = "sorteio"
+prs = [840]
+specs = ["116"]
 
 [[nota]]
 id = "sorteio-que-orienta"
