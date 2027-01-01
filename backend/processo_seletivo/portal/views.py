@@ -95,6 +95,9 @@ from processo_seletivo.inscricoes.application.rascunho import (
     requisitos_da_inscricao,
     telefone_de_partida,
 )
+from processo_seletivo.inscricoes.application.rascunho import (
+    guardar_campos as guardar_os_campos,
+)
 from processo_seletivo.inscricoes.application.submissao import (
     documentos_que_a_retificacao_invalida,
     edital_foi_retificado,
@@ -3524,6 +3527,46 @@ def _grupos_ofertados(conteudo, marcado=""):
         }
         for grupo in grupos_de_prioridade.do_edital(conteudo)
     ]
+
+
+@require_http_methods(["POST"])
+@resposta_privada
+def guardar_campos(request, inscricao_id):
+    """O que a pessoa respondeu em "Sua inscrição", guardado ao sair do campo (275).
+
+    Quem pede é `guardar.js`, e a resposta é dado, não página. Só entra o campo que veio. O que está
+    pela metade não se guarda e não é erro: a pessoa ainda está escrevendo, e quem confere é
+    "Revisar inscrição".
+    """
+    registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
+    dados = {}
+    if "telefone" in request.POST:
+        telefone = request.POST["telefone"].strip()
+        if not telefone_valido(telefone):
+            return JsonResponse({"guardado": False, "recusa": "telefone"}, status=422)
+        dados["telefone"] = formatar_telefone(telefone)[:LIMITE_DO_TELEFONE]
+    if "grupo" in request.POST:
+        dados["grupo_id"] = request.POST["grupo"].strip()
+    if "residencia-estado" in request.POST:
+        onde_mora = _onde_mora_nos_campos(request, versao.content, registro)
+        if onde_mora is not None:
+            try:
+                residencia.ler(onde_mora["estado"], onde_mora["municipio"])
+            except DomainError:
+                return JsonResponse({"guardado": False, "recusa": "residencia"}, status=422)
+            dados["residencia"] = onde_mora
+    try:
+        guardar_os_campos(
+            identidade=identidade,
+            inscricao=registro,
+            dados=dados,
+            correlation_id=getattr(request, "correlation_id", ""),
+        )
+    except DomainError as exc:
+        return JsonResponse(
+            {"guardado": False, "recusa": exc.code, "motivo": exc.detail}, status=409
+        )
+    return JsonResponse({"guardado": True})
 
 
 @require_http_methods(["POST"])

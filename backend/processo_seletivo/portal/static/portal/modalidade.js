@@ -23,6 +23,11 @@
     acao.name = "acao";
     acao.value = "guardar";
     campo.form.appendChild(acao);
-    campo.form.submit();
+    // A página vai recarregar, e interromperia o arquivo que ainda está subindo (275).
+    function guardar() {
+      campo.form.submit();
+    }
+    if (window.anexosDaInscricao) window.anexosDaInscricao.depois(guardar);
+    else guardar();
   });
 })();

@@ -20,7 +20,7 @@ exige.
   folha do portal (092): o atributo de estilo que a dava é recusado pela política de segurança de
   conteúdo.
   {% endcomment %}
-  <div class="progresso-documentos{% if not documentos.faltam and not fechada %} completo{% endif %}">
+  <div id="progresso-dos-documentos" class="progresso-documentos{% if not documentos.faltam and not fechada %} completo{% endif %}">
     <div class="trilha" aria-hidden="true">
       <div class="feito largura-{% widthratio documentos.recebidos documentos.total 100 %}"></div>
     </div>
@@ -30,10 +30,17 @@ exige.
       {{ documentos.total|pluralize:"anexado,anexados" }}.
     </p>
   </div>
+  {% if not fechada %}<p class="ajuda" data-com-script hidden>O arquivo é anexado assim que você o escolhe.</p>{% endif %}
   <ul class="requisitos-lista">
     {% for linha in documentos.linhas %}
     {% comment %} Com o envio da inscrição fechado, arquivo anexado não é etapa concluída (211, FR-11562). {% endcomment %}
-    <li class="requisito {% if linha.enviado and not fechada %}completo{% endif %}">
+    {% comment %}
+    Cada documento volta sozinho (275). A resposta continua a ser o bloco inteiro, e o htmx tira dela só
+    este item e a contagem: trocar o bloco todo apagava, sem aviso, o arquivo já escolhido noutro
+    documento. A fila é uma só (`hx-sync`), para a contagem que chega por último ser a mais nova.
+    `tabindex="-1"`: é para cá que o foco vem depois de anexar, e não para o começo da página.
+    {% endcomment %}
+    <li class="requisito {% if linha.enviado and not fechada %}completo{% endif %}" id="requisito-{{ linha.id }}" tabindex="-1">
       <p class="nome">
         <span class="marca" aria-hidden="true">{% if linha.enviado and not fechada %}✓{% else %}○{% endif %}</span>
         <span>{{ linha.nome }}{% if not linha.obrigatorio %} <span class="ajuda">(facultativo)</span>{% endif %}</span>
@@ -96,7 +103,8 @@ exige.
       {% if linha.enviado %}<details class="envio-de-novo" {% if requisito_recusado == linha.id and erro_do_envio %}open{% endif %}><summary>Substituir ou remover</summary>{% endif %}
       <div class="envio">
         <form hx-post="{% url 'portal:enviar-documento' inscricao.id linha.id %}"
-              hx-target="#documentos" hx-swap="outerHTML"
+              hx-target="#requisito-{{ linha.id }}" hx-select="#requisito-{{ linha.id }}" hx-swap="outerHTML"
+              hx-select-oob="#progresso-dos-documentos" hx-sync="#documentos:queue all"
               hx-encoding="multipart/form-data" enctype="multipart/form-data"
               method="post" action="{% url 'portal:enviar-documento' inscricao.id linha.id %}"
               data-envio>
@@ -137,7 +145,8 @@ exige.
         </form>
         {% if linha.enviado %}
         <form hx-post="{% url 'portal:remover-documento' inscricao.id linha.id %}"
-              hx-target="#documentos" hx-swap="outerHTML"
+              hx-target="#requisito-{{ linha.id }}" hx-select="#requisito-{{ linha.id }}" hx-swap="outerHTML"
+              hx-select-oob="#progresso-dos-documentos" hx-sync="#documentos:queue all"
               method="post" action="{% url 'portal:remover-documento' inscricao.id linha.id %}">
           {% csrf_token %}
           <button type="submit" class="acao perigo">Remover</button>

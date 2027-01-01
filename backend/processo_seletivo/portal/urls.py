@@ -46,6 +46,7 @@ urlpatterns = [
     # A Inscrição fora do caminho do Edital: ela pertence a quem a abriu, e o endereço não carrega
     # nada sobre a pessoa — nem CPF, nem nome (FR-073).
     path("inscricoes/<uuid:inscricao_id>/", views.inscricao, name="inscricao"),
+    path("inscricoes/<uuid:inscricao_id>/campos", views.guardar_campos, name="guardar-campos"),
     path("inscricoes/<uuid:inscricao_id>/revisao", views.revisao, name="revisao"),
     # O cancelamento pela titular, dentro do período (190): as consequências, a confirmação com
     # o código, o resultado e o comprovante. Só o `POST` da confirmação produz efeito.
