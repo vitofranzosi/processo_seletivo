@@ -2072,7 +2072,14 @@ def _frases(
         frases.append("Ainda não recebeu inscrição enviada, e o período segue aberto.")
     else:
         frases.append("Não recebeu inscrição enviada.")
-    if canceladas:
+    if inscricoes < MINIMO_PARA_DETALHAR:
+        # Dito sempre, e não só quando houve alguma: a frase que só aparecesse então diria que houve
+        # (271). Entre quatro inscritos, "uma foi cancelada" quase aponta alguém.
+        frases.append(
+            f"Com menos de {MINIMO_PARA_DETALHAR} inscrições, o relatório não diz se houve "
+            "cancelamento."
+        )
+    elif canceladas:
         # À parte, e nunca somadas às recebidas (190, FR-9225): foram enviadas e deixaram de valer
         # por ato de quem as enviou.
         verbo = _plural(canceladas, "inscrição foi cancelada", "inscrições foram canceladas")

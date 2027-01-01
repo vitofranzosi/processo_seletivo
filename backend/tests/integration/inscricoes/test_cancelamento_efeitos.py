@@ -220,10 +220,25 @@ def test_a_supervisao_diz_de_qual_edital_sao_as_canceladas(enviada, client, gest
     assert "Canceladas pela titular" in cabecalho()
 
 
-def test_o_relatorio_conta_as_canceladas_a_parte(enviada):
+def test_com_menos_de_cinco_inscricoes_o_relatorio_nao_diz_se_houve_cancelamento(enviada):
+    """A mesma frase antes e depois: se só viesse com o cancelamento, diria que houve (271)."""
     from processo_seletivo.interface import relatorio_do_edital
     from tests.integration.relatorio.conftest import Enderecos
 
+    edital = Edital.objects.get(pk=enviada.edital_id)
+    dita = "Com menos de 5 inscrições, o relatório não diz se houve cancelamento."
+    for _ in range(2):
+        relatorio = relatorio_do_edital.ler(edital, agora=timezone.now(), enderecos=Enderecos())
+        assert dita in relatorio.frases
+        assert "cancelada" not in " ".join(relatorio.frases)
+        cancelar(enviada)
+
+
+def test_o_relatorio_conta_as_canceladas_a_parte(enviada, monkeypatch):
+    from processo_seletivo.interface import relatorio_do_edital
+    from tests.integration.relatorio.conftest import Enderecos
+
+    monkeypatch.setattr(relatorio_do_edital, "MINIMO_PARA_DETALHAR", 0)
     cancelar(enviada)
     edital = Edital.objects.get(pk=enviada.edital_id)
 
@@ -235,10 +250,11 @@ def test_o_relatorio_conta_as_canceladas_a_parte(enviada):
     assert "Recebeu 1" not in frases
 
 
-def test_o_relatorio_concorda_o_plural_das_canceladas(duas_canceladas):
+def test_o_relatorio_concorda_o_plural_das_canceladas(duas_canceladas, monkeypatch):
     from processo_seletivo.interface import relatorio_do_edital
     from tests.integration.relatorio.conftest import Enderecos
 
+    monkeypatch.setattr(relatorio_do_edital, "MINIMO_PARA_DETALHAR", 0)
     edital = Edital.objects.get(pk=duas_canceladas[0].edital_id)
 
     relatorio = relatorio_do_edital.ler(edital, agora=timezone.now(), enderecos=Enderecos())

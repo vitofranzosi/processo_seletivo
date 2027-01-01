@@ -37,5 +37,5 @@ Uma revisão independente do código achou onze pontos com os testes verdes, nov
 
 1. A resposta do encarregado, e ligar em produção **antes** de abrir as inscrições do primeiro Edital.
 2. Reduzir ou confirmar os 30 dias com o que o primeiro Edital mostrar.
-3. O Edital com menos de cinco inscrições enviadas não mostra a jornada, pela regra da `100`, mantida nesta entrega. O [estudo](../../doc/estudo-jornada-em-edital-com-poucas-inscricoes-2026-12-31.md) propõe como mudar.
+3. O Edital com menos de cinco inscrições ativas é assunto da [271](../271-jornada-com-poucas-inscricoes/spec.md).
 4. Novidades e Visão do Sistema, depois do merge.

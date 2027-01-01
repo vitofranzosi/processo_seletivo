@@ -1,6 +1,8 @@
 # Estudo: a jornada em Edital com menos de cinco inscrições enviadas
 
-*31/12/2026. Só estudo: a regra de hoje continua valendo na [spec 266](../specs/266-jornada-de-inscricao/spec.md).*
+*31/12/2026. Corrigido em 01/01/2027.*
+
+> **Correção (01/01/2027).** A direção (uma regra para cada público) foi aprovada e está na [271](../specs/271-jornada-com-poucas-inscricoes/spec.md). O desenho abaixo, não: "menos de 5 concluídas" não escondia nada, porque o alto do mesmo relatório já dizia as inscrições enviadas, os rascunhos **e os cancelamentos**, que este estudo não viu. E podia ser falso: quem cancelou também concluiu, e 4 inscrições ativas podem ser 9 jornadas concluídas. A [271](../specs/271-jornada-com-poucas-inscricoes/research.md) conta as ativas e tira os cancelamentos do relatório pequeno inteiro. O texto a seguir fica como foi escrito.
 
 ## O paradoxo
 

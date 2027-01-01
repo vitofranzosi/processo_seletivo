@@ -63,9 +63,17 @@ def _medir(edital, agora):
         )
 
 
-@pytest.mark.parametrize("final,agora", [("pendente", REFERENCIA), ("aberto", REFERENCIA_ABERTA)])
-def test_a_secao_cabe_e_as_barras_dizem_a_coluna(tela, final, agora):
-    cenario = montar_cenario(final=final)
+@pytest.mark.parametrize(
+    "nome,cenario,agora",
+    [
+        ("pendente", {}, REFERENCIA),
+        ("aberto", {"final": "aberto"}, REFERENCIA_ABERTA),
+        # Menos de cinco inscrições ativas (271): a seção traz o motivo antes dos números.
+        ("poucas", {"final": "aberto", "maximo": 4}, REFERENCIA_ABERTA),
+    ],
+)
+def test_a_secao_cabe_e_as_barras_dizem_a_coluna(tela, nome, cenario, agora):
+    cenario = montar_cenario(**cenario)
     _medir(cenario.edital, agora)
     endereco = tela.servidor.url + reverse(
         "interface:relatorio-do-edital", args=[cenario.edital.id]
@@ -104,8 +112,8 @@ def test_a_secao_cabe_e_as_barras_dizem_a_coluna(tela, final, agora):
             )
             assert minima <= 0.85 * area, f"coluna cortada: {minima} de {area}"
         secao.scroll_into_view_if_needed()
-        tela.capturar(pagina, f"{final}-{largura}")
+        tela.capturar(pagina, f"{nome}-{largura}")
         if tela._capturas:
             from pathlib import Path
 
-            secao.screenshot(path=str(Path(tela._capturas) / f"{final}-{largura}.png"))
+            secao.screenshot(path=str(Path(tela._capturas) / f"{nome}-{largura}.png"))

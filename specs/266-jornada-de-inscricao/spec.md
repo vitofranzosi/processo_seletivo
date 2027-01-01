@@ -67,7 +67,7 @@ Ferramenta de analytics, visita a páginas, aparelho, origem do clique, mensagem
 - **Inscrição sem clique medido** (falha, ou anterior à medição): conta nas etapas, e a página diz quantas são. Passando de 5%, a taxa não se calcula.
 - **Edital aberto por meses, prorrogado ou retomado**: o prazo corre do último movimento, e não do clique nem do fim. O rascunho espera o Edital parar de receber.
 - **Volta depois de fechada**: começa outra jornada. É o custo do prazo curto. Se o período reabrir depois disso e a pessoa enviar, o total a conta, e o grupo de quem começou continua a dizer que não enviou.
-- **Edital com menos de cinco inscrições enviadas**: a seção só diz que omite, ainda que muita gente tenha clicado. É a regra da `100`, por inteiro.
+- **Edital com menos de cinco inscrições enviadas**: a seção mostra onde as jornadas pararam e cala o que falaria dos poucos inscritos (`271`).
 - **Medição fora do ar**: cada passo perdido fica anotado, e a página o diz. Se o próprio portal estiver fora, ninguém clica, e não há o que medir.
 - **Endereço inventado, vaga que não recebe**: não é jornada.
 - **Robô**: conta, contido só pelo limite de envios do nginx.
@@ -113,7 +113,7 @@ Ferramenta de analytics, visita a páginas, aparelho, origem do clique, mensagem
 - **FR-17030**: Com as inscrições abertas ou suspensas, a seção MUST dizer "ainda nesta etapa" e MUST NOT apontar interrupção. Depois do fim, MUST dizer "não avançaram" e o ponto em que mais jornadas pararam. Empate de duas MUST dizer as duas, e de três MUST NOT dizer nenhuma.
 - **FR-17031**: A seção MUST destacar jornadas iniciadas, jornadas concluídas e taxa de conclusão, com o total ao lado da taxa, e MUST dizer que concluída é a que chegou ao envio, ainda que cancelada depois.
 - **FR-17032**: A seção MUST chamar jornada de jornada, e MUST NOT afirmar número de pessoas nem prometer que cada uma conta uma vez só.
-- **FR-17033**: A seção MUST seguir a omissão da `099` e da `100`: a vaga pequena, a do complemento e o Edital inteiro abaixo de cinco inscrições enviadas. A mesma conta MUST valer para o grupo de começo com menos de cinco jornadas.
+- **FR-17033**: A seção MUST seguir a omissão da `099` e da `100` no grupo de começo com menos de cinco jornadas, com o complemento. Na vaga e no Edital pequenos vale a `271`.
 - **FR-17034**: Os tempos MUST ser medianas, ditas como medianas: "Identificação e cadastro" (do clique à abertura), "Preenchimento da inscrição" (da abertura ao envio) e "Tempo total de inscrição" (do clique ao envio). A página MUST dizer que o tempo inclui todas as pausas e que as partes não precisam somar o total. MUST NOT aparecer com menos de cinco.
 - **FR-17035**: A seção MUST aparecer só na página, e o PDF MUST NOT ler a jornada.
 - **FR-17036**: A retomada MUST ser a inscrição que ficou doze horas sem ato e teve outro depois, dita só em soma.

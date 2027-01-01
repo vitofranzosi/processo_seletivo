@@ -10,7 +10,7 @@ aparelho, conta duas. É a imprecisão que se aceita para não identificar apare
 """
 
 from collections import Counter, defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from statistics import median
 
@@ -46,6 +46,11 @@ class DaPessoa:
     ativa: bool = False
     ultima: datetime | None = None
     em_rascunho: bool = False
+
+    @property
+    def vigente(self):
+        """Tem inscrição ativa ou em rascunho. Fica de fora quem cancelou e não refez."""
+        return self.ativa or self.em_rascunho
 
 
 @dataclass(frozen=True)
@@ -183,7 +188,10 @@ def _ate_onde(linha):
 
 @dataclass(frozen=True)
 class Grupo:
-    """As jornadas de um recorte — uma vaga, ou quem começou de um jeito."""
+    """As jornadas de um recorte — uma vaga, ou quem começou de um jeito.
+
+    Na vaga, `enviadas` são as inscrições ativas, e quem cancelou e não refez não entra (271).
+    """
 
     iniciadas: int
     enviadas: int
@@ -203,6 +211,9 @@ class Perdas:
 class Numeros:
     #: Quantas chegaram a cada etapa, ou passaram dela, na ordem de `Etapa`.
     chegaram: tuple
+    #: O mesmo, sem quem cancelou e não refez: a última etapa são as inscrições ativas, e a
+    #: anterior, ativas mais rascunhos. O alto do relatório já diz as duas (271).
+    chegaram_vigentes: tuple
     #: Entre as que chegaram a cada etapa, quantas não precisaram dela.
     dispensadas: tuple
     por_perfil: dict = field(default_factory=dict)
@@ -243,6 +254,10 @@ class Numeros:
         perdidos = self.perdas.quantas
         return perdidos > (1 - COBERTURA_MINIMA) * (self.iniciadas + perdidos)
 
+    def so_as_vigentes(self):
+        """Os mesmos números, como se quem cancelou e não refez não tivesse passado por aqui."""
+        return replace(self, chegaram=self.chegaram_vigentes)
+
     @property
     def nao_avancaram(self):
         return tuple(a - b for a, b in zip(self.chegaram, self.chegaram[1:], strict=False))
@@ -271,17 +286,16 @@ def numeros(edital_id) -> Numeros:
     pares = list(inscricoes.values())
     enviados = [par for par in pares if par.enviada_em]
 
-    por_etapa = Counter(jornada.etapa for jornada in pararam)
-    por_etapa[Etapa.INSCRICAO] = len(pares) - len(enviados)
-    por_etapa[Etapa.ENVIO] = len(enviados)
-    chegaram = tuple(sum(por_etapa[e] for e in Etapa if e >= etapa) for etapa in Etapa)
+    ativas = sum(par.ativa for par in pares)
+    vigentes = sum(par.vigente for par in pares)
+    antes_de_abrir = Counter(jornada.etapa for jornada in pararam)
 
     por_perfil = defaultdict(lambda: [0, 0])
     for jornada in pararam:
         por_perfil[jornada.perfil_id][0] += 1
     for (_, _, perfil), par in inscricoes.items():
-        por_perfil[perfil][0] += 1
-        por_perfil[perfil][1] += bool(par.enviada_em)
+        por_perfil[perfil][0] += par.vigente
+        por_perfil[perfil][1] += par.ativa
 
     por_comeco = {}
     for comeco in ("", *Comeco.values):
@@ -292,7 +306,8 @@ def numeros(edital_id) -> Numeros:
             tuple(j.minutos_ate_enviar for j in delas if j.minutos_ate_enviar is not None),
         )
     return Numeros(
-        chegaram=chegaram,
+        chegaram=_ate_cada_etapa(antes_de_abrir, len(pares), len(enviados)),
+        chegaram_vigentes=_ate_cada_etapa(antes_de_abrir, vigentes, ativas),
         dispensadas=tuple(sum(_dispensou(j, etapa) for j in jornadas) for etapa in Etapa),
         por_perfil={perfil: Grupo(*dela) for perfil, dela in por_perfil.items()},
         por_comeco=por_comeco,
@@ -300,7 +315,7 @@ def numeros(edital_id) -> Numeros:
         canceladas=sum(par.canceladas > 0 for par in pares),
         # Cancelar e enviar de novo: mais envios do que cancelamentos, tendo havido um.
         refeitas=sum(par.canceladas > 0 and par.envios > 1 for par in pares),
-        ativas=sum(par.ativa for par in pares),
+        ativas=ativas,
         medidas=len(medidas),
         minutos_ate_abrir=tuple(j.minutos_ate_abrir for j in com_envio),
         minutos_de_preenchimento=tuple(
@@ -308,6 +323,15 @@ def numeros(edital_id) -> Numeros:
         ),
         minutos_ate_enviar=tuple(j.minutos_ate_enviar for j in com_envio),
     )
+
+
+def _ate_cada_etapa(antes_de_abrir, abriram, enviaram):
+    ficaram = {
+        **antes_de_abrir,
+        Etapa.INSCRICAO: abriram - enviaram,
+        Etapa.ENVIO: enviaram,
+    }
+    return tuple(sum(ficaram.get(e, 0) for e in Etapa if e >= etapa) for etapa in Etapa)
 
 
 def _perdas(edital_id):

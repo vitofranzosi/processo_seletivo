@@ -8,6 +8,7 @@ não a traz (FR-17035).
 {% if jornada.aviso %}
 <p>{{ jornada.aviso }}</p>
 {% else %}
+{% if jornada.ressalva %}<p class="nota">{{ jornada.ressalva }}</p>{% endif %}
 <ul class="numeros-do-relatorio">
   {% for cartao in jornada.cartoes %}
   <li>
@@ -84,7 +85,7 @@ não a traz (FR-17035).
 <div class="tabela-rolavel">
 <table class="tabela">
   <caption class="oculto">Jornadas de cada perfil de vaga</caption>
-  <thead><tr><th scope="col">Perfil de vaga</th><th scope="col" class="numero">Jornadas</th><th scope="col" class="numero">Concluídas</th><th scope="col" class="numero">Taxa</th></tr></thead>
+  <thead><tr><th scope="col">Perfil de vaga</th><th scope="col" class="numero">Jornadas</th><th scope="col" class="numero">Com inscrição ativa</th><th scope="col" class="numero">Taxa</th></tr></thead>
   <tbody>
     {% for linha in jornada.vagas %}
     <tr><th scope="row">{{ linha.rotulo }}</th>{% if linha.omissao %}<td colspan="3">{{ linha.omissao|capfirst }}</td>{% else %}<td class="numero">{{ linha.iniciadas }}</td><td class="numero">{{ linha.enviadas }}</td><td class="numero">{{ linha.taxa }}</td>{% endif %}</tr>
@@ -92,6 +93,7 @@ não a traz (FR-17035).
   </tbody>
 </table>
 </div>
+<p class="nota">Quem cancelou e não se inscreveu de novo não entra nesta tabela.</p>
 </details>
 {% endif %}
 {% if jornada.retomadas %}
