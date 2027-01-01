@@ -95,7 +95,7 @@ def _comeco(conta, completo, agora):
     return Comeco.PRIMEIRO_ACESSO if conta.created_at > agora - CONTA_NOVA else Comeco.INCOMPLETO
 
 
-def clicou(session, vaga, *, conta=None, completo=False, recebe):
+def clicou(session, vaga, *, conta=None, completo=False, recebe, anota_a_perda=True):
     """O clique em "Inscrever-se nesta vaga", o primeiro e os seguintes.
 
     `recebe` é uma pergunta, e não um valor: só se faz ao criar a linha, porque lê o Edital. Clique
@@ -104,7 +104,7 @@ def clicou(session, vaga, *, conta=None, completo=False, recebe):
     if not ligada():
         return
     agora = timezone.now()
-    with _sem_atrapalhar("clicou", vaga):
+    with _sem_atrapalhar("clicou", vaga if anota_a_perda else None):
         if _continua(_da_vaga(session, vaga), conta, completo, agora) or not recebe():
             return
         nova = JornadaDeInscricao.objects.create(
@@ -154,14 +154,22 @@ def _se_vazio(conta, completo, agora):
     return Case(When(comeco="", then=Value(_comeco(conta, completo, agora))), default=F("comeco"))
 
 
-def pediu_codigo(session, vaga, pedido_id):
+def pediu_codigo(session, vaga, pedido_id, *, recebe):
     """O e-mail foi informado a caminho desta vaga.
 
     Sem `pedido_id`, o limite de envios barrou o código: o e-mail foi informado do mesmo jeito, e o
     pedido anterior, se houve, continua sendo o que leva a ele.
+
+    **Quem chegou por um endereço recebido não clicou na vaga**, e a jornada dele começa aqui (274):
+    o botão do código já abre a inscrição, e sem isto ela não teria começo.
     """
+    if not ligada() or vaga is None:
+        return
+    if _da_vaga(session, vaga) is None:
+        # Sem anotar a perda: se o clique já falhou, ela é da mesma pessoa, e contaria em dobro.
+        clicou(session, vaga, recebe=recebe, anota_a_perda=False)
     jornada = _da_vaga(session, vaga)
-    if not ligada() or jornada is None:
+    if jornada is None:
         return
     agora = timezone.now()
     campos = {"movimento_em": agora, "email_em": Coalesce("email_em", Value(agora))}

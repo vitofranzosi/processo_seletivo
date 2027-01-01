@@ -24,6 +24,8 @@ inscrever passou do título para a descrição. A caminho da convocação, diz p
 
   <form method="post" action="{% url 'portal:acesso' %}" novalidate>
     {% csrf_token %}
+    {% comment %} A vaga que esta tela nomeia, ainda que outra aba tenha mudado a da sessão (274). {% endcomment %}
+    {% if destino_da_tela %}<input type="hidden" name="destino" value="{{ destino_da_tela }}">{% endif %}
     <div class="campo">
       <label for="email">Seu e-mail</label>
       {% comment %} `autofocus` porque é o único campo da tela, e `inputmode` para o teclado do celular abrir
