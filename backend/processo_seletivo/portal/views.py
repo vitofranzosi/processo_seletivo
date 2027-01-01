@@ -5433,9 +5433,9 @@ def _o_que_acontece_agora(registro, vigente, agora):
         "convocacao_aberta": situacao.codigo == situacao_da_inscricao.CONVOCADO
         and registro.edital.processo.status not in PROCESSO_FINAL,
         "convocacao_vencida": lida["estado"] == CONVOCADO_VENCIMENTO_DECORRIDO,
-        "passo": next((p.etapa for p in lida["passos"] if p.estado == passo_da_etapa.FALTA), "")
+        "passo": next((p for p in lida["passos"] if p.estado == passo_da_etapa.FALTA), None)
         if situacao.codigo == situacao_da_inscricao.PASSO_PENDENTE
-        else "",
+        else None,
         "prazo_do_passo": situacao.prazo_do_passo.rstrip("."),
         "cancelado": registro.edital.status == Edital.Status.CANCELADO,
         "terminou": terminou,

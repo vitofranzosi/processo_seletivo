@@ -29,6 +29,7 @@ Depois de enviar, a pessoa caía num documento: cinco telas de celular no Edital
 
 - **Voltar meses depois**: a próxima data é a do Edital em vigor naquele dia. Sem data adiante, a tela só diz onde acompanhar.
 - **Voltar depois de a seleção andar** (renúncia, eliminação, resultado, vaga confirmada): a tela diz que a seleção andou e leva à situação. Não diz que enviar não garante a vaga, nem oferece convocação já respondida.
+- **Passo que ainda não começou** (a verificação de uma reserva, por exemplo): a tela diz que não há nada a fazer por enquanto, e qual é o passo. "Falta um passo seu" só quando ele já pode ser cumprido.
 - **Edital terminado**: a tela diz se ele foi cancelado ou encerrado, e leva à situação.
 - **Inscrição que perdeu o efeito** por decisão sobre o CPF: o destaque é "Inscrição sem efeito", com o caminho para a decisão.
 - **Inscrição cancelada**: o destaque é "Inscrição cancelada", com os dois comprovantes. Nada diz que ela foi enviada.

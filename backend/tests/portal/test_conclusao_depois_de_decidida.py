@@ -5,10 +5,12 @@ entrega que decidiu a situação.
 """
 
 import re
+from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from processo_seletivo.coincidencias.application import decisao
 from processo_seletivo.coincidencias.models import ConclusaoDaIdentidade
@@ -20,7 +22,7 @@ from tests.fixtures.candidato import MARIA, identificar
 from tests.fixtures.comissao import inscrever
 from tests.fixtures.divulgacao import entrar_como_titular
 from tests.fixtures.renuncia import identidade_de, renunciar
-from tests.portal.test_degrau_do_passo import antes  # noqa: F401
+from tests.portal.test_degrau_do_passo import _montar, antes  # noqa: F401
 from tests.portal.test_renuncia_no_portal import cenario  # noqa: F401
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -101,11 +103,32 @@ def test_o_passo_que_falta_vem_com_o_nome_da_etapa(client, antes, seletor_ligado
     alcancada = antes["inscricoes"][0]
     entrar_como_titular(client, alcancada)
     topo = o_que_se_ve(client, alcancada.pk)
-    assert "Falta um passo seu:" in topo and "Ver o que fazer" in topo and ".." not in topo
+    assert "Nada mais a fazer por enquanto. Mais adiante, você terá um passo a cumprir:" in topo
+    assert "Ver quando e como" in topo and "Falta um passo seu" not in topo and ".." not in topo
 
     (so_na_ampla,) = inscrever(antes["edital"], 1, primeiro=90, perfil=antes["perfil"])
     entrar_como_titular(client, so_na_ampla)
     assert GENERICA in o_que_se_ve(client, so_na_ampla.pk)
+
+
+def test_o_passo_em_curso_diz_que_falta(
+    client, gestor, api_client, manager_headers, seletor_ligado
+):
+    agora = timezone.now()
+    em_curso = _montar(
+        gestor,
+        api_client,
+        manager_headers,
+        seed=6803,
+        inicio=agora - timedelta(days=1),
+        fim=agora + timedelta(days=3),
+    )
+    alcancada = em_curso["inscricoes"][0]
+    entrar_como_titular(client, alcancada)
+
+    topo = o_que_se_ve(client, alcancada.pk)
+
+    assert "Falta um passo seu:" in topo and "Ver o que fazer" in topo
 
 
 @pytest.mark.parametrize(

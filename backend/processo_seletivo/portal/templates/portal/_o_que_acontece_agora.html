@@ -9,8 +9,12 @@ sobre ela também não se resume aqui: o acompanhamento diz o quê, por quê e o
   <h2 id="depois-do-envio">O que acontece agora</h2>
   {% if agora.convocacao_aberta %}
   <p><strong>Há uma convocação aberta para você.</strong> <a href="{% url 'portal:convocacao' inscricao.id %}">Ver a convocação{% if not agora.convocacao_vencida %} e o prazo{% endif %}</a>.</p>
+  {% elif agora.passo and not agora.passo.comecou %}
+  {% comment %} Quem acabou de enviar leria "falta um passo" como "a inscrição não terminou". {% endcomment %}
+  <p>Nada mais a fazer por enquanto. <strong>Mais adiante, você terá um passo a cumprir:</strong> {{ agora.passo.etapa }}.
+    <a href="{% url 'portal:acompanhamento' inscricao.id %}">Ver quando e como</a>.</p>
   {% elif agora.passo %}
-  <p><strong>Falta um passo seu:</strong> {{ agora.passo }}{% if agora.prazo_do_passo %}, {{ agora.prazo_do_passo }}{% endif %}.
+  <p><strong>Falta um passo seu:</strong> {{ agora.passo.etapa }}{% if agora.prazo_do_passo %}, {{ agora.prazo_do_passo }}{% endif %}.
     <a href="{% url 'portal:acompanhamento' inscricao.id %}">Ver o que fazer</a>.</p>
   {% elif agora.terminou %}
   <p>{% if agora.cancelado %}Este Edital foi cancelado.{% else %}Este Edital já terminou.{% endif %} <a href="{% url 'portal:acompanhamento' inscricao.id %}">Ver a situação da sua inscrição</a>.</p>
