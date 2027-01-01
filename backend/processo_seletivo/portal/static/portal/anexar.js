@@ -33,6 +33,7 @@
   var atual = null; // o que está subindo; `{}` quando é uma remoção
   var problemas = new Map(); // id do campo → {arquivo, recados}; sem arquivo, não há o que repetir
   var esperando = null;
+  var desfazer = null; // o que volta atrás se a espera for abandonada
   var saindo = false;
   var avisada = false;
   var antesDaTroca = null; // painéis abertos e lugar do foco, para devolvê-los depois dela
@@ -75,7 +76,7 @@
       });
       var subindo = atual && atual.id === c.id && !atual.trocado;
       var problema = problemas.get(c.id);
-      var botao = formulario.querySelector("button");
+      var botao = formulario.querySelector(".acao"); // e não o primeiro: há também "Tirar foto"
       var deNovo = Boolean(problema && problema.arquivo && !naFila && !subindo);
       botao.hidden = !deNovo;
       botao.type = deNovo ? "button" : "submit";
@@ -126,7 +127,10 @@
     var arquivo = c.files[0];
     if (!arquivo) return;
     c.value = ""; // Com ele no campo, escolher o mesmo de novo não avisaria.
-    if (campo(c.id)) enfileirar(c.id, arquivo);
+    if (!campo(c.id)) return;
+    /* A foto vira PDF antes de entrar na fila, e é `foto.js` que a devolve (284). */
+    if (window.fotoDoDocumento && window.fotoDoDocumento.receber(c.id, arquivo)) return;
+    enfileirar(c.id, arquivo);
   }
 
   function enfileirar(id, arquivo) {
@@ -267,7 +271,7 @@
   /* --- Os gestos ------------------------------------------------------------------------------ */
 
   document.body.addEventListener("click", function (evento) {
-    var botao = evento.target.closest && evento.target.closest("#documentos form[data-envio] button");
+    var botao = evento.target.closest && evento.target.closest("#documentos form[data-envio] .acao");
     if (!botao || botao.type !== "button") return;
     var id = botao.form.querySelector("[data-arquivo]").id;
     var problema = problemas.get(id);
@@ -282,7 +286,7 @@
 
   function terminar() {
     var seguir = esperando;
-    esperando = null;
+    esperando = desfazer = null;
     if (!seguir) return;
     dizer("");
     seguir();
@@ -290,9 +294,10 @@
 
   /* Uma coisa por vez, e a última pedida vale: quem trocou a modalidade e tocou em "Revisar" quer
      revisar, e a revisão grava a modalidade também. */
-  function depois(seguir) {
+  function depois(seguir, desistir) {
     if (!quantos()) return seguir();
     esperando = seguir;
+    desfazer = desistir || null;
     dizer(daEspera());
   }
 
@@ -333,13 +338,23 @@
   });
 
   window.addEventListener("beforeunload", function (evento) {
-    if (quantos() && !saindo) evento.preventDefault();
+    /* O que falhou também conta: o PDF montado de uma foto só existe aqui (284). */
+    var falhou = Array.from(problemas.values()).some(function (p) {
+      return p.arquivo;
+    });
+    if ((quantos() || falhou) && !saindo) evento.preventDefault();
   });
   window.addEventListener("pageshow", function () {
     saindo = false;
   });
 
   window.anexosDaInscricao = {
+    /* O PDF montado no aparelho entra na fila como qualquer outro. */
+    anexar: function (id, arquivo) {
+      if (!item(id)) return false;
+      enfileirar(id, arquivo);
+      return true;
+    },
     /* A página vai recarregar: espera o que sobe, e pergunta antes de perder o que falhou. */
     antesDeRecarregar: function (seguir, desistir) {
       depois(function () {
@@ -358,7 +373,17 @@
         }
         saindo = true;
         seguir();
-      });
+      }, desistir);
+    },
+    /* Começar uma foto é ficar (284): a página que ia seguir sozinha levaria a conferência junto. */
+    ficar: function () {
+      if (!esperando) return;
+      var voltar = desfazer;
+      esperando = desfazer = null;
+      dizer("");
+      if (!voltar) return;
+      voltar();
+      dizer("A modalidade não mudou. Escolha de novo depois de anexar a foto.");
     },
   };
   desenhar();

@@ -893,7 +893,10 @@ fieldset.campo{border:0;padding:0;min-width:0}
   padding:.55rem .9rem;border:1px solid var(--verde-texto);border-radius:4px;
   color:var(--verde-texto);background:var(--branco);font-weight:600;font-size:.9375rem}
 .escolher .botao-arquivo:hover{background:var(--verde-claro)}
-.escolher input[type=file]:focus-visible+.botao-arquivo{outline:3px solid var(--verde);
+/* "Tirar foto" é botão de verdade, e não herda a letra da página (284). */
+.escolher button.botao-arquivo{font-family:inherit;line-height:inherit}
+.escolher button.botao-arquivo[hidden]{display:none}
+.escolher input[type=file]:focus-visible~label.botao-arquivo{outline:3px solid var(--verde);
   outline-offset:2px}
 .escolher .nome-do-arquivo{color:var(--texto-fraco);font-size:.9375rem;overflow-wrap:anywhere;
   flex:1 1 8rem;min-width:0}
@@ -2202,6 +2205,31 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 .titulo-do-grupo{margin:1rem 0 .4rem;font-size:.9375rem;font-weight:600}
 .resultado .linha-do-grupo th{background:var(--cinza-fundo);color:var(--texto);font-weight:600;
   text-align:left}
+/* A conferência da foto que vira PDF (284): a página no tamanho da tela, e as ações sempre à mão. */
+.foto-do-documento{width:min(100%,40rem);max-width:none;height:100dvh;max-height:none;margin:0 auto;
+  border:0;padding:1rem;background:var(--branco);color:var(--texto);overflow:auto;
+  overscroll-behavior:contain}
+html:has(.foto-do-documento[open]){overflow:hidden}
+.foto-do-documento::backdrop{background:rgba(0,0,0,.55)}
+.foto-do-documento h2{margin:0 0 .25rem;overflow-wrap:anywhere}
+.pergunta-da-foto{margin:0 0 .5rem;font-weight:600}
+.recado-da-foto{margin:0 0 .5rem;color:var(--amarelo);font-weight:600}
+.recado-da-foto:empty{display:none}
+.paginas-da-foto{list-style:none;margin:0;padding:0}
+.paginas-da-foto li{margin:0 0 1rem}
+.folha-da-foto{display:block;width:100%;padding:0;border:1px solid var(--borda);background:var(--cinza-fundo);
+  overflow:auto;cursor:zoom-in}
+.folha-da-foto canvas{display:block;max-width:100%;max-height:58vh;margin:0 auto}
+.ampliada .folha-da-foto{cursor:zoom-out;max-height:70vh}
+.ampliada .folha-da-foto canvas{max-width:none;max-height:none;width:260%}
+.folha-da-foto:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.acoes-da-foto{display:flex;flex-wrap:wrap;gap:0 1rem;margin:0}
+.acao-da-foto{min-height:44px;padding:.5rem .25rem;border:0;background:transparent;color:var(--verde-texto);
+  font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.botoes-da-foto{position:sticky;bottom:-1rem;display:flex;flex-direction:column;gap:.5rem;
+  margin:0 -1rem;padding:.75rem 1rem;background:var(--branco);border-top:1px solid var(--borda)}
+.botoes-da-foto .principal{max-width:none}
+.botoes-da-foto button:disabled,.acoes-da-foto button:disabled{opacity:.5;cursor:default}
 /* Alto contraste do sistema (225, FR-12765). Ele tira os fundos: o botão que só tem fundo vira texto, e
    o selo se confunde com o parágrafo. A marca é imagem e não troca de cor. */
 @media (forced-colors:active){
