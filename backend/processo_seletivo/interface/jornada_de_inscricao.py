@@ -149,6 +149,7 @@ class Secao:
     ate_o_envio: Tempo | None = None
     tempos: tuple = ()
     comecos: tuple = ()
+    comecos_com_tempo: bool = False
     #: Há quem não se identificou, e a nota explica o que não se sabe dele.
     ha_sem_identificar: bool = False
     vagas: tuple = ()
@@ -226,6 +227,7 @@ def montar(relatorio):
         ate_o_envio=_ate_o_envio(lido, aberto),
         tempos=_tempos(lido),
         comecos=_por_comeco(lido),
+        comecos_com_tempo=_comecos_tem_tempo(lido),
         ha_sem_identificar=bool(lido.por_comeco[""].iniciadas),
         retomadas=_retomadas(edital.pk),
         **comuns,
@@ -391,27 +393,37 @@ def duracao(minutos):
     return f"até {minutos // leitura.UM_DIA} dias"
 
 
+def _comecos_tem_tempo(lido):
+    """Se dá para dizer o tempo por começo sem entregar o de um grupo pequeno (272, D-004).
+
+    O tempo de todos está à vista. Com um começo de poucas concluídas, o dos outros, ainda que só a
+    mediana, bastaria para tirar o dele por subtração. Nenhuma concluída também é poucas.
+    """
+    return all(
+        len(grupo.minutos_ate_enviar) >= MINIMO_PARA_MEDIANA
+        for comeco, grupo in lido.por_comeco.items()
+        if comeco and grupo.iniciadas
+    )
+
+
 def _ate_o_envio(lido, aberto):
     """Em até quanto tempo as concluídas chegaram ao envio (272).
 
-    Novos e recorrentes se separam porque o cadastro único poupa um deles. As duas colunas só
-    aparecem quando nenhum dos três começos precisa ser omitido: com um fora, o total o entregaria.
+    Novos e recorrentes se separam porque o cadastro único poupa um deles.
     """
-    from processo_seletivo.interface.relatorio_do_edital import MINIMO_PARA_DETALHAR
-
     minutos = lido.minutos_ate_enviar
     if len(minutos) < MINIMO_PARA_MEDIANA:
         return None
-    grupos = {c: lido.por_comeco[c].minutos_ate_enviar for c in lido.por_comeco}
-    pequeno = any(0 < len(dele) < MINIMO_PARA_DETALHAR for dele in grupos.values())
-    colunas = tuple(
-        (nome, grupos[comeco])
-        for comeco, nome in (
-            (Comeco.PRIMEIRO_ACESSO, "Primeiro acesso"),
-            (Comeco.COMPLETO, "Cadastro completo"),
+    colunas = ()
+    if _comecos_tem_tempo(lido):
+        colunas = tuple(
+            (nome, lido.por_comeco[comeco].minutos_ate_enviar)
+            for comeco, nome in (
+                (Comeco.PRIMEIRO_ACESSO, "Primeiro acesso"),
+                (Comeco.COMPLETO, "Cadastro completo"),
+            )
+            if lido.por_comeco[comeco].iniciadas
         )
-        if grupos.get(comeco) and not pequeno
-    )
     if len(colunas) < 2:
         colunas = ()
     couberam = leitura.em_ate(minutos)
@@ -431,12 +443,13 @@ def _ate_o_envio(lido, aberto):
     ]
     if fora > 0:
         notas.append(
-            f"{_n(fora, 'jornada concluída não teve', 'jornadas concluídas não tiveram')} o clique "
+            f"{_n(fora, 'jornada concluída não teve', 'jornadas concluídas não tiveram')} o tempo "
             f"medido, e {'fica' if fora == 1 else 'ficam'} fora desta conta."
         )
+    em_cinco = _percentual_justo(parte[5], len(minutos))
     return Tempo(
         frase=(
-            f"{_percentual_justo(parte[5], len(minutos))} das jornadas concluídas"
+            f"{em_cinco[0].upper()}{em_cinco[1:]} das jornadas concluídas"
             f"{' até agora' if aberto else ''} chegaram ao envio em até 5 minutos, e "
             f"{_percentual_justo(parte[15], len(minutos))}, em até 15."
         ),
@@ -475,6 +488,7 @@ def _por_comeco(lido):
     )
     if nenhum or not any(grupos):
         return ()
+    com_tempo = _comecos_tem_tempo(lido)
     linhas = []
     for comeco in (*Comeco.values, ""):
         grupo = grupos.get(comeco)
@@ -494,7 +508,7 @@ def _por_comeco(lido):
                 grupo.iniciadas,
                 grupo.enviadas,
                 _percentual_justo(grupo.enviadas, grupo.iniciadas),
-                _tempo_mediano(grupo.minutos_ate_enviar) or "—",
+                _tempo_mediano(grupo.minutos_ate_enviar) if com_tempo else "",
             )
         )
     return tuple(linhas)

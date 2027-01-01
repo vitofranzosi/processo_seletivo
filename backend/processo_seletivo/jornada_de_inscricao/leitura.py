@@ -340,7 +340,7 @@ def numeros(edital_id) -> Numeros:
         medidas_vigentes=min(vigentes, sum(jornada.vigente for jornada in medidas)),
         minutos_ate_abrir=tuple(j.minutos_ate_abrir for j in com_envio),
         minutos_de_preenchimento=tuple(
-            minutos_ate(par.aberta_em, par.enviada_em) for par in enviados
+            minutos_ate(par.aberta_em, par.enviada_em, um_a_um=True) for par in enviados
         ),
         minutos_ate_enviar=tuple(j.minutos_ate_enviar for j in com_envio),
     )

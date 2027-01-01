@@ -12,9 +12,11 @@ Guardar a faixa tornaria impossível mudar os limites depois. O valor arredondad
 
 Abaixo de cinco minutos estão quase todos os que já têm cadastro, e cinco em cinco os esconderia. O tempo até abrir o formulário não precisa disso: subtraído do total, daria a duração do preenchimento, que a inscrição guarda com hora exata.
 
-## D-004 — As duas colunas, ou nenhuma
+## D-004 — O tempo por começo, para todos ou para nenhum
 
-São três começos e um total. Omitido um começo pequeno, as outras colunas o entregariam. Em vez de repetir o cálculo do complemento, as colunas somem, e a frase e o total ficam.
+São três começos e um total. Com um começo de poucas concluídas, o tempo dos outros entregaria o dele, pelas colunas novas ou pelas medianas que já existiam na tabela de baixo. Em vez de repetir o cálculo do complemento, o tempo por começo sai inteiro, e a frase e o total ficam. Uma revisão independente reproduziu os dois caminhos na primeira versão.
+
+Fica aceito: uma faixa com 0% ou 100% diz o mesmo de todos, inclusive de um grupo pequeno. É o tempo de um conjunto de cinco ou mais, sem dizer quem está nele, e calá-la esconderia o melhor resultado possível. Vai ao encarregado de dados junto com o resto.
 
 ## D-005 — A tabela fica à vista, e as medianas, recolhidas
 

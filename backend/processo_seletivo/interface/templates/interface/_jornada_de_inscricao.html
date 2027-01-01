@@ -88,7 +88,7 @@ não a traz (FR-17035).
 <dl class="validade-do-relatorio">
   {% for rotulo, valor in jornada.tempos %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
 </dl>
-<p class="nota">São medianas das jornadas concluídas, e o tempo inclui todas as pausas: metade coube nesse tempo. As duas partes não precisam somar o total.</p>
+<p class="nota">São medianas das jornadas concluídas, e o tempo inclui todas as pausas: metade coube nesse tempo. As duas partes não precisam somar o total, e a primeira se guarda de 5 em 5 minutos.</p>
 </details>
 {% endif %}
 {% if jornada.comecos %}
@@ -96,10 +96,10 @@ não a traz (FR-17035).
 <div class="tabela-rolavel">
 <table class="tabela">
   <caption class="oculto">Jornadas pelo cadastro com que a pessoa começou</caption>
-  <thead><tr><th scope="col">Começou com</th><th scope="col" class="numero">Jornadas</th><th scope="col" class="numero">Concluídas</th><th scope="col" class="numero">Taxa</th><th scope="col">Tempo total, com as pausas</th></tr></thead>
+  <thead><tr><th scope="col">Começou com</th><th scope="col" class="numero">Jornadas</th><th scope="col" class="numero">Concluídas</th><th scope="col" class="numero">Taxa</th>{% if jornada.comecos_com_tempo %}<th scope="col">Tempo total, com as pausas</th>{% endif %}</tr></thead>
   <tbody>
     {% for linha in jornada.comecos %}
-    <tr><th scope="row">{{ linha.rotulo }}</th>{% if linha.omissao %}<td colspan="4">{{ linha.omissao|capfirst }}</td>{% else %}<td class="numero">{{ linha.iniciadas }}</td><td class="numero">{{ linha.enviadas }}</td><td class="numero">{{ linha.taxa }}</td><td>{{ linha.tempo }}</td>{% endif %}</tr>
+    <tr><th scope="row">{{ linha.rotulo }}</th>{% if linha.omissao %}<td colspan="{% if jornada.comecos_com_tempo %}4{% else %}3{% endif %}">{{ linha.omissao|capfirst }}</td>{% else %}<td class="numero">{{ linha.iniciadas }}</td><td class="numero">{{ linha.enviadas }}</td><td class="numero">{{ linha.taxa }}</td>{% if jornada.comecos_com_tempo %}<td>{{ linha.tempo|default:"—" }}</td>{% endif %}{% endif %}</tr>
     {% endfor %}
   </tbody>
 </table>

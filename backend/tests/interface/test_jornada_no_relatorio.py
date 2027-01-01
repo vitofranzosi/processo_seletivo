@@ -13,6 +13,8 @@ from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface.jornada_de_inscricao import _ate_o_envio, duracao
 from processo_seletivo.jornada_de_inscricao.leitura import (
     FAIXAS,
+    Grupo,
+    Numeros,
     mediana,
     minutos_ate,
     numeros,
@@ -159,7 +161,7 @@ def test_o_grupo_pequeno_de_comeco_nao_aparece_nem_por_subtracao(client, seletor
         "cadastro incompleto Detalhe omitido para que o do grupo pequeno não se deduza do total"
         in lida
     )
-    assert "Não chegaram a se identificar 8 0 0% —" in lida
+    assert "Não chegaram a se identificar 8 0 0%" in lida
     assert "já ter o cadastro completo. " in lida
 
 
@@ -382,14 +384,33 @@ def test_as_faixas_dizem_quantas_chegaram_ao_envio(client, seletor_ligado):
         assert trecho in lida
 
 
-def test_o_comeco_pequeno_tira_as_duas_colunas(client, seletor_ligado):
-    """O total menos uma coluna daria a outra."""
+@pytest.mark.parametrize("comeco", list(Comeco))
+@pytest.mark.parametrize("concluidas", [0, 3])
+def test_o_comeco_pequeno_cala_o_tempo_de_todos(client, seletor_ligado, comeco, concluidas):
+    """O total menos os outros daria o dele, pelas colunas ou pelas medianas da tabela de baixo."""
     cenario = montar_cenario()
-    comecos = [Comeco.PRIMEIRO_ACESSO] * 35 + [Comeco.COMPLETO] * 3
+    outros = [c for c in Comeco if c != comeco]
+    comecos = [comeco] * concluidas + [outros[n % 2] for n in range(38 - concluidas)]
     levar(cenario.edital, [timedelta(minutes=4)] * 38, comecos=comecos)
+    # Sete começaram assim: o bastante para a linha aparecer, e poucas concluíram.
+    agora = timezone.now()
+    JornadaDeInscricao.objects.bulk_create(
+        JornadaDeInscricao(
+            edital=cenario.edital,
+            perfil_id=Inscricao.objects.filter(edital=cenario.edital).first().profile_id,
+            comeco=comeco,
+            clicou_em=agora,
+            email_em=agora,
+            codigo_em=agora,
+            movimento_em=agora,
+        )
+        for _ in range(7 - concluidas)
+    )
     lida = secao(client, cenario.edital)
     assert "100% das jornadas concluídas chegaram ao envio em até 5 minutos" in lida
-    assert "Primeiro acesso (" not in lida and "Cadastro completo (" not in lida
+    for calado in ("Primeiro acesso (", "Cadastro completo (", "Tempo total, com as pausas"):
+        assert calado not in lida
+    assert lida.count("até 4 minutos") == 2, "a metade de todas, na frase e em Tempo total"
 
 
 def test_poucas_medidas_nao_viram_faixa(client, seletor_ligado):
@@ -400,14 +421,29 @@ def test_poucas_medidas_nao_viram_faixa(client, seletor_ligado):
     assert _ate_o_envio(replace(lido, minutos_ate_enviar=(2, 2, 2, 2)), False) is None
 
 
-def test_as_concluidas_sem_clique_ficam_fora_e_se_dizem(client, seletor_ligado):
+#: Uma leitura vazia, para montar só o que o caso quer.
+NADA = Numeros(
+    chegaram=(0,) * 6,
+    chegaram_vigentes=(0,) * 6,
+    dispensadas=(0,) * 6,
+    por_comeco={comeco: Grupo(0, 0) for comeco in ("", *Comeco.values)},
+)
+
+
+def test_as_concluidas_sem_tempo_ficam_fora_e_se_dizem(client, seletor_ligado):
     cenario = montar_cenario()
     medir(cenario.edital)
     lido = numeros(cenario.edital.pk)
     # A cobertura de 95% admite faltarem algumas: trinta e seis medidas de trinta e oito.
     tempo = _ate_o_envio(replace(lido, minutos_ate_enviar=(4,) * 36), False)
     assert tempo.faixas[2].jornadas == 36 and tempo.faixas[2].das_concluidas == "100%"
-    assert "2 jornadas concluídas não tiveram o clique medido" in tempo.notas[-1]
+    assert tempo.frase.startswith("100% das"), "sobre as medidas, e não sobre todas as enviadas"
+    assert "2 jornadas concluídas não tiveram o tempo medido" in tempo.notas[-1]
+
+
+def test_a_frase_comeca_com_maiuscula():
+    lido = replace(NADA, chegaram=(300,) * 6, minutos_ate_enviar=(2, *(9,) * 299))
+    assert _ate_o_envio(lido, False).frase.startswith("Menos de 1% das jornadas concluídas")
 
 
 def test_a_metade_e_um_valor_medido():
