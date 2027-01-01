@@ -352,6 +352,7 @@ def test_nas_duas_listas_do_curso_vale_a_chamada_mais_recente(
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("em_dezembro_de_2026")
 def test_o_nome_do_arquivo_traz_a_hora_do_relogio_da_parede(convocadas, quem_exporta):
     """FR-12268, SC-5942: às 22h30 de 24/12 em Vitória já é 25/12 em UTC."""
     edital, _ = convocadas
@@ -362,6 +363,7 @@ def test_o_nome_do_arquivo_traz_a_hora_do_relogio_da_parede(convocadas, quem_exp
     assert arquivo.nome == f"matriculas-{edital.number}-{edital.year}-20271224-2230.xlsx"
 
 
+@pytest.mark.usefixtures("em_dezembro_de_2026")
 def test_o_rotulo_do_resultado_traz_o_dia_do_relogio_da_parede(convocadas):
     edital, _ = convocadas
     noite = datetime(2027, 12, 23, 22, 30, tzinfo=VITORIA).astimezone(ZoneInfo("UTC"))
