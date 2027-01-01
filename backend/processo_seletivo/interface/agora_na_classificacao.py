@@ -107,12 +107,14 @@ def ler(
     *,
     sorteia,
     nome_da_etapa="",
-    admite_ordenar=lambda: True,
+    aceitaria=lambda operacao: set(),
+    estado_final="",
 ):
     """O alto da tela e a tabela, ou `None` quando a derivação não trouxe este marco (FR-17112).
 
-    `admite_ordenar` diz se o comando aceitaria classificar antes da hora; só é perguntado quando a
-    resposta importa.
+    `aceitaria(operacao)` devolve as listas em que a conferência praticaria o ato agora. É ela que
+    responde o que dá para antecipar, e só quando alguma lista espera: adivinhar errou nos dois
+    sentidos. `estado_final` é "encerrado" ou "cancelado", quando o Processo já terminou.
     """
     pontos = {
         ponto.tipo: ponto
@@ -122,7 +124,16 @@ def ler(
     if not any(tipo in pontos for tipo in PONTOS[conducao.ORDENAR]):
         return None
     return _Leitura(
-        atual, perfil, marco, pontos, indicador, gestos, sorteia, nome_da_etapa, admite_ordenar
+        atual,
+        perfil,
+        marco,
+        pontos,
+        indicador,
+        gestos,
+        sorteia,
+        nome_da_etapa,
+        aceitaria,
+        estado_final,
     ).montar()
 
 
@@ -137,10 +148,12 @@ class _Leitura:
         gestos,
         sorteia,
         nome_da_etapa,
-        admite_ordenar,
+        aceitaria,
+        estado_final,
     ):
         self.atual, self.perfil, self.marco, self.pontos = atual, perfil, marco, pontos
-        self.sorteia, self.etapa, self.admite_ordenar = sorteia, nome_da_etapa, admite_ordenar
+        self.sorteia, self.etapa = sorteia, nome_da_etapa
+        self.aceitaria, self.estado_final = aceitaria, estado_final
         self.avanca = conducao.avanca(marco)
         #: O que o corte define, como sujeito da frase, e como ele se chama na tabela.
         self.o_corte = "quem avança" if self.avanca else "o limite da chamada"
@@ -182,6 +195,8 @@ class _Leitura:
                 and (listas := self._que_antecipam(operacao))
             ]
             agora.com_outros = self._com_outros()
+        elif publicar := self._publicar_depois_do_fim():
+            agora.outras = [publicar]
         agora.colunas = self._colunas()
         agora.linhas = [
             {
@@ -318,22 +333,45 @@ class _Leitura:
         return "" if todas else _juntos(lista.rotulo for lista in listas)
 
     def _que_antecipam(self, operacao):
-        """As listas em que o comando aceitaria antecipar e a derivação manda esperar.
-
-        Oferecer o que sempre falha é o que a `034` proibiu: sem classificação em dia os outros três
-        são recusados, o impedido também, e classificar sem resultado nenhum é recusa (128).
-        """
+        """As listas em que a conferência praticaria o ato agora, e a derivação manda esperar.
+        Oferecer o que sempre falha é o que a `034` proibiu."""
         listas = [
             lista
             for lista in self.listas
             if lista.indicador[operacao]["estado"] == conducao.FALTA
             and lista.celulas[operacao] is not None
             and lista.celulas[operacao].situacao in (a.DEPOIS, a.AGUARDA)
-            and (operacao == conducao.ORDENAR or self._ordem_em_dia(lista))
         ]
-        if listas and operacao == conducao.ORDENAR and not self.admite_ordenar():
+        # Publicar não se antecipa: o que espera é a classificação, ou o prazo, e os dois recusam.
+        if not listas or operacao == conducao.PUBLICAR:
             return []
-        return listas
+        aceitas = self.aceitaria(operacao)
+        return [lista for lista in listas if lista.id in aceitas]
+
+    def _publicar_depois_do_fim(self):
+        """Com o Processo terminado, o comando só aceita divulgar sem abrir prazo de recurso (256)."""
+        if conducao.PUBLICAR not in self.gestos:
+            return None
+        cabe_recurso = (self.marco.get("appealWindow") or {}).get("admits")
+        listas = [
+            lista
+            for lista in self.listas
+            if self._ordem_em_dia(lista)
+            and (celula := lista.celulas[conducao.PUBLICAR]) is not None
+            and celula.situacao in a.A_PRATICAR
+            and (not cabe_recurso or celula.divulgado != a.NADA)
+        ]
+        if not listas:
+            return None
+        return Acao(
+            conducao.PUBLICAR,
+            self._titulo(conducao.PUBLICAR, len(listas)),
+            self._botao(conducao.PUBLICAR, 0),
+            quais=self._quais(listas),
+            razao=f"O Processo está {self.estado_final}. A divulgação que não abre prazo de "
+            "recurso continua possível.",
+            se_for_agora="O candidato passa a ler este resultado.",
+        )
 
     def _antecipada(self, operacao, listas):
         razoes = dict.fromkeys(self._espera(operacao, lista.celulas) for lista in listas)
@@ -415,6 +453,13 @@ class _Leitura:
     def _com_outros(self):
         """O que alguém pratica agora e não é desta pessoa, uma frase por ato (FR-17111)."""
         frases = []
+        for tipo in (a.RELACAO, a.SEMENTE) if self.sorteia else ():
+            ponto = self.pontos.get(tipo)
+            celulas = [ponto.celula(lista.id) for lista in self.listas] if ponto else []
+            abertas = [c for c in celulas if c is not None and c.situacao in a.A_PRATICAR]
+            if abertas and not any(self._pode(c) for c in abertas):
+                ato = conceitos.ato_simples(abertas[0].natureza, abertas[0].ato)
+                frases.append(f"{ato} está com a comissão.")
         for operacao in conducao.OPERACOES:
             abertas = [
                 lista
@@ -439,7 +484,7 @@ class _Leitura:
         """`(frase, complemento)`: em que pé a classificação está (FR-17100)."""
         if not self.atual.alcance.ativo:
             return (
-                "O Processo está encerrado.",
+                f"O Processo está {self.estado_final}.",
                 "O que foi feito nesta classificação continua aqui, para consulta.",
             )
         ordem = self._celulas(conducao.ORDENAR)
@@ -464,7 +509,13 @@ class _Leitura:
                 lista.rotulo
                 for lista in self.listas
                 if (celula := lista.celulas[operacao]) is not None
-                and (celula.situacao == a.OBSOLETO or celula.vigente_para_tras)
+                and (
+                    celula.situacao == a.OBSOLETO
+                    or celula.vigente_para_tras
+                    # O sorteio por anular vem impedido, à espera da extração nova: já foi feito.
+                    or operacao == conducao.ORDENAR
+                    and lista.indicador[operacao]["estado"] == conducao.OBSOLETO
+                )
                 and (operacao == conducao.ORDENAR or self._ordem_em_dia(lista))
             ]
             if listas:
@@ -474,7 +525,8 @@ class _Leitura:
         esperas = {
             self._espera(conducao.ORDENAR, lista.celulas)
             for lista in self.listas
-            if (ordem := lista.celulas[conducao.ORDENAR]) is not None and ordem.vigente_para_tras
+            if (ordem := lista.celulas[conducao.ORDENAR]) is not None
+            and (ordem.vigente_para_tras or ordem.situacao == a.IMPEDIDO)
         }
         demais = [*frases[1:], *(_por_que_esperar(espera) for espera in esperas)]
         return frases[0], " ".join(demais)
@@ -569,6 +621,8 @@ class _Leitura:
                     if lista.celulas[operacao].situacao != a.PENDENTE
                 }
                 espera = _por_que_esperar(esperas.pop()) if len(esperas) == 1 else ""
+                if any(x.indicador[operacao]["estado"] == conducao.OBSOLETO for x in abertas):
+                    falta = falta.replace("Falta definir", "Falta redefinir")
                 return f"{pronta} {falta}", espera or self._do_resultado()
             if self._celulas(operacao):
                 pronta = feito
@@ -623,7 +677,9 @@ class _Leitura:
         if situacao == a.FEITO or (divulgado and situacao != a.OBSOLETO):
             texto = self._feita(operacao, indicador)
             detalhe = "" if operacao == conducao.PUBLICAR else indicador["nota"]
-        elif situacao == a.OBSOLETO or (celula is not None and celula.vigente_para_tras):
+        elif situacao == a.OBSOLETO or (
+            situacao == a.DEPOIS and indicador["estado"] == conducao.OBSOLETO
+        ):
             texto = self._a_refazer(operacao)
             if situacao != a.OBSOLETO:
                 detalhe = _por_que_esperar(self._espera(operacao, lista.celulas))
@@ -692,6 +748,8 @@ class _Leitura:
             return Espera("a decisão dos recursos", True)
         if operacao != conducao.ORDENAR and celula.situacao == a.DEPOIS:
             ordem, corte = celulas.get(conducao.ORDENAR), celulas.get(conducao.CORTAR)
+            if ordem is not None and (ordem.situacao == a.OBSOLETO or ordem.vigente_para_tras):
+                return Espera(f"refazer {self.a_ordem}", True)
             if ordem is None or ordem.situacao != a.FEITO:
                 return Espera(self.a_ordem, True)
             if operacao == conducao.APURAR:
@@ -757,7 +815,8 @@ def _por_que_esperar(espera, *, no_meio=False):
         falta = "faltam" if espera.texto.startswith("os ") else "falta"
         frase = f"{falta} {espera.texto}."
         return frase if no_meio else _maiuscula(frase)
-    return _frase(espera.texto)
+    frase = _frase(espera.texto)
+    return frase[:1].lower() + frase[1:] if no_meio else frase
 
 
 __all__ = ["Acao", "Agora", "ler"]

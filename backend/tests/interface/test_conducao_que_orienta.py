@@ -260,7 +260,10 @@ def test_o_corte_por_refazer_nao_e_dito_como_nunca_feito(client, seletor_ligado,
     # Com a classificação por refazer, o corte dela não é oferecido: o comando o recusaria.
     assert agora.frase == "Ampla concorrência: a classificação precisa ser refeita."
     assert [acao.operacao for acao in (agora.acao, *agora.tambem)] == [conducao.ORDENAR]
-    assert [acao.quais for acao in agora.outras] == ["Pretos, pardos e indígenas"]
+    # As vagas da ampla, o comando aceita definir; as da PPI passariam à ampla, e ele recusa (265).
+    assert [(x.operacao, x.quais) for x in agora.outras] == [
+        (conducao.APURAR, "Ampla concorrência")
+    ]
 
     _refazer_so_a_ordem(c)
     for papeis in (GESTOR, PUBLICA):
@@ -298,15 +301,81 @@ def test_sem_resultado_nenhum_nao_se_oferece_classificar_antes(montar, client, s
     assert agora.outras == []
 
 
-def test_com_o_processo_encerrado_a_tela_so_consulta(client, seletor_ligado, certame):
+@pytest.mark.parametrize("situacao", ["ENCERRADO", "CANCELADO"])
+def test_com_o_processo_terminado_a_tela_so_consulta(client, seletor_ligado, certame, situacao):
     from processo_seletivo.processos.models import ProcessoSeletivo
 
-    ProcessoSeletivo.objects.filter(pk=certame.processo.pk).update(status="ENCERRADO")
+    ProcessoSeletivo.objects.filter(pk=certame.processo.pk).update(status=situacao)
     pagina = _tela(client, certame, OS_DOIS)
     agora = pagina.context["agora"]
-    assert agora.frase == "O Processo está encerrado."
+    assert agora.frase == f"O Processo está {situacao.lower()}."
     assert (agora.acao, agora.outras, agora.com_outros) == (None, [], [])
     assert "/conducao/" not in pagina.content.decode()
+
+
+def test_com_o_processo_terminado_quem_publica_ainda_divulga(client, seletor_ligado, certame):
+    """256, FR-16005: sem prazo de recurso a abrir, o comando aceita. Os atos da comissão, não."""
+    from processo_seletivo.processos.models import ProcessoSeletivo
+
+    certame.ordenar(None, PPI)
+    ProcessoSeletivo.objects.filter(pk=certame.processo.pk).update(status="ENCERRADO")
+
+    (publicar,) = _tela(client, certame, OS_DOIS).context["agora"].outras
+    assert publicar.operacao == conducao.PUBLICAR
+    assert _tela(client, certame, GESTOR).context["agora"].outras == []
+
+
+def test_as_outras_acoes_sao_as_que_a_conferencia_praticaria(client, seletor_ligado, certame):
+    """Em cada estado, as listas de cada ação recolhida são aceitas pela conferência do gesto."""
+    c = certame
+    conteudo = c.edital.versoes_consolidadas.latest("materialized_at").content
+    (perfil,) = conteudo["profiles"]
+    (marco,) = perfil["classificationMilestones"]
+    nomes = {None: "Ampla concorrência", PPI: "Pretos, pardos e indígenas"}
+
+    def conferir():
+        for acao in _tela(client, c, GESTOR).context["agora"].outras:
+            aceitas = conducao.listas_que_aceitam(c.edital, conteudo, perfil, marco, acao.operacao)
+            ditas = acao.quais or " e ".join(nomes.values())
+            assert aceitas and all(nome in ditas for nome in map(nomes.get, aceitas)), acao
+            assert ditas.count(" e ") <= 2
+
+    conferir()
+    c.ordenar(None)
+    _mudar_a_nota(c, c.ampla[1], "99.0000")
+    conferir()
+    c.ordenar(PPI)
+    conferir()
+    c.cortar(PPI)
+    conferir()
+
+
+def test_a_lista_vazia_que_espera_recurso_nao_se_oferece(montar, client, seletor_ligado):  # noqa: F811
+    from tests.integration.ocupacao.test_atos_antes_da_hora import _recorre, _todas_eliminadas
+
+    c = _todas_eliminadas(montar)
+    _recorre(c, c.ppi[0], "X")
+    c.ordenar(None)
+
+    agora = _tela(client, c, GESTOR).context["agora"]
+
+    assert agora.complemento == (
+        "Falta classificar Pretos, pardos e indígenas. 1 inscrição desta lista ainda espera a "
+        "decisão do recurso."
+    )
+    assert conducao.ORDENAR not in [acao.operacao for acao in agora.outras]
+
+
+def test_o_sorteio_por_anular_nao_e_dito_como_por_fazer(montar, client, seletor_ligado):  # noqa: F811
+    from processo_seletivo.sorteios.application.relacao import publicar_relacao
+
+    c = montar([_de_nota("P", 1), _de_nota("G", 2)], le="P", sorteia_quem_passou_em="P", alvo=3)
+    c.sortear(None, PPI)
+    c._ato(publicar_relacao, **c._recorte(PPI), motivo="Extração retificada")
+
+    agora = _tela(client, c, GESTOR).context["agora"]
+
+    assert agora.frase == "Pretos, pardos e indígenas: o sorteio precisa ser refeito."
 
 
 def test_no_sorteio_a_acao_leva_ao_sorteio_em_cada_passo(montar, client, seletor_ligado):  # noqa: F811

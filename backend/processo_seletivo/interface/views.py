@@ -15146,9 +15146,10 @@ def _agora_na_classificacao(
             gestos,
             sorteia=sorteia,
             nome_da_etapa=nomes.get(governada, ""),
-            admite_ordenar=lambda: conducao_do_marco.admite_classificar_antes(
-                edital, conteudo, perfil, marco_publicado
+            aceitaria=lambda operacao: conducao_do_marco.listas_que_aceitam(
+                edital, conteudo, perfil, marco_publicado, operacao
             ),
+            estado_final=edital.processo.get_status_display().lower(),
         )
     except Exception:  # noqa: BLE001 — a mesma razão de `andamento.do_edital`
         logger.exception("conducao_sem_orientacao", extra={"edital": str(edital.id)})

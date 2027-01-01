@@ -70,7 +70,7 @@ Rita publica resultados e não preside. Ela abre a tela e encontra quais listas 
 - **Classificação intermediária.** Não define vagas, e a coluna não aparece.
 - **Edital sem limite de chamada.** A coluna de quem avança não aparece.
 - **Gesto com parte das listas recusada.** O resultado do gesto continua no alto, com as recusas primeiro, e a situação já conta o que sobrou.
-- **Processo encerrado, presidência suspensa.** A tela só consulta.
+- **Processo encerrado ou cancelado, presidência suspensa.** A tela só consulta. Quem publica ainda divulga o que não abre prazo de recurso, porque o comando aceita (`256`).
 - **A leitura do Centro falhou.** A tabela e as ações aparecem como hoje, sem a frase da situação.
 
 ## Requirements *(mandatory)*
@@ -82,7 +82,7 @@ Rita publica resultados e não preside. Ela abre a tela e encontra quais listas 
 - **FR-17102**: MUST haver no máximo uma ação principal: a primeira providência daquela classificação que cabe a quem abriu a tela. Ela MUST dizer em quantas listas age e, quando não são todas, em quais.
 - **FR-17103**: A lista desatualizada MUST ser dita na situação, e a ação de refazê-la, com o motivo em uma frase, MUST levar à tela dela. A ordem entre ela e as outras é a do Centro. O gesto em lote continua sem refazer ato (`049`).
 - **FR-17104**: A tela MUST dizer o que vem depois da ação e com quem está. Sem ação agora, MUST dizer o que se espera e, havendo prazo, até quando.
-- **FR-17105**: Outra ação que também cabe agora MUST aparecer como secundária. O que o Centro manda esperar, e o comando aceitaria, MUST NOT aparecer como ação do momento, e MUST ficar recolhido em "Outras ações disponíveis". Cada uma MUST dizer, ao lado do botão, por que se recomenda esperar e o que acontece se for feita agora.
+- **FR-17105**: Outra ação que também cabe agora MUST aparecer como secundária. O que o Centro manda esperar, e o comando aceitaria, MUST NOT aparecer como ação do momento, e MUST ficar recolhido em "Outras ações disponíveis". Cada uma MUST dizer, ao lado do botão, por que se recomenda esperar e o que acontece se for feita agora. O que o comando aceitaria MUST ser perguntado à conferência do gesto, e não deduzido.
 - **FR-17106**: O formulário de publicar MUST aparecer só para quem publica e só quando há lista a divulgar.
 - **FR-17107**: A tabela MUST ter uma linha por lista e uma coluna por operação que se aplica a alguma delas. Cada célula MUST dizer uma destas coisas, com o caminho de hoje: feita, com a data; falta; espera, com o que se espera; ou precisa ser refeita, com o motivo.
 - **FR-17108**: Quando o limite de chamada decide quem vai a uma Etapa seguinte, o ato MUST se chamar "Definir quem avança", com o nome da Etapa quando couber. Sem Etapa seguinte, continua "Definir até onde se chama". O nome MUST ser o mesmo no Centro, em Minhas atividades, nesta tela, na conferência e nas mensagens do GPS, e MUST sair de um lugar só.
