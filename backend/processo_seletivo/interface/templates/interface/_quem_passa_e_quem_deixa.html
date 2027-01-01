@@ -1,0 +1,5 @@
+{% load interface_extras %}{% comment %}
+Quem passa a entrar e quem deixa (273). Recebe `mudanca`, de `quem_avanca`. Cada lado nomeia até dez pessoas.
+{% endcomment %}
+{% if mudanca.entram.pessoas %}<p><strong>{% if governa_etapa %}Passa a avançar{% else %}Passa a poder ser convocado{% endif %}:</strong> {% for pessoa in mudanca.entram.pessoas %}{{ pessoa.nome }} <span class="protocolos">{{ pessoa.protocolo }}</span>{% if not forloop.last %}; {% endif %}{% endfor %}{% if mudanca.entram.outras %}; e mais {{ mudanca.entram.outras|contagem:"pessoa,pessoas" }}{% endif %}.</p>{% endif %}
+{% if mudanca.saem.pessoas %}<p><strong>{% if governa_etapa %}Deixa de avançar{% else %}Deixa de poder ser convocado{% endif %}:</strong> {% for pessoa in mudanca.saem.pessoas %}{{ pessoa.nome }} <span class="protocolos">{{ pessoa.protocolo }}</span>{% if not forloop.last %}; {% endif %}{% endfor %}{% if mudanca.saem.outras %}; e mais {{ mudanca.saem.outras|contagem:"pessoa,pessoas" }}{% endif %}.</p>{% endif %}

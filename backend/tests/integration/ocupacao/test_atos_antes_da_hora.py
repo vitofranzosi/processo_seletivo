@@ -1295,7 +1295,7 @@ def test_o_inventario_lista_o_que_ja_foi_gravado_e_nao_altera_nada(
     call_command("inventariar_atos_antes_da_hora")
 
     saida = capsys.readouterr().out
-    assert "1 vaga(s) · 3 na classificação, sem definição de até onde se chamava" in saida
+    assert "1 vaga(s) · 3 na classificação, sem definição de até quem podia ser convocado" in saida
     assert "Pretos, pardos e indígenas" in saida
     assert (MovimentoDeVaga.objects.count(), ApuracaoDeOcupacao.objects.count()) == (
         antes_do_inventario

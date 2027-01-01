@@ -109,7 +109,7 @@ def o_que_o_corte_define(regra):
 
     Com Etapa seguinte, o corte decide quem vai a ela. Sem Etapa, só limita a convocação.
     """
-    return "quem avança" if etapa_governada(regra) else "até onde se chama"
+    return "quem avança" if etapa_governada(regra) else "até quem pode ser convocado"
 
 
 def admite_continuacao(regra):

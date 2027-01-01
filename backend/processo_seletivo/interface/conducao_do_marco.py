@@ -126,8 +126,7 @@ NOMES = {
 
 JA_TEM_ORDEM = "Refazer a classificação exige motivo e se faz na tela da lista, uma de cada vez."
 JA_TEM_CORTE = (
-    "Já tem faixa vigente. A sucessão e a faixa seguinte pedem motivo e quantidade próprios, e se "
-    "fazem na tela do recorte."
+    "Refazer, ou chamar mais pessoas, pede motivo e se faz na tela da lista, uma de cada vez."
 )
 JA_TEM_APURACAO = (
     "Já tem apuração vigente. Suceder uma apuração exige motivo e se faz na tela da ocupação."
@@ -684,7 +683,7 @@ def _alcance_do_corte(edital, conteudo, perfil, marco):
     if not corta(marco):
         raise DomainError(
             "marco_sem_regra_de_corte",
-            "Este marco não declara regra de corte: o Edital não publicou quantos progridem.",
+            "O Edital não diz quantas pessoas passam desta classificação.",
             409,
         )
     itens = []
@@ -706,8 +705,9 @@ def _alcance_do_corte(edital, conteudo, perfil, marco):
                 lista_id,
                 rotulo,
                 PRATICAR,
-                resumo=f"{proposta['progrediram']} na faixa, {proposta['fora']} fora dela",
                 assinatura=assinatura_do_corte(proposta, geracao=[]),
+                # O que a assinatura cobre, para a conferência mostrar quem avança (273).
+                proposta=proposta,
             )
         )
     return itens

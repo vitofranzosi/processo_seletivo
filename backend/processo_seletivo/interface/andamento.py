@@ -1395,8 +1395,8 @@ def espera_do_corte(marco, *, divulgado, definitiva):
         return {
             "ate": None,
             "razao": (
-                "O prazo de recurso começa com a divulgação do resultado; o corte emitido depois "
-                "dele evita a sucessão"
+                "O prazo de recurso começa com a divulgação do resultado, e um recurso deferido "
+                "obrigaria a definir de novo, com motivo"
             ),
         }
     if not definitiva or definitiva.get("nivel") != p.IMPEDIMENTO:
@@ -1417,7 +1417,7 @@ def espera_do_corte(marco, *, divulgado, definitiva):
                 if ate
                 else "Aguarde os recursos"
             )
-            + ": um recurso deferido tornaria o corte obsoleto, com sucessão motivada"
+            + ": um recurso deferido obrigaria a definir de novo, com motivo"
         ),
     }
 

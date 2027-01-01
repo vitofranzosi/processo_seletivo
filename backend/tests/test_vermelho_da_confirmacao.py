@@ -33,10 +33,11 @@ AVANCAM = [
     "confirmar_vagas.html",
     "consolidacao_confirmar.html",
     "convocacao_conferir.html",
+    "corte.html",
     "corte_confirmar.html",
     "encaminhar_ao_vivo.html",
     "marco_conferir.html",
-    "ordenacao_confirmar.html",
+    "ordenacao.html",
     "previa_de_publicacao.html",
     "publicacao_de_convocados.html",
     "publicacoes_das_inscricoes.html",
@@ -58,5 +59,12 @@ def test_o_ato_que_faz_avancar_continua_dizendo_o_que_nao_se_desfaz(tela):
     texto = " ".join((TELAS / tela).read_text().split())
 
     assert any(
-        frase in texto for frase in ("não se desfaz", "imutável", "rreversível", "Não há desfazer")
+        frase in texto
+        for frase in (
+            "não se desfaz",
+            "não se apaga",
+            "imutável",
+            "rreversível",
+            "Não há desfazer",
+        )
     ), tela

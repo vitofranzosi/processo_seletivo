@@ -39,7 +39,6 @@ TELAS = (
     "compor_perfis.html",
     "corte.html",
     "corte_historico.html",
-    "ordenacao.html",
     "ocupacao.html",
     "ocupacao_historico.html",
     # A conferência da vaga acrescida (097): entra no mesmo commit em que nasce.

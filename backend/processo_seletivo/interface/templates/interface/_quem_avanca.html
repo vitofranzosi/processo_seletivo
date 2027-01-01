@@ -1,0 +1,31 @@
+{% load interface_extras estaticos %}{% comment %}
+Quem avança numa lista (273): a frase que soma, o limite e as pessoas. Um parcial para a página de uma lista
+e para a conferência de todas. Recebe `lista`, de `quem_avanca`; `sozinha`, na página de uma lista, que traz
+aqui a chave dos motivos; e `em_outra_aba`, quando a página responde a um envio.
+{% endcomment %}
+<p class="frase-de-quem-avanca">{{ lista.frase }}</p>
+{% if lista.no_limite %}
+<div class="no-limite">
+  {% if sozinha %}<h3>{% else %}<h4>{% endif %}Quem está no limite{% if sozinha %}</h3>{% else %}</h4>{% endif %}
+  <table class="tabela tabela-do-limite">
+    <caption class="oculto">{% if governa_etapa %}As últimas pessoas que avançam e as primeiras que não avançam{% else %}As últimas pessoas que podem ser convocadas e as primeiras que não podem{% endif %}</caption>
+    <thead><tr><th scope="col">Lugar</th><th scope="col">Pessoa</th>{% if not lista.do_sorteio %}<th scope="col" class="numero">Nota</th>{% endif %}<th scope="col">{% if governa_etapa %}Avança?{% else %}Pode ser convocada?{% endif %}</th></tr></thead>
+    <tbody>{% for linha in lista.no_limite %}<tr class="{% if linha.dentro %}dentro{% else %}fora{% endif %}">
+      <td>{{ linha.posicao }}º</td>
+      <td>{{ linha.nome }}<span class="protocolo">{{ linha.protocolo }}</span></td>
+      {% if not lista.do_sorteio %}<td class="numero">{{ linha.pontuacao|pontuacao }}</td>{% endif %}
+      <td>{% if linha.dentro %}Sim{% else %}Não{% endif %}{% if linha.sobre %}, {{ linha.sobre }}{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% if lista.o_que_separou %}<p>{{ lista.o_que_separou }}</p>{% endif %}
+</div>
+{% endif %}
+{% if sozinha %}
+<h3>Todas as pessoas da lista</h3>
+{% if lista.explicada and lista.posicoes %}
+<label class="chave"><input type="checkbox" role="switch" data-explicar-a-ordem autocomplete="off"> Mostrar por que cada pessoa está na posição</label>
+<script src="{% estatico 'interface/explicacao-da-ordem.js' %}"></script>
+{% endif %}
+{% endif %}
+{% if sozinha %}<div class="lista-da-conferencia so-uma">{% endif %}{% include "interface/_pessoas_da_lista.html" with sem_ato=True %}{% if sozinha %}</div>{% endif %}
+{% if sozinha %}<p class="nota-da-moldura">{% if governa_etapa %}Avançar{% else %}Poder ser convocado{% endif %} não é ter vaga: quem ocupa cada vaga se define depois, em outro ato.</p>{% endif %}

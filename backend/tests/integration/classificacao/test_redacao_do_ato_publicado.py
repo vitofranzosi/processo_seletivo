@@ -20,6 +20,7 @@ from processo_seletivo.classificacao.application.selectors import (
     estado_do_marco,
     nomear_criterios,
 )
+from processo_seletivo.interface.porque_da_ordem import textos_dos_criterios
 from processo_seletivo.publicacoes.application import publish_edital
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     REDACAO_1,
@@ -113,11 +114,14 @@ def test_a_proposta_de_ordenacao_usa_a_redacao_vigente(
     cenario = _cenario(gestor, api_client, manager_headers, process_payload, "0794")
     monkeypatch.undo()
 
-    # A tela da proposta só lista os critérios quando um empate chega ao fim; a frase é a do
-    # seletor que ela lê, sobre a versão vigente.
     estado = estado_do_marco(edital=cenario["edital"], marco_id=cenario["marco"])
+    textos = textos_dos_criterios(
+        estado["proposta"]["versao"].content,
+        perfil_id=estado["perfil"]["id"],
+        marco_id=cenario["marco"],
+    )
 
-    assert estado["criterios_do_desempate"] == [REDACAO_2_DA_ETAPA]
+    assert list(textos.values()) == [REDACAO_2_DA_ETAPA]
 
 
 # ---------------------------------------------------------------------------

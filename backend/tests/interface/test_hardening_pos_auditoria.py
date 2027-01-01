@@ -276,8 +276,8 @@ def test_marco_diz_pela_tela_que_a_divulgacao_ficou_para_tras(
         reverse("interface:ordenacao", args=[cenario["edital"].id, cenario["marco"]])
     ).content.decode()
 
-    assert "A divulgação pública ficou para trás" in corpo
-    assert "corresponde a uma ordem anterior" in corpo
+    assert "O público ainda lê o resultado preliminar de" in corpo
+    assert "de uma classificação anterior" in corpo
     # SC-002 continua valendo: o aviso não vira porta para publicar.
     assert "/publicar" not in corpo
 
@@ -305,7 +305,7 @@ def test_marco_silencia_quando_a_divulgacao_corresponde_ao_ato(
         reverse("interface:ordenacao", args=[cenario["edital"].id, cenario["marco"]])
     ).content.decode()
 
-    assert "ficou para trás" not in corpo
+    assert "O público ainda lê" not in corpo
     assert "ainda não foi divulgado" not in corpo
 
 
@@ -330,7 +330,7 @@ def test_marco_diz_quando_o_ato_nunca_foi_divulgado(
         reverse("interface:ordenacao", args=[cenario["edital"].id, cenario["marco"]])
     ).content.decode()
 
-    assert "Este ato ainda não foi divulgado" in corpo
+    assert "O resultado ainda não foi divulgado." in corpo
     assert "/publicar" not in corpo
 
 

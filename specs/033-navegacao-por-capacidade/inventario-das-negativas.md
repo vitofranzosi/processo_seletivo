@@ -163,7 +163,8 @@ reprova**, e obrigar quem o escreveu a classificá-lo é o ponto.
 | 5287 | `_perfil_do_marco` | não | não | objeto inexistente | marco sem Perfil no conteúdo publicado |
 | 5318 | `emitir_ordenacao` | sim | não | propagação de 404 do domínio | idem |
 | 5381 | `emitir_ordenacao` | sim | não | propagação de 404 do domínio | idem |
-| 9535 | `_conferir_a_ordenacao` | sim | não | propagação de 404 do domínio | **acrescentada pela `229`** — a conferência que saiu de `emitir_ordenacao`, sob a mesma porta |
+| 8999 | `_pagina_da_lista` | sim | não | propagação de 404 do domínio | **acrescentada pela `273`** — a página da lista, que saiu de `ordenacao` para servir também à recusa de `emitir_ordenacao`, sob a mesma porta. Substitui a `_conferir_a_ordenacao` da `229`, que saiu com a conferência separada |
+| 9715 | `_pagina_de_quem_avanca` | sim | não | propagação de 404 do domínio | **acrescentada pela `273`** — a página de quem avança, que saiu de `corte` para servir também à recusa de `emitir_corte_view`, sob a mesma porta |
 | 12512 | `_email_como_chega` | sim | não | referência ∪ inexistente | **acrescentada pela `231`** — a prévia do e-mail na conferência de convocar, com um número de mensagem que a conferência não tem. Fica atrás da porta do ato (`_edital_para_classificar`) |
 | 5403 | `corte_historico` | sim | não | objeto inexistente | corte inexistente dentro de Edital já autorizado |
 | 5471 | `_identidade_ou_404` | não | não | objeto inexistente | identificador que não é UUID |
@@ -282,6 +283,8 @@ O que mudou desde então, e por quê:
 | **+2 funções** | a `112` acrescentou a porta do não publicado, em módulo próprio (`interface/porta_do_nao_publicado.py`), na varredura: 404 a quem não sabe que o Edital, a Retificação ou o Processo existe. É a única classe de autorização que responde 404 por decisão escrita, ao lado das sete de 18/09 |
 | **+2 funções** | a `197` acrescentou a tela própria de instrução do recurso, em módulo de view próprio (`interface/instrucao_do_recurso.py`), na varredura: a porta do recurso e a da lista do Edital. Nas duas, 404 só para o inexistente ou de outra unidade, e a falta de base é a recusa explicada (403). A rota do envio mudou de módulo e de porta, e não de endereço |
 | **+1 função** | a `229` tirou de `emitir_ordenacao` a conferência, que agora é `_conferir_a_ordenacao` e também a abre quando a recusa volta a ela. É a mesma propagação do 404 do domínio, sob a mesma porta (linhas do `emitir_ordenacao` acima) |
+| **0** | a `273` trocou `_conferir_a_ordenacao` por `_pagina_da_lista`: a página da lista virou a conferência dela. É a mesma propagação do 404 do domínio, sob a mesma porta |
+| **+1 função** | a `273` tirou de `corte` a página, que agora é `_pagina_de_quem_avanca` e também responde à recusa do envio. É a mesma propagação do 404 do domínio, sob a mesma porta |
 | **+1 função** | a `230` acrescentou `percurso_da_inscricao`, o percurso de uma pessoa: objeto inexistente — rascunho, inscrição de outro Edital ou que não existe, dentro de Edital já autorizado. A falta de base é a recusa explicada da porta da classificação |
 | **+1 função** | a `255` acrescentou a exportação do Edital, em módulo de view próprio (`interface/edital_exportado.py`), na varredura: a porta `_edital_para_exportar`. As telas de conferir e importar o arquivo exportado não têm negativa própria: usam a porta da importação da `183` |
 
