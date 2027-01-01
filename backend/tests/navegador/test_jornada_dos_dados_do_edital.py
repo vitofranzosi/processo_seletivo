@@ -153,3 +153,33 @@ def test_duas_abas_cada_uma_guarda_so_o_que_mudou_nela(abrir):
 
     expect(meses(uma)).to_have_value("30")
     expect(quando(uma)).to_have_value("2020-12-15")
+
+
+def test_corrigir_um_dado_ja_guardado_manda_um_pedido_so(abrir):
+    """A tela diz ao servidor o valor que recebeu dele: sem isso, o pedido pareceria atrasado."""
+    pagina = abrir()
+    responder(pagina, meses(pagina), "30")
+    pagina.reload()
+    pedidos = []
+    pagina.on("request", lambda p: pedidos.append(p.url) if p.method == "POST" else None)
+
+    responder(pagina, meses(pagina), "36")
+
+    pagina.wait_for_timeout(300)
+    assert len(pedidos) == 1
+    assert Inscricao.objects.get().fatos_do_rascunho[MESES]["valor"] == "36"
+
+
+def test_o_que_se_responde_antes_de_o_script_chegar_tambem_se_guarda(abrir):
+    """Na conexão lenta, a página aceita a resposta antes de `guardar.js` rodar (275)."""
+    pagina = abrir()
+    pagina.route(re.compile(r"/guardar\.js"), lambda rota: rota.abort())
+    pagina.reload()
+    meses(pagina).fill("30")
+    quando(pagina).focus()
+    pagina.unroute(re.compile(r"/guardar\.js"))
+
+    pagina.add_script_tag(url=pagina.locator('script[src*="/guardar.js"]').get_attribute("src"))
+
+    expect(meses(pagina).locator("xpath=..").get_by_text("Guardado.")).to_be_visible()
+    assert Inscricao.objects.get().fatos_do_rascunho[MESES]["valor"] == "30"
