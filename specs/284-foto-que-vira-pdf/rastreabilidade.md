@@ -15,6 +15,6 @@
 | FR-19008 | `F::test_fotografar_conferir_e_anexar`, `J` |
 | FR-19009 | `F::test_sem_script_continua_so_pdf`, `F::test_navegador_sem_os_recursos_continua_so_pdf` |
 | FR-19010 | `F::test_o_que_passa_do_limite_nao_se_anexa` |
-| UX-7300, SC-12000 | `F::test_fotografar_conferir_e_anexar` |
-| UX-7301 | `F::test_cancelar_pergunta_e_nao_anexa_nada`, `F::test_o_foco_volta_ao_documento_mesmo_com_a_lista_trocada`, `F::test_cancelada_a_foto_do_campo_nada_parece_escolhido`, `F::test_o_teclado_ve_onde_esta_no_campo_de_arquivo` |
+| UX-7400, SC-12000 | `F::test_fotografar_conferir_e_anexar` |
+| UX-7401 | `F::test_cancelar_pergunta_e_nao_anexa_nada`, `F::test_o_foco_volta_ao_documento_mesmo_com_a_lista_trocada`, `F::test_cancelada_a_foto_do_campo_nada_parece_escolhido`, `F::test_o_teclado_ve_onde_esta_no_campo_de_arquivo` |
 | SC-12001 | a fixture `tela` de `F`, que reprova qualquer violação da política |

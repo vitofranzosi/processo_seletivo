@@ -6,7 +6,7 @@
 
 **Status**: autorizada pelo usuário em 01/01/2027, como o passo 1 do parecer de digitalização pelo celular (PR #871).
 
-> **Faixa de identificadores.** Abre em **FR-19000**, **SC-12000** e **UX-7300**.
+> **Faixa de identificadores.** Abre em **FR-19000**, **SC-12000** e **UX-7400**.
 
 ## Por que esta feature existe
 
@@ -59,8 +59,8 @@ O protótipo mostrou que o próprio celular monta o PDF, e o usuário o aprovou 
 - **FR-19009**: Sem JavaScript, ou sem os recursos no navegador, o campo MUST continuar como era.
 - **FR-19010**: Acima do limite de tamanho, a tela MUST dizer e MUST NOT enviar.
 - **FR-19011**: Começar uma foto MUST desfazer a saída que esperava outro arquivo, e sair com foto por anexar MUST perguntar antes.
-- **UX-7300**: A conferência MUST mostrar uma pergunta só e MUST NOT mostrar configuração de imagem.
-- **UX-7301**: Ao fechar, o foco MUST voltar ao documento.
+- **UX-7400**: A conferência MUST mostrar uma pergunta só e MUST NOT mostrar configuração de imagem.
+- **UX-7401**: Ao fechar, o foco MUST voltar ao documento.
 
 ## Success Criteria
 
