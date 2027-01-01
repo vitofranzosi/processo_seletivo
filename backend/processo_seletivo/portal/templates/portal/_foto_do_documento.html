@@ -6,18 +6,20 @@ disto aparece.
 
 Os dois campos ficam escondidos, com o rótulo deles, porque ninguém os toca: o botão do documento é que
 os aciona. São dois porque `capture` leva direto à câmera e tira a galeria do caminho.
+
+Com `fica_no_campo`, confirmar a foto não a envia (286): o PDF fica escolhido, e o envio é o da tela.
 {% endcomment %}
 <label for="foto-da-camera" hidden>Foto da câmera</label>
 <input type="file" id="foto-da-camera" accept="image/*" capture="environment" hidden>
 <label for="foto-do-aparelho" hidden>Foto do aparelho</label>
 <input type="file" id="foto-do-aparelho" accept="image/*" hidden>
-<dialog id="foto-do-documento" class="foto-do-documento" aria-labelledby="foto-titulo" data-limite="{% limite_de_arquivo_em_bytes %}">
+<dialog id="foto-do-documento" class="foto-do-documento" aria-labelledby="foto-titulo" data-limite="{% limite_de_arquivo_em_bytes %}"{% if fica_no_campo %} data-fica-no-campo{% endif %}>
   <h2 id="foto-titulo" data-foto-nome></h2>
   <p class="pergunta-da-foto" data-foto-pergunta hidden>O documento está inteiro, e dá para ler até a letra pequena? Toque na página para ampliar.</p>
   <p class="recado-da-foto" role="status" data-foto-recado></p>
   <ol class="paginas-da-foto" data-foto-paginas></ol>
   <div class="botoes-da-foto">
-    <button type="button" class="principal" data-foto-anexar hidden>Sim, anexar</button>
+    <button type="button" class="principal" data-foto-anexar hidden>{% if fica_no_campo %}Sim, usar este documento{% else %}Sim, anexar{% endif %}</button>
     <button type="button" class="secundario" data-foto-mais>Acrescentar o verso ou outra página</button>
     <button type="button" class="acao-da-foto" data-foto-cancelar>Cancelar</button>
   </div>

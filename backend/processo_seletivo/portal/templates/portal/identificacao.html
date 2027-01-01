@@ -1,4 +1,4 @@
-{% extends "portal/base.html" %}{% load arquivos_do_candidato prazo_da_convocacao %}
+{% extends "portal/base.html" %}{% load arquivos_do_candidato prazo_da_convocacao static %}
 {% block titulo %}Identificação da inscrição{% endblock %}
 {% block conteudo %}
 <div class="jornada jornada-da-inscricao">
@@ -111,4 +111,8 @@
   </section>
   {% endif %}
 </div>
+{% if formulario_visivel %}
+{% include "portal/_foto_do_documento.html" with fica_no_campo=True %}
+<script src="{% static 'portal/foto.js' %}" defer></script>
+{% endif %}
 {% endblock %}

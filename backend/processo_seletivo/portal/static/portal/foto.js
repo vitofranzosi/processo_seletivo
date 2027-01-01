@@ -11,7 +11,9 @@
    desenhada em `canvas`.
 
    **Sem este script nada muda**: o campo continua pedindo PDF, e a recusa da foto continua ensinando o
-   caminho. Quem entrega o arquivo é a fila do `anexar.js`, a mesma de quem escolhe um PDF. */
+   caminho. Na inscrição, quem entrega o arquivo é a fila do `anexar.js`, a mesma de quem escolhe um PDF.
+   Na convocação e na identificação (286), escolher não é enviar: o PDF fica no campo do documento, e
+   segue pelo envio que a tela já tem. */
 (function (raiz) {
   "use strict";
 
@@ -133,8 +135,10 @@
   /* --- A tela ---------------------------------------------------------------------------------- */
 
   var painel = document.getElementById("foto-do-documento");
-  var fila = raiz.anexosDaInscricao;
-  if (!painel || !painel.showModal || !fila || !raiz.createImageBitmap || !raiz.TextEncoder) return;
+  if (!painel || !painel.showModal || !raiz.createImageBitmap || !raiz.TextEncoder) return;
+  var fica = painel.hasAttribute("data-fica-no-campo");
+  var fila = fica ? { ficar: function () {}, anexar: deixarNoCampo } : raiz.anexosDaInscricao;
+  if (!fila || (fica && !podeDeixarNoCampo())) return;
 
   var daCamera = document.getElementById("foto-da-camera");
   var doAparelho = document.getElementById("foto-do-aparelho");
@@ -144,6 +148,7 @@
   var aberto = null; // {id, nome, entrada, paginas, trocando, preparando}
   var proximas = []; // fotos escolhidas com outra ainda por conferir
   var vez = 0;
+  var porEnviar = new Set(); // os PDFs de foto postos num campo, que só existem nesta página
 
   function no(nome) {
     return painel.querySelector("[data-foto-" + nome + "]");
@@ -151,13 +156,13 @@
 
   /* O bloco de documentos volta inteiro do servidor a cada envio, e volta falando só de PDF. */
   function oferecer() {
-    document.querySelectorAll("#documentos [data-arquivo]").forEach(function (campo) {
+    document.querySelectorAll("[data-arquivo]").forEach(function (campo) {
       campo.accept = "application/pdf,image/*";
     });
-    document.querySelectorAll("#documentos [data-com-foto]").forEach(function (alvo) {
+    document.querySelectorAll("[data-com-foto]").forEach(function (alvo) {
       alvo.textContent = alvo.dataset.comFoto;
     });
-    document.querySelectorAll("#documentos [data-tirar-foto]").forEach(function (botao) {
+    document.querySelectorAll("[data-tirar-foto]").forEach(function (botao) {
       botao.hidden = !temCamera;
     });
   }
@@ -343,7 +348,7 @@
   function comecar(id, entrada) {
     var campo = document.getElementById(id);
     fila.ficar();
-    aberto = { id: id, nome: campo.dataset.documento, entrada: entrada, paginas: [], trocando: null };
+    aberto = { id: id, nome: campo.closest("[data-documento]").dataset.documento, entrada: entrada, paginas: [], trocando: null };
     no("nome").textContent = aberto.nome;
     no("paginas").replaceChildren();
     no("pergunta").hidden = true;
@@ -360,7 +365,7 @@
     if (painel.open) painel.close();
     /* A janela devolve o foco ao botão que a abriu, e ele pode ter saído com a troca da lista. */
     var onde = document.activeElement;
-    var item = campo && campo.closest("li.requisito");
+    var item = campo && (campo.closest("li.requisito") || campo);
     if (item && (!onde || onde === document.body || painel.contains(onde))) item.focus({ preventScroll: true });
     var outra = proximas.shift();
     if (outra && document.getElementById(outra.id)) escolhida(outra.id, outra.arquivo);
@@ -416,13 +421,98 @@
     fechar();
   });
   raiz.addEventListener("beforeunload", function (evento) {
-    if (aberto && aberto.paginas.length) evento.preventDefault();
+    if ((aberto && aberto.paginas.length) || fotoPorEnviar()) evento.preventDefault();
   });
   document.body.addEventListener("htmx:afterSettle", oferecer);
   oferecer();
 
+  /* --- A foto que fica no campo (286) ------------------------------------------------------------ */
+
+  /* Safari de antes de 2021 não deixa a página pôr um arquivo num campo. */
+  function podeDeixarNoCampo() {
+    try {
+      return Boolean(new raiz.DataTransfer().items.add);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function marca(arquivo) {
+    return arquivo.name + "|" + arquivo.size;
+  }
+
+  /* Como se a pessoa o tivesse escolhido: quem conta, compara e envia não precisa saber da foto. */
+  function porNoCampo(campo, arquivo) {
+    if (arquivo) {
+      var levar = new raiz.DataTransfer();
+      levar.items.add(arquivo);
+      campo.files = levar.files;
+    } else {
+      campo.value = "";
+    }
+    campo.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function deixarNoCampo(id, pdf) {
+    var campo = document.getElementById(id);
+    if (!campo || campo.disabled) return false;
+    porEnviar.add(marca(pdf));
+    porNoCampo(campo, pdf);
+    return true;
+  }
+
+  function eDaFoto(campo) {
+    return Boolean(campo.files.length) && porEnviar.has(marca(campo.files[0]));
+  }
+
+  function fotoPorEnviar() {
+    return Array.from(document.querySelectorAll("[data-arquivo]")).some(eDaFoto);
+  }
+
+  if (fica) {
+    /* O navegador troca o arquivo do campo antes de avisar: cancelada a foto, volta o que estava
+       escolhido quando o seletor abriu. */
+    var antes = null;
+    document.addEventListener(
+      "click",
+      function (evento) {
+        var campo = evento.target;
+        if (campo.matches("[data-arquivo]")) antes = { campo: campo, arquivo: campo.files[0] };
+      },
+      true
+    );
+    /* Na descida, para chegar antes de quem conta o arquivo como escolhido. */
+    document.addEventListener(
+      "change",
+      function (evento) {
+        var campo = evento.target;
+        var foto = campo.matches("[data-arquivo]") && campo.files[0];
+        if (!foto || !eFoto(foto)) return;
+        evento.stopImmediatePropagation();
+        porNoCampo(campo, antes && antes.campo === campo ? antes.arquivo : null);
+        escolhida(campo.id, foto);
+      },
+      true
+    );
+    document.addEventListener("change", function (evento) {
+      var campo = evento.target;
+      var recado = campo.matches("[data-arquivo]") && campo.form.querySelector("[data-falta-enviar]");
+      if (recado) recado.textContent = eDaFoto(campo) ? recado.dataset.faltaEnviar : "";
+    });
+    document.addEventListener("submit", function (evento) {
+      if (evento.defaultPrevented) return;
+      evento.target.querySelectorAll("[data-arquivo]").forEach(function (campo) {
+        if (campo.files.length) porEnviar.delete(marca(campo.files[0]));
+      });
+    });
+  }
+
   /* A foto escolhida no campo de arquivo. Responde se ficou com ela. */
   raiz.fotoDoDocumento = {
+    /* O envio terminou, e a página vai recarregar: não há mais o que perder (286). */
+    enviadas: function () {
+      porEnviar.clear();
+    },
     receber: function (id, arquivo) {
       if (!eFoto(arquivo)) return false;
       /* Nada foi escolhido ainda para anexar: o nome da foto ali pareceria um arquivo pronto. */

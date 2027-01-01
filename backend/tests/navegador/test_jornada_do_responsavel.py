@@ -237,7 +237,10 @@ def test_onde_se_dispensa_nada_disto_aparece(tela, fx):  # noqa: F811
     expect(pagina.locator("main")).to_contain_text(HELENA)
     enviar_o_requerimento(pagina)
     pagina.goto(endereco(tela, "portal:convocacao", cenario.pessoa.id))
-    expect(pagina.locator("main")).not_to_contain_text(re.compile("assin", re.I))
+    # O que se vê: a janela da foto, fechada, fala da assinatura digital de qualquer documento (286).
+    expect(pagina.locator("main")).not_to_contain_text(
+        re.compile("assin", re.I), use_inner_text=True
+    )
 
 
 @pytest.mark.parametrize(("idade", "pode"), [(17, True), (15, False)])

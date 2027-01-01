@@ -15,7 +15,7 @@ precisa fazer nada agora" pareceria uma tarefa pendente.
 {% endcomment %}
 <div class="envio-dos-documentos" id="envio-dos-documentos" tabindex="-1" data-envio-dos-documentos{% if so_substituicao %} data-so-com-escolha{% endif %} hidden>
   <p class="contagem-da-escolha" data-contagem-da-escolha>Nenhum arquivo selecionado</p>
-  <p class="orientacao-da-escolha" data-orientacao-da-escolha>{% if obrigacoes.um_so_com_envio %}Escolha o arquivo PDF acima.{% else %}Escolha o arquivo PDF de cada documento acima.{% endif %}</p>
+  <p class="orientacao-da-escolha" data-com-foto="{% if obrigacoes.um_so_com_envio %}Escolha o arquivo acima.{% else %}Escolha o arquivo de cada documento acima.{% endif %}" data-orientacao-da-escolha>{% if obrigacoes.um_so_com_envio %}Escolha o arquivo PDF acima.{% else %}Escolha o arquivo PDF de cada documento acima.{% endif %}</p>
   <button type="button" class="acao enviar-os-escolhidos" data-enviar-os-escolhidos disabled>Enviar documentos</button>
   <p class="progresso" data-progresso-do-lote hidden>
     <progress max="100" aria-label="Progresso do envio"></progress>
