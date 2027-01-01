@@ -32,8 +32,9 @@ from processo_seletivo.recursos.application.selectors import (
 
 #: Até esta soma de pessoas, todas as listas vêm abertas; acima dela, só a primeira (UX-5900).
 POUCAS = 20
-#: Acima disto a moldura pode cortar a tabela, e a tela diz que ela rola.
-ROLA = 4
+#: Acima da primeira, a moldura pode cortar a tabela no celular, e a tela diz quantos são; acima da
+#: segunda ela corta em qualquer largura, e a tela manda rolar.
+CONTA, ROLA = 4, 9
 #: O que a tela de uma lista já chama quem não tem consequência gravada (015).
 SEM_PONTUACAO = "Sem pontuação"
 
@@ -107,6 +108,7 @@ def _lista_a_classificar(edital, item):
         "quantas_de_fora": sum(len(grupo["pessoas"]) for grupo in de_fora),
         "vazia": lista_vazia.por_extenso(vazia) if vazia is not None else "",
         "tamanho": len(posicoes) + len(sem_posicao),
+        "conta": len(posicoes) > CONTA,
         "rola": len(posicoes) > ROLA,
         # O que a linha fechada diz. A falta de alguém e o empate sem solução são ditos mesmo sem
         # abrir; o zero, não.
@@ -199,6 +201,7 @@ def previa_publica(ato, projecao, sucede, vigente, agora):
         "partes": partes_por_grupo(posicoes) if posicoes else [],
         "rotulo_da_pessoa": vocabulario_dos_atos.ROTULO_DA_PESSOA,
         "tamanho": len(posicoes),
+        "conta": len(posicoes) > CONTA,
         "rola": len(posicoes) > ROLA,
         # Só a consequência, e nunca o motivo: ele traz a nota da pessoa ou o texto da comissão, e
         # quem só publica não os lê (FR-17405).

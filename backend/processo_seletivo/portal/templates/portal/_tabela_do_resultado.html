@@ -4,32 +4,8 @@ da gestão** (270, FR-17404): a prévia escrevia a própria tabela, e divergia �
 casas, e uma coluna de pontuação vazia no sorteio.
 
 Recebe `partes`, `cabecalho`, `rotulo_da_pessoa` e `titulo`, o `id` de quem nomeia a tabela. Na
-gestão, também `na_gestao`, que a põe num quadro que rola e abre os caminhos em outra aba, e `sufixo`,
-porque há uma por lista.
-{% endcomment %}{% comment %}
-**A proveniência do sorteio, na página e não só no PDF** (021, FR-046). O documento oficial trazia
-os cinco dados desde sempre; esta página não trazia nenhum — quem abria o resultado no navegador
-via uma ordem comum, com duas colunas vazias, e não tinha como saber que ela veio de sorteio nem
-por onde conferi-la. A FR-046 fala em "documento publicado", e o documento que as pessoas de fato
-leem é este.
-{% endcomment %}
-{% if cabecalho.sorteio %}
-<section class="proveniencia-do-sorteio" aria-labelledby="{{ sufixo }}titulo-do-sorteio">
-  {% if na_gestao %}<h4 id="{{ sufixo }}titulo-do-sorteio">Esta ordem foi produzida por sorteio público</h4>{% else %}<h2 id="{{ sufixo }}titulo-do-sorteio">Esta ordem foi produzida por sorteio público</h2>{% endif %}
-  <p>A relação de quem participou foi congelada <strong>antes</strong> de a semente existir, e a
-    semente veio de fonte externa à instituição. Qualquer pessoa refaz esta ordem:
-    <a href="{% url 'portal:verificar-sorteio' cabecalho.sorteio.id %}"{% if na_gestao %} target="_blank" rel="noopener"{% endif %}>verificar este sorteio</a>.</p>
-  <dl class="resumos">
-    <dt>Algoritmo</dt><dd>{{ cabecalho.sorteio.algoritmo }}</dd>
-    <dt>Semente usada</dt><dd>{{ cabecalho.sorteio.semente }}</dd>
-    <dt>Resumo da relação de habilitados</dt><dd><code>{{ cabecalho.sorteio.relacao_resumo }}</code></dd>
-    <dt>Resumo do método declarado no Edital</dt><dd><code>{{ cabecalho.sorteio.metodo_resumo }}</code></dd>
-    <dt>Resumo do manifesto</dt><dd><code>{{ cabecalho.sorteio.manifesto_resumo }}</code></dd>
-  </dl>
-  <p class="meta"><a href="{% url 'portal:relacao-de-habilitados' cabecalho.sorteio.relacao_id %}"{% if na_gestao %} target="_blank" rel="noopener"{% endif %}>Ver a relação de habilitados</a> — é dela que o resumo acima se recalcula, sem depender de nós.</p>
-</section>
-{% endif %}
-<div class="tabela-rolavel"{% if na_gestao %} tabindex="0" role="region" aria-labelledby="{{ titulo }}"{% endif %}>
+gestão, também `na_gestao`, que a põe num quadro que rola.
+{% endcomment %}<div class="tabela-rolavel"{% if na_gestao %} tabindex="0" role="region" aria-labelledby="{{ titulo }}"{% endif %}>
 {% comment %}
 O nome acessível da tabela vem do próprio título da seção, e não de uma legenda escondida por CSS:
 uma legenda visualmente oculta precisa de largura fixa em pixel, que é justamente o que a base do

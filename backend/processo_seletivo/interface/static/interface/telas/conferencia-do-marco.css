@@ -31,7 +31,9 @@
 .previa-publica .resultado td:nth-child(3){white-space:nowrap}
 .previa-publica .compartilhada{color:var(--texto-fraco);font-size:.875rem}
 .previa-publica .linha-do-grupo th{background:var(--cinza-fundo);font-weight:600}
-.previa-publica .proveniencia-do-sorteio{margin:0 0 .75rem}
+.prova-do-sorteio{margin:0 0 .6rem}
+.prova-do-sorteio>summary{cursor:pointer}
+.previa-publica .proveniencia-do-sorteio{margin:.5rem 0 0}
 .previa-publica .proveniencia-do-sorteio h4{margin:0 0 .4rem;font-size:1rem}
 .previa-publica .resumos dt{color:var(--texto-fraco);font-size:.875rem}
 .previa-publica .resumos dd{margin:0 0 .35rem;overflow-wrap:anywhere}

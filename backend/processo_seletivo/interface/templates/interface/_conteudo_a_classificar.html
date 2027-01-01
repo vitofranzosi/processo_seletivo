@@ -14,7 +14,7 @@ rola dentro da moldura: a página não cresce com o número de inscrições.
     {% elif lista.posicoes %}
     {% if not lista.explicada %}<p class="aviso" role="note">Não foi possível explicar esta ordem: refeita com o motivo de cada posição, ela não saiu igual. A ordem abaixo é a calculada; antes de classificar, avise o suporte.</p>{% endif %}
     {% include "interface/_tabela_da_ordem.html" with posicoes=lista.posicoes explicada=lista.explicada tem_grupos_na_ordem=lista.tem_grupos colunas_da_ordem=lista.colunas marca_da_faixa=lista.marca_da_faixa moldura=lista.rotulo sufixo=lista.sufixo em_outra_aba=True %}
-    {% if lista.rola %}<p class="nota-da-moldura">São {{ lista.posicoes|length }} pessoas: a lista rola dentro do quadro.</p>{% endif %}
+    {% if lista.conta %}<p class="nota-da-moldura">São {{ lista.posicoes|length }} pessoas ao todo.{% if lista.rola %} Role o quadro para ver as outras.{% endif %}</p>{% endif %}
     {% else %}
     <p>Nenhuma pessoa recebe posição nesta lista.</p>
     {% endif %}
