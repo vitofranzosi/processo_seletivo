@@ -1030,6 +1030,27 @@ def test_v10_dados_declarados():
     assert pdf.frase_do_uso_no_desempate("8.1") == "Esses dados são usados no desempate (item 8.1)."
 
 
+def test_a_data_do_cadastro_diz_de_onde_vem():
+    """281, FR-18601: o documento é que autoriza não perguntar, e por isso diz a origem."""
+    fato = {"id": "nasc", "label": "Data de nascimento", "type": "NASCIMENTO"}
+    meses = {"id": "m", "label": "Meses de experiência", "type": "INTEIRO"}
+
+    assert pdf.itens_dos_dados_declarados([fato, meses]) == ["o número de meses de experiência."], (
+        "o documento não manda informar o que a inscrição não pergunta"
+    )
+    assert pdf.frase_da_data_do_cadastro([meses]) == ""
+    frase = "a data de nascimento registrada no cadastro do candidato no momento do envio da"
+    assert pdf.frase_da_data_do_cadastro([fato, meses]) == f"Vale {frase} inscrição."
+    assert pdf.frase_da_data_do_cadastro([fato], de_quem="Para o Perfil 2") == (
+        f"Para o Perfil 2, vale {frase} inscrição."
+    )
+    criterio = _criterio("MENOR_VALOR_DE_FATO", factId="nasc")
+    assert vocabulario.criterio_com_a_ausencia(criterio, {}, {"nasc": fato}) == (
+        "data de nascimento mais antiga, registrada no cadastro do candidato; quem não a tiver no "
+        "cadastro fica em último lugar neste critério"
+    )
+
+
 @pytest.mark.parametrize(
     ("momento", "redacao_2", "redacao_1"),
     [

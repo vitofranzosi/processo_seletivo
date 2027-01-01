@@ -27,6 +27,7 @@ import uuid
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
+from processo_seletivo.editais.domain import fatos as tipos_de_dado
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain.perfis import listas_reservadas
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
@@ -228,7 +229,7 @@ def _criterios_no_destino(origem_marco, origem_perfil, destino):
     return criterios, None
 
 
-_TIPO_DO_FATO = {"DATA": "data", "INTEIRO": "número inteiro"}
+_TIPO_DO_FATO = tipos_de_dado.NOMES
 
 
 def _marco_no_destino(origem_marco, criterios, *, base, nova):

@@ -22,11 +22,13 @@ from urllib.parse import quote
 
 from django.utils import timezone
 
-# Apelidado, e não importado como `marcos`: dentro de `_marcos` a variável local com esse nome é
-# a lista de marcos do Perfil, e o módulo ficaria sombreado justamente na função que precisa dele.
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain import cadastro_de_reserva, grupos, residencia
 from processo_seletivo.editais.domain import contato as contato_do_edital
+
+# Apelidado, e não importado como `marcos`: dentro de `_marcos` a variável local com esse nome é
+# a lista de marcos do Perfil, e o módulo ficaria sombreado justamente na função que precisa dele.
+from processo_seletivo.editais.domain import fatos as tipos_de_dado
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import quadro as quadro_do_perfil
 from processo_seletivo.editais.domain import secoes as catalogo
@@ -1552,7 +1554,7 @@ MODO_DE_ARREDONDAMENTO = {
     "MEIO_PARA_PAR": "meio para par",
     "TRUNCAR": "truncamento",
 }
-TIPO_DO_FATO = {"DATA": "data", "INTEIRO": "número inteiro"}
+TIPO_DO_FATO = tipos_de_dado.NOMES
 
 # A Etapa decisória enumerada por um marco é porta, e não parcela: ela não produz número e não
 # entra na conta. `forma` é da `012`/`013`; aqui ela decide o que se escreve ao lado do nome.
@@ -2503,9 +2505,14 @@ def frase_do_periodo_de_inscricoes(evento, numero):
 
 
 def itens_dos_dados_declarados(fatos):
-    """V10 — "a data de nascimento;", "o número de meses de experiência." — sem o tipo (FR-1366)."""
+    """V10 — "a data de nascimento;", "o número de meses de experiência." — sem o tipo (FR-1366).
+
+    Só o que a pessoa informa: a data do cadastro tem frase própria (281).
+    """
     itens = []
     for fato in fatos:
+        if fato.get("type") == tipos_de_dado.NASCIMENTO:
+            continue
         rotulo = inicial_minuscula(fato.get("label") or fato.get("code") or "")
         if fato.get("type") == "DATA":
             itens.append(f"a {rotulo}")
@@ -2516,6 +2523,20 @@ def itens_dos_dados_declarados(fatos):
     return [
         f"{item}{'.' if indice == len(itens) - 1 else ';'}" for indice, item in enumerate(itens)
     ]
+
+
+def frase_da_data_do_cadastro(fatos, *, de_quem=""):
+    """281 — de onde vem a data que a inscrição não pergunta, ou `""`.
+
+    O documento é que autoriza não perguntar, e por isso diz a origem. Fora da lista do que se
+    informa: "informe também: a data de nascimento" mandaria fazer o que a tela não deixa.
+    """
+    fato = next((f for f in fatos if f.get("type") == tipos_de_dado.NASCIMENTO), None)
+    if fato is None:
+        return ""
+    rotulo = inicial_minuscula(fato.get("label") or fato.get("code") or "")
+    frase = f"a {rotulo} registrada no cadastro do candidato no momento do envio da inscrição."
+    return f"{de_quem}, vale {frase}" if de_quem else f"Vale {frase}"
 
 
 def frase_do_uso_no_desempate(numero):
@@ -3229,17 +3250,27 @@ def _fatos_declarados(composicao, perfil):
         return
     if composicao.redacao != REDACAO_1:
         # V10: os mesmos dados, sem o tipo entre parênteses (FR-1366), em itens de lista.
+        itens = itens_dos_dados_declarados(fatos)
+        do_cadastro = frase_da_data_do_cadastro(fatos)
         with composicao.bloco():
-            composicao.escrever(
-                ANUNCIO_DOS_DADOS_DECLARADOS,
-                tamanho=CORPO_TEXTO,
-                fonte=NEGRITO,
-                recuo=18,
-                antes=ANTES_DE_BLOCO,
-                junto=True,
-            )
-            for item in itens_dos_dados_declarados(fatos):
-                _item(composicao, "•", item, recuo=32)
+            if itens:
+                composicao.escrever(
+                    ANUNCIO_DOS_DADOS_DECLARADOS,
+                    tamanho=CORPO_TEXTO,
+                    fonte=NEGRITO,
+                    recuo=18,
+                    antes=ANTES_DE_BLOCO,
+                    junto=True,
+                )
+                for item in itens:
+                    _item(composicao, "•", item, recuo=32)
+            if do_cadastro:
+                composicao.escrever(
+                    do_cadastro,
+                    tamanho=CORPO_TEXTO,
+                    recuo=18,
+                    antes=ANTES_DE_LINHA if itens else ANTES_DE_BLOCO,
+                )
         return
     with composicao.bloco():
         composicao.escrever(

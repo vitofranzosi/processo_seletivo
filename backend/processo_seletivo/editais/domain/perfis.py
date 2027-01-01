@@ -1,6 +1,7 @@
 from decimal import Decimal, InvalidOperation
 from uuid import NAMESPACE_URL, uuid5
 
+from processo_seletivo.editais.domain import fatos as tipos_de_dado
 from processo_seletivo.editais.domain import marcos, nomes_do_sorteio
 from processo_seletivo.editais.domain.alcance import enumerar
 
@@ -410,7 +411,7 @@ def derivar_linha_geral(profile: dict) -> dict:
 
 
 def validate_declared_facts(facts: list[dict]) -> None:
-    """Código único no Perfil, e tipo entre os dois que existem (D-2).
+    """Código único no Perfil, e tipo entre os que existem (D-2; 281).
 
     O tipo é verificado aqui **além** do serializer porque a interface administrativa invoca o
     command diretamente e não atravessa aquele caminho — é a mesma razão pela qual a faixa do
@@ -420,10 +421,15 @@ def validate_declared_facts(facts: list[dict]) -> None:
     if len(codes) != len(set(codes)):
         raise ProfileValidationError("Fatos declarados não podem repetir código no Perfil.")
     for fato in facts:
-        if fato.get("type") not in {"DATA", "INTEIRO"}:
+        if fato.get("type") not in tipos_de_dado.TIPOS:
             raise ProfileValidationError(
-                "O tipo de um fato declarado deve ser data ou número inteiro."
+                "O tipo de um fato declarado deve ser data, número inteiro ou a data de nascimento "
+                "do cadastro."
             )
+    if sum(fato.get("type") == tipos_de_dado.NASCIMENTO for fato in facts) > 1:
+        raise ProfileValidationError(
+            "A data de nascimento do cadastro só pode ser exigida uma vez no Perfil."
+        )
 
 
 def validate_classification_milestones(milestones: list[dict]) -> None:

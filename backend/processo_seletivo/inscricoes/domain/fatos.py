@@ -10,6 +10,8 @@ Os limites são os do **tipo**, e não os de cada Edital: o que é pouco ou muit
 
 from datetime import date
 
+from processo_seletivo.editais.domain.fatos import DATAS, NASCIMENTO
+
 MENOR_DATA = date(1900, 1, 1)
 MAIOR_DATA = date(9999, 12, 31)
 #: O teto é o da coluna (`ValorDeFato.valor_inteiro`).
@@ -22,7 +24,7 @@ class ForaDoLimite(ValueError):
 
 def ler(tipo, bruto):
     """A data ou o número. `ForaDoLimite` quando se sabe o que há de errado, ou `ValueError`."""
-    if tipo == "DATA":
+    if tipo in DATAS:
         data = date.fromisoformat(bruto)
         if data < MENOR_DATA:
             raise ForaDoLimite(f"a data precisa ser de {MENOR_DATA.year} em diante.")
@@ -37,7 +39,7 @@ def ler(tipo, bruto):
 
 def limites(tipo):
     """Os mesmos limites, como o campo da página os escreve (`min` e `max`)."""
-    if tipo == "DATA":
+    if tipo in DATAS:
         return {"minimo": MENOR_DATA.isoformat(), "maximo": MAIOR_DATA.isoformat()}
     return {"minimo": "0", "maximo": str(MAIOR_INTEIRO)}
 
@@ -48,6 +50,11 @@ def do_perfil(conteudo, profile_id):
         (p for p in conteudo.get("profiles") or [] if str(p.get("id")) == str(profile_id)), None
     )
     return list((perfil or {}).get("declaredFacts") or [])
+
+
+def a_perguntar(exigidos):
+    """Os que a pessoa responde. O do cadastro não se pergunta, nem se guarda no rascunho (281)."""
+    return [fato for fato in exigidos if fato.get("type") != NASCIMENTO]
 
 
 def recusa(fato, bruto):
@@ -66,7 +73,7 @@ def recusa(fato, bruto):
 
 def para_guardar(exigidos, informados):
     """O que entra no rascunho: só o que o Edital exige e que passa na conferência (280, D-002)."""
-    por_id = {str(fato["id"]): fato for fato in exigidos}
+    por_id = {str(fato["id"]): fato for fato in a_perguntar(exigidos)}
     return {
         chave: {"tipo": por_id[chave]["type"], "valor": valor}
         for chave, valor in informados.items()
@@ -80,7 +87,7 @@ def ainda_valem(exigidos, guardados):
     Pela identidade do dado e pelo tipo, e nunca pelo nome: a Retificação pode corrigir o nome sem
     mudar a pergunta, e pode trocar a pergunta conservando o nome (015, FR-058).
     """
-    tipos = {str(fato["id"]): fato["type"] for fato in exigidos}
+    tipos = {str(fato["id"]): fato["type"] for fato in a_perguntar(exigidos)}
     return {
         chave: item
         for chave, item in (guardados or {}).items()

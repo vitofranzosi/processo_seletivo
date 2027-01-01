@@ -237,13 +237,16 @@ class FatoDeclarado(models.Model):
     Retificação remove um e acrescenta outro, e o que foi congelado sob o primeiro permanece legível
     sob a norma que o governou (015, FR-058).
 
-    **Os dois tipos são os que os Editais lidos de fato usam** — idade sai de data de nascimento,
-    tempo de experiência sai de meses. O terceiro entra quando aparecer o Edital que o exija.
+    **Os dois primeiros são os que os Editais lidos de fato usam** — idade sai de data de
+    nascimento, tempo de experiência sai de meses. O terceiro, da `281`, é a data de nascimento que
+    o cadastro já tem: três dos seis modelos do GPS a pediam de novo, e as duas podiam divergir.
     """
 
     class Tipo(models.TextChoices):
         DATA = "DATA"
         INTEIRO = "INTEIRO"
+        # Data cujo valor é o do cadastro do candidato (281).
+        NASCIMENTO = "NASCIMENTO"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     perfil = models.ForeignKey(PerfilVaga, on_delete=models.CASCADE, related_name="fatos")
