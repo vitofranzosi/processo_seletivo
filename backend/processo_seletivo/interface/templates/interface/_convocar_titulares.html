@@ -13,7 +13,7 @@ Com ele como única ação, `principal` o põe no lugar de "O que fazer agora" (
     {% endfor %}
   </ol>
   {% if titulares.parada %}
-  <p class="nota">Fica de fora {{ titulares.parada.protocolo }} — {{ titulares.parada.nome }}: {% if titulares.parada.motivo == "outra_lista" %}{{ titulares.parada.detalhe }}{% elif titulares.parada.motivo == "reabilitado" %}a decisão de recurso a pôs à frente, e ela não está entre as vagas da apuração. A convocação dela é individual.{% else %}é suplente, e a convocação dela é individual.{% endif %}</p>
+  <p class="nota">Fica de fora {{ titulares.parada.protocolo }} — {{ titulares.parada.nome }}: {% if titulares.parada.motivo == "outra_lista" %}{{ titulares.parada.detalhe }}{% elif titulares.parada.motivo == "reabilitado" %}a decisão de recurso a pôs à frente, e ela não está entre as vagas definidas. A convocação dela é individual.{% else %}é suplente, e a convocação dela é individual.{% endif %}</p>
   {% endif %}
   <form method="post" action="{% url 'interface:convocar-titulares' edital.id marco_id %}" class="confirmar">
     {% csrf_token %}

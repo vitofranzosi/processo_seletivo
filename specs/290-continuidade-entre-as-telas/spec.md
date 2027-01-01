@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: autorizada pelo usuário em 01/01/2027, só como mudança de apresentação.
+**Status**: autorizada pelo usuário em 01/01/2027, só como mudança de apresentação. Uma spec e dois PRs: as passagens, e as palavras (`claude/290-palavras`).
 
 > **Faixa de identificadores.** Abre em **FR-19600**, **SC-12600** e **UX-8000**. Em 01/01/2027, com as branches abertas, os maiores em uso eram os da `288`.
 
@@ -70,6 +70,7 @@ As telas da gestão já se explicam uma a uma. Percorrida em sequência, num Edi
 - **FR-19608**: Quando a tela recomenda aguardar antes de definir quem avança, o botão principal MUST ser o de voltar, e o de definir MUST continuar disponível, como "mesmo assim". Numa conferência de várias listas, isso vale quando a recomendação é para todas; quando é para algumas, o aviso diz quais, e o botão não muda. O mesmo MUST valer na conferência das vagas.
 - **FR-19609**: O documento devido que não chegou MUST aparecer como "A enviar" enquanto o prazo não venceu. As contagens, os filtros e o que se cobra MUST NOT mudar.
 - **FR-19610**: A convocação sem data de vencimento MUST dizer isso na conferência, na lista, na página da pessoa e no Centro. Convocar sem data MUST continuar possível.
+- **FR-19611**: A convocação, o Centro e as recusas da condução MUST usar as palavras das outras telas: "lista", "quem avança", "até o limite definido" e "definir as vagas", no lugar de recorte, faixa, corte e apuração. A ampla MUST aparecer sem "(linha geral do quadro)", salvo quando outra lista tiver o mesmo nome. Atualizar as vagas MUST ter um nome só no Centro, em Minhas atividades e na classificação.
 
 - **UX-8000**: O próximo passo MUST vir em uma frase, com o link no nome do ato.
 

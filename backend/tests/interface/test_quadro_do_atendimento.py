@@ -241,7 +241,7 @@ def test_a_outra_lista_se_abre_no_mesmo_grupo_e_passo(
 
     pagina = tela(client, edital, "?grupo=em_curso&passo=conferir&q=Ana&pagina=3")
 
-    listas = pagina.split('aria-label="Recortes deste marco"')[1].split("</nav>")[0]
+    listas = pagina.split('aria-label="Listas desta classificação"')[1].split("</nav>")[0]
     enderecos = re.findall(r'href="([^"]+)"', listas)
     assert enderecos
     assert all(e.endswith("grupo=em_curso&passo=conferir") for e in enderecos), enderecos

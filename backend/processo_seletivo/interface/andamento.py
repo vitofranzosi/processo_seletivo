@@ -75,7 +75,8 @@ PROXIMO_SUPLENTE = "Convocar o próximo suplente"
 PROXIMA_DA_FILA = "Convocar a próxima pessoa da fila"
 #: Quem está à frente foi chamado por outra lista do curso, e não pode ser chamado por esta (223).
 VAGA_COM_A_FILA_PARADA = "Preencher a vaga disponível"
-PROXIMA_FAIXA = "Solicitar a próxima faixa de classificação"
+SUCEDER_APURACAO = "Emitir a apuração sucessora"
+PROXIMA_FAIXA = "Chamar mais pessoas da lista"
 #: O que se pode praticar e daria errado agora (`Celula.advertencia`).
 ATENCAO, SINAL_DA_ATENCAO = "Atenção", "!"
 SINAIS = {
@@ -1563,7 +1564,7 @@ def situacao_da_apuracao(f):
         return _c(
             OBSOLETO,
             natureza=APURACAO,
-            ato="Emitir a apuração sucessora",
+            ato=SUCEDER_APURACAO,
             responsavel=CONDUZ,
             razao="a apuração vigente está para trás",
             url=url,
@@ -2061,7 +2062,7 @@ def situacoes_da_convocacao(f):
                     natureza=APURACAO,
                     ato=PROXIMA_FAIXA,
                     responsavel=CONDUZ,
-                    razao="não há mais quem chamar dentro da faixa, e há vaga a ocupar",
+                    razao="não há mais quem chamar até o limite definido, e há vaga a ocupar",
                     url=f.get("url_da_ocupacao") or "",
                     condicional=True,
                     contagem=sem_chamada,

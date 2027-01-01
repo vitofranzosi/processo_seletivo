@@ -212,7 +212,7 @@ def test_a_apuracao_obsoleta_fica_a_vista_com_a_causa_e_a_saida(client, base):
     identificar(client, "carlos", ["gestor"])
 
     lida = conferir(client, edital)
-    assert "A apuração das vagas está desatualizada." in lida.lida
+    assert "A definição das vagas precisa ser atualizada." in lida.lida
     assert "O que mudou depois da apuração:" in lida.lida
     assert "convocar sobre ela é recusado." in lida.lida
     assert 'class="confirmar"' not in lida.content.decode().split('id="fila"')[0]

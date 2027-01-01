@@ -178,8 +178,8 @@ def test_a_lista_nao_tem_mais_a_coluna_nem_o_contador_da_linha():
 #: A condução saiu na `267`; a página da lista e as de quem avança, na `273`; a ocupação, na `277`
 #: (FR-1051, revista): as
 #: palavras que o bloco explicava deixaram de ser usadas.
+# A convocação perdeu o glossário na 290: a tela diz as coisas sem os termos.
 GLOSSARIOS = [
-    "convocacao.html",
     "sorteio.html",
     "matriculas.html",
 ]

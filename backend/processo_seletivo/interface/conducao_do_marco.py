@@ -74,7 +74,7 @@ from processo_seletivo.divulgacao.domain.publicabilidade import aferir as aferir
 from processo_seletivo.divulgacao.domain.publicabilidade import natureza_regride
 from processo_seletivo.divulgacao.models import Natureza, PublicacaoResultado
 from processo_seletivo.editais.domain import marcos
-from processo_seletivo.editais.domain.recortes import recortes_do_perfil
+from processo_seletivo.editais.domain.recortes import com_o_nome_curto, recortes_do_perfil
 from processo_seletivo.interface import mudanca_do_calculo, porque_da_ordem
 from processo_seletivo.interface.conceitos import nome_do_corte
 from processo_seletivo.interface.templatetags.interface_extras import contagem
@@ -129,9 +129,10 @@ JA_TEM_CORTE = (
     "Refazer, ou chamar mais pessoas, pede motivo e se faz na tela da lista, uma de cada vez."
 )
 JA_TEM_APURACAO = (
-    "Já tem apuração vigente. Suceder uma apuração exige motivo e se faz na tela da ocupação."
+    "Quem ocupa estas vagas já está definido. Definir de novo exige motivo e se faz na tela das "
+    "vagas."
 )
-SEM_ORDEM = "Este recorte não tem ordem vigente: emita a ordem dele antes."
+SEM_ORDEM = "Esta lista ainda não foi classificada: classifique-a antes."
 #: A mesma falta, na conferência e na recusa de publicar (270, UX-5903).
 NAO_CLASSIFICADA = "Ainda não foi classificada, e por isso não há resultado a publicar."
 MUDOU_DESDE_A_CONFERENCIA = (
@@ -160,7 +161,7 @@ def marco_publicado(edital, marco_id):
 
 def recortes_do_marco(conteudo, perfil):
     """`[(lista_id, rótulo)]` — a derivação única, e a mesma ordem dela (`FR-812`)."""
-    return recortes_do_perfil(conteudo, perfil_id=perfil["id"])
+    return com_o_nome_curto(recortes_do_perfil(conteudo, perfil_id=perfil["id"]))
 
 
 def sorteia(conteudo, perfil, marco):

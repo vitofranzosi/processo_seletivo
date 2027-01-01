@@ -78,7 +78,7 @@ def test_a_ordenacao_nomeia_os_tres_recortes_do_marco(client, seletor_ligado, ce
 
     pagina = abrir(client, edital).content.decode()
 
-    assert "Ampla concorrência (linha geral do quadro)" in pagina
+    assert "Ampla concorrência" in pagina
     assert "Pessoas com deficiência (PCD)" in pagina
     assert "Pretos, pardos e indígenas (PPI)" in pagina
 
@@ -90,7 +90,7 @@ def test_o_recorte_em_que_se_esta_nao_e_link_para_si_mesmo(client, seletor_ligad
 
     pagina = abrir(client, edital).content.decode()
 
-    assert 'aria-current="true">Ampla concorrência (linha geral do quadro)</span>' in pagina
+    assert 'aria-current="true">Ampla concorrência</span>' in pagina
     assert len(caminhos_oferecidos(pagina)) == 2, "os outros dois, e não os três"
 
 
@@ -147,7 +147,7 @@ def test_a_tela_da_convocacao_tambem_oferece_os_outros_recortes(client, seletor_
 
     pagina = abrir(client, edital, rota="interface:convocacao").content.decode()
 
-    assert '<span aria-current="true">Ampla concorrência (linha geral do quadro)</span>' in pagina
+    assert '<span aria-current="true">Ampla concorrência</span>' in pagina
     caminhos = caminhos_oferecidos(pagina)
     assert len(caminhos) == 2
     assert all("/convocacao?lista=" in caminho for caminho in caminhos), (
@@ -275,7 +275,7 @@ def test_a_convocacao_le_a_modalidade_apontada_como_ampla_como_a_ampla(
         client, edital, lista=MODALIDADE_AMPLA_DECLARADA, rota="interface:convocacao"
     ).content.decode()
 
-    assert '<span aria-current="true">Ampla concorrência (linha geral do quadro)</span>' in pagina
+    assert '<span aria-current="true">Ampla concorrência</span>' in pagina
 
 
 def test_recorte_que_nem_identidade_e_continua_respondendo_404(client, seletor_ligado, cenario):

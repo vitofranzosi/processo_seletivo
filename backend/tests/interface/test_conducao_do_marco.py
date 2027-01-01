@@ -44,7 +44,7 @@ from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
-AMPLA = "Ampla concorrência (linha geral do quadro)"
+AMPLA = "Ampla concorrência"
 PCD = "Pessoas com deficiência (PCD)"
 PPI = "Pretos, pardos e indígenas (PPI)"
 
@@ -261,7 +261,7 @@ def test_a_pagina_do_edital_resume_cada_marco_e_leva_a_ele(client, cenario, gest
     assert "3 listas" in pagina
     assert "ordem 1 de 3" in pagina and "corte 0 de 3" in pagina
     assert reverse("interface:marco", args=[edital.id, MARCO]) in pagina
-    assert "conduzir o marco" in pagina
+    assert "todas as listas" in pagina
 
 
 def test_o_centro_leva_a_tela_do_marco(client, cenario, gestor):

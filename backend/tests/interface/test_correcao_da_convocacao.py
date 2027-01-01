@@ -484,7 +484,7 @@ class TestAsRecusas:
 
         assert formulario_de(pagina, raiz) is None
         assert "A correção está impedida." in pagina
-        assert "um desfecho de convocação mudou quem ocupa vaga neste recorte depois dela" in pagina
+        assert "um desfecho de convocação mudou quem ocupa vaga nesta lista depois dela" in pagina
         ocupacao = reverse("interface:ocupacao", args=[edital.id, MARCO])
         tela = client.get(reverse("interface:convocacao", args=[edital.id, MARCO]))
         assert f'href="{ocupacao}">Emitir a apuração seguinte' in pagina

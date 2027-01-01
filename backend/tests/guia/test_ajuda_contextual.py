@@ -48,7 +48,7 @@ COM_A_LINHA = {
     "compor_etapas.html": "Como preencher estes campos",
     "compor_inscricao.html": "Como preencher estes campos",
     "compor_perfis.html": "Como preencher estes campos",
-    "convocacao.html": "Termos desta tela",
+    "convocacao.html": "Ajuda desta tela",
     "marco.html": "Ajuda desta tela",
     "matriculas.html": "Termos desta tela",
     "resultados_da_etapa.html": "Entenda o ato",

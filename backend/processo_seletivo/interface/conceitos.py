@@ -378,6 +378,9 @@ def ato_simples(natureza, ato, avanca=False):
     """
     if ato in CONCEITOS_DE_ATO:
         return ato
+    if ato == a.SUCEDER_APURACAO:
+        # Era "Definir" no Centro, "Redefinir" na classificação e "Atualizar" nas vagas (290).
+        return "Atualizar quem ocupa cada vaga"
     if natureza in JARGAO:
         simples = nome_do_corte(avanca) if natureza == a.CORTE else CONCEITOS[natureza]["simples"]
         # A frase que já fala com o verbo do nome fica inteira (U2): "Congelar a relação sucessora"
