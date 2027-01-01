@@ -1,6 +1,6 @@
 # Auditoria: a inscrição está boa o bastante para o primeiro Edital?
 
-*01/01/2027, segunda rodada. Vale para o código com as entregas 275 a 283 juntas; só a 275 já está na `main`. [Protótipo da simplificação](auditoria-excelencia-da-inscricao-2027-01-01/prototipo.html) · [Roteiro de teste com pessoas](auditoria-excelencia-da-inscricao-2027-01-01/roteiro-de-teste-com-pessoas.md)*
+*01/01/2027, segunda rodada. Vale para o código com as entregas 275 a 283 juntas; da 275 à 279, já estão na `main`. [Protótipo da simplificação](auditoria-excelencia-da-inscricao-2027-01-01/prototipo.html) · [Roteiro de teste com pessoas](auditoria-excelencia-da-inscricao-2027-01-01/roteiro-de-teste-com-pessoas.md)*
 
 ## A resposta
 
@@ -21,10 +21,10 @@
 | Depois de enviar, a pessoa caía em **5,5 telas de códigos** | 282: sucesso, protocolo e as duas ações na primeira tela | [#874](https://github.com/vitofranzosi/processo_seletivo/pull/874) |
 | No iPhone, faltando marcar uma opção, **"Revisar inscrição" não fazia nada que se visse** | 283 | [#876](https://github.com/vitofranzosi/processo_seletivo/pull/876) |
 | Com a página a 200%, ela rolava para o lado | 283 | [#876](https://github.com/vitofranzosi/processo_seletivo/pull/876) |
-| A revisão aceitava -5 meses e o ano 200; um número grande derrubava o envio | 278 | [#867](https://github.com/vitofranzosi/processo_seletivo/pull/867) |
-| Sessão vencida dava "Recurso não encontrado"; nenhuma tela dizia o prazo | 279 | [#868](https://github.com/vitofranzosi/processo_seletivo/pull/868) |
+| A revisão aceitava -5 meses e o ano 200; um número grande derrubava o envio | 278 | na `main` |
+| Sessão vencida dava "Recurso não encontrado"; nenhuma tela dizia o prazo | 279 | na `main` |
 | Arquivos e telefone perdidos; o toque a mais em "Anexar" | 275 | na `main` |
-| A concorrência num seletor só com nomes | 276 | [#862](https://github.com/vitofranzosi/processo_seletivo/pull/862) |
+| A concorrência num seletor só com nomes | 276 | na `main` |
 
 Nenhuma regra de concorrência, classificação ou documento mudou. A coleta de métricas continua desligada em produção.
 
@@ -115,7 +115,7 @@ No simulador: link de campanha, teclados, calendário, máscaras, arquivo escolh
 
 Antes do teste, nesta ordem:
 
-1. Entrar na `main`: #862, #867, #868, #872, #873 e #874, nessa ordem. O #876 entra a qualquer momento.
+1. Entrar na `main`: #872, #873 e #874, nessa ordem. O #876 entra a qualquer momento.
 2. Decidir o item 1, a única peça de código que eu ainda faria antes de um Edital com documentos.
 3. Três a cinco pessoas, com o próprio celular, pelo [roteiro](auditoria-excelencia-da-inscricao-2027-01-01/roteiro-de-teste-com-pessoas.md).
 
