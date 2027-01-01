@@ -22,6 +22,7 @@ from tests.fixtures.candidato import (
     PERFIL_DOCENTE,
     TELEFONE,
     identificar,
+    informar,
     pdf,
 )
 from tests.fixtures.publicacao import retify
@@ -63,12 +64,12 @@ def inscricao_enviada_de_maria(api_client, selecao, candidatos_registrados):
             identidade=MARIA, inscricao=inscricao, requirement_id=requisito, arquivo=pdf(nome)
         )
     inscricao.refresh_from_db()
+    informar(inscricao, {FATO: "1990-05-20"}, identidade=MARIA)
     return enviar_inscricao(
         identidade=MARIA,
         inscricao=inscricao,
         declaracoes=DECLARACOES,
         idempotency_key="envio-auth",
-        fatos={FATO: "1990-05-20"},
     )
 
 

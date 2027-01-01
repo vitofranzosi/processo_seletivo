@@ -22,6 +22,7 @@ from processo_seletivo.inscricoes.application.suspensao import (
     recusa_do_recebimento,
     suspensao_aberta,
 )
+from processo_seletivo.inscricoes.domain import fatos as fatos_do_edital
 from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
 from processo_seletivo.inscricoes.domain.pessoais import telefone_serve_para_enviar
@@ -378,6 +379,9 @@ def gravar_dados(*, identidade, inscricao, dados, descartes_confirmados=(), corr
             **_campos_informados(dados),
             **_residencia_informada(conteudo, dados),
             **_grupo_informado(conteudo, dados),
+            # Sempre, e não só quando vieram: confirmar a tela é reconhecer a versão, e o que ela
+            # deixou de exigir não fica no rascunho (280, FR-18504).
+            fatos_do_rascunho=_fatos_no_rascunho(conteudo, travada, dados.get("fatos") or {}),
         )
         travada.refresh_from_db()
         record_event(
@@ -406,14 +410,19 @@ def guardar_campos(*, identidade, inscricao, dados, antes=None, correlation_id="
     fica como está. Devolve os que ficaram, com o valor guardado. Conferido sob a trava, e sem
     relógio: o do aparelho anda para trás.
     """
-    desconhecidos = set(dados) - {"telefone", "grupo_id", "residencia"}
+    desconhecidos = set(dados) - {"telefone", "grupo_id", "residencia", "fatos"}
     if desconhecidos:
         raise TypeError(f"Campos que só se confirmam ao avançar: {sorted(desconhecidos)}")
+    dados = dict(dados)
     conteudo = _versao_vigente(inscricao.edital_id).content
     with command_context() as agora:
         travada = _rascunho_travado(inscricao, conteudo, agora)
         superados = {}
-        for campo, possiveis in (antes or {}).items():
+        antes = dict(antes or {})
+        fatos, superados_dos_fatos = _fatos_sem_os_superados(
+            conteudo, travada, dados.pop("fatos", {}), antes.pop("fatos", {})
+        )
+        for campo, possiveis in antes.items():
             guardado = str(getattr(travada, campo) or "")
             # Sem nada guardado, não há resposta mais nova a proteger.
             if guardado and possiveis and guardado not in {*possiveis, str(dados.get(campo) or "")}:
@@ -425,9 +434,16 @@ def guardar_campos(*, identidade, inscricao, dados, antes=None, correlation_id="
                 **_campos_informados(dados),
                 **_residencia_informada(conteudo, dados),
                 **_grupo_informado(conteudo, dados),
+                **(
+                    {"fatos_do_rascunho": _fatos_no_rascunho(conteudo, travada, fatos)}
+                    if fatos
+                    else {}
+                ),
             }.items()
             if getattr(travada, campo) != valor
         }
+        if superados_dos_fatos:
+            superados["fatos"] = superados_dos_fatos
         if not mudam:
             return superados
         compare_and_swap(
@@ -461,6 +477,36 @@ def _campos_informados(dados) -> dict:
     if "cpf" in dados:
         campos["cpf_normalizado"] = normalizar_cpf(dados["cpf"] or "")
     return campos
+
+
+def _fatos_no_rascunho(conteudo, inscricao, informados) -> dict:
+    """Os dados do Edital como ficam no rascunho: os que ainda valem, com os que vieram por cima.
+
+    Vazio apaga — a pessoa limpou o campo e seguiu —, e o que não passa na conferência não entra nem
+    apaga: quem chama já disse por quê, e o último valor bom continua lá (280, D-002).
+    """
+    exigidos = fatos_do_edital.do_perfil(conteudo, inscricao.profile_id)
+    ficam = fatos_do_edital.ainda_valem(exigidos, inscricao.fatos_do_rascunho)
+    for chave, valor in informados.items():
+        if not valor:
+            ficam.pop(chave, None)
+    return {**ficam, **fatos_do_edital.para_guardar(exigidos, informados)}
+
+
+def _fatos_sem_os_superados(conteudo, inscricao, informados, antes):
+    """A regra de `guardar_campos` para o pedido atrasado, dado a dado (275, D-005; 280)."""
+    guardados = fatos_do_edital.ainda_valem(
+        fatos_do_edital.do_perfil(conteudo, inscricao.profile_id), inscricao.fatos_do_rascunho
+    )
+    ficam, superados = {}, {}
+    for chave, valor in informados.items():
+        guardado = guardados.get(chave, {}).get("valor", "")
+        possiveis = antes.get(chave) or []
+        if guardado and possiveis and guardado not in {*possiveis, valor}:
+            superados[chave] = guardado
+        else:
+            ficam[chave] = valor
+    return ficam, superados
 
 
 def _residencia_informada(conteudo, dados) -> dict:

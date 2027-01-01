@@ -613,6 +613,7 @@ def _dados_que_faltam(inscricao, conteudo, falta_o_telefone):
     """O que a revisão do portal cobra além dos documentos, pelas perguntas dela."""
     from processo_seletivo.editais.domain import grupos
     from processo_seletivo.identidade.models import CandidateIdentity
+    from processo_seletivo.inscricoes.application.submissao import pendencias_dos_fatos
     from processo_seletivo.portal.views import falta_dizer_onde_mora
 
     conta = CandidateIdentity.objects.filter(subject=inscricao.identity_subject).first()
@@ -622,7 +623,11 @@ def _dados_que_faltam(inscricao, conteudo, falta_o_telefone):
         ("Onde mora", falta_dizer_onde_mora(conteudo, inscricao)),
         ("Grupo de prioridade", not grupos.escolha_valida(conteudo, inscricao.grupo_id)),
     )
-    return [(pergunta, "Falta informar.") for pergunta, falta in perguntas if falta]
+    do_edital = [
+        (fato.get("label") or "Dado do Edital", "Falta informar.")
+        for fato, _codigo, _frase in pendencias_dos_fatos(conteudo, inscricao)
+    ]
+    return [(pergunta, "Falta informar.") for pergunta, falta in perguntas if falta] + do_edital
 
 
 def _ate_quando_recomeca(inscricao, conteudo, agora):

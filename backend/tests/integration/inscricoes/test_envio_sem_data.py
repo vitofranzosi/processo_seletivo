@@ -25,6 +25,7 @@ from tests.fixtures.candidato import (
     PERFIL_DOCENTE,
     TELEFONE,
     identificar,
+    informar,
     pdf,
 )
 from tests.fixtures.publicacao import retify
@@ -153,33 +154,34 @@ def test_o_fato_e_a_data_do_cadastro_sao_dois_valores_e_cada_um_congela_o_seu(
 ):
     """O fato pode trazer uma data diferente da do cadastro, e nenhuma corrige a outra."""
     inscricao = _pronta(_com_o_fato_declarado(api_client, selecao))
+    informar(inscricao, {FATO_DE_NASCIMENTO: "1990-05-20"}, identidade=MARIA)
 
     enviada = enviar_inscricao(
         identidade=MARIA,
         inscricao=inscricao,
         declaracoes={"veracidade": True, "ciencia": True},
         idempotency_key="envio-180-fato",
-        fatos={FATO_DE_NASCIMENTO: "1990-05-20"},
     )
 
     assert enviada.data_nascimento == MARIA.data_nascimento
     assert ValorDeFato.objects.get(inscricao=enviada).valor_data == date(1990, 5, 20)
 
 
-def test_a_revisao_pede_o_fato_em_branco_mesmo_com_a_data_no_cadastro(
+def test_a_inscricao_pede_o_fato_em_branco_mesmo_com_a_data_no_cadastro(
     client, api_client, selecao, candidatos_registrados
 ):
     """Na tela: a linha do cadastro mostra a data, e o campo do fato chega vazio (FR-8318)."""
     inscricao = _pronta(_com_o_fato_declarado(api_client, selecao))
     identificar(client, MARIA)
 
-    corpo = client.get(reverse("portal:revisao", args=[inscricao.id])).content.decode()
+    corpo = client.get(reverse("portal:inscricao", args=[inscricao.id])).content.decode()
 
     inicio = corpo.index(f'id="fato-{FATO_DE_NASCIMENTO}"')
     campo = corpo[inicio : corpo.index(">", inicio)]
     assert 'value=""' in campo
     assert MARIA.data_nascimento.isoformat() not in campo
-    assert MARIA.data_nascimento.strftime("%d/%m/%Y") in corpo, "a do cadastro está na linha dela"
+    revisao = client.get(reverse("portal:revisao", args=[inscricao.id])).content.decode()
+    assert MARIA.data_nascimento.strftime("%d/%m/%Y") in revisao, "a do cadastro está na linha dela"
 
 
 def test_a_enviada_antes_da_180_fica_sem_data_e_nao_impede_nada(client, inscricao_de_maria):

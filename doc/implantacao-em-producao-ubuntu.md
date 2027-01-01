@@ -2021,6 +2021,10 @@ só do serviço, apagado quando ele para. O nginx também bufferiza os corpos gr
 remoção (`inscricoes/application/rascunho.py`). Depois do envio são imutáveis. **Não há expurgo**
 (B-2), e documentos de quem nunca enviou a inscrição ficam para sempre.
 
+**Os dados que o Edital exige** (meses de experiência, datas) também ficam no rascunho desde a `280`,
+na coluna `fatos_do_rascunho`. No envio ela se esvazia, e o valor passa a ser o congelado. No rascunho
+nunca enviado, ele fica com o resto: o prazo de guarda é o mesmo que a B-2 espera da instituição.
+
 ### 15.3 Como verificar
 
 ```bash

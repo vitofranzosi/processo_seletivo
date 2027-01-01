@@ -18,6 +18,7 @@ from tests.fixtures.candidato import (
     PERFIL_DOCENTE,
     TELEFONE,
     identificar,
+    informar,
     pdf,
 )
 from tests.fixtures.publicacao import retify
@@ -54,10 +55,11 @@ def test_edital_sem_fato_declarado_nao_acrescenta_campo(client, selecao, candida
     """Um Edital que não declara fato nenhum continua sem campo nenhum (FR-061)."""
     inscricao = pronta_pelo_portal(client, selecao)
 
-    pagina = client.get(reverse("portal:revisao", args=[inscricao.id])).content.decode()
+    for rota in ("portal:inscricao", "portal:revisao"):
+        pagina = client.get(reverse(rota, args=[inscricao.id])).content.decode()
 
-    assert "Dados exigidos pelo Edital" not in pagina
-    assert 'name="fato-' not in pagina
+        assert "Dados que o Edital pede" not in pagina
+        assert 'name="fato-' not in pagina
 
 
 def test_o_gate_esconde_o_envio_ate_o_reconhecimento(
@@ -83,12 +85,12 @@ def test_o_gate_esconde_o_envio_ate_o_reconhecimento(
         suffix="fato",
     )
 
-    # 1. Antes de reconhecer: nem campos, nem botão de envio — só a ação de reconhecer.
+    # 1. Antes de reconhecer: nada de envio — só a ação de reconhecer, e o que passou a faltar.
     antes = client.get(reverse("portal:revisao", args=[inscricao.id])).content.decode()
     assert "O Edital foi atualizado" in antes
     assert 'name="reconhecer_versao"' in antes
-    assert 'name="fato-' not in antes
-    assert "Dados exigidos pelo Edital" not in antes
+    assert "Enviar inscrição</button>" not in antes
+    assert "Informe Data de nascimento." in antes
 
     # 2. Reconhecer redireciona para um GET novo, em vez de renderizar na mesma resposta.
     reconhecimento = client.post(
@@ -97,11 +99,19 @@ def test_o_gate_esconde_o_envio_ate_o_reconhecimento(
     assert reconhecimento.status_code == 302
     assert reconhecimento["Location"] == reverse("portal:revisao", args=[inscricao.id])
 
-    # 3. No GET seguinte, reconhecida é a vigente: os campos e o envio aparecem.
+    # 3. Reconhecida a vigente, falta o dado novo, com o caminho até o campo (280).
     depois = client.get(reverse("portal:revisao", args=[inscricao.id])).content.decode()
-    assert "Dados exigidos pelo Edital" in depois
-    assert f'name="fato-{FATO}"' in depois
     assert "O Edital foi atualizado" not in depois
+    assert "Enviar inscrição</button>" not in depois
+    campos = reverse("portal:inscricao", args=[inscricao.id])
+    assert f'href="{campos}#dados-do-edital"' in depois
+    assert f'name="fato-{FATO}"' in client.get(campos).content.decode()
+
+    # 4. Respondido, o envio aparece.
+    informar(inscricao, {FATO: "1990-05-20"}, identidade=MARIA)
+    pronta = client.get(reverse("portal:revisao", args=[inscricao.id])).content.decode()
+    assert "20/05/1990" in pronta
+    assert "Enviar inscrição</button>" in pronta
 
 
 def test_o_valor_digitado_volta_apos_uma_recusa(
@@ -128,10 +138,10 @@ def test_o_valor_digitado_volta_apos_uma_recusa(
     )
     client.post(reverse("portal:revisao", args=[inscricao.id]), {"reconhecer_versao": "1"})
 
-    # Sem as declarações: a recusa acontece, e o que foi digitado precisa voltar.
-    recusada = client.post(
-        reverse("portal:revisao", args=[inscricao.id]), {f"fato-{FATO}": "1990-05-20"}
-    )
+    informar(inscricao, {FATO: "1990-05-20"}, identidade=MARIA)
+
+    # Sem as declarações: a recusa acontece, e o dado continua lá, porque está no rascunho.
+    recusada = client.post(reverse("portal:revisao", args=[inscricao.id]), {})
 
     assert Inscricao.objects.get(pk=inscricao.pk).status == Inscricao.Status.RASCUNHO
-    assert 'value="1990-05-20"' in recusada.content.decode()
+    assert "20/05/1990" in recusada.content.decode()

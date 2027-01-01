@@ -73,6 +73,8 @@ o foco vai para ele. Quem esqueceu o telefone precisa cair onde ele se digita.
     {% if onde_mora %}{% include "portal/_onde_mora.html" %}{% endif %}
   </section>
 
+  {% if fatos %}{% include "portal/_dados_do_edital.html" %}{% endif %}
+
   {% if grupos %}
   {% comment %}
   **O grupo antes da modalidade, e com a definição à vista** (204, UX-2501). É pela definição que a

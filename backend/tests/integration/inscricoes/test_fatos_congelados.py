@@ -22,6 +22,7 @@ from tests.fixtures.candidato import (
     PERFIL_DOCENTE,
     PERFIL_TECNICO,
     TELEFONE,
+    informar,
     pdf,
 )
 from tests.fixtures.publicacao import retify
@@ -79,12 +80,13 @@ def pronta(edital, perfil=PERFIL_DOCENTE):
 
 
 def enviar(inscricao, fatos=None, chave="envio"):
+    if fatos:
+        informar(inscricao, fatos, identidade=MARIA)
     return enviar_inscricao(
         identidade=MARIA,
         inscricao=inscricao,
         declaracoes=DECLARACOES,
         idempotency_key=f"{chave}-{inscricao.pk}",
-        fatos=fatos or {},
     )
 
 

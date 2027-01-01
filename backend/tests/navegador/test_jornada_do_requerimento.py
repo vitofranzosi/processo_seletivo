@@ -208,14 +208,14 @@ def test_da_vitrine_ao_comprovante_sem_o_voltar(
     so_a_tela(tela, pagina, "inscricao-depois-de-enviar-so-a-tela")
     tela.capturar(pagina, "inscricao-depois-de-enviar")
     expect(pagina.get_by_text("✓ Inscrição enviada")).to_have_count(0)  # sem falsa conclusão
+    for campo in pagina.locator("input[name^=fato-]").all():
+        campo.fill("1990-03-14" if campo.get_attribute("type") == "date" else "12")
     revisar.click()
 
     # A revisão com o Requerimento entregue, e o envio da inscrição.
     expect(pagina.locator("section[aria-labelledby=requerimento-revisao]")).to_contain_text(
         "Enviado."
     )
-    for campo in pagina.locator("input[name^=fato-]").all():
-        campo.fill("1990-03-14" if campo.get_attribute("type") == "date" else "12")
     pagina.locator("#veracidade").check()
     pagina.locator("#ciencia").check()
     pagina.get_by_role("button", name="Enviar inscrição").click()
