@@ -15,6 +15,73 @@
 # ---- janeiro de 2027 -----------------------------------------------------------------------------
 
 [[nota]]
+id = "inscricao-enviada-sem-duvida"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Depois de enviar, o candidato sabe que deu certo e o que vem agora"
+resumo = """
+A tela abre com “Sua inscrição foi enviada”, o protocolo, o botão do comprovante e a próxima data da seleção. Antes, a
+pessoa caía num documento longo, cheio de códigos, com o botão do comprovante lá no fim.
+"""
+exemplo = """
+Um candidato envia pelo celular e lê, sem rolar a página: “Sua inscrição foi enviada”. Ele baixa o comprovante e vê que
+a relação de inscritos sai no dia 11.
+"""
+documentacao = "conclusao-da-inscricao"
+prs = [874]
+specs = ["282"]
+
+[[nota]]
+id = "dados-do-edital-guardados"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "O que o Edital pergunta não se perde mais na inscrição"
+resumo = """
+Os dados que o seu Edital pede, como meses de experiência, agora são preenchidos junto dos outros e se guardam sozinhos.
+Valores impossíveis, como “-5 meses”, são recusados na hora, antes de contarem na classificação.
+"""
+exemplo = """
+Uma candidata informa 30 meses, sai para procurar o diploma e volta no dia seguinte. Os 30 meses estão lá. Na revisão,
+ela só confere e envia.
+"""
+documentacao = "dados-do-edital-no-rascunho"
+prs = [867, 872]
+specs = ["278", "280"]
+
+[[nota]]
+id = "prazo-e-volta-na-inscricao"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "O candidato vê até quando pode enviar, e volta de onde parou"
+resumo = """
+A inscrição e a revisão mostram a data e a hora em que as inscrições terminam. Quem volta depois de o acesso vencer
+entra de novo e cai na mesma página, em vez de ler que ela não existe.
+"""
+exemplo = """
+Um candidato deixa a inscrição aberta à noite e a recarrega de manhã. Ele confirma o e-mail, e a inscrição reaparece
+como estava, com o aviso: “As inscrições terminam em 11/01/2027 às 23h59”.
+"""
+documentacao = "prazo-e-volta"
+prs = [868]
+specs = ["279"]
+
+[[nota]]
+id = "inscricao-no-iphone"
+data = 2027-01-01
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: no iPhone, o botão de revisar parecia não funcionar"
+resumo = """
+Faltando marcar uma opção, a página agora vai até ela e mostra o aviso. E quem aumenta a letra da tela não precisa mais
+rolar para o lado.
+"""
+prs = [876]
+specs = ["283"]
+
+[[nota]]
 id = "modalidades-explicadas"
 data = 2027-01-01
 categoria = "novidade"
