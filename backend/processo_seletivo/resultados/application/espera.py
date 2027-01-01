@@ -26,8 +26,11 @@ from processo_seletivo.resultados.models import ResultadoEtapa
 
 #: `etapas` são `(id, nome)` das Etapas cujo resultado falta, na ordem do Edital; `corte`, se alguém
 #: espera a definição de quem avança num marco anterior; `recurso`, se falta julgar o recurso de
-#: quem está fora da lista.
-Espera = namedtuple("Espera", ("inscricoes", "etapas", "corte", "recurso"), defaults=(False,))
+#: quem está fora da lista; `sorteio`, se quem espera foi habilitado e não está no sorteio do marco
+#: anterior, que então se refaz antes do corte.
+Espera = namedtuple(
+    "Espera", ("inscricoes", "etapas", "corte", "recurso", "sorteio"), defaults=(False, False)
+)
 NINGUEM = Espera(frozenset(), (), False)
 
 
@@ -54,7 +57,7 @@ def antes_da_ordem(*, edital, conteudo, perfil_id, marco, lista_id):
         return NINGUEM
 
     # Cada inscrição responde à última Etapa enumerada que a alcança, como no universo da ordem.
-    esperam, por_decidir = {}, set(modalidades)
+    esperam, por_decidir, sorteio = {}, set(modalidades), set()
     for etapa in enumeradas:
         _, _, aguardando, fora, _, fora_do_alcance = prontidao.participacao_detalhada(
             edital=edital,
@@ -64,15 +67,17 @@ def antes_da_ordem(*, edital, conteudo, perfil_id, marco, lista_id):
             exigir_periodo=False,
         )
         aqui = por_decidir - set(fora_do_alcance)
-        fora = _fora_sem_o_corte_da_lista(
-            edital, conteudo, perfil_id, etapa, fora & aqui, modalidades
-        )
-        esperam |= dict.fromkeys((aguardando & aqui) | fora, etapa)
+        propria = _lista_propria(conteudo, perfil_id, modalidades, fora & aqui)
+        sem_corte = _fora_sem_o_corte_da_lista(edital, conteudo, perfil_id, etapa, propria)
+        fora_do_sorteio = _fora_do_sorteio_anterior(edital, conteudo, perfil_id, etapa, propria)
+        esperam |= dict.fromkeys((aguardando & aqui) | sem_corte | fora_do_sorteio, etapa)
+        sorteio |= fora_do_sorteio
         por_decidir -= aqui
         if not por_decidir:
             break
     esperam = _sem_quem_ja_saiu(esperam, lista_id) if esperam else {}
     lida = _o_que_falta(edital, conteudo, vigentes, esperam, modalidades) if esperam else NINGUEM
+    lida = lida._replace(sorteio=not sorteio.isdisjoint(esperam))
     return _com_as_reavaliacoes(edital, lida, vigentes, enumeradas[0], modalidades)
 
 
@@ -126,23 +131,36 @@ def _lidas_pelos_cortes_anteriores(conteudo, perfil_id, marco):
     }
 
 
-def _fora_sem_o_corte_da_lista(edital, conteudo, perfil_id, etapa, fora, modalidades):
-    """Quem só a faixa da ampla deixou de fora, com a da própria lista ainda por definir."""
-    listas = {modalidades[i] for i in fora if modalidades[i] is not None}
+def _lista_propria(conteudo, perfil_id, modalidades, inscricoes):
+    """`{inscrição: lista}`: a reservada que a pessoa declarou, ou `None`, a ampla.
+
+    A Modalidade que o Perfil aponta como a ampla não tem lista nem corte próprios: esperar por eles
+    seguraria a classificação para sempre.
+    """
+    from processo_seletivo.editais.domain.recortes import recortes_do_perfil
+
+    reservadas = {lista for lista, _ in recortes_do_perfil(conteudo, perfil_id=perfil_id) if lista}
+    return {i: modalidades[i] if str(modalidades[i]) in reservadas else None for i in inscricoes}
+
+
+def _fora_sem_o_corte_da_lista(edital, conteudo, perfil_id, etapa, propria):
+    """Quem a faixa deixou de fora, com a da própria lista ainda por definir ou por refazer."""
+    from processo_seletivo.classificacao.application.corte import estado_do_corte
+
+    listas = set(propria.values())
     if not listas:
         return set()
     # **O corte desatualizado também não responde**: quem ganhou o recurso voltou à lista, e a faixa
     # de antes ainda não o leu. Sem isto, a lista saía vazia assim que o recurso era deferido.
-    from processo_seletivo.classificacao.application.corte import estado_do_corte
-
     com_corte = {
         lista
         for marco, lista in set(
             prontidao.faixas_que_governam(edital, etapa["id"], conteudo=conteudo)
-            .filter(perfil_id=perfil_id, lista_id__in=listas)
+            .filter(perfil_id=perfil_id)
             .values_list("marco_id", "lista_id")
         )
-        if not estado_do_corte(edital=edital, perfil_id=perfil_id, marco_id=marco, lista_id=lista)[
+        if lista in listas
+        and not estado_do_corte(edital=edital, perfil_id=perfil_id, marco_id=marco, lista_id=lista)[
             "obsoleto"
         ]
     }
@@ -151,7 +169,49 @@ def _fora_sem_o_corte_da_lista(edital, conteudo, perfil_id, etapa, fora, modalid
         for lista in listas - com_corte
         if _a_lista_corta(edital, conteudo, perfil_id, etapa["id"], lista)
     }
-    return {i for i in fora if modalidades[i] in a_definir}
+    return {i for i, lista in propria.items() if lista in a_definir}
+
+
+def _fora_do_sorteio_anterior(edital, conteudo, perfil_id, etapa, propria):
+    """Quem foi habilitado ao sorteio que alimenta a Etapa e não está no sorteio da própria lista.
+
+    **O corte de sorteio não fica desatualizado quando alguém volta**: a ordem dele não cita
+    resultado nenhum. Sem esta pergunta, o recurso deferido liberava a lista e a vaga.
+    """
+    from processo_seletivo.classificacao.models import PosicaoNaOrdem
+    from processo_seletivo.editais.domain.marcos import ordena_por_sorteio
+
+    if not propria:
+        return set()
+    governam = set(prontidao.marcos_que_governam(edital, etapa["id"], conteudo=conteudo))
+    achados = set()
+    for perfil in conteudo.get("profiles") or []:
+        if str(perfil.get("id")) != str(perfil_id):
+            continue
+        for marco in perfil.get("classificationMilestones") or []:
+            metodo = marco.get("drawMethod") or {}
+            habilita = metodo.get("qualifyingStageId")
+            if (
+                str(marco.get("id")) not in governam
+                or not habilita
+                or not ordena_por_sorteio(marco.get("orderProduction") or "", metodo_declarado=True)
+            ):
+                continue
+            habilitadas = ResultadoEtapa.vigentes.filter(
+                etapa_id=habilita,
+                inscricao_id__in=list(propria),
+                consequencia=ResultadoEtapa.Consequencia.HABILITADA,
+            ).values_list("inscricao_id", flat=True)
+            sorteadas = set(
+                PosicaoNaOrdem.objects.filter(
+                    ato__edital=edital,
+                    ato__marco_id=marco["id"],
+                    ato__sucessores__isnull=True,
+                    inscricao_id__in=list(propria),
+                ).values_list("inscricao_id", "ato__lista_id")
+            )
+            achados |= {i for i in habilitadas if (i, propria[i]) not in sorteadas}
+    return achados
 
 
 def _a_lista_corta(edital, conteudo, perfil_id, etapa_id, lista_id):
@@ -217,6 +277,7 @@ def _com_as_reavaliacoes(edital, lida, vigentes, ultima, modalidades):
         lida.inscricoes | {inscricao for inscricao, _ in refazer},
         tuple(dict.fromkeys([*lida.etapas, *novas])),
         lida.corte,
+        sorteio=lida.sorteio,
     )
 
 
@@ -277,7 +338,12 @@ def o_que_fazer(espera):
     atos = []
     if espera.etapas:
         atos.append("Registre primeiro o resultado que falta, ou a ausência.")
-    if espera.corte:
+    if espera.sorteio:
+        atos.append(
+            "Refaça primeiro o sorteio do marco anterior, com a relação e uma extração novas. "
+            "Depois, defina até onde se chama nele."
+        )
+    elif espera.corte:
         atos.append("Defina primeiro até onde se chama no marco anterior.")
     if espera.recurso:
         atos.append(

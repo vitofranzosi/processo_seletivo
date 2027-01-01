@@ -586,6 +586,80 @@ def test_o_recurso_deferido_segura_ate_o_corte_anterior_ser_refeito(montar):
     )
 
 
+def _deferir(c, pessoa, letra, pontuacao="88.0000"):
+    resultado, recurso = _recorre(c, pessoa, letra)
+    _julgar_pelo_comando(recurso, resultado, "CORRECAO_FIXADA", pontuacao=pontuacao)
+
+
+def test_a_lista_da_ampla_tambem_espera_quem_ganhou_o_recurso(montar):
+    c = montar(
+        [_de_nota("P", 1), _de_nota("G", 2)],
+        notas=("30", "20", "10", "20", "30"),
+        segundo_le="G",
+    )
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    _deferir(c, c.ampla[0], "P")
+
+    assert "ainda espera a definição de quem avança" in (
+        _recusa(lambda: _ordenar_o_seguinte(c, None)).detail
+    )
+
+
+def test_a_ampla_declarada_como_modalidade_nao_espera_um_corte_que_nao_existe(montar):
+    """A Modalidade que o Perfil aponta como a ampla não tem lista nem corte próprios: esperar por
+    eles seguraria a classificação para sempre."""
+    c = montar(
+        [_de_nota("P", 1), _de_nota("X", 2), _de_nota("G", 3)],
+        alvo=1,
+        segundo_le="G",
+        ampla_declarada=True,
+    )
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("X", {**dict.fromkeys(c.inscricoes, "70"), c.ampla[0]: "10", c.ppi[0]: "10"})
+
+    assert not _ordenar_o_seguinte(c, None).posicoes.exists()
+
+
+def test_o_habilitado_por_recurso_fora_do_sorteio_anterior_segura_a_vaga(montar):
+    """O marco anterior é de sorteio, e o corte dele não fica desatualizado quando alguém volta: a
+    vaga reservada passava à ampla com a pessoa habilitada e fora do sorteio."""
+    from processo_seletivo.classificacao.application.corte import calcular_corte
+    from processo_seletivo.classificacao.application.emissao_do_corte import (
+        assinatura_da_proposta,
+        emitir_corte,
+    )
+
+    c = montar(
+        [_de_nota("P", 1), _de_nota("X", 2), _de_nota("G", 3)],
+        le="X",
+        alimenta="G",
+        sorteia_quem_passou_em="X",
+        alvo=5,
+        segundo_le="G",
+    )
+    sorteada, reabilitada, eliminada = c.ppi
+    c.avaliar(
+        "X", {**dict.fromkeys([*c.ampla, sorteada], "90"), reabilitada: "10", eliminada: "10"}
+    )
+    c.sortear(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("G", {**dict.fromkeys(c.ampla, "90"), sorteada: "10"})
+    for lista in (None, PPI):
+        _ordenar_o_seguinte(c, lista)
+        recorte = {"perfil_id": PROFILE_ID, "marco_id": MARCO_SEGUINTE, "lista_id": lista}
+        corte = calcular_corte(edital=c.edital, **recorte)
+        c._ato(emitir_corte, **recorte, confirmacao_do_calculo=assinatura_da_proposta(corte))
+    _deferir(c, reabilitada, "X")
+
+    recusa = _recusa(lambda: c._ato(emitir_apuracao, **recorte))
+
+    assert "1 inscrição desta lista ainda espera a definição de quem avança" in recusa.detail
+    assert "Refaça primeiro o sorteio do marco anterior" in recusa.detail
+    assert not MovimentoDeVaga.objects.exists()
+
+
 def test_sem_recurso_a_lista_do_marco_seguinte_sai_vazia_como_antes(montar):
     c = _eliminadas_antes_do_corte(montar)
     assert not _ordenar_o_seguinte(c, PPI).posicoes.exists()

@@ -26,6 +26,8 @@ Depois das duas passadas, o usuário mandou o recurso sem decisão segurar tamb�
 
 Uma terceira passada, só sobre esse complemento, achou que o recurso **deferido** soltava a lista cedo demais: o corte anterior ainda não tinha lido a pessoa que voltou, a lista saía vazia e a vaga passava à ampla. Corrigido e com teste, junto de um recurso que segurava sem poder mudar a lista e de uma omissão do inventário.
 
+A quarta passada, pedida pelo usuário, percorreu o recurso deferido, a nota alterada, os recursos simultâneos, a eliminação em mais de uma Etapa e a coerência entre comando, lote, conferência e Centro. Nos marcos por pontuação, tudo certo. Achou que, com o marco anterior por sorteio, o recurso deferido ainda liberava a vaga: o corte de sorteio não fica desatualizado quando alguém volta. Corrigido e com teste. No mesmo conserto apareceram dois vizinhos, também com teste: a lista da ampla não tinha a proteção, e a modalidade declarada como a ampla podia esperar por um corte que não existe.
+
 ## O Centro, antes e depois
 
 Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação ou de razão.
