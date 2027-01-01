@@ -75,10 +75,11 @@ def test_encerradas_a_secao_diz_quanto_se_concluiu_e_onde_se_para(client, seleto
     assert "61% Taxa de conclusão 38 de 62 jornadas" in lida
     assert (
         "Principal ponto de interrupção 9 jornadas confirmaram o código e não completaram "
-        "“Seus dados”." in lida
+        "o cadastro." in lida
     )
     assert "Não avançaram" in lida and "Ainda nesta etapa" not in lida
-    assert "Completaram “Seus dados” menos de 5 já tinham o cadastro completo 45 73% 3" in lida
+    assert "Completaram o cadastro 45 73% 3" in lida
+    assert lida.count("já ter o cadastro completo") == 1, "a observação é uma só"
     assert "São jornadas, e não pessoas" in lida
     assert "Canceladas 0 de 38 (0%)" in lida
     assert "Com inscrição ativa ao fim das inscrições 38 de 62 jornadas iniciadas (61%)" in lida
@@ -143,7 +144,7 @@ def test_o_edital_pequeno_so_diz_que_omite(client, seletor_ligado, monkeypatch):
 
 def test_o_grupo_pequeno_de_comeco_nao_aparece_nem_por_subtracao(client, seletor_ligado):
     """Quem não se identificou é clique menos código, e está na tabela de cima: o complemento é
-    outro grupo, e a etapa dispensada não diz quantos."""
+    outro grupo. A observação das etapas dispensadas não diz quantos."""
     cenario = montar_cenario()
     medir(cenario.edital, paradas=[*PARADAS, (6, 2, Comeco.INCOMPLETO)])
     lida = secao(client, cenario.edital)
@@ -153,7 +154,19 @@ def test_o_grupo_pequeno_de_comeco_nao_aparece_nem_por_subtracao(client, seletor
         in lida
     )
     assert "Não chegaram a se identificar 8 0 0% —" in lida
-    assert "3 já tinham" not in lida
+    assert "já ter o cadastro completo. " in lida
+
+
+def test_os_tempos_dizem_o_que_sao_e_que_pausas_contam(client, seletor_ligado):
+    cenario = montar_cenario()
+    medir(cenario.edital)
+    lida = secao(client, cenario.edital)
+    ordem = ["Identificação e cadastro", "Preenchimento da inscrição", "Tempo total de inscrição"]
+    onde = [lida.index(f"{rotulo} ") for rotulo in ordem]
+    assert onde == sorted(onde)
+    assert "inclui todas as pausas" in lida
+    assert "não precisam somar o total" in lida
+    assert "já estar conectado" not in lida, "ninguém foi dispensado de etapa nenhuma"
 
 
 def test_o_perfil_retirado_entra_na_conta(client, seletor_ligado):
@@ -182,7 +195,9 @@ def test_suspensas_a_frase_e_a_da_retomada():
 
     from processo_seletivo.interface.jornada_de_inscricao import _notas
 
-    lido = SimpleNamespace(abertas=1, medidas=1, perdas=SimpleNamespace(quantas=0))
+    lido = SimpleNamespace(
+        abertas=1, medidas=1, dispensadas=(0,), perdas=SimpleNamespace(quantas=0)
+    )
     notas = _notas(lido, SimpleNamespace(periodo_suspenso=True), True, False)
     assert notas[0].startswith("As inscrições estão suspensas. Com a retomada,")
 

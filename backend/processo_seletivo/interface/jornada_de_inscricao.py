@@ -9,7 +9,7 @@ se aponta: quem interrompeu foi o Edital.
 
 **O que se omite é o que o relatório já omite** (099 e 100): vaga com menos de cinco inscrições
 enviadas, com o complemento, e o Edital inteiro abaixo disso. O grupo de quem começou segue a mesma
-conta, sobre as jornadas dele, e a etapa dispensada não o repete por outro caminho.
+conta, sobre as jornadas dele.
 """
 
 from dataclasses import dataclass, field
@@ -24,16 +24,15 @@ ROTULOS = {
     Etapa.CLIQUE: "Clicaram em “Inscrever-se”",
     Etapa.EMAIL: "Informaram o e-mail",
     Etapa.CODIGO: "Confirmaram o código",
-    Etapa.CADASTRO: "Completaram “Seus dados”",
-    Etapa.INSCRICAO: "Abriram a inscrição",
+    Etapa.CADASTRO: "Completaram o cadastro",
+    Etapa.INSCRICAO: "Abriram o formulário de inscrição",
     Etapa.ENVIO: "Enviaram a inscrição",
 }
-#: Por que a etapa foi dispensada. Sempre no plural: abaixo de cinco não se diz quantas.
-DISPENSA = {
-    Etapa.EMAIL: "já estavam na conta",
-    Etapa.CODIGO: "já estavam na conta",
-    Etapa.CADASTRO: "já tinham o cadastro completo",
-}
+#: Uma observação só, e sem número: dizer quantos em cada linha confundia quem lia a tabela.
+DISPENSA = (
+    "As etapas incluem quem não precisou fazê-las, por já estar conectado ou já ter o cadastro "
+    "completo."
+)
 #: Até onde se chegou, e o que não se fez, para a frase da interrupção.
 INTERRUPCAO = {
     Etapa.CLIQUE: (
@@ -45,14 +44,17 @@ INTERRUPCAO = {
         "informaram o e-mail e não confirmaram o código",
     ),
     Etapa.CODIGO: (
-        "confirmou o código e não completou “Seus dados”",
-        "confirmaram o código e não completaram “Seus dados”",
+        "confirmou o código e não completou o cadastro",
+        "confirmaram o código e não completaram o cadastro",
     ),
     Etapa.CADASTRO: (
-        "completou “Seus dados” e não abriu a inscrição",
-        "completaram “Seus dados” e não abriram a inscrição",
+        "completou o cadastro e não abriu o formulário de inscrição",
+        "completaram o cadastro e não abriram o formulário de inscrição",
     ),
-    Etapa.INSCRICAO: ("abriu a inscrição e não a enviou", "abriram a inscrição e não a enviaram"),
+    Etapa.INSCRICAO: (
+        "abriu o formulário e não enviou a inscrição",
+        "abriram o formulário e não enviaram a inscrição",
+    ),
 }
 NAO_SE_IDENTIFICOU = "Não chegaram a se identificar"
 MINIMO_PARA_MEDIANA = 5
@@ -72,7 +74,6 @@ class Cartao:
 @dataclass(frozen=True)
 class LinhaDaEtapa:
     rotulo: str
-    dispensa: str
     jornadas: int
     largura: str
     do_total: str
@@ -141,16 +142,15 @@ def montar(relatorio):
     if lido.perdas_demais:
         return Secao(aviso=f"{_das_perdas(lido.perdas)} A taxa não se calcula.")
     aberto = relatorio.periodo_aberto and edital.status == Edital.Status.PUBLICADO
-    comecos, omitidos = _por_comeco(lido)
     return Secao(
         cartoes=_cartoes(lido, aberto),
         interrupcoes=() if aberto or cancelado else _interrupcoes(lido),
-        etapas=_etapas(lido, omitidos),
+        etapas=_etapas(lido),
         coluna="Ainda nesta etapa" if aberto else "Não avançaram",
         notas=_notas(lido, relatorio, aberto, cancelado),
         depois_do_envio=_depois_do_envio(lido, aberto or cancelado),
         tempos=_tempos(lido),
-        comecos=comecos,
+        comecos=_por_comeco(lido),
         ha_sem_identificar=bool(lido.por_comeco[""].iniciadas),
         vagas=vagas,
         retomadas=_retomadas(edital.pk),
@@ -195,29 +195,13 @@ def _interrupcoes(lido):
     )
 
 
-def _dispensa(etapa, quantas, omitidos):
-    """A etapa dispensada, sem contar o que a tabela dos começos omite."""
-    from processo_seletivo.interface.relatorio_do_edital import MINIMO_PARA_DETALHAR
-
-    if not quantas:
-        return ""
-    if quantas < MINIMO_PARA_DETALHAR:
-        return f"menos de {MINIMO_PARA_DETALHAR} {DISPENSA[etapa]}"
-    if etapa == Etapa.CADASTRO and Comeco.COMPLETO in omitidos:
-        return f"parte {DISPENSA[etapa]}"
-    return f"{quantas} {DISPENSA[etapa]}"
-
-
-def _etapas(lido, omitidos):
+def _etapas(lido):
     ficaram = (*lido.nao_avancaram, None)
     linhas = []
-    for etapa, jornadas, dispensadas, ficou in zip(
-        Etapa, lido.chegaram, lido.dispensadas, ficaram, strict=True
-    ):
+    for etapa, jornadas, ficou in zip(Etapa, lido.chegaram, ficaram, strict=True):
         linhas.append(
             LinhaDaEtapa(
                 ROTULOS[etapa],
-                _dispensa(etapa, dispensadas, omitidos),
                 jornadas,
                 f"{100 * jornadas / lido.iniciadas:.1f}",
                 _percentual_justo(jornadas, lido.iniciadas),
@@ -241,6 +225,8 @@ def _notas(lido, relatorio, aberto, cancelado):
         "São jornadas, e não pessoas: quem escolhe duas vagas tem duas, e quem recomeça noutro "
         "aparelho antes de informar o e-mail também."
     )
+    if any(lido.dispensadas):
+        notas.append(DISPENSA)
     if lido.perdas.quantas:
         notas.append(_das_perdas(lido.perdas))
     faltam = lido.abertas - lido.medidas
@@ -286,9 +272,9 @@ def _depois_do_envio(lido, agora):
 
 def _tempos(lido):
     medidos = (
-        ("Do clique até abrir a inscrição", lido.minutos_ate_abrir),
-        ("Da inscrição aberta ao envio", lido.minutos_de_preenchimento),
-        ("Do clique ao envio", lido.minutos_ate_enviar),
+        ("Identificação e cadastro", lido.minutos_ate_abrir),
+        ("Preenchimento da inscrição", lido.minutos_de_preenchimento),
+        ("Tempo total de inscrição", lido.minutos_ate_enviar),
     )
     return tuple(
         (rotulo, tempo) for rotulo, minutos in medidos if (tempo := _tempo_mediano(minutos))
@@ -311,7 +297,7 @@ def duracao(minutos):
 
 
 def _por_comeco(lido):
-    """`(linhas, os omitidos)`. Quem não se identificou não entra na conta da omissão: é o clique
+    """Uma linha por grupo. Quem não se identificou não entra na conta da omissão: é o clique
     menos o código, que a tabela das etapas já diz, e escondê-lo não protegeria o grupo pequeno.
     """
     from processo_seletivo.interface.relatorio_do_edital import (
@@ -325,7 +311,7 @@ def _por_comeco(lido):
         MINIMO_PARA_DETALHAR,
     )
     if nenhum or not any(grupos):
-        return (), pequenos | complemento
+        return ()
     linhas = []
     for comeco in (*Comeco.values, ""):
         grupo = grupos.get(comeco)
@@ -348,7 +334,7 @@ def _por_comeco(lido):
                 _tempo_mediano(grupo.minutos_ate_enviar) or "—",
             )
         )
-    return tuple(linhas), pequenos | complemento
+    return tuple(linhas)
 
 
 def _por_vaga(relatorio, lido):
