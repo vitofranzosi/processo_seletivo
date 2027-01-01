@@ -2,7 +2,8 @@
 
 Um Edital, quatro vagas iguais, com 0, 1, 2 e 6 documentos. Quatro pessoas, no celular e no
 computador. Copie para `backend/tests/navegador/test_zz_medir.py` e rode com `MEDIDA_SAIDA=<pasta>`.
-`VARIANTE=proposta` mede o mesmo com `proposta.patch` aplicado.
+`VARIANTE` só dá nome à saída: `hoje`, `proposta` (com `proposta.patch`) ou `depois`
+(com a `274` e a `275`). O botão "Anexar" se toca só quando está na tela.
 
 O tempo mínimo é o do modelo de teclas (Card, Moran e Newell): 0,28 s por tecla, 1,6 s por toque e
 1,35 s por decisão. É o piso de quem conhece a tela e não lê, e não inclui a espera do código.
@@ -221,17 +222,15 @@ def preencher_e_enviar(mao, guardar=lambda nome: None):
     n = 0
     while faltam := pendentes.count():
         formulario = pendentes.first
-        if VARIANTE != "hoje":
-            # O robô é mais rápido do que a página: espera o campo novo estar ligado.
-            formulario.locator("input[data-ligado]:not([disabled])").wait_for(state="attached")
         formulario.locator("input[type=file]").set_input_files(
             {"name": "documento.pdf", "mimeType": "application/pdf", "buffer": pdf().read()}
         )
         # Tocar em "Escolher arquivo", abrir a pasta e tocar no arquivo.
         mao._somar(toques=3, decisoes=2, arquivos=1)
-        if VARIANTE == "hoje":
+        botao = formulario.get_by_role("button", name="Anexar")
+        if botao.count():
             guardar(f"escolhido-{n}")
-            mao.tocar("Anexar", formulario.get_by_role("button", name="Anexar"))
+            mao.tocar("Anexar", botao)
         expect(pendentes).to_have_count(faltam - 1)
         n += 1
         guardar(f"anexado-{n}")

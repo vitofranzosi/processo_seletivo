@@ -104,6 +104,27 @@ Resolve o item 4 e torna verdadeira a promessa da tela. Até lá, a frase não d
 2. **Um estudo curto sobre foto**, antes do primeiro Edital em produção.
 3. **Ver três a cinco pessoas** usando o celular delas, antes e depois. Nenhum número acima substitui isso.
 
+## Depois das entregas 1 e 2 (01/01/2027)
+
+Repeti as medidas com as duas entregas juntas (`274` e `275`, ainda sem merge): os mesmos quatro perfis, o mesmo Edital, no celular e no computador. **O resultado real ficou igual ao da proposta**, em todas as combinações.
+
+| Toques, antes → depois | 0 documentos | 1 | 2 | 6 |
+|---|---:|---:|---:|---:|
+| Primeiro acesso | 16 → 16 | 20 → 19 | 24 → 22 | 40 → 34 |
+| Cadastro incompleto | 16 → 16 | 20 → 19 | 24 → 22 | 40 → 34 |
+| **Cadastro completo, desconectada** | 12 → 11 | 16 → 14 | 20 → **17** | 36 → **29** |
+| Cadastro completo, conectada | 7 → 7 | 11 → 10 | 15 → 13 | 31 → 25 |
+
+| Trabalho perdido | Antes | Depois |
+|---|---|---|
+| Telefone digitado, e a página recarrega | some | continua lá |
+| Dois arquivos escolhidos em seguida | um some | os dois anexados |
+| Escolher e tocar em "Revisar" | nada anexado | os dois anexados |
+| Lugar na página depois de anexar, pelo teclado | começo da página | o documento |
+| Pedir a mesma inscrição duas vezes | quem tem cadastro e está desconectado | ninguém |
+
+**Continua em aberto:** a foto no lugar de PDF, e os dados que alguns Editais pedem na revisão, que ainda se perdem numa recarga. Nenhuma pessoa de fora testou.
+
 ## A sequência, depois da decisão de 01/01/2027
 
 O usuário decidiu priorizar os problemas daqui antes da escolha da modalidade, e deixar a inscrição guiada por perguntas para o futuro (estudo no PR 855). Uma entrega por PR, na ordem:
