@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Digitalizar documento (protótipo)</title>
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="tela.js"></script>
+</head>
+<body>
+<header class="topo"><strong>GPS</strong> <span>Protótipo de digitalização</span></header>
+<main>
+  <p class="aviso-do-prototipo">Teste só com papel sem dados pessoais. As fotos ficam neste aparelho: nada é enviado.</p>
+
+  <section data-tela="documento">
+    <h1>Documentos necessários</h1>
+    <div class="painel">
+      <h2>Diploma de graduação</h2>
+      <p class="ajuda">Frente e verso, no mesmo arquivo.</p>
+      <div class="acoes">
+        <button class="principal" type="button" id="digitalizar">Digitalizar documento</button>
+        <input type="file" id="pdf" accept="application/pdf,.pdf"><label class="secundario" for="pdf">Escolher PDF</label>
+      </div>
+      <p class="ajuda">Seu documento já é um PDF, ou tem assinatura digital? Escolha o PDF original.</p>
+      <p class="recusa" id="recado" role="alert"></p>
+    </div>
+    <fieldset class="painel">
+      <legend>Qual alternativa testar</legend>
+      <label><input type="radio" name="modo" value="C" checked> <span><strong>Câmera ao vivo.</strong> Acha a folha e fotografa sozinha.</span></label>
+      <label><input type="radio" name="modo" value="B"> <span><strong>Foto com recorte.</strong> Você fotografa, e o GPS recorta e endireita.</span></label>
+      <label><input type="radio" name="modo" value="A"> <span><strong>Foto simples.</strong> A foto entra no PDF como saiu.</span></label>
+    </fieldset>
+    <input type="file" id="foto" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+    <input type="file" id="galeria" accept="image/*" tabindex="-1" aria-hidden="true">
+  </section>
+
+  <section data-tela="espera" hidden><div class="painel"><p role="status" id="espera">Preparando…</p><progress></progress>
+    <button class="de-texto" type="button" data-ir="voltar">Cancelar</button></div></section>
+
+  <section data-tela="conferir" hidden>
+    <h1 tabindex="-1" id="titulo-conferir" aria-describedby="alertas">O documento está inteiro, e dá para ler até a letra pequena?</h1>
+    <div id="alertas"></div>
+    <button class="folha" type="button" id="ampliar" aria-label="Ampliar a página"><canvas id="pagina" role="img" aria-label="Página digitalizada"></canvas></button>
+    <p class="ajuda centro">Toque na imagem para ampliar.</p>
+    <figure class="origem" id="origem"><canvas id="foto-marcada" role="img" aria-label="Foto original. Dentro do contorno, a parte que vai para o documento"></canvas><figcaption>Na foto, só a parte clara vai para o documento. Ficou algo de fora?</figcaption></figure>
+    <div class="acoes">
+      <button class="principal" type="button" id="aceitar">Sim, usar esta página</button>
+      <button class="secundario" type="button" id="de-novo">Fotografar de novo</button>
+    </div>
+    <div class="acoes de-lado"><button class="de-texto" type="button" id="girar">Girar</button><button class="de-texto" type="button" id="ajustar">Ajustar o recorte</button></div>
+  </section>
+
+  <section data-tela="ajuste" hidden>
+    <h1 tabindex="-1">Ajuste o recorte</h1>
+    <p class="ajuda">Arraste cada ponto até o canto do documento. Na dúvida, deixe sobrar um pouco.</p>
+    <div class="editor" id="editor"><canvas id="foto-inteira" role="img" aria-label="Foto original"></canvas><svg aria-hidden="true" id="contorno" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon></polygon></svg>
+      <button type="button" class="canto" aria-label="Canto de cima, à esquerda. Use as setas para mover."></button><button type="button" class="canto" aria-label="Canto de cima, à direita. Use as setas para mover."></button>
+      <button type="button" class="canto" aria-label="Canto de baixo, à direita. Use as setas para mover."></button><button type="button" class="canto" aria-label="Canto de baixo, à esquerda. Use as setas para mover."></button>
+      <canvas id="lupa" width="120" height="120" aria-hidden="true" hidden></canvas></div>
+    <p class="so-leitor" id="onde" role="status"></p>
+    <div class="acoes"><button class="principal" type="button" id="recortar">Usar este recorte</button><button class="secundario" type="button" id="sem-recorte">Usar a foto inteira</button></div>
+  </section>
+
+  <section data-tela="paginas" hidden>
+    <h1 tabindex="-1" id="titulo-paginas"></h1>
+    <p class="recusa" role="alert"></p>
+    <ol class="paginas" id="lista"></ol>
+    <div class="acoes"><button class="secundario" type="button" id="mais">Acrescentar o verso ou outra página</button>
+      <button class="principal" type="button" id="concluir">Conferir o documento pronto</button></div>
+  </section>
+
+  <section data-tela="pronto" hidden>
+    <h1 tabindex="-1">Documento pronto</h1>
+    <div class="painel"><p id="resumo"></p><p class="alerta" id="grande" hidden>O PDF passou de 10 MB, o limite de um documento no GPS. Volte às páginas e tire alguma.</p><div id="previa"></div>
+      <div class="acoes"><button class="principal" type="button" id="anexar">Anexar este documento</button><a class="secundario" id="abrir" target="_blank" rel="noopener">Abrir o PDF</a>
+      <button class="de-texto" type="button" data-ir="paginas">Voltar às páginas</button></div>
+      <p class="feito" id="anexado" role="status" hidden>No GPS, o arquivo seria anexado agora. Este protótipo para aqui.</p></div>
+    <div class="painel"><h2>Foto original e página pronta</h2><div id="comparar"></div></div>
+    <details class="painel"><summary>Medidas deste aparelho</summary><p class="ajuda">Sem imagem e sem dado do documento. Copie e cole na conversa do teste.</p><pre id="medidas"></pre><button class="secundario" type="button" id="copiar">Copiar as medidas</button></details>
+    <button class="de-texto" type="button" id="recomecar">Começar outro documento</button>
+  </section>
+</main>
+
+<div class="camera" id="camera" hidden role="dialog" aria-modal="true" aria-label="Câmera">
+  <video id="video" playsinline muted></video><canvas id="marca" aria-hidden="true"></canvas>
+  <p class="orientacao" id="orientacao" role="status"></p>
+  <div class="controles"><button type="button" id="cancelar-camera">Cancelar</button><button type="button" id="disparar" aria-label="Fotografar"></button><button type="button" id="outra-camera">Usar foto</button></div>
+</div>
+<dialog id="lente" aria-label="Página ampliada"><div class="rolar" tabindex="0"></div><form method="dialog"><button class="secundario">Fechar</button></form></dialog>
+<noscript><p>Sem JavaScript, o GPS continua a aceitar o PDF pelo caminho de sempre.</p></noscript>
+</body>
+</html>
