@@ -52,7 +52,8 @@
   }
 
   function doServidor(nome) {
-    if (nome === "telefone") return formulario.elements.telefone.defaultValue;
+    /* Campo de texto, número ou data: o telefone e os dados do Edital (280). */
+    if (nome !== "grupo") return formulario.elements[nome].defaultValue;
     var marcado = formulario.querySelector("[name=" + nome + "][checked]");
     return marcado ? marcado.value : "";
   }
