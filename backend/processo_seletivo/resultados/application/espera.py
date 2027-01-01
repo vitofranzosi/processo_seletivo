@@ -450,10 +450,10 @@ def o_que_fazer(espera):
     if espera.sorteio:
         atos.append(
             "Refaça primeiro o sorteio do marco anterior, com a relação e uma extração novas. "
-            "Depois, defina até onde se chama nele."
+            "Depois, defina quem avança nele."
         )
     elif espera.corte:
-        atos.append("Defina primeiro até onde se chama no marco anterior.")
+        atos.append("Defina primeiro quem avança no marco anterior.")
     if espera.recurso:
         atos.append(
             "O recurso precisa ser julgado primeiro."

@@ -145,10 +145,10 @@ def test_a_tela_do_marco_mostra_cada_recorte_em_cada_operacao(client, cenario, g
 
     pagina = tela(client, edital).content.decode()
 
-    assert pagina.index(AMPLA) < pagina.index(PCD) < pagina.index(PPI)
+    linhas = re.findall(r'<th scope="row"[^>]*>([^<]+)</th>', pagina)
+    assert linhas == [nome.split(" (")[0] for nome in (AMPLA, PCD, PPI)], "o nome curto do Centro"
     assert estados(pagina, "ordenar") == ["feito", "falta", "falta"]
     assert estados(pagina, "apurar") == ["falta", "falta", "falta"]
-    assert "ordem 1 de 3" in pagina
     # A célula leva à tela do recorte, com o recorte no endereço.
     assert f"/marcos/{MARCO}?lista={MODALIDADE_PPI}" in pagina
 
@@ -161,7 +161,7 @@ def test_sem_ordem_nao_ha_o_que_publicar_e_isso_conta_como_falta(client, cenario
     pagina = tela(client, edital).content.decode()
 
     assert estados(pagina, "publicar") == ["falta", "falta", "falta"]
-    assert "falta a ordem" in pagina
+    assert "Espera a classificação" in pagina, "e a tela diz o que se espera, e não Falta (267)"
 
 
 def test_o_recorte_em_que_ninguem_concorreu_esta_feito_e_diz_por_que(client, com_pcd_vazio):
@@ -195,7 +195,7 @@ def test_ordem_obsoleta_nao_e_contada_como_feita(client, cenario, gestor, monkey
     pagina = tela(client, edital).content.decode()
 
     assert estados(pagina, "ordenar")[0] == "obsoleto"
-    assert "ordem 0 de 3" in pagina
+    assert "Precisa ser refeita" in pagina
 
 
 def test_o_publico_lendo_um_ato_anterior_aparece_como_obsoleto(client, cenario, gestor):
@@ -212,7 +212,7 @@ def test_o_publico_lendo_um_ato_anterior_aparece_como_obsoleto(client, cenario, 
     pagina = tela(client, edital).content.decode()
 
     assert estados(pagina, "publicar") == ["obsoleto", "feito", "feito"]
-    assert "o público lê um ato anterior" in pagina
+    assert "O público lê o anterior" in pagina
 
 
 def test_recorte_acrescentado_aparece_como_falta(cenario):
@@ -342,7 +342,7 @@ def test_um_gesto_emite_uma_ordem_por_recorte_com_autor_e_rastro(client, cenario
     )
     assert len(correlacoes) == 1 and next(iter(correlacoes)).startswith("gesto-")
     desfecho = tela(client, edital).content.decode()
-    assert "Classificar as listas do marco: 3 feitos, 0 recusados" in desfecho
+    assert "Classificar as listas: 3 feitos, 0 recusados" in desfecho
     # O retorno do ato tem a volta ao Edital (198, FR-10027 / FR-10002).
     assert '<p class="retorno-ao-centro">' in desfecho
     assert "Voltar ao Centro de Controle do Edital" in desfecho
@@ -452,7 +452,7 @@ def test_recusa_parcial_preserva_os_feitos(client, cenario, gestor):
 
     assert AtoDeOrdenacao.objects.filter(edital=edital).count() == 3
     marco = tela(client, edital).content.decode()
-    assert "Classificar as listas do marco: 2 feitos, 1 recusado" in marco
+    assert "Classificar as listas: 2 feitos, 1 recusado" in marco
     assert marco.index("<strong>Recusado</strong>") < marco.index("<strong>Feito</strong>"), (
         "os recusados vêm primeiro"
     )
@@ -637,14 +637,13 @@ def test_com_o_preliminar_em_tudo_quem_publica_ainda_alcanca_o_definitivo(client
 
     pagina = tela(client, edital).content.decode()
 
-    assert "Publicar o resultado do marco…" in pagina
+    assert "Conferir e publicar" in pagina
     assert '<option value="DEFINITIVA" selected>' in pagina
-    assert "em falta nas operações que você pratica" not in pagina
 
     confirmar(client, edital, "publicar", _conferir_publicacao(client, edital, "DEFINITIVA"))
     pagina = tela(client, edital).content.decode()
-    assert "Publicar o resultado do marco…" not in pagina
-    assert "em falta nas operações que você pratica" in pagina
+    assert "Conferir e publicar" not in pagina
+    assert "O resultado definitivo está divulgado." in pagina
 
 
 def test_com_o_prazo_de_recurso_correndo_o_definitivo_nao_e_oferecido(client, cenario, monkeypatch):
@@ -659,7 +658,7 @@ def test_com_o_prazo_de_recurso_correndo_o_definitivo_nao_e_oferecido(client, ce
         lambda **_: SimpleNamespace(publicavel=False),
     )
 
-    assert "Publicar o resultado do marco…" not in tela(client, edital).content.decode()
+    assert "Conferir e publicar" not in tela(client, edital).content.decode()
 
 
 def test_a_declaracao_enviada_assim_mesmo_nao_publica_nada(client, cenario):
@@ -727,11 +726,10 @@ def test_quem_gere_nao_ve_publicar_e_le_a_quem_pedir(client, cenario):
 
     pagina = tela(client, edital).content.decode()
 
-    assert (
-        "Classificar as listas do marco" in pagina
-        and "Definir quem ocupa cada vaga no marco" in pagina
-    )
-    assert "Publicar o resultado do marco…" not in pagina
+    # As avaliações não terminaram: classificar continua disponível, e não é a ação da vez (267).
+    assert "Ainda não é hora de classificar." in pagina
+    assert pagina.index("Outras ações disponíveis") < pagina.index("Conferir e classificar")
+    assert "Conferir e publicar" not in pagina
     assert "publicar resultado" in pagina, "a frase de a quem pedir nomeia a permissão"
     assert conferir(client, edital, "publicar", natureza="PRELIMINAR").status_code == 403
 
@@ -742,8 +740,10 @@ def test_quem_publica_nao_ve_os_gestos_da_comissao(client, cenario):
 
     pagina = tela(client, edital).content.decode()
 
-    assert "Publicar o resultado do marco" in pagina
-    assert "Classificar as listas do marco" not in pagina
+    # Nada classificado: não há o que divulgar, e a tela diz com quem está o próximo passo (267).
+    assert "Ainda não é hora de classificar." in pagina
+    assert "Conferir e classificar" not in pagina
+    assert "Conferir e publicar" not in pagina
     assert conferir(client, edital, "ordenar").status_code == 403
 
 
@@ -754,7 +754,7 @@ def test_quem_so_audita_ve_o_indicador_e_nenhum_gesto(client, cenario):
     pagina = tela(client, edital).content.decode()
 
     assert estados(pagina, "ordenar") == ["falta", "falta", "falta"]
-    assert "Conduzir o marco inteiro" not in pagina
+    assert "/conducao/" not in pagina
 
 
 def test_quem_nao_alcanca_nenhuma_tela_do_marco_e_recusado(client, cenario):
@@ -773,7 +773,7 @@ def test_um_gesto_emite_uma_faixa_por_recorte(client, cenario):
     ordenar_tudo(client, edital)
 
     pagina = conferir(client, edital, "cortar").content.decode()
-    assert "Definir até onde se chama em 3 listas" in pagina
+    assert "Definir quem avança em 3 listas" in pagina
     confirmar(client, edital, "cortar", pagina)
 
     assert Corte.objects.filter(edital=edital).count() == 3
@@ -860,10 +860,10 @@ def test_onde_nada_falta_o_gesto_nao_e_oferecido(client, cenario):
 
     pagina = tela(client, edital).content.decode()
 
-    assert "Classificar as listas do marco…" not in pagina
+    assert "Conferir e classificar" not in pagina
     assert (
-        "Definir até onde se chama no marco…" in pagina
-        and "Definir quem ocupa cada vaga no marco…" in pagina
+        "Conferir e definir quem avança" in pagina
+        and "Conferir e definir quem ocupa cada vaga" in pagina
     )
 
 
@@ -899,5 +899,4 @@ def test_recorte_sem_quadro_nao_conta_como_falta_na_apuracao(client, cenario, mo
 
     assert estados(pagina, "apurar") == ["feito", "feito", "nao_se_aplica"]
     assert "sem quadro de vagas publicado" in pagina
-    assert "apuração 2 de 2" in pagina
-    assert "Definir quem ocupa cada vaga no marco…" not in pagina
+    assert "Conferir e definir quem ocupa cada vaga" not in pagina

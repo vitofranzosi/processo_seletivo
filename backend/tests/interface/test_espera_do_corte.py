@@ -31,7 +31,7 @@ def test_o_cartao_mostra_o_corte_em_espera_com_a_marca_de_recomendacao(client, c
     cartao = corpo[corpo.index('id="acoes-titulo"') : corpo.index('id="participantes-titulo"')]
 
     assert 'class="marca-recomendacao"' in cartao
-    assert "Definir até onde se chama" in cartao
+    assert "Definir quem avança" in cartao
     assert "obsoleto" in cartao
 
 
@@ -70,5 +70,5 @@ def test_a_conferencia_do_corte_repete_o_aviso_da_espera(client, cenario):
         },
     ).content.decode()
 
-    assert "Confira antes de definir até onde se chama" in conferencia
+    assert "Confira antes de definir quem avança" in conferencia
     assert aviso in conferencia

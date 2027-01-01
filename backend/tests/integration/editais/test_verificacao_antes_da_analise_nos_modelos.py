@@ -692,6 +692,7 @@ def _avisos(edital, chave, *, versao, monkeypatch, substituindo=False):
 
 
 @pytest.mark.parametrize("chave", MODELOS)
+@pytest.mark.usefixtures("em_dezembro_de_2026")
 def test_a_versao_nova_perde_o_aviso_da_etapa_sem_efeito_e_nao_ganha_outro(
     vazio_sem_publicado, monkeypatch, chave
 ):

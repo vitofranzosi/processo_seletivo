@@ -310,7 +310,9 @@ def test_no_marco_a_trilha_passa_pelo_processo_e_a_conferencia_pelo_marco(
     assert trilha.rstrip().endswith("</span>")
     assert comeca_pelo_titulo(corpo)
 
-    gestos = re.findall(r'<form method="post" action="([^"]+)" class="conferencia">', corpo)
+    gestos = re.findall(
+        r'<form method="post" action="([^"]+)" class="gesto-da-classificacao">', corpo
+    )
     conferiveis = [acao for acao in gestos if not acao.rstrip("/").endswith("publicar")]
     assert conferiveis, f"o cenário não oferece gesto além de publicar: {gestos}"
     gesto = conferiveis[0]

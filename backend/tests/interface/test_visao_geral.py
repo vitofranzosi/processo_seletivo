@@ -61,17 +61,21 @@ def certame(db, api_client, manager_headers):
 
     Montado do zero, e não obtido apagando o que sobra de outro: **nada é excluído** neste sistema,
     e um teste que apagasse um Edital provaria o contrário do que a Constituição garante.
+
+    **Os dois são do ano corrente**, porque é nele que a página abre: com o ano escrito, a lista
+    passava a vir vazia na virada do ano seguinte.
     """
     agora = timezone.now()
+    ano = timezone.localtime(agora).year
     aberto = publish_original(
         api_client,
         {**manager_headers, "HTTP_IDEMPOTENCY_KEY": "visao-processo-0001"},
         {
-            "institutionalCode": "PS-2026-040",
+            "institutionalCode": f"PS-{ano}-040",
             "title": "Processo da visão institucional",
             "firstEdital": {
                 "number": "40",
-                "year": 2026,
+                "year": ano,
                 "contactEmail": "selecao@exemplo.test",
                 "title": "Edital aberto",
             },
@@ -88,7 +92,7 @@ def certame(db, api_client, manager_headers):
             2, inicio=agora - timedelta(days=30), fim=agora + timedelta(days=5)
         ),
         number="41",
-        year=2026,
+        year=ano,
         chave="visao-geral-segundo-edital",
     )
     # **O prazo vence por Retificação, e não publicando com a data já vencida** — a `028` recusa
@@ -540,13 +544,14 @@ def test_t023b_com_varios_perfis_a_marca_nomeia_quantos_de_quantos(
 
 def test_t027_o_filtro_reduz_a_tabela_e_o_consolidado_acompanha(client, certame):
     """`FR-621`, `SC-221` — como os demais filtros da `040`, os dois se movem juntos."""
-    sem_filtro = texto(abrir(client, "?ano=2026"))
-    com_filtro = texto(abrir(client, "?ano=2026&atencao=1"))
+    ano = certame[0].year
+    sem_filtro = texto(abrir(client, f"?ano={ano}"))
+    com_filtro = texto(abrir(client, f"?ano={ano}&atencao=1"))
 
     # O Edital com inscrições abertas não tem marca e sai; os encerrados sem procura ficam.
-    assert "Edital 40/2026" in sem_filtro
-    assert "Edital 40/2026" not in com_filtro
-    assert "Edital 41/2026" in com_filtro
+    assert f"Edital 40/{ano}" in sem_filtro
+    assert f"Edital 40/{ano}" not in com_filtro
+    assert f"Edital 41/{ano}" in com_filtro
     # E o consolidado acompanha: o número cai junto com a tabela, e flexiona.
     assert "2 Editais" in sem_filtro
     assert "1 Edital" in com_filtro and "1 Editais" not in com_filtro
@@ -554,7 +559,7 @@ def test_t027_o_filtro_reduz_a_tabela_e_o_consolidado_acompanha(client, certame)
 
 def test_t028_filtro_sem_nenhum_marcado_declara_recorte_vazio(client, certame):
     """E não afirma nada sobre o acervo — a mesma frase que a `040` fixou."""
-    visivel = texto(abrir(client, "?ano=2027&atencao=1"))
+    visivel = texto(abrir(client, f"?ano={certame[0].year + 1}&atencao=1"))
 
     assert "Nenhum Edital no período selecionado" in visivel
     assert "Isto não é uma afirmação sobre o acervo" in visivel

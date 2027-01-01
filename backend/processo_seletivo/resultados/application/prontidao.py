@@ -371,10 +371,10 @@ FORA_DA_FAIXA = (
     "não as alcançou. Elas continuam registradas no corte emitido, com posição e causa."
 )
 AGUARDANDO_O_CORTE = "aguardando o corte da lista dela"
-# Ninguém as deixou de fora: a classificação do Perfil delas ainda não disse até onde se chama.
+# Ninguém as deixou de fora: a classificação do Perfil delas ainda não disse quem avança.
 ESPERA_O_CORTE = (
     "Uma ou mais inscrições selecionadas esperam o corte da lista delas: esta Etapa só recebe quem "
-    "a classificação do Perfil alcançar. Defina antes até onde se chama."
+    "a classificação do Perfil alcançar. Defina antes quem avança."
 )
 E_TAMBEM_FORA = " Outras estão fora do corte: a faixa publicada para esta Etapa não as alcançou."
 # A recusa da 163 (FR-6973). Vem primeiro: para quem a Etapa não alcança, as outras causas nem se

@@ -584,7 +584,9 @@ comprovante; repetir com um rascunho e reencontrar `Continuar inscrição`.
   invariante persistente de FR-028. A proteção NÃO DEVE depender de comportamento do navegador.
 - **FR-062**: A inscrição enviada DEVE receber protocolo único, legível e opaco, com unicidade
   garantida no armazenamento. NÃO DEVE haver sequência numérica global. O ano que compõe o protocolo
-  é o do envio.
+  é o do envio, no horário de Brasília. *Esclarecido em 31/12/2026: o código usava o ano em UTC, e a
+  inscrição enviada depois das 21h de 31 de dezembro saía com o ano seguinte. Os protocolos já
+  emitidos não mudam.*
 - **FR-063**: A conclusão DEVE exibir protocolo, Edital, Perfil, modalidade, data e hora e o nome do
   candidato, numa página imprimível pelo navegador, e DEVE oferecer o mesmo comprovante como **PDF
   gerado no servidor**, com nome de arquivo derivado do protocolo. *Redação revista em 31/08/2026,

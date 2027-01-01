@@ -19,7 +19,7 @@ capacidade com dois alvos e duas capacidades que se parecem.
 from decimal import Decimal
 
 import pytest
-from django.utils.timezone import now
+from django.utils.timezone import localtime, now
 
 from processo_seletivo.divulgacao.application.selectors import vigente_do_marco
 from processo_seletivo.portal.identidade import IdentidadeDoCandidato
@@ -98,7 +98,8 @@ def test_a_peca_nasce_com_protocolo_instante_objeto_e_versao(cenario):
 
     peca = interponha(cenario, inscricao)
 
-    assert peca.protocolo.startswith("REC-"), peca.protocolo
+    ano = localtime(peca.interposto_em).year
+    assert peca.protocolo.startswith(f"REC-{ano}-"), peca.protocolo
     assert peca.inscricao_id == inscricao.id
     assert peca.interposto_por == inscricao.identity_subject
     assert antes <= peca.interposto_em <= now()

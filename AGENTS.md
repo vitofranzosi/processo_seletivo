@@ -428,6 +428,11 @@ precedência declarada — o GPS não a pula, porque pular decidiria em que list
 em aberto não nasce mais pelo comando, e o teste que precisa dele o monta dentro de `antes_da_223()`, em `tests/fixtures/duas_listas.py`;
 e a trava **não** alcança a contagem: a vaga que reverte para a ampla ainda pode contar ali quem já ocupa a reservada.
 
+**A condução da classificação lê o Centro, e não decide precedência (267).** A situação, a ação e as células saem de `interface/agora_na_classificacao.py`, que só escolhe onde mostrar o
+que a derivação já disse; os gestos e a conferência continuam os da `049`. Três armadilhas: o corte se chama "Definir quem avança" quando alimenta uma Etapa e "Definir até onde se chama" quando
+não, e o nome vem de `conceitos.nome_do_corte` na tela e de `faixa.o_que_o_corte_define` na mensagem do comando, nunca escrito à mão; razão nova na derivação aparece nessa tela, e `_espera`
+é quem a traduz; e quando `do_edital` devolve `None` a tela é `_marco_sem_andamento.html`, com os botões de antes.
+
 **O Edital que convoca diz onde publica e como a pessoa atende, ou não publica (217).** São três perguntas que não se deduzem umas das
 outras: como se comunica (`callForm`), onde se publica (`callVenue`) e como se atende (`callAttendance`), no degrau 32. **Exigir documento
 não é pedir envio**: quem lê a lista da convocação pergunta antes a `LeituraDocumental.recebe_arquivo`, e a forma de uma chamada sai de

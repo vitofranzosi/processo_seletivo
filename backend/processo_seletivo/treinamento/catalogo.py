@@ -1122,7 +1122,7 @@ CENARIOS = (
         estado_inicial="Resultado DEFINITIVO divulgado; Etapa documental ainda não avaliada.",
         precondicoes=("O marco declara expressamente que não admite recurso.",),
         papeis=(f"Presidência ({PRESIDENCIA})", f"Gestor ({GESTAO})"),
-        proxima_acao="Examinar listas e situações; definir até onde se chama e habilitar na Etapa "
+        proxima_acao="Examinar listas e situações; definir quem avança e habilitar na Etapa "
         "documental quem o corte alcançou, para convocar.",
         resultado_esperado="Etapa documental consolidada, com corte e apuração emitidos.",
         dependencias=(),

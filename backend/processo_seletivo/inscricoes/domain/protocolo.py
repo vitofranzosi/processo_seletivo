@@ -12,17 +12,22 @@ Três exigências, e cada uma exclui uma solução óbvia (FR-062):
 
 import secrets
 
+from processo_seletivo.shared.tempo import ano_institucional
+
 ALFABETO = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 COMPRIMENTO = 8
 PREFIXO = "INS"
 
 
-def gerar(ano: int) -> str:
+def gerar(instante) -> str:
     """`INS-2026-K7M4Q2PX`. O ano é o do envio, e não o do Edital.
+
+    **Recebe o instante do ato, e não o ano**: quem chamava passava `agora.year`, que é o de UTC, e
+    a inscrição enviada na noite de 31 de dezembro saía com o ano seguinte.
 
     O ano do envio é o que localiza o ato no tempo para quem atende a pessoa depois — um Edital
     de 2026 recebe inscrição em 2026, mas um retificado pode receber em 2027, e o protocolo tem de
     dizer quando a inscrição aconteceu.
     """
     sorteio = "".join(secrets.choice(ALFABETO) for _ in range(COMPRIMENTO))
-    return f"{PREFIXO}-{ano}-{sorteio}"
+    return f"{PREFIXO}-{ano_institucional(instante)}-{sorteio}"

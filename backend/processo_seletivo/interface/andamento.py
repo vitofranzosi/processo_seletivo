@@ -265,6 +265,9 @@ class Celula:
     #: No resultado: o que o público lê hoje — `NADA`, `PRELIMINAR` ou `DEFINITIVO` (135, FR-4677).
     #: É o dado que decide; a nota é só o texto (FR-4679).
     divulgado: str = ""
+    #: No corte: ele alimenta uma Etapa, e o ato se chama "Definir quem avança" (267, FR-17108). Só
+    #: muda o nome.
+    avanca: bool = False
     #: Na ordem *Depois*: há ordem vigente, e ela está para trás — a sucessora é que espera (141,
     #: FR-4833). Sem o dado, o resultado leria "não há ordem vigente a divulgar", o que é falso.
     vigente_para_tras: bool = False
@@ -2412,6 +2415,9 @@ class Andamento:
     ve_a_matriz: bool = False
     #: `e_sua(celula, perfil)`: a regra de "sua" do nível 1, para as transições (FR-4090).
     e_sua: object = None
+    #: `pode_praticar(celula, perfil)`: se a tela do ato aceitaria a pessoa — difere de `e_sua` só
+    #: para o Gestor num Processo com presidência ativa (196, R-002).
+    pode_praticar: object = None
     #: O `Alcance` com que o andamento foi lido. O Centro (136) diz o papel da pessoa por ele, e
     #: recalculá-lo consultaria de novo a comissão e a Retificação.
     alcance: object = None
@@ -2772,6 +2778,7 @@ class _Leitor:
             atencoes=self.atencoes,
             ve_a_matriz=self.alcance.consulta,
             e_sua=self.e_sua,
+            pode_praticar=self.pode_praticar,
             alcance=self.alcance,
             formalizacao=formalizacao,
             etapas=self._etapas_do_edital(),
@@ -3441,6 +3448,8 @@ class _Leitor:
                         else None,
                     }
                 )
+                if faixa.etapa_governada(marco.get("cutRule")):
+                    derivadas[CORTE] = replace(derivadas[CORTE], avanca=True)
             derivadas[APURACAO] = situacao_da_apuracao(
                 {
                     "celula": celulas.get("apurar"),

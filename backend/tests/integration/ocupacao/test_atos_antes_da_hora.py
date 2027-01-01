@@ -89,7 +89,7 @@ def test_sem_definir_quem_avanca_a_vaga_reservada_nao_passa_a_ampla(montar):
     recusa = _recusa(lambda: c.apurar(PPI))
 
     assert recusa.code == nomes.CESSAO_COM_PENDENCIA
-    assert "há 3 pessoas classificadas, e falta definir até onde se chama" in recusa.detail
+    assert "há 3 pessoas classificadas, e falta definir quem avança" in recusa.detail
     assert not MovimentoDeVaga.objects.exists() and not ApuracaoDeOcupacao.objects.exists()
 
     # A conferência do gesto diz o mesmo, na lista que recusaria, e deixa a outra praticar.
@@ -922,7 +922,11 @@ def test_com_o_marco_final_por_sorteio_quem_foi_cortado_antes_nao_prende_a_vaga(
     """Quem ficou além do corte nunca terá resultado na Etapa que habilita ao sorteio."""
     c = _com_sorteio_no_fim(montar, "Y", [_de_nota("P", 1), _de_nota("X", 2), _de_nota("Y", 3)])
 
-    assert _ocupar_o_seguinte(c)["efetivas"] == 0
+    ocupada = _ocupar_o_seguinte(c)
+
+    # O sorteio decide se a cotista ocupa pela ampla ou pela reserva: cede 2 vagas ou 1.
+    assert ocupada["efetivas"] == ocupada["ocupadas"]
+    assert MovimentoDeVaga.objects.get().quantidade == 2 - ocupada["ocupadas"]
 
 
 def _conferencia_do_seguinte(c):
@@ -1066,7 +1070,7 @@ def test_o_corte_da_ampla_nao_responde_pela_lista_reservada(montar):
     assert espera.por_extenso(lida) == (
         "3 inscrições desta lista ainda esperam a definição de quem avança"
     )
-    assert espera.o_que_fazer(lida) == "Defina primeiro até onde se chama no marco anterior."
+    assert espera.o_que_fazer(lida) == "Defina primeiro quem avança no marco anterior."
     c.cortar(PPI)
     assert esperam() == espera.NINGUEM
 
