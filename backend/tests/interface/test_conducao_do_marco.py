@@ -356,8 +356,8 @@ def test_recorte_com_ordem_fica_de_fora_com_a_razao(client, cenario, gestor):
 
     pagina = conferir(client, edital, "ordenar").content.decode()
 
-    assert "Ficam de fora (1)" in pagina
-    assert "Já está classificada. Refazer exige motivo" in pagina
+    assert "Já estão classificadas (1)" in pagina
+    assert "Refazer a classificação exige motivo" in pagina
     assert "Classificar 2 listas" in pagina
 
 
@@ -483,7 +483,7 @@ def test_depois_de_parar_no_meio_a_conferencia_so_traz_o_que_falta(client, cenar
 
     seguinte = conferir(client, edital, "ordenar").content.decode()
 
-    assert "Ficam de fora (1)" in seguinte
+    assert "Já estão classificadas (1)" in seguinte
     assert "Classificar 2 listas" in seguinte
 
 
@@ -601,7 +601,7 @@ def test_ja_publicado_na_natureza_fica_de_fora(client, cenario):
 
     pagina = _conferir_publicacao(client, edital)
 
-    assert "Ficam de fora (3)" in pagina
+    assert "Não entram nesta publicação (3)" in pagina
     assert "Não há lista a publicar." in pagina
     assert 'class="confirmar"' not in pagina
 

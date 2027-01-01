@@ -55,9 +55,9 @@ def _frase(quantas, nomes):
     # consolidar" é o caminho inteiro: dizer só "consolide" mandaria à consolidação de uma Etapa sem
     # avaliação.
     sujeito = (
-        "A inscrição deste recorte não tem"
+        "A inscrição desta lista não tem"
         if quantas == 1
-        else f"Nenhuma das {quantas} inscrições deste recorte tem"
+        else f"Nenhuma das {quantas} inscrições desta lista tem"
     )
     if not nomes:
         # Não acontece pelo cálculo, que recusa antes o marco sem Etapa publicada
@@ -68,7 +68,7 @@ def _frase(quantas, nomes):
     else:
         onde, quais = f"nas Etapas {_juntar(nomes)}", "dessas Etapas"
     return (
-        f"{sujeito} resultado {onde}. Para emitir a ordem, distribua as inscrições, avalie e "
+        f"{sujeito} resultado {onde}. Para classificar, distribua as inscrições, avalie e "
         f"consolide os resultados {quais}."
     )
 

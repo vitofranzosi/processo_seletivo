@@ -32,8 +32,10 @@ from processo_seletivo.recursos.application.selectors import (
 
 #: Até esta soma de pessoas, todas as listas vêm abertas; acima dela, só a primeira (UX-5900).
 POUCAS = 20
-#: A partir daqui a moldura corta a tabela, e a tela diz que ela rola.
-ROLA = 8
+#: Acima disto a moldura pode cortar a tabela, e a tela diz que ela rola.
+ROLA = 4
+#: O que a tela de uma lista já chama quem não tem consequência gravada (015).
+SEM_PONTUACAO = "Sem pontuação"
 
 
 def _abrir(listas):
@@ -58,7 +60,12 @@ def da_classificacao(edital, itens):
         regras = porque_da_ordem.regras_da_nota(
             proposta["versao"].content, proposta["marco"], leitura["textos"]
         )
-    return {"listas": _abrir(listas), "regras": regras}
+    return {
+        "listas": _abrir(listas),
+        "regras": regras,
+        # A chave dos motivos só aparece quando alguma lista os tem.
+        "explicada": any(lista["explicada"] and lista["posicoes"] for lista in listas),
+    }
 
 
 def _lista_a_classificar(edital, item):
@@ -80,7 +87,8 @@ def _lista_a_classificar(edital, item):
         {
             "motivo": motivo,
             "pessoas": [
-                {"id": p["id"], "nome": p["nome"], "protocolo": p["protocolo"]} for p in pessoas
+                {"id": p["id"], "nome": p["nome"], "protocolo": p["protocolo"], "motivo": ""}
+                for p in pessoas
             ],
         }
         for motivo, pessoas in nao_chegaram
@@ -119,19 +127,23 @@ def _lista_a_classificar(edital, item):
 
 
 def _sem_posicao_por_motivo(sem_posicao):
-    """Os considerados sem posição, por motivo e na ordem em que aparecem."""
+    """Os considerados sem posição, agrupados, na ordem em que aparecem.
+
+    **Com consequência, o grupo é ela, e o motivo fica na linha da pessoa**: o motivo da eliminação
+    traz a nota de cada um, e agrupar por ele dava um grupo por pessoa.
+    """
     grupos = {}
     for pessoa in sem_posicao:
-        consequencia = pessoa.get("consequencia")
         # Sem o ponto final: a contagem vem logo depois.
-        motivo = (pessoa.get("motivo") or "Sem motivo registrado").rstrip(".")
-        if consequencia:
-            motivo = f"{rotulo_da_consequencia(consequencia)}: {motivo}"
-        grupos.setdefault(motivo, []).append(
+        motivo = (pessoa.get("motivo") or "").rstrip(".")
+        consequencia = pessoa.get("consequencia")
+        grupo = rotulo_da_consequencia(consequencia) if consequencia else motivo or SEM_PONTUACAO
+        grupos.setdefault(grupo, []).append(
             {
                 "id": pessoa["inscricao_id"],
                 "nome": pessoa["nome"],
                 "protocolo": pessoa["protocolo"],
+                "motivo": motivo if consequencia else "",
             }
         )
     return [{"motivo": motivo, "pessoas": pessoas} for motivo, pessoas in grupos.items()]
@@ -151,7 +163,7 @@ def da_publicacao(itens, *, vigente, agora=None):
     por_frase = {}
     for lista in listas:
         if lista["prazo"]:
-            por_frase.setdefault(lista["prazo"], []).append(lista["rotulo"])
+            por_frase.setdefault(lista["prazo"], []).append(lista["lista"])
     return {
         "listas": listas,
         # O prazo igual em todas se diz uma vez, sem nomear nenhuma.
@@ -177,8 +189,9 @@ def previa_publica(ato, projecao, sucede, vigente, agora):
     sem_posicao = {}
     for situacao in projecao["situacoes"]:
         if situacao["posicao"] is None:
-            motivo = (situacao["motivo"] or "Sem motivo registrado").rstrip(".")
-            sem_posicao[motivo] = sem_posicao.get(motivo, 0) + 1
+            consequencia = situacao["consequencia"]
+            grupo = rotulo_da_consequencia(consequencia) if consequencia else SEM_PONTUACAO
+            sem_posicao[grupo] = sem_posicao.get(grupo, 0) + 1
     return {
         "cabecalho": cabecalho,
         # O nome que vai para a página, e não o da gestão.
@@ -187,15 +200,27 @@ def previa_publica(ato, projecao, sucede, vigente, agora):
         "rotulo_da_pessoa": vocabulario_dos_atos.ROTULO_DA_PESSOA,
         "tamanho": len(posicoes),
         "rola": len(posicoes) > ROLA,
-        # Por motivo e sem nomes: quem publica não lê a situação de cada um (FR-17405).
+        # Só a consequência, e nunca o motivo: ele traz a nota da pessoa ou o texto da comissão, e
+        # quem só publica não os lê (FR-17405).
         "sem_posicao": list(sem_posicao.items()),
         "quantas_sem_posicao": sum(sem_posicao.values()),
         "sucede": sucede,
-        "correcoes": [causa["recurso"] for causa in causas_da_correcao(ato)] if sucede else [],
+        "correcoes": _juntar(
+            [causa["recurso"] for causa in causas_da_correcao(ato)] if sucede else []
+        ),
         "prazo": _frase_do_prazo(
             prazo_ao_publicar(ato, sucede=sucede, vigente=vigente, agora=agora), agora
         ),
     }
+
+
+def _juntar(nomes):
+    """Como a página pública os escreve, com o artigo: "do recurso A", "dos recursos A e B"."""
+    if not nomes:
+        return ""
+    if len(nomes) == 1:
+        return f"do recurso {nomes[0]}"
+    return f"dos recursos {', '.join(nomes[:-1])} e {nomes[-1]}"
 
 
 def _frase_do_prazo(prazo, agora):

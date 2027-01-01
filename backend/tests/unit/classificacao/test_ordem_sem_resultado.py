@@ -98,8 +98,8 @@ def test_a_frase_no_plural_com_uma_etapa():
     assert achado["inscricoes"] == 3
     assert achado["etapas"] == [(PROVA, "Prova Objetiva")]
     assert achado["frase"] == (
-        "Nenhuma das 3 inscrições deste recorte tem resultado na Etapa Prova Objetiva. Para emitir "
-        "a ordem, distribua as inscrições, avalie e consolide os resultados dessa Etapa."
+        "Nenhuma das 3 inscrições desta lista tem resultado na Etapa Prova Objetiva. Para "
+        "classificar, distribua as inscrições, avalie e consolide os resultados dessa Etapa."
     )
 
 
@@ -110,8 +110,8 @@ def test_a_frase_no_singular_e_com_varias_etapas_na_ordem_do_marco():
     )
 
     assert achado["frase"] == (
-        "A inscrição deste recorte não tem resultado nas Etapas Habilitação, Prova Objetiva e "
-        "Entrevista. Para emitir a ordem, distribua as inscrições, avalie e consolide os "
+        "A inscrição desta lista não tem resultado nas Etapas Habilitação, Prova Objetiva e "
+        "Entrevista. Para classificar, distribua as inscrições, avalie e consolide os "
         "resultados dessas Etapas."
     )
 

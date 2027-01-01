@@ -62,6 +62,7 @@ from processo_seletivo.classificacao.models import AtoDeOrdenacao, Corte
 from processo_seletivo.divulgacao.application.publicar import (
     assinatura_da_previa,
     publicar_resultado,
+    recusa_do_prazo_novo,
 )
 from processo_seletivo.divulgacao.application.selectors import (
     divulgacao_do_ato,
@@ -123,9 +124,7 @@ NOMES = {
     PUBLICAR: "Publicar o resultado",
 }
 
-JA_TEM_ORDEM = (
-    "Já está classificada. Refazer exige motivo e se faz na tela da lista, uma de cada vez."
-)
+JA_TEM_ORDEM = "Refazer a classificação exige motivo e se faz na tela da lista, uma de cada vez."
 JA_TEM_CORTE = (
     "Já tem faixa vigente. A sucessão e a faixa seguinte pedem motivo e quantidade próprios, e se "
     "fazem na tela do recorte."
@@ -914,6 +913,12 @@ def _alcance_da_publicacao(edital, conteudo, perfil, marco, natureza, autoridade
         )
         if not afericao.publicavel:
             itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=afericao.mensagem))
+            continue
+        # A recusa do comando, dita antes do clique (270): sem ela, a conferência prometia um prazo
+        # de recurso que o Processo encerrado não abre.
+        recusa = recusa_do_prazo_novo(edital.processo, ato)
+        if recusa is not None:
+            itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=recusa.detail))
             continue
         projecao = compor_divulgacao(ato)
         itens.append(

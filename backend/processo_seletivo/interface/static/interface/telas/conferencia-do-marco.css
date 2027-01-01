@@ -26,18 +26,18 @@
 
 .nota-da-moldura{margin:.35rem 0 0;color:var(--texto-fraco);font-size:.875rem}
 
-.previa-publica .resultado td:last-child,.previa-publica .resultado th:last-child{text-align:right}
+.previa-publica .resultado td:last-child:not(:nth-child(4)),.previa-publica .resultado thead th:nth-child(5){
+  text-align:right}
 .previa-publica .resultado td:nth-child(3){white-space:nowrap}
 .previa-publica .compartilhada{color:var(--texto-fraco);font-size:.875rem}
 .previa-publica .linha-do-grupo th{background:var(--cinza-fundo);font-weight:600}
-.previa-publica .proveniencia-do-sorteio{padding:.75rem 1rem;border-bottom:1px solid var(--borda)}
-.previa-publica .proveniencia-do-sorteio h2{margin:0 0 .4rem;font-size:1rem}
+.previa-publica .proveniencia-do-sorteio{margin:0 0 .75rem}
+.previa-publica .proveniencia-do-sorteio h4{margin:0 0 .4rem;font-size:1rem}
 .previa-publica .resumos dt{color:var(--texto-fraco);font-size:.875rem}
 .previa-publica .resumos dd{margin:0 0 .35rem;overflow-wrap:anywhere}
 /* O formulário da confirmação só tem o botão. */
 form.confirmar .salvar{margin:0;padding:0}
-.fora-da-pagina{margin:.75rem 0 .25rem}
-.motivos-sem-posicao{margin:0;padding-left:1.2rem}
+.fora-da-pagina{margin:.75rem 0 0}
 .regras-recolhidas{margin:.75rem 0}
 .regras-recolhidas>summary{cursor:pointer;color:var(--verde-texto);font-weight:600}
 
@@ -70,6 +70,7 @@ form.confirmar .salvar{margin:0;padding:0}
   .lista-da-conferencia .tabela td .situacao{display:block;width:min-content;margin:.1rem 0 0;padding:0;
     white-space:normal;font-size:.6875rem;line-height:1.2}
   .previa-publica .compartilhada{display:block;white-space:normal;font-size:.6875rem;line-height:1.2}
+  .previa-publica .linha-do-grupo,.previa-publica .linha-do-grupo th{display:block}
   .lista-da-conferencia .detalhe-da-posicao>td,.lista-da-conferencia .marca-da-faixa>td{display:block}
   tr:has(>.razao>.porque[open])+.detalhe-da-posicao{display:block}
 }

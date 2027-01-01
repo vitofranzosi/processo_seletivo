@@ -4,8 +4,8 @@ lista, com a mesma chave que mostra o motivo de cada posição (228). Cada lista
 rola dentro da moldura: a página não cresce com o número de inscrições.
 {% endcomment %}
 <div class="ordem-explicada listas-da-conferencia">
-  <label class="chave"><input type="checkbox" role="switch" data-explicar-a-ordem autocomplete="off"> Mostrar por que cada pessoa está na posição</label>
-  <script src="{% estatico 'interface/explicacao-da-ordem.js' %}"></script>
+  {% if conteudo.explicada %}<label class="chave"><input type="checkbox" role="switch" data-explicar-a-ordem autocomplete="off"> Mostrar por que cada pessoa está na posição</label>
+  <script src="{% estatico 'interface/explicacao-da-ordem.js' %}"></script>{% endif %}
   {% for lista in conteudo.listas %}
   <details class="lista-da-conferencia"{% if lista.aberta %} open{% endif %}>
     <summary><h3>{{ lista.rotulo }}</h3> <span class="numeros-da-lista">{% if lista.vazia %}sem ninguém{% else %}{{ lista.numeros|join:" · " }}{% endif %}</span></summary>
@@ -22,7 +22,7 @@ rola dentro da moldura: a página não cresce com o número de inscrições.
     <h4>Quem fica de fora desta lista: {{ lista.quantas_de_fora }}</h4>
     {% for grupo in lista.de_fora %}
     <details class="nao-chegaram"{% if grupo.pessoas|length <= 5 %} open{% endif %}><summary>{{ grupo.motivo }}: {{ grupo.pessoas|length|contagem:"pessoa,pessoas" }}</summary>
-      <ul>{% for pessoa in grupo.pessoas %}<li><a href="{% url 'interface:percurso' edital.id pessoa.id %}" target="_blank" rel="noopener">{{ pessoa.nome }}</a> <span class="protocolos">{{ pessoa.protocolo }}</span></li>{% endfor %}</ul></details>
+      <ul>{% for pessoa in grupo.pessoas %}<li><a href="{% url 'interface:percurso' edital.id pessoa.id %}" target="_blank" rel="noopener">{{ pessoa.nome }}</a> <span class="protocolos">{{ pessoa.protocolo }}</span>{% if pessoa.motivo %} — {{ pessoa.motivo }}{% endif %}</li>{% endfor %}</ul></details>
     {% endfor %}
     {% endif %}
   </details>

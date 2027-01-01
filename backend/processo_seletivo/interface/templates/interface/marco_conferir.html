@@ -12,6 +12,7 @@ pessoas, o que a confirmação produz e, no fim, um botão para todas.
 {% endcomment %}
 <h1>{% if operacao == "publicar" %}Confira o que será publicado{% else %}Confira antes de classificar{% endif %}</h1>
 <p class="sub">{{ marco.name }} — {{ perfil.name }}, Edital {{ edital.number }}/{{ edital.year }}</p>
+{% if operacao == "publicar" %}<p><strong>{{ natureza_rotulo }}</strong>, assinado por <strong>{{ autoridade }}</strong>.</p>{% endif %}
 
 {% if impedidos %}
 <section aria-labelledby="impedidos-titulo" class="aviso listas-de-fora">
@@ -21,7 +22,7 @@ pessoas, o que a confirmação produz e, no fim, um botão para todas.
 {% endif %}
 {% if fora %}
 <section aria-labelledby="fora-titulo" class="nota listas-de-fora">
-  <h2 id="fora-titulo">Ficam de fora ({{ fora|length }})</h2>
+  <h2 id="fora-titulo">{% if operacao == "publicar" %}Não entram nesta publicação{% else %}Já estão classificadas{% endif %} ({{ fora|length }})</h2>
   <ul>{% for item in fora %}<li><strong>{{ item.rotulo }}</strong> — {{ item.razao }}</li>{% endfor %}</ul>
 </section>
 {% endif %}
@@ -30,7 +31,7 @@ pessoas, o que a confirmação produz e, no fim, um botão para todas.
 {% include "interface/_alertas_da_ordem.html" with alertas=alertas_das_listas %}
 <h2 id="praticar-titulo">{% if operacao == "publicar" %}Serão publicadas{% else %}Serão classificadas{% endif %} ({{ a_praticar|length }})</h2>
 {% if operacao == "publicar" %}
-<p>É isto que qualquer pessoa vai ler na página da seleção. Assina: <strong>{{ autoridade }}</strong>.</p>
+<p>É isto que qualquer pessoa vai ler na página da seleção.</p>
 {% include "interface/_conteudo_a_publicar.html" %}
 {% else %}
 {% include "interface/_conteudo_a_classificar.html" %}

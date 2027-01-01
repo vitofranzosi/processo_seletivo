@@ -12,9 +12,9 @@ O que o público lerá de cada lista, e o que a publicação produz (270, FR-174
 <section aria-labelledby="ao-confirmar" class="consequencias irreversivel">
   <h2 id="ao-confirmar">Ao publicar</h2>
   <ul>
-    <li>{% if a_praticar|length == 1 %}A lista fica pública{% else %}As {{ a_praticar|length }} listas ficam públicas{% endif %}: qualquer pessoa as lê, sem conta e sem senha.</li>
+    <li>{% if a_praticar|length == 1 %}A lista fica pública: qualquer pessoa a lê{% else %}As {{ a_praticar|length }} listas ficam públicas: qualquer pessoa as lê{% endif %}, sem conta e sem senha.</li>
     <li>Cada participante passa a ver a própria situação dentro da inscrição dele.</li>
-    {% for prazo in conteudo.prazos %}<li>{% if prazo.listas %}{{ prazo.listas|join:", " }}: {% endif %}{{ prazo.frase }}</li>{% endfor %}
+    {% for prazo in conteudo.prazos %}<li>{{ prazo.frase }}{% if prazo.listas %} Vale para: {{ prazo.listas|join:", " }}.{% endif %}</li>{% endfor %}
     {% for lista in conteudo.substituidas %}<li>{{ lista.lista }}: substitui o {{ lista.sucede.get_natureza_display|lower }} de {{ lista.sucede.publicado_em|date:"d/m/Y" }}, que continua no mesmo endereço e passa a dizer que foi sucedido.</li>{% endfor %}
     <li><strong>Não se despublica.</strong> Corrigir é publicar outra vez, e a publicação de hoje continua acessível.</li>
     {% if a_praticar|length > 1 %}<li>Se uma lista mudar antes de você confirmar, ela é recusada, com o motivo, e as outras são publicadas.</li>{% endif %}

@@ -365,13 +365,15 @@ def test_quem_ja_tem_resultado_entra_na_classificacao_parcial(montar):
 
 
 def test_a_lista_de_eliminados_sai_vazia_e_diz_por_que(montar):
+    from processo_seletivo.classificacao.application import lista_vazia
+
     c = _com_etapa_no_meio(montar)
     c.avaliar("X", {**dict.fromkeys(c.ampla, FAVORAVEL), **dict.fromkeys(c.ppi, DESFAVORAVEL)})
     c.avaliar("G", dict.fromkeys(c.ampla, "90"))
 
     item = _conferencia_da_ordem(c)[PPI]
     assert item["situacao"] == conducao_do_marco.PRATICAR
-    assert item["resumo"].startswith(
+    assert lista_vazia.por_extenso(lista_vazia.da_proposta(item["proposta"])) == (
         "as 3 pessoas inscritas nesta lista foram eliminadas antes desta classificação"
     )
     celula = c.celula(andamento.ORDEM, PPI)

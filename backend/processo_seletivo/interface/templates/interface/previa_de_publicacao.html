@@ -38,6 +38,11 @@ estar num favorito ou numa aba aberta.
   <h2 id="titulo-excedente">Este ato está fora da operação atual</h2>
   <p class="aviso" role="status">{{ frase_do_excedente }}</p>
 </section>
+{% elif publicabilidade.publicavel and recusa_do_prazo %}
+<section class="consequencias irreversivel" aria-labelledby="titulo-prazo-novo">
+  <h2 id="titulo-prazo-novo">Este resultado não pode ser publicado agora</h2>
+  <p class="erro" role="alert">{{ recusa_do_prazo.detail }} Publicar este resultado abriria um prazo de recurso.</p>
+</section>
 {% elif publicabilidade.publicavel %}
 {% comment %}
 **Os três níveis são apresentados, e não só os dois que pedem atenção** (FR-005). O nível normal
@@ -161,11 +166,11 @@ confirmação adicional (D-001, FR-004, FR-006).
   {% endif %}
 </section>
 {% endif %}
-{% if frase_do_excedente or not publicabilidade.publicavel %}
+{% if frase_do_excedente or recusa_do_prazo or not publicabilidade.publicavel %}
 <section aria-labelledby="titulo-divulgado">
   <h2 id="titulo-divulgado">O que será divulgado — {{ lista }}</h2>
-  <p class="ajuda">{{ consideradas }} participante{{ consideradas|pluralize:"s" }} considerado{{ consideradas|pluralize:"s" }} pelo ato. Abaixo, a lista como a página pública a mostrará.</p>
-  {% include "interface/_previa_publica.html" with titulo="titulo-divulgado" %}
+  <p class="ajuda">{{ consideradas }} participante{{ consideradas|pluralize:"s" }} considerado{{ consideradas|pluralize:"s" }} pelo ato.</p>
+  {% include "interface/_previa_publica.html" with titulo="titulo-divulgado" so_a_lista=True %}
 </section>
 {% endif %}
 {% endblock %}

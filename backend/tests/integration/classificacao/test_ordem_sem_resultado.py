@@ -113,8 +113,8 @@ def test_sem_nenhum_resultado_a_emissao_e_recusada_e_nada_e_gravado(sem_avaliaca
 
     assert recusa.value.code == CODIGO
     assert recusa.value.detail == (
-        f"Nenhuma das 3 inscrições deste recorte tem resultado na Etapa {pontuada['name']}. Para "
-        "emitir a ordem, distribua as inscrições, avalie e consolide os resultados dessa Etapa."
+        f"Nenhuma das 3 inscrições desta lista tem resultado na Etapa {pontuada['name']}. Para "
+        "classificar, distribua as inscrições, avalie e consolide os resultados dessa Etapa."
     )
     assert AtoDeOrdenacao.objects.filter(edital=edital).count() == 0
     assert RegistroAuditoria.objects.filter(operation=EMITIR).count() == 0
@@ -214,7 +214,7 @@ def test_o_recorte_reservado_com_autodeclarados_e_sem_resultado_e_recusado(
         _emitir(edital, gestor, chave="128-reservado", lista_id=MODALIDADE_PPI)
 
     assert recusa.value.code == CODIGO
-    assert recusa.value.detail.startswith("A inscrição deste recorte não tem resultado")
+    assert recusa.value.detail.startswith("A inscrição desta lista não tem resultado")
 
 
 def test_a_ocorrencia_que_elimina_e_resultado(sem_avaliacao, gestor):

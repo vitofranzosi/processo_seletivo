@@ -356,10 +356,17 @@ def _recusar_declaracao(*, natureza, texto):
 
 
 def _recusar_prazo_novo_depois_do_fim(processo, ato):
+    recusa = recusa_do_prazo_novo(processo, ato)
+    if recusa is not None:
+        raise recusa
+
+
+def recusa_do_prazo_novo(processo, ato):
     """Com o Processo em estado final, não se abre prazo de recurso que ninguém poderia cumprir.
 
     Divulgar o que já foi divulgado, mudando só a natureza, não abre prazo, e continua aceito; e o
-    marco que não admite recurso também (256, FR-16005).
+    marco que não admite recurso também (256, FR-16005). Devolve a recusa, ou `None`: a conferência
+    a diz antes do clique, com a mesma frase (270).
     """
     from processo_seletivo.processos.domain.finalizacao import (
         PROCESSO_FINAL,
@@ -368,11 +375,12 @@ def _recusar_prazo_novo_depois_do_fim(processo, ato):
     from processo_seletivo.recursos.domain.janela import janela_do_ato
 
     if processo.status not in PROCESSO_FINAL:
-        return
+        return None
     if PublicacaoResultado.objects.filter(ato=ato).exists():
-        return
-    if janela_do_ato(ato, ato.marco_id) is not None:
-        raise recusa_do_processo_em_estado_final()
+        return None
+    if janela_do_ato(ato, ato.marco_id) is None:
+        return None
+    return recusa_do_processo_em_estado_final()
 
 
 def _causas_da_retificacao(ato, anterior):

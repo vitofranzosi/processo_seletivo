@@ -124,6 +124,7 @@ from processo_seletivo.convocacao.domain import vocabulario_dos_documentos
 from processo_seletivo.divulgacao.application import validade as validade_app
 from processo_seletivo.divulgacao.application.publicar import (
     assinatura_da_previa,
+    recusa_do_prazo_novo,
 )
 from processo_seletivo.divulgacao.application.publicar import (
     publicar_resultado as publicar_resultado_do_marco,
@@ -14750,6 +14751,8 @@ def _renderizar_previa(request, ator, edital, ato, marco_id, *, erro="", status=
                 "previa": conteudo_da_conferencia.previa_publica(
                     ato, projecao, sucede, conteudo_vigente(edital), timezone.now()
                 ),
+                # O Processo encerrado não abre prazo de recurso novo: dito antes do clique.
+                "recusa_do_prazo": recusa_do_prazo_novo(edital.processo, ato),
                 "consideradas": len(projecao["situacoes"]),
                 "publicabilidade": publicabilidade,
                 # O ato do recorte excedente, com a frase da origem (122, FR-3904); "" nos demais.
