@@ -211,8 +211,8 @@ def test_o_corte_do_recorte_sem_ordem_leva_a_classificacao_dele(client, seletor_
 
     pagina = abrir(client, edital, lista=MODALIDADE_PPI, rota="interface:corte").content.decode()
 
-    assert "ainda não tem ordem emitida" in pagina
-    assert "emita a ordem deste recorte" in pagina
+    assert "Esta lista ainda não foi classificada" in pagina
+    assert "Classifique a lista e volte aqui." in pagina
     destino = reverse("interface:ordenacao", args=[edital.id, MARCO])
     assert f'href="{destino}?lista={MODALIDADE_PPI}"' in pagina
 

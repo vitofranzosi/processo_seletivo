@@ -164,8 +164,15 @@ BOTOES = {
     ],
     "_formulario_do_sorteio.html": [(_CONFORME_A_VEZ, "Realizar o sorteio desta lista")],
     "_formulario_da_anulacao.html": [("botao perigoso", "Anular e constituir o sucessor")],
-    # Os dois abrem a conferência (152, FR-5825, FR-5829, UX-531): até a 152 gravavam no clique.
-    "corte.html": [("botao", "Conferir antes de definir"), ("botao", "Conferir a faixa seguinte")],
+    # Chamar mais pessoas abre a conferência (152, FR-5829); definir e refazer confirmam na própria
+    # página, que desde a 273 é a conferência deles (FR-17723).
+    "corte.html": [
+        ("botao", "Conferir quem seria chamado"),
+        (
+            "botao",
+            '{% if geracao %}Refazer{% else %}{% nome_do_ato "corte" governa_etapa %}{% endif %}',
+        ),
+    ],
     "corte_historico.html": [],
     "ocupacao.html": [
         ("botao", '{% nome_do_ato "apuracao" %} desta lista'),
@@ -322,7 +329,7 @@ def _abrir(client, rota, *args, lista=None):
 
 
 ATUAIS = {
-    "interface:corte": "Corte",
+    "interface:corte": "Definir quem avança",
     "interface:ocupacao": "Ocupação de vagas",
     "interface:convocacao": "Convocação",
 }
@@ -412,7 +419,7 @@ def test_no_corte_historico_a_trilha_termina_na_emissao(cliente_no_corte):  # no
     corte = Corte.objects.get(edital=edital, marco_id=marco)
 
     corpo = _abrir(client, "interface:corte-historico", edital.id, corte.id)
-    trilha = confere(corpo, edital, atual=re.search(r"Corte de [\d/]+ [\d:]+", corpo).group(0))
+    trilha = confere(corpo, edital, atual=re.search(r"Registro de [\d/]+ [\d:]+", corpo).group(0))
     assert trilha.count("<a href=") == 3, "Processos Seletivos, o Processo e o Edital"
 
 

@@ -109,9 +109,7 @@ def calcular_corte(
     if ato is None:
         raise DomainError(
             "sem_ato_vigente",
-            "Este recorte ainda não tem ordem emitida, e a faixa nasce da ordem: emita a ordem "
-            "deste recorte na tela de classificação do marco e volte aqui. A ausência de ordem é "
-            "um estado do percurso, e não um erro.",
+            "Esta lista ainda não foi classificada. Classifique a lista e volte aqui.",
             409,
         )
     # **A norma é a vigente, e a ordem é a emitida.** O ato congela as posições; a regra e o quadro
@@ -126,7 +124,7 @@ def calcular_corte(
     if regra is None:
         raise DomainError(
             "marco_sem_regra_de_corte",
-            "Este marco não declara regra de corte: o Edital não publicou quantos progridem.",
+            "O Edital não diz quantas pessoas passam desta classificação.",
             409,
         )
     # **Não se corta sobre ordem obsoleta** (FR-198): seria selecionar quem progride por uma ordem
@@ -136,7 +134,7 @@ def calcular_corte(
         causas = "; ".join(item.get("descricao", "") for item in estado.get("divergencias") or [])
         raise DomainError(
             "ato_obsoleto",
-            f"A ordem deste recorte está obsoleta, e o corte sairia dela. {causas}".strip(),
+            f"A classificação desta lista precisa ser refeita antes. {causas}".strip(),
             409,
         )
     alvo, origem = _alvo(regra, conteudo, perfil_id=perfil_id, lista_id=lista_id)
@@ -167,10 +165,9 @@ def calcular_corte(
         # e quem conduz o certame via um traceback no lugar do motivo (E2E14-003).
         raise DomainError(
             "empate_atravessa_o_corte",
-            f"O empate na posição {empate.posicao}, com {empate.quantas} participantes, atravessa "
-            "a última posição da faixa, e este Edital publicou alvo estrito: o sistema não "
-            "escolhe entre empatados. O caminho é julgar o desempate ou retificar o desfecho "
-            "declarado no marco.",
+            f"{empate.quantas} pessoas dividem o {empate.posicao}º lugar, o último que entraria, e "
+            "o Edital manda esperar o desempate: o GPS não escolhe entre elas. O caminho é julgar "
+            "o desempate, ou retificar o que o Edital diz desse empate.",
             409,
         ) from empate
     dentro, excedente_por_empate = set(progrediram), set(excedentes)
@@ -252,7 +249,7 @@ def _alvo(regra, conteudo, *, perfil_id, lista_id):
     if linha is None:
         raise DomainError(
             "recorte_sem_linha_de_quadro",
-            "A regra deriva o alvo do quadro de vagas, e este recorte não tem linha publicada.",
+            "O número sai do quadro de vagas, e esta lista não tem linha no quadro do Edital.",
             409,
         )
     return faixa.alvo_apurado(

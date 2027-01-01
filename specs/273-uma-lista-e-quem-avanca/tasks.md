@@ -12,11 +12,11 @@
 
 ## PR 2
 
-- [ ] T010 A frase e o limite (FR-17720, FR-17721)
-- [ ] T011 A página de quem avança (FR-17722 a FR-17724, FR-17726, FR-17727)
-- [ ] T012 A conferência em lote (FR-17725)
-- [ ] T013 A palavra, no lugar único e na leitura comum (FR-17730 a FR-17732)
-- [ ] T014 Guia e treinamento
-- [ ] T015 Testes, medidas e telas
-- [ ] T016 Revisão independente
+- [x] T010 A frase e o limite (FR-17720, FR-17721)
+- [x] T011 A página de quem avança (FR-17722 a FR-17724, FR-17726, FR-17727)
+- [x] T012 A conferência em lote (FR-17725)
+- [x] T013 A palavra, no lugar único e na leitura comum (FR-17730 a FR-17732)
+- [x] T014 Guia e treinamento
+- [x] T015 Testes, medidas e telas
+- [x] T016 Revisão independente
 - [ ] T017 Novidades e Visão do Sistema, depois do merge

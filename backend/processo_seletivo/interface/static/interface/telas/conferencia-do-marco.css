@@ -26,6 +26,7 @@
 .lista-da-conferencia.so-uma{padding:0;border:0;background:none;margin:0}
 .so-uma .tabela-rolavel,.listas-da-conferencia:has(.chave input:checked) .so-uma .tabela-rolavel{max-height:min(44rem,78vh)}
 .conducao .numeros-da-lista{margin:0 0 .75rem}
+.sobre-a-pessoa{display:block;color:var(--verde-texto);font-size:.8125rem}
 .ate-o-limite{margin:0 0 .5rem}
 .marca-da-faixa{scroll-margin:8rem}
 .conducao>.ordem-explicada{margin:1.5rem 0}

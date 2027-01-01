@@ -181,7 +181,8 @@ def test_sem_a_derivacao_a_tabela_e_os_gestos_continuam(
 
 
 @pytest.mark.parametrize(
-    ("alimenta", "nome"), [("G", "Definir quem avança"), (None, "Definir até onde se chama")]
+    ("alimenta", "nome"),
+    [("G", "Definir quem avança"), (None, "Definir até quem pode ser convocado")],
 )
 def test_o_nome_do_corte_e_um_so_em_toda_parte(montar, client, seletor_ligado, alimenta, nome):  # noqa: F811
     """FR-17108: no Centro, na condução, na conferência e na recusa do comando."""

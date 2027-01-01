@@ -352,4 +352,4 @@ def test_o_empate_que_atravessa_a_faixa_sob_alvo_estrito_recusa_em_vez_de_estour
 
     assert erro.value.code == "empate_atravessa_o_corte"
     assert erro.value.status == 409
-    assert "posição 2" in erro.value.detail and "2 participantes" in erro.value.detail
+    assert "2 pessoas dividem o 2º lugar" in erro.value.detail

@@ -1123,8 +1123,8 @@ CENARIOS = (
         precondicoes=("O marco declara expressamente que não admite recurso.",),
         papeis=(f"Presidência ({PRESIDENCIA})", f"Gestor ({GESTAO})"),
         proxima_acao="Examinar listas e situações; definir quem avança e habilitar na Etapa "
-        "documental quem o corte alcançou, para convocar.",
-        resultado_esperado="Etapa documental consolidada, com corte e apuração emitidos.",
+        "documental quem avançou, para convocar.",
+        resultado_esperado="Etapa documental consolidada, com quem avança e as vagas definidos.",
         dependencias=(),
         montar=montar_c09,
     ),
@@ -1135,7 +1135,7 @@ CENARIOS = (
         tipo_de_selecao=_SELECAO,
         metodo="Notas (prova + títulos)",
         estado_inicial=(
-            "6 candidatos habilitados; faixa de corte e apuração emitidas; ninguém convocado."
+            "6 candidatos habilitados; quem avança e as vagas definidos; ninguém convocado."
         ),
         precondicoes=("Documentos da convocação: diploma, residência e autodeclaração da cota.",),
         papeis=(f"Presidência ({PRESIDENCIA})",),
@@ -1224,8 +1224,8 @@ CENARIOS = (
         tipo_de_selecao=_SELECAO,
         metodo="Notas (prova + títulos)",
         estado_inicial=(
-            "3 inscritos para 4 vagas; 1 inabilitado na análise documental; corte e apuração "
-            "emitidos."
+            "3 inscritos para 4 vagas; 1 inabilitado na análise documental; quem avança e "
+            "as vagas definidos."
         ),
         precondicoes=("Nenhum inscrito na cota.",),
         papeis=(f"Presidência ({PRESIDENCIA})",),

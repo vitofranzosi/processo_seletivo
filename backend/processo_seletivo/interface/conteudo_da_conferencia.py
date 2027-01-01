@@ -39,7 +39,7 @@ CONTA, ROLA = 4, 9
 SEM_PONTUACAO = "Sem pontuação"
 
 
-def _abrir(listas):
+def abrir(listas):
     """Marca as listas que nascem abertas e dá a cada uma o nome que os identificadores usam."""
     todas = sum(lista["tamanho"] for lista in listas) <= POUCAS
     for indice, lista in enumerate(listas):
@@ -71,7 +71,7 @@ def da_classificacao(edital, itens):
             proposta["versao"].content, proposta["marco"], leitura["textos"]
         )
     return {
-        "listas": _abrir(listas),
+        "listas": abrir(listas),
         "regras": regras,
         # A chave dos motivos só aparece quando alguma lista os tem.
         "explicada": any(lista["explicada"] and lista["posicoes"] for lista in listas),
@@ -97,7 +97,7 @@ def pessoas_da_lista(edital, proposta, leitura, *, campo, rotulo, vazia):
         lista_id=proposta["lista_id"],
         participantes={str(pessoa) for pessoa in proposta["universo"]["participants"]},
     )
-    de_fora = _sem_posicao_por_motivo(sem_posicao) + [
+    de_fora = sem_posicao_por_motivo(sem_posicao) + [
         {
             "motivo": motivo,
             "pessoas": [
@@ -160,7 +160,7 @@ def _no_singular(verbo):
     }[verbo]
 
 
-def _sem_posicao_por_motivo(sem_posicao):
+def sem_posicao_por_motivo(sem_posicao):
     """Os considerados sem posição, agrupados, na ordem em que aparecem.
 
     **Com consequência, o grupo é ela, e o motivo fica na linha da pessoa**: o motivo da eliminação
@@ -177,7 +177,11 @@ def _sem_posicao_por_motivo(sem_posicao):
                 "id": pessoa["inscricao_id"],
                 "nome": pessoa["nome"],
                 "protocolo": pessoa["protocolo"],
-                "motivo": motivo if consequencia else "",
+                "motivo": "; ".join(
+                    parte
+                    for parte in (motivo if consequencia else "", pessoa.get("sobre", ""))
+                    if parte
+                ),
             }
         )
     return [{"motivo": motivo, "pessoas": pessoas} for motivo, pessoas in grupos.items()]
@@ -225,7 +229,7 @@ def da_publicacao(itens, *, vigente, agora=None):
     vigente concede.
     """
     agora = agora or timezone.now()
-    listas = _abrir([_lista_a_publicar(item, vigente, agora) for item in itens])
+    listas = abrir([_lista_a_publicar(item, vigente, agora) for item in itens])
     por_frase = {}
     for lista in listas:
         if lista["prazo"]:
@@ -309,10 +313,14 @@ def _frase_do_prazo(prazo, agora):
 
 
 __all__ = [
+    "CONTA",
     "POUCAS",
+    "ROLA",
+    "abrir",
     "da_classificacao",
     "da_publicacao",
     "pessoas_da_lista",
     "previa_publica",
+    "sem_posicao_por_motivo",
     "situacao_da_lista",
 ]

@@ -661,7 +661,7 @@ class _Leitura:
     def _colunas(self):
         nomes = {
             conducao.ORDENAR: "Sorteio" if self.sorteia else "Classificação",
-            conducao.CORTAR: "Quem avança" if self.avanca else "Até onde se chama",
+            conducao.CORTAR: "Quem avança" if self.avanca else "Quem pode ser convocado",
             conducao.APURAR: "Vagas",
             conducao.PUBLICAR: "Resultado",
         }

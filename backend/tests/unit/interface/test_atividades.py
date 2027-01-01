@@ -112,7 +112,7 @@ def test_o_mesmo_ato_sem_numero_junta_entre_editais():
     assert [(g.ato, g.quantos_editais) for g in grupos] == [
         (a.ATO_DA_ORDEM_VAZIA, 2),
         # O nome do ato, e não o termo do GPS (U2): o grupo mostra o que o Centro mostra.
-        ("Definir até onde se chama", 1),
+        ("Definir até quem pode ser convocado", 1),
     ]
     assert [e.number for e in grupos[0].editais] == ["1", "3"]
 
@@ -245,7 +245,7 @@ def test_o_filtro_mostra_so_o_edital_escolhido_e_o_grupo_so_com_ele():
     assert [(o.texto, o.atos) for o in opcoes] == [("Edital 1/2026", 1), ("Edital 2/2026", 2)]
     assert [(g.ato, g.quantos_editais) for g in filtrada.requerem] == [
         (a.ATO_DA_ORDEM_VAZIA, 1),
-        ("Definir até onde se chama", 1),
+        ("Definir até quem pode ser convocado", 1),
     ]
     assert filtrada.aguardando_prazo == []
     # O resumo é o de antes do filtro (FR-9850).
