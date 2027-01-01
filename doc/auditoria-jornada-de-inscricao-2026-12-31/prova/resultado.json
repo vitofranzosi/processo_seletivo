@@ -1,0 +1,764 @@
+{
+  "etapas": [
+    "clicou",
+    "informou o e-mail",
+    "confirmou o código",
+    "completou os dados",
+    "abriu a inscrição",
+    "enviou"
+  ],
+  "total": {
+    "verdade": [
+      26,
+      23,
+      21,
+      18,
+      17,
+      10
+    ],
+    "o_que_ja_existe": [
+      17,
+      17,
+      17,
+      17,
+      17,
+      10
+    ],
+    "proposta": [
+      27,
+      23,
+      21,
+      18,
+      17,
+      10
+    ]
+  },
+  "docente": {
+    "verdade": [
+      18,
+      15,
+      13,
+      11,
+      10,
+      6
+    ],
+    "o_que_ja_existe": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      6
+    ],
+    "proposta": [
+      18,
+      15,
+      13,
+      11,
+      10,
+      6
+    ]
+  },
+  "tecnico": {
+    "verdade": [
+      8,
+      8,
+      8,
+      7,
+      7,
+      4
+    ],
+    "o_que_ja_existe": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      4
+    ],
+    "proposta": [
+      9,
+      8,
+      8,
+      7,
+      7,
+      4
+    ]
+  },
+  "pessoas": 25,
+  "jornadas_verdade": 26,
+  "linhas_na_tabela": 28,
+  "cliques_reais": "3 da Bia contam uma jornada",
+  "relatorio_de_hoje": {
+    "vagas imediatas": "2",
+    "inscrições enviadas": "9",
+    "inscrições por vaga": "3.0",
+    "bases": [
+      "em 1 de 2 perfis; Técnico de Laboratório: só cadastro de reserva",
+      "outras 7 iniciadas e não enviadas; o período de inscrições segue aberto",
+      "6 inscrições para 2 vagas, nos perfis com vaga imediata"
+    ]
+  },
+  "situacoes": {
+    "CANCELADA": 2,
+    "RASCUNHO": 7,
+    "SUBMETIDA": 9
+  },
+  "pedidos_de_codigo": [
+    26,
+    24,
+    22
+  ],
+  "contas_sem_inscricao": 5,
+  "sessoes_com_a_vaga_guardada": [
+    {
+      "email_digitado": "",
+      "vence": "2027-01-14T23:18:34.667820+00:00"
+    },
+    {
+      "email_digitado": "",
+      "vence": "2027-01-14T23:38:35.139242+00:00"
+    },
+    {
+      "email_digitado": "",
+      "vence": "2027-01-14T23:58:35.381425+00:00"
+    },
+    {
+      "email_digitado": "davi@exemplo.test",
+      "vence": "2027-01-15T00:18:35.837271+00:00"
+    },
+    {
+      "email_digitado": "fabio@exemplo.test",
+      "vence": "2027-01-15T00:58:37.914214+00:00"
+    },
+    {
+      "email_digitado": "",
+      "vence": "2027-01-15T01:18:38.730937+00:00"
+    },
+    {
+      "email_digitado": "",
+      "vence": "2027-01-15T01:38:39.158443+00:00"
+    },
+    {
+      "email_digitado": "pia@exemplo.test",
+      "vence": "2027-01-17T04:18:47.988015+00:00"
+    },
+    {
+      "email_digitado": "",
+      "vence": "2027-01-18T04:38:49.706120+00:00"
+    },
+    {
+      "email_digitado": "",
+      "vence": "2027-01-18T06:38:58.921916+00:00"
+    }
+  ],
+  "rastros": [
+    {
+      "pessoa": "Ana",
+      "roteiro": "fechou na tela do e-mail",
+      "verdade": {
+        "Professor (2 documentos)": "clicou"
+      },
+      "pedidos_de_codigo": 0,
+      "codigos_errados": 0,
+      "codigo_usado": false,
+      "conta": false,
+      "cadastro_completo": false,
+      "inscricoes": [],
+      "trilha": [],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Bia",
+      "roteiro": "clicou 3 vezes",
+      "verdade": {
+        "Professor (2 documentos)": "clicou"
+      },
+      "pedidos_de_codigo": 0,
+      "codigos_errados": 0,
+      "codigo_usado": false,
+      "conta": false,
+      "cadastro_completo": false,
+      "inscricoes": [],
+      "trilha": [],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Caio",
+      "roteiro": "e-mail malformado",
+      "verdade": {
+        "Professor (2 documentos)": "clicou"
+      },
+      "pedidos_de_codigo": 0,
+      "codigos_errados": 0,
+      "codigo_usado": false,
+      "conta": false,
+      "cadastro_completo": false,
+      "inscricoes": [],
+      "trilha": [],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Davi",
+      "roteiro": "nunca digitou o código",
+      "verdade": {
+        "Professor (2 documentos)": "informou o e-mail"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": false,
+      "conta": false,
+      "cadastro_completo": false,
+      "inscricoes": [],
+      "trilha": [],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Eva",
+      "roteiro": "errou o e-mail e corrigiu",
+      "verdade": {
+        "Professor (2 documentos)": "enviou"
+      },
+      "pedidos_de_codigo": 2,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "SUBMETIDA r4 docs=2"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "ANEXAR",
+        "GRAVAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Fabio",
+      "roteiro": "errou o código 5 vezes",
+      "verdade": {
+        "Professor (2 documentos)": "informou o e-mail"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 5,
+      "codigo_usado": false,
+      "conta": false,
+      "cadastro_completo": false,
+      "inscricoes": [],
+      "trilha": [],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Gabi",
+      "roteiro": "parou em Seus dados",
+      "verdade": {
+        "Professor (2 documentos)": "confirmou o código"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": false,
+      "inscricoes": [],
+      "trilha": [],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Hugo",
+      "roteiro": "CPF recusado em Seus dados",
+      "verdade": {
+        "Professor (2 documentos)": "confirmou o código"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": false,
+      "inscricoes": [],
+      "trilha": [],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Iris",
+      "roteiro": "não deu o segundo clique",
+      "verdade": {
+        "Professor (2 documentos)": "completou os dados"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [],
+      "trilha": [
+        "ALTERAR_CADASTRO"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Jonas",
+      "roteiro": "abriu e não preencheu",
+      "verdade": {
+        "Professor (2 documentos)": "abriu a inscrição"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "RASCUNHO r1 docs=0"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Katia",
+      "roteiro": "preencheu, sem documento",
+      "verdade": {
+        "Professor (2 documentos)": "abriu a inscrição"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "RASCUNHO r3 docs=0"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "GRAVAR",
+        "GRAVAR"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Leo",
+      "roteiro": "um documento de dois",
+      "verdade": {
+        "Professor (2 documentos)": "abriu a inscrição"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "RASCUNHO r3 docs=1"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "GRAVAR",
+        "GRAVAR"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Mia",
+      "roteiro": "pronta, na revisão",
+      "verdade": {
+        "Professor (2 documentos)": "abriu a inscrição"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "RASCUNHO r3 docs=2"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "ANEXAR",
+        "GRAVAR",
+        "GRAVAR"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Nina",
+      "roteiro": "direto até o fim",
+      "verdade": {
+        "Professor (2 documentos)": "enviou"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "SUBMETIDA r4 docs=2"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "ANEXAR",
+        "GRAVAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Otto",
+      "roteiro": "voltou 2 dias depois, noutro aparelho",
+      "verdade": {
+        "Professor (2 documentos)": "enviou"
+      },
+      "pedidos_de_codigo": 2,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "SUBMETIDA r4 docs=2"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "ANEXAR",
+        "GRAVAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Pia",
+      "roteiro": "dois aparelhos, antes e depois do código",
+      "verdade": {
+        "Professor (2 documentos)": "enviou"
+      },
+      "pedidos_de_codigo": 2,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "SUBMETIDA r4 docs=2"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "ANEXAR",
+        "GRAVAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Quim",
+      "roteiro": "dois aparelhos, o primeiro antes do e-mail",
+      "verdade": {
+        "Técnico (1 documento)": "enviou"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "SUBMETIDA r3 docs=1"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Rui",
+      "roteiro": "cancelou; refez",
+      "verdade": {
+        "Professor (2 documentos)": "enviou"
+      },
+      "pedidos_de_codigo": 2,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "CANCELADA r5 docs=2",
+        "SUBMETIDA r4 docs=2"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "ANEXAR",
+        "GRAVAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL",
+        "CANCELAR",
+        "CRIAR",
+        "ANEXAR",
+        "ANEXAR",
+        "GRAVAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Sol",
+      "roteiro": "cancelou; não refez",
+      "verdade": {
+        "Técnico (1 documento)": "enviou"
+      },
+      "pedidos_de_codigo": 2,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "CANCELADA r4 docs=1"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL",
+        "CANCELAR"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Tom",
+      "roteiro": "já autenticado, cadastro completo",
+      "verdade": {
+        "Técnico (1 documento)": "enviou"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "SUBMETIDA r3 docs=1"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Uli",
+      "roteiro": "duas vagas: uma enviada, outra aberta",
+      "verdade": {
+        "Professor (2 documentos)": "enviou",
+        "Técnico (1 documento)": "abriu a inscrição"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "SUBMETIDA r4 docs=2",
+        "RASCUNHO r1 docs=0"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "ANEXAR",
+        "GRAVAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL",
+        "CRIAR"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Vera",
+      "roteiro": "arquivo recusado, depois certo",
+      "verdade": {
+        "Técnico (1 documento)": "enviou"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "SUBMETIDA r3 docs=1"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR",
+        "GRAVAR",
+        "SUBMETER",
+        "CONFIRMAR_POR_EMAIL"
+      ],
+      "tentativas_nao_concluidas": [
+        "ANEXAR_DOCUMENTO:file_is_an_image"
+      ]
+    },
+    {
+      "pessoa": "Yara",
+      "roteiro": "autenticada sem cadastro; parou em Seus dados",
+      "verdade": {
+        "Técnico (1 documento)": "confirmou o código"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": false,
+      "inscricoes": [],
+      "trilha": [],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Wal",
+      "roteiro": "telefone recusado",
+      "verdade": {
+        "Técnico (1 documento)": "abriu a inscrição"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "RASCUNHO r1 docs=1"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Zeca",
+      "roteiro": "começou há minutos: em andamento",
+      "verdade": {
+        "Técnico (1 documento)": "abriu a inscrição"
+      },
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": true,
+      "inscricoes": [
+        "RASCUNHO r1 docs=1"
+      ],
+      "trilha": [
+        "ALTERAR_CADASTRO",
+        "CRIAR",
+        "ANEXAR"
+      ],
+      "tentativas_nao_concluidas": []
+    },
+    {
+      "pessoa": "Xena",
+      "roteiro": "entrou sem escolher vaga",
+      "verdade": {},
+      "pedidos_de_codigo": 1,
+      "codigos_errados": 0,
+      "codigo_usado": true,
+      "conta": true,
+      "cadastro_completo": false,
+      "inscricoes": [],
+      "trilha": [],
+      "tentativas_nao_concluidas": []
+    }
+  ],
+  "retomadas_pela_trilha": {
+    "Otto de Teste": [
+      48.0,
+      "SUBMETIDA"
+    ]
+  },
+  "periodo_na_medicao": "aberto",
+  "periodo_depois": "encerrado",
+  "apos_70_dias": {
+    "pedidos_antes": 28,
+    "pedidos_depois": 25,
+    "enderecos_que_restam": [
+      "eva@exemplo.test",
+      "gabi@exemplo.test",
+      "hugo@exemplo.test",
+      "iris@exemplo.test",
+      "jonas@exemplo.test",
+      "katia@exemplo.test",
+      "leo@exemplo.test",
+      "mia@exemplo.test",
+      "nina@exemplo.test",
+      "otto@exemplo.test",
+      "pia@exemplo.test",
+      "quim@exemplo.test",
+      "rui@exemplo.test",
+      "sol@exemplo.test",
+      "tom@exemplo.test",
+      "uli@exemplo.test",
+      "vera@exemplo.test",
+      "wal@exemplo.test",
+      "xena@exemplo.test",
+      "yara@exemplo.test",
+      "zeca@exemplo.test"
+    ],
+    "sessoes_com_vaga": 0,
+    "proposta_sem_fechar": [
+      27,
+      21,
+      21,
+      18,
+      17,
+      10
+    ],
+    "linhas_depois_de_fechar": 10,
+    "proposta_fechada_no_prazo": [
+      27,
+      23,
+      21,
+      18,
+      17,
+      10
+    ]
+  },
+  "custo": {
+    "mediana_ms": 0.35,
+    "p99_ms": 0.73,
+    "com_a_tabela_travada_ms": 174.2,
+    "gravou_travada": false
+  }
+}

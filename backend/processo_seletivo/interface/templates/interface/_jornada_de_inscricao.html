@@ -1,0 +1,102 @@
+{% comment %}
+A jornada de inscrição (266): quantas jornadas chegam ao envio, e onde as outras param. Tudo vem
+pronto de `interface/jornada_de_inscricao.py`; aqui nada se calcula nem se omite. Só na tela: o PDF
+não a traz (FR-17035).
+{% endcomment %}
+<section class="secao-do-relatorio jornada-de-inscricao" aria-labelledby="titulo-jornada">
+<h2 id="titulo-jornada">Jornada de inscrição</h2>
+{% if jornada.aviso %}
+<p>{{ jornada.aviso }}</p>
+{% else %}
+<ul class="numeros-do-relatorio">
+  {% for cartao in jornada.cartoes %}
+  <li>
+    <p class="valor">{{ cartao.valor }}</p>
+    <p class="rotulo">{{ cartao.rotulo }}</p>
+    <p class="base">{{ cartao.base }}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% if jornada.interrupcoes %}
+<div class="interrupcao-da-jornada">
+  <h3>Principa{{ jornada.interrupcoes|length|pluralize:"l,is" }} ponto{{ jornada.interrupcoes|length|pluralize }} de interrupção</h3>
+  {% for frase in jornada.interrupcoes %}<p>{{ frase }}</p>{% endfor %}
+</div>
+{% endif %}
+<div class="tabela-rolavel">
+<table class="tabela">
+  <caption class="oculto">Jornadas que chegaram a cada etapa da inscrição</caption>
+  <thead><tr>
+    <th scope="col">Etapa</th>
+    <th scope="col" class="numero">Jornadas</th>
+    <th scope="col" class="barra-da-jornada"><span class="oculto">Proporção, a mesma da coluna seguinte</span></th>
+    <th scope="col" class="numero">Do total</th>
+    <th scope="col" class="numero">{{ jornada.coluna }}</th>
+  </tr></thead>
+  <tbody>
+    {% for linha in jornada.etapas %}
+    <tr>
+      <th scope="row">{{ linha.rotulo }}{% if linha.dispensa %}<span class="detalhe">{{ linha.dispensa }}</span>{% endif %}</th>
+      <td class="numero">{{ linha.jornadas }}</td>
+      <td class="barra-da-jornada"><svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="{{ linha.largura }}" height="14"/></svg></td>
+      <td class="numero">{{ linha.do_total }}</td>
+      <td class="numero">{{ linha.ficaram|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% for nota in jornada.notas %}<p class="nota">{{ nota }}</p>{% endfor %}
+{% if jornada.depois_do_envio %}
+<details><summary>Depois do envio</summary>
+<dl class="validade-do-relatorio">
+  {% for rotulo, valor in jornada.depois_do_envio %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
+</dl>
+</details>
+{% endif %}
+{% if jornada.tempos %}
+<details><summary>Tempo mediano</summary>
+<dl class="validade-do-relatorio">
+  {% for rotulo, valor in jornada.tempos %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
+</dl>
+<p class="nota">São medianas: metade das jornadas concluídas levou menos, e metade, mais. O tempo inclui as pausas, mesmo as de dias.</p>
+</details>
+{% endif %}
+{% if jornada.comecos %}
+<details><summary>Quem é novo e quem já tinha conta</summary>
+<div class="tabela-rolavel">
+<table class="tabela">
+  <caption class="oculto">Jornadas pelo cadastro com que a pessoa começou</caption>
+  <thead><tr><th scope="col">Começou com</th><th scope="col" class="numero">Jornadas</th><th scope="col" class="numero">Concluídas</th><th scope="col" class="numero">Taxa</th><th scope="col">Tempo mediano, com pausas</th></tr></thead>
+  <tbody>
+    {% for linha in jornada.comecos %}
+    <tr><th scope="row">{{ linha.rotulo }}</th>{% if linha.omissao %}<td colspan="4">{{ linha.omissao|capfirst }}</td>{% else %}<td class="numero">{{ linha.iniciadas }}</td><td class="numero">{{ linha.enviadas }}</td><td class="numero">{{ linha.taxa }}</td><td>{{ linha.tempo }}</td>{% endif %}</tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if jornada.ha_sem_identificar %}<p class="nota">De quem parou antes do código não se sabe se já tinha conta. A taxa dos outros grupos é só a de quem se identificou, e não se compara com a do Edital.</p>{% endif %}
+</details>
+{% endif %}
+{% if jornada.vagas %}
+<details><summary>Por perfil de vaga</summary>
+<div class="tabela-rolavel">
+<table class="tabela">
+  <caption class="oculto">Jornadas de cada perfil de vaga</caption>
+  <thead><tr><th scope="col">Perfil de vaga</th><th scope="col" class="numero">Jornadas</th><th scope="col" class="numero">Concluídas</th><th scope="col" class="numero">Taxa</th></tr></thead>
+  <tbody>
+    {% for linha in jornada.vagas %}
+    <tr><th scope="row">{{ linha.rotulo }}</th>{% if linha.omissao %}<td colspan="3">{{ linha.omissao|capfirst }}</td>{% else %}<td class="numero">{{ linha.iniciadas }}</td><td class="numero">{{ linha.enviadas }}</td><td class="numero">{{ linha.taxa }}</td>{% endif %}</tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+</details>
+{% endif %}
+{% if jornada.retomadas %}
+<details><summary>Retomadas de inscrição</summary>
+<p>{{ jornada.retomadas }}</p>
+</details>
+{% endif %}
+{% endif %}
+</section>

@@ -319,6 +319,12 @@ fila, a quem for, sai por `envios.enviar`**, com um tipo e uma frase em `apoio/d
 pedido de código dura até o prazo de guarda, e a limpeza diária só lhe tira os resumos; e o log leva a correlação de toda linha escrita dentro de
 uma requisição, com o código de referência da página de erro nas de erro — `raise_request_exception = False` no cliente de teste mostra a página.
 
+**A jornada de inscrição (266) mede do clique em "Inscrever-se" ao envio, e nada do certame a lê.** A app `jornada_de_inscricao` grava pelo portal (`coleta.py`), a limpeza diária tira a ligação com a
+pessoa trinta dias depois do último movimento (`fechamento.py`), e só o Relatório do Edital a mostra; em produção nasce desligada, até o encarregado de dados responder. Cinco armadilhas: **quem abriu e quem
+enviou se conta pela inscrição**, nunca pela jornada, e a inscrição sem jornada baixa a cobertura (com menos de 95% não há taxa) — cenário de teste que cria inscrição sem clicar mostra o aviso, e não números;
+passo novo entre o clique e a inscrição ganha uma chamada em `coleta.py`, fora de qualquer transação, e uma etapa em `models.py::Etapa`, cujos números são gravados; a fechada é **outra** linha, e o banco a recusa com
+pessoa, pedido ou instante; "não avançou" só se diz depois do fim das inscrições; e são jornadas, e não pessoas.
+
 **O Requerimento de Matrícula é uma página por parte (246), e `GET` sem parte abre onde falta algo.** Teste que
 procura um campo ou a declaração na página abre a parte dela (`?parte=contato`, `renda`, `conferir`) e grava antes o que
 a conferência exige; no navegador, `percorrer` e `preencher` (`tests/navegador/test_jornada_do_requerimento.py`) fazem o

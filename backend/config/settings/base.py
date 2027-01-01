@@ -193,6 +193,10 @@ INSTALLED_APPS = [
     # concluíram e as mensagens que saíram fora da fila dos avisos. **Só registro com prazo**, e
     # nenhum domínio o lê para decidir nada (`tests/test_apoio_nao_decide.py`).
     "processo_seletivo.apoio",
+    # A jornada de inscrição (266): onde as pessoas param entre o clique em "Inscrever-se" e o
+    # envio. Só o portal escreve, só o relatório lê, e nada do certame decide por ela
+    # (`tests/test_jornada_e_ponta.py`).
+    "processo_seletivo.jornada_de_inscricao",
 ]
 
 # **Só o *acesso* à fonte da semente mora aqui**: quanto tempo esperar e quantas vezes tentar são
@@ -415,6 +419,11 @@ CENTRAL_DE_CAPTACAO = os.getenv("CENTRAL_DE_CAPTACAO", "true").lower() == "true"
 CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA = int(
     os.getenv("CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA", "").strip() or "4"
 )
+# A jornada de inscrição (266): grava o clique em "Inscrever-se" e até onde a pessoa chegou, para o
+# Relatório do Edital dizer onde se para. Ligada aqui e **desligada em produção** até o encarregado
+# de dados responder. Desligada, nada se grava, e as jornadas já gravadas continuam no relatório e
+# continuam a perder a ligação com a pessoa no prazo.
+JORNADA_DE_INSCRICAO = os.getenv("JORNADA_DE_INSCRICAO", "true").lower() == "true"
 # O envio dos eventos de conversão ao ifes-ads (210, D-011). **Desligado por padrão em todo
 # ambiente** (FR-11421): ligar em produção espera o encarregado de dados e a menção na política de
 # privacidade institucional (FR-11427). Desligado, nada se envia e nada se perde: os atos desde o

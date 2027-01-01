@@ -128,6 +128,7 @@ from processo_seletivo.inscricoes.domain.pessoais import (
 from processo_seletivo.inscricoes.domain.titularidade import exigir_titularidade
 from processo_seletivo.inscricoes.infrastructure import comprovante_pdf
 from processo_seletivo.inscricoes.models import ENVIADAS, DocumentoSubmetido, Inscricao
+from processo_seletivo.jornada_de_inscricao import coleta as jornada
 from processo_seletivo.portal import assistente as assistente_do_edital
 from processo_seletivo.portal import atendimento as atendimento_da_convocacao
 from processo_seletivo.portal import (
@@ -1212,6 +1213,7 @@ def acesso(request):
             pedido_id=recibo.desafio_id,
         ),
     )
+    jornada.pediu_codigo(request.session, _vaga_na_rota(guardado), recibo.desafio_id)
     request.session[CHAVE_DO_ENDERECO] = informado
     request.session[CHAVE_DA_FINALIDADE] = DesafioDeAcesso.Finalidade.ENTRAR
     _guardar_o_pedido(request, recibo, reenvio=reenvio)
@@ -1426,6 +1428,12 @@ def _entrar(request, identidade, *, provado_em):
     ):
         request.session.pop(chave, None)
     identidade_do_candidato.abrir_sessao(request, identidade, provado_em=provado_em)
+    jornada.entrou(
+        request.session,
+        _vaga_na_rota(destino),
+        conta=identidade,
+        completo=not nucleo_da_identidade.falta_o_nucleo(identidade),
+    )
     if not destino:
         return redirect(reverse("portal:inscricoes"))
     # **Nome e CPF só a caminho de uma vaga** (062, `FR-1161`). Até a `062` todo destino era uma
@@ -1560,6 +1568,14 @@ def _destino_e_vaga(destino):
     return rota is not None and rota.view_name == "portal:inscrever"
 
 
+def _vaga_na_rota(destino):
+    """`(Edital, Perfil)` do destino, só pela rota: o conteúdo é de `_vaga_do_destino`."""
+    rota = _rota_do_destino(destino) if destino else None
+    if rota is None or rota.view_name != "portal:inscrever":
+        return None
+    return rota.kwargs["edital_id"], rota.kwargs["profile_id"]
+
+
 def _destino_e_revisao(destino):
     rota = _rota_do_destino(destino) if destino else None
     return rota is not None and rota.view_name == "portal:revisao"
@@ -1677,6 +1693,7 @@ def acesso_reconciliar(request):
                     "está."
                 )
                 return render(request, "portal/acesso_reconciliar.html", contexto)
+            jornada.juntou_as_contas(vazia.subject, identidade.subject)
         else:
             nucleo_da_identidade.reconciliar(
                 identidade,
@@ -2127,6 +2144,7 @@ def meus_dados(request):
     )
     destino = request.session.pop(CHAVE_DO_DESTINO, "")
     if destino and _destino_e_vaga(destino):
+        jornada.completou_o_cadastro(request.session, _vaga_na_rota(destino))
         # A confirmação vai junto da vaga, e não na tela seguinte qualquer que seja (FR-1625).
         _guardar_a_volta(request, destino, dados_guardados=True)
         return redirect(_de_volta_a_vaga(destino))
@@ -2417,6 +2435,7 @@ def sair(request):
     vaga e as mensagens pendentes eram de quem saiu, e saem junto.
     """
     identidade_do_candidato.encerrar(request)
+    jornada.esquecer(request.session)
     for chave in (
         CHAVE_DO_ENDERECO,
         CHAVE_DO_DESAFIO,
@@ -2432,6 +2451,20 @@ def sair(request):
     return redirect(_destino_seguro(request, reverse("portal:vitrine")))
 
 
+def _vaga_recebe(edital_id, profile_id) -> bool:
+    """A vaga existe e recebe inscrição agora — para a medição não contar endereço inventado."""
+    try:
+        versao = selectors.selecao_publica(edital_id=edital_id)
+    except DomainError:
+        return False
+    return bool(_perfil_do_conteudo(versao.content, profile_id)) and recebe_inscricoes(
+        status=versao.edital.status,
+        conteudo=versao.content,
+        agora=timezone.now(),
+        suspensao=suspensao_aberta(edital_id),
+    )
+
+
 @require_http_methods(["POST"])
 def inscrever(request, edital_id, profile_id):
     """Começa — ou retoma — a inscrição naquela vaga.
@@ -2441,6 +2474,13 @@ def inscrever(request, edital_id, profile_id):
     """
     registro = identidade_do_candidato.identidade_autenticada(request)
     aqui = reverse("portal:inscrever", args=[edital_id, profile_id])
+    jornada.clicou(
+        request.session,
+        (edital_id, profile_id),
+        conta=registro,
+        completo=registro is not None and not nucleo_da_identidade.falta_o_nucleo(registro),
+        recebe=lambda: _vaga_recebe(edital_id, profile_id),
+    )
     if registro is None:
         return redirect(f"{reverse('portal:acesso')}?destino={aqui}")
     if nucleo_da_identidade.falta_o_nucleo(registro):

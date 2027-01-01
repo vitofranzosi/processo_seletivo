@@ -52,7 +52,11 @@ pytestmark = [pytest.mark.django_db, pytest.mark.performance]
 #
 # 133 desde a segunda entrega da `155` (FR-6338): para onde foi a vaga reservada — os movimentos e
 # as declarações de não preenchida, uma consulta cada, que não crescem com atos nem inscrições.
-ORCAMENTO = 133
+#
+# 139 desde a `266` (SC-10003): a jornada de inscrição pergunta se houve medição e lê as inscrições,
+# as jornadas abertas, as fechadas e os passos que se perderam. O que ela acrescenta quando houve
+# está em `test_jornada_de_inscricao.py`. O PDF não a lê.
+ORCAMENTO = 139
 
 
 @pytest.mark.parametrize("escala", [1, 10])

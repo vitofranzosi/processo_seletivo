@@ -170,6 +170,18 @@ def test_a_renuncia_a_vaga_vem_desligada_e_so_liga_com_a_referencia_das_validaco
     assert ligada.RENUNCIA_A_VAGA is True
 
 
+def test_a_jornada_de_inscricao_nasce_desligada_e_pede_a_resposta_do_encarregado():
+    """266, FR-17018: ligar em produção exige citar a resposta, e espaço não é citação."""
+    assert _carregar().JORNADA_DE_INSCRICAO is False
+    for validacao in ({}, {"JORNADA_DE_INSCRICAO_VALIDACAO": "  "}):
+        with pytest.raises(ImproperlyConfigured, match="JORNADA_DE_INSCRICAO_VALIDACAO"):
+            _carregar(JORNADA_DE_INSCRICAO="true", **validacao)
+    ligada = _carregar(
+        JORNADA_DE_INSCRICAO="true", JORNADA_DE_INSCRICAO_VALIDACAO="Parecer do encarregado 1/2027"
+    )
+    assert ligada.JORNADA_DE_INSCRICAO is True
+
+
 def test_a_central_de_captacao_vem_desligada_e_a_meta_comeca_em_duas_por_vaga():
     """As chaves da 232 (FR-13405, FR-13413)."""
     assert _carregar().CENTRAL_DE_CAPTACAO is False

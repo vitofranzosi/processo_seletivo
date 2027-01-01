@@ -1,0 +1,23 @@
+{
+  "clique_com_a_medicao": {
+    "cliques": 400,
+    "mediana_ms": 18.3,
+    "p95_ms": 22.3,
+    "maior_ms": 33.2
+  },
+  "clique_sem_a_medicao": {
+    "cliques": 400,
+    "mediana_ms": 0.2,
+    "p95_ms": 0.3,
+    "maior_ms": 0.8
+  },
+  "ler_20_mil_ms": 355,
+  "retomadas_ms": 61,
+  "fechar_ms": 585,
+  "clique_durante_a_limpeza": {
+    "cliques": 36,
+    "mediana_ms": 3.4,
+    "p95_ms": 112.7,
+    "maior_ms": 151.4
+  }
+}
