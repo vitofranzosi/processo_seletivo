@@ -279,6 +279,19 @@ passa com a informação (SC-1094).
 - [X] T038 [US7] `make lint check test-pg` inteiro, comparado com a T030 por lista, e
   [verificacao.md](verificacao.md) atualizado.
 
+---
+
+## Phase 11: User Story 8 — O texto não cita outro concurso (Priority: P2, emenda de 28/12/2026)
+
+**Goal**: FR-13630 a FR-13633, SC-7010, D-010.
+
+- [X] T039 [US8] `outro_concurso` em `backend/processo_seletivo/editais/domain/concurso_no_texto.py`, e
+  `_concurso_citado_no_texto` em `backend/processo_seletivo/editais/domain/validation.py`, sobre a mesma travessia dos métodos que `_extracao_inviavel` usa; os marcos sorteados em
+  `publicacoes/application/retificacoes.py`.
+- [X] T040 [P] [US8] `backend/tests/unit/editais/test_concurso_citado_no_texto.py`,
+  `backend/tests/interface/test_revisao_extracao_inviavel.py` (o destino da pendência) e
+  `backend/tests/integration/editais/test_reaproveitamento_sem_a_extracao.py` (SC-7010).
+
 ## Dependencies
 
 - Fase 1 → Fase 2 → (US1 ∥ US2 ∥ US5) → US3 → US4 (depende de US1) → US6 → Polish.

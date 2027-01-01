@@ -81,3 +81,22 @@ def test_a_pendencia_leva_a_classificacao_e_e_corrigivel(
     assert pendencia["etapa"] == "classificacao"
     assert pendencia["corrigivel"] is True
     assert "o sorteio será sempre recusado" in pendencia["mensagem"]
+
+
+@pytest.mark.parametrize("comum", [False, True], ids=["do-marco", "comum"])
+def test_o_texto_com_outro_concurso_leva_a_classificacao(
+    api_client, manager_headers, process_payload, comum
+):
+    """O caminho desce até `derivation` (116, FR-13632), e continua chegando à etapa."""
+    rascunho = _rascunho(comum=comum)
+    marco = rascunho["profiles"][0]["classificationMilestones"][0]
+    (rascunho if comum else marco)["drawMethod"]["derivation"] = "Concurso 5900, de sábado."
+    edital = _gravado(api_client, manager_headers, process_payload, rascunho)
+
+    (pendencia,) = [
+        p for p in _pendencias(edital) if p["codigo"] == "draw_derivation_cites_another_occurrence"
+    ]
+
+    assert pendencia["severidade"] == "erro"
+    assert pendencia["etapa"] == "classificacao"
+    assert pendencia["corrigivel"] is True
