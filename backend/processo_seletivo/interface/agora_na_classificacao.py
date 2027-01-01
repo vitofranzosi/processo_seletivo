@@ -349,7 +349,7 @@ class _Leitura:
         return [lista for lista in listas if lista.id in aceitas]
 
     def _publicar_depois_do_fim(self):
-        """Com o Processo terminado, o comando só aceita divulgar sem abrir prazo de recurso (256)."""
+        """Com o Processo terminado, o comando só aceita divulgar sem abrir prazo novo (256)."""
         if conducao.PUBLICAR not in self.gestos:
             return None
         cabe_recurso = (self.marco.get("appealWindow") or {}).get("admits")

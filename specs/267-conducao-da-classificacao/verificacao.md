@@ -15,7 +15,7 @@ A primeira versão desta comparação dizia zero divergência e deixava de fora 
 
 ## Revisão independente
 
-Uma passada antes do PR achou 17 pontos, todos tratados, os de comportamento com teste. Os mais importantes:
+Duas passadas completas antes do PR. A primeira achou 17 pontos, e a segunda, cinco, três deles na forma como a tela deduzia o que o comando aceitaria. Ela deixou de deduzir, e pergunta à conferência. Todos foram tratados, os de comportamento com teste. Os mais importantes:
 
 - com uma lista por refazer, o gesto em lote das outras sumia da tela;
 - o corte por refazer aparecia como nunca feito, com uma frase sem sentido;
@@ -38,7 +38,7 @@ A 390 por 844, o botão também está na primeira tela, e não há rolagem later
 
 ## Custo
 
-A tela passa a ler a derivação do Centro para aquele Perfil. Abrir a condução custa de 55 a 209 consultas a mais, de 0,08 a 0,33 segundo, e não cresce com a quantidade de Perfis: no Edital de 24 Perfis são 140. Depois de um gesto, esse custo já existia, no bloco "Próximo" que saiu.
+A tela passa a ler a derivação do Centro para aquele Perfil e, quando alguma lista espera, a perguntar à conferência o que ela aceitaria. No Edital de 120 inscrições, para a presidência, são 526 consultas a mais e 0,43 segundo; nos outros medidos, de 109 a 198 consultas e de 0,10 a 0,18 segundo. Não cresce com a quantidade de Perfis: no Edital de 24 Perfis são 196. Depois de um gesto, parte desse custo já existia, no bloco "Próximo" que saiu.
 
 ## Testes que mudaram com a regra
 
