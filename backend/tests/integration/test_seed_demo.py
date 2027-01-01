@@ -218,6 +218,7 @@ def test_a_relacao_da_demonstracao_e_congelada_antes_da_ocorrencia():
 
 
 @pytest.mark.django_db(transaction=True)
+@pytest.mark.usefixtures("em_dezembro_de_2026")
 def test_a_demonstracao_contem_o_edital_reaproveitado_que_o_sistema_impede(monkeypatch):
     """O quarto Edital: o que **não** publica, e é isso que ele demonstra (028, FR-366, SC-119).
 
