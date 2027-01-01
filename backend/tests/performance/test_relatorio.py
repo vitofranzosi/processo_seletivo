@@ -56,7 +56,9 @@ pytestmark = [pytest.mark.django_db, pytest.mark.performance]
 # 139 desde a `266` (SC-10003): a jornada de inscrição pergunta se houve medição e lê as inscrições,
 # as jornadas abertas, as fechadas e os passos que se perderam. O que ela acrescenta quando houve
 # está em `test_jornada_de_inscricao.py`. O PDF não a lê.
-ORCAMENTO = 139
+#
+# 137 desde a `271`: ligada a medição, não se pergunta antes se ela houve, e a leitura responde.
+ORCAMENTO = 137
 
 
 @pytest.mark.parametrize("escala", [1, 10])

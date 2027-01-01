@@ -143,33 +143,30 @@ def montar(relatorio):
     )
 
     edital = relatorio.edital
-    houve = leitura.houve_medicao(edital.pk)
-    if not houve and not ligada():
+    if not ligada() and not leitura.houve_medicao(edital.pk):
         return None
     lido = leitura.numeros(edital.pk)
     pequeno = lido.ativas < MINIMO_PARA_DETALHAR
-    cobertura_basta, sem_clique = lido.cobertura_basta, lido.abertas - lido.medidas
     if pequeno:
-        so_canceladas = lido.iniciadas and not lido.chegaram_vigentes[Etapa.CLIQUE]
         lido = lido.so_as_vigentes()
-        if so_canceladas:
-            # Só houve quem cancelou: "ninguém clicou" seria falso, e dizer por quê, revelar.
-            return Secao(aviso=_frase(FRASE_DO_EDITAL)) if houve else None
+    if not ligada() and not lido.houve_medicao:
+        return None
+    sem_clique = lido.abertas - lido.medidas
     if not lido.iniciadas:
         if lido.perdas.quantas:
-            # Nenhum clique gravado, e cliques perdidos: "ninguém clicou" seria o contrário do fato.
             return Secao(aviso=f"{_das_perdas(lido.perdas)} A taxa não se calcula.")
         if relatorio.periodo_aberto and ligada():
-            return Secao(aviso="Ninguém clicou em “Inscrever-se” até agora.")
+            # E não "ninguém clicou": pode ter havido quem cancelou, e a seção não o diz.
+            return Secao(aviso="Até agora, nenhuma jornada a mostrar.")
         return None
-    if not houve:
+    if not lido.houve_medicao and not pequeno:
         return Secao(
             aviso="A jornada deste Edital não foi medida: nenhum clique em “Inscrever-se” foi "
             "gravado."
         )
     if pequeno and lido.iniciadas - lido.enviadas < MINIMO_PARA_DETALHAR:
         return Secao(aviso=_frase(FRASE_DO_EDITAL))
-    if not cobertura_basta:
+    if not lido.cobertura_basta:
         if pequeno:
             return Secao(aviso=SEM_COBERTURA)
         return Secao(

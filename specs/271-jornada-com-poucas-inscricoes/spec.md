@@ -42,7 +42,8 @@ O tempo de utilização, que é estudo à parte. O limite de cinco, que é da `0
 ### Edge Cases
 
 - **Quatro ativas e nove concluídas**: a página fala das quatro ativas, e não diz "menos de cinco concluídas", que seria falso.
-- **Só houve quem cancelou**: a seção diz que omite, e não que ninguém clicou.
+- **Só houve quem cancelou**: a seção diz o mesmo que diria se ninguém tivesse vindo, "nenhuma jornada a mostrar", e não que ninguém clicou, que seria falso.
+- **Cancelada sem o clique medido, ou numa vaga sem outro movimento**: a página não muda.
 - **Menos de cinco ativas e menos de cinco que pararam**: a seção só diz que omite.
 - **Cinco ativas**: tudo volta a aparecer, inclusive os cancelamentos.
 - **Medição que falhou no Edital pequeno**: a página o diz, sem números.
@@ -55,12 +56,12 @@ O tempo de utilização, que é estudo à parte. O limite de cinco, que é da `0
 - **FR-17502**: Nesse Edital, quem cancelou e não refez MUST ficar fora de todas as contas da seção, e a página MUST dizê-lo sempre, ainda que não haja ninguém nesse caso.
 - **FR-17503**: Nesse Edital, a seção MUST NOT mostrar tempos, começos, cancelamentos, reinscrições nem retomadas.
 - **FR-17504**: Quem decide entre a seção inteira e a reduzida MUST ser o número de inscrições ativas, que a página já mostra, e MUST NOT ser o de concluídas.
-- **FR-17505**: Com menos de cinco inscrições ativas, o relatório, na página e no PDF, MUST NOT dizer quantas inscrições foram canceladas, e MUST dizer que não o diz, haja ou não cancelamento. Emenda a FR-9225 da `190`.
+- **FR-17505**: Com menos de cinco inscrições ativas, o relatório, na página e no PDF, MUST NOT dizer quantas inscrições foram canceladas, e MUST dizer que não o diz, haja ou não cancelamento, salvo antes de as inscrições abrirem. Emenda a FR-9225 da `190`.
 - **FR-17506**: A tabela por perfil de vaga MUST contar inscrições ativas, sem quem cancelou e não refez, em todo Edital. MUST omitir só o perfil com menos de cinco ativas **e** menos de cinco que pararam, com o complemento da FR-2587 da `100`.
-- **FR-17507**: A medição insuficiente do Edital pequeno MUST ser dita sem números.
+- **FR-17507**: No Edital pequeno, a suficiência da medição MUST ser conferida sem quem cancelou e não refez, e a insuficiência MUST ser dita sem números.
 - **UX-6000**: O motivo de a seção dizer menos MUST vir antes dos números.
 
 ## Success Criteria
 
-- **SC-10500**: Com zero, uma e quatro inscrições ativas, acrescentar três pessoas que se inscrevem e cancelam não muda um caractere da página.
+- **SC-10500**: Com zero, uma e quatro inscrições ativas, acrescentar pessoas que se inscrevem e cancelam, em qualquer vaga, com o clique medido ou não, não muda um caractere da página nem do PDF, com as inscrições abertas, encerradas ou o Edital cancelado, e com as jornadas já fechadas.
 - **SC-10501**: Com cinco ativas, a mesma seção volta a dizer concluídas, canceladas e tempos.

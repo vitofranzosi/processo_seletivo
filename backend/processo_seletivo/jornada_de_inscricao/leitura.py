@@ -66,6 +66,8 @@ class Jornada:
     linhas: tuple = ()
     ultimo_movimento: datetime | None = None
     em_rascunho: bool = False
+    #: Falso só quando se sabe que cancelou e não refez. Da fechada não se sabe.
+    vigente: bool = True
 
     @property
     def abriu(self):
@@ -170,6 +172,7 @@ def _juntada(perfil, linhas, dela):
         ids,
         max(movimento, dela.ultima),
         dela.em_rascunho,
+        dela.vigente,
     )
 
 
@@ -223,6 +226,7 @@ class Numeros:
     ativas: int = 0
     #: As inscrições abertas cujo clique foi medido.
     medidas: int = 0
+    medidas_vigentes: int = 0
     minutos_ate_abrir: tuple = ()
     minutos_de_preenchimento: tuple = ()
     minutos_ate_enviar: tuple = ()
@@ -241,6 +245,10 @@ class Numeros:
         return self.chegaram[Etapa.ENVIO]
 
     @property
+    def houve_medicao(self):
+        return bool(self.medidas or self.iniciadas > self.abertas or self.perdas.quantas)
+
+    @property
     def cobertura_basta(self):
         return self.medidas >= COBERTURA_MINIMA * self.abertas
 
@@ -256,7 +264,7 @@ class Numeros:
 
     def so_as_vigentes(self):
         """Os mesmos números, como se quem cancelou e não refez não tivesse passado por aqui."""
-        return replace(self, chegaram=self.chegaram_vigentes)
+        return replace(self, chegaram=self.chegaram_vigentes, medidas=self.medidas_vigentes)
 
     @property
     def nao_avancaram(self):
@@ -294,8 +302,10 @@ def numeros(edital_id) -> Numeros:
     for jornada in pararam:
         por_perfil[jornada.perfil_id][0] += 1
     for (_, _, perfil), par in inscricoes.items():
-        por_perfil[perfil][0] += par.vigente
-        por_perfil[perfil][1] += par.ativa
+        # Nem com zero: a linha de uma vaga em que só houve cancelada diria que houve.
+        if par.vigente:
+            por_perfil[perfil][0] += 1
+            por_perfil[perfil][1] += par.ativa
 
     por_comeco = {}
     for comeco in ("", *Comeco.values):
@@ -317,6 +327,7 @@ def numeros(edital_id) -> Numeros:
         refeitas=sum(par.canceladas > 0 and par.envios > 1 for par in pares),
         ativas=ativas,
         medidas=len(medidas),
+        medidas_vigentes=min(vigentes, sum(jornada.vigente for jornada in medidas)),
         minutos_ate_abrir=tuple(j.minutos_ate_abrir for j in com_envio),
         minutos_de_preenchimento=tuple(
             arredondar(_minutos(par.aberta_em, par.enviada_em)) for par in enviados

@@ -13,10 +13,15 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
+from processo_seletivo.inscricoes.domain.periodo import FUTURO, Periodo
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.interface import relatorio_do_edital
+from processo_seletivo.jornada_de_inscricao.fechamento import fechar_as_paradas
 from processo_seletivo.jornada_de_inscricao.models import JornadaDeInscricao
+from processo_seletivo.processos.models import Edital
 from tests.fixtures.jornada_de_inscricao import DOC, TEC, Pessoa, relogio_que_anda
 from tests.interface.conftest import identificar
+from tests.interface.test_fluxo import texto_do_pdf
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -73,13 +78,42 @@ def montar(edital, *, ativas, abertas=70, pararam=PARARAM):
     abrir(edital, abertas - ativas)
 
 
-def pagina(client, edital):
-    """A página inteira, lida sempre no mesmo instante."""
-    identificar(client, "gustavo.gestor", ["gestor"])
+def cancelar_de_todo_jeito(edital):
+    """Na vaga com movimento e na que não tem nenhum; com o clique medido e sem ele."""
+    for perfil in (DOC, TEC):
+        Pessoa(edital).ate_abrir(perfil).enviar(perfil).cancelar(perfil)
+        sem_clique = Pessoa(edital).ate_abrir(perfil).enviar(perfil).cancelar(perfil)
+        JornadaDeInscricao.objects.filter(pessoa=sem_clique.conta.subject).delete()
+
+
+#: O que a página diz depende do estado do Edital, e a promessa vale em todos.
+def publicado(edital):
+    return None
+
+
+def encerrado(edital):
+    return timedelta(days=400)
+
+
+def cancelado(edital):
+    Edital.objects.filter(pk=edital.pk).update(status="CANCELADO")
+
+
+def ler(client, edital, rota, metodo, adiante=None):
+    """A resposta, pedida sempre no mesmo instante; a entrada também, ou a sessão teria vencido."""
     instante = timezone.localtime().replace(hour=23, minute=59, second=0, microsecond=0)
+    instante += adiante or timedelta()
     with mock.patch("django.utils.timezone.now", return_value=instante):
-        resposta = client.get(reverse("interface:relatorio-do-edital", args=[edital.id]))
-    return " ".join(re.sub(r"<[^>]+>", " ", resposta.content.decode()).split())
+        identificar(client, "gustavo.gestor", ["gestor"])
+        resposta = getattr(client, metodo)(reverse(f"interface:{rota}", args=[edital.id]))
+    assert resposta.status_code == 200
+    return resposta
+
+
+def pagina(client, edital, adiante=None):
+    """O texto da página inteira."""
+    html = ler(client, edital, "relatorio-do-edital", "get", adiante).content.decode()
+    return " ".join(re.sub(r"<[^>]+>", " ", html).split())
 
 
 def secao(client, edital):
@@ -107,9 +141,78 @@ def test_as_perdas_aparecem_e_os_cancelamentos_nao_mudam_a_pagina(client, edital
         assert calado not in lida
     assert "Com menos de 5 inscrições, o relatório não diz se houve cancelamento." in antes
 
-    for _ in range(3):
-        Pessoa(edital).ate_abrir().enviar().cancelar()
+    cancelar_de_todo_jeito(edital)
     assert pagina(client, edital) == antes
+
+
+@pytest.mark.parametrize("estado", [publicado, encerrado, cancelado])
+@pytest.mark.parametrize(
+    "montagem",
+    [
+        {"ativas": 4},
+        # Sem ativa nem rascunho: a inscrição sem clique só poderia ser a cancelada.
+        {"ativas": 0, "abertas": 0},
+        {"ativas": 0, "abertas": 0, "pararam": (0, 0, 0, 0)},
+        {"ativas": 1, "abertas": 2, "pararam": (1, 0, 0, 0)},
+    ],
+)
+def test_em_nenhum_estado_a_pagina_denuncia_quem_cancelou(client, edital, montagem, estado):
+    montar(edital, **montagem)
+    adiante = estado(edital)
+    antes = pagina(client, edital, adiante)
+    Edital.objects.filter(pk=edital.pk).update(status="PUBLICADO")
+    cancelar_de_todo_jeito(edital)
+    estado(edital)
+    assert pagina(client, edital, adiante) == antes
+
+
+def test_fechadas_as_jornadas_a_pagina_tambem_nao_denuncia(client, edital):
+    montar(edital, ativas=4)
+    depois = timedelta(days=400)
+    antes = pagina(client, edital, depois)
+    cancelar_de_todo_jeito(edital)
+    assert fechar_as_paradas(timezone.now() + depois)
+    assert not JornadaDeInscricao.objects.filter(fechada=False).exists()
+    assert pagina(client, edital, depois) == antes
+
+
+def test_encerradas_a_interrupcao_aparece_tambem_no_edital_pequeno(client, edital):
+    montar(edital, ativas=4)
+    lida = pagina(client, edital, timedelta(days=400))
+    assert "Principal ponto de interrupção 66 jornadas abriram o formulário e não" in lida
+    assert "Não avançaram" in lida
+
+
+def test_sem_cobertura_as_perdidas_de_quem_vale_ainda_contam(client, edital):
+    """A cancelada, com o clique medido, não cobre a falta do rascunho que não teve."""
+    montar(edital, ativas=2, abertas=40, pararam=(0, 0, 0, 0))
+    JornadaDeInscricao.objects.filter(pessoa__startswith="rascunho-").first().delete()
+    lida = pagina(client, edital)
+    assert "Parte das inscrições não teve o clique medido" in lida
+    assert "1 inscrição não teve" not in lida
+    cancelar_de_todo_jeito(edital)
+    assert pagina(client, edital) == lida
+
+
+def test_antes_de_abrir_o_periodo_nao_se_fala_de_cancelamento(client, edital, monkeypatch):
+    assert "houve cancelamento" in pagina(client, edital)
+    monkeypatch.setattr(
+        relatorio_do_edital, "periodo_de_inscricoes", lambda *_, **__: Periodo(FUTURO)
+    )
+    assert "houve cancelamento" not in pagina(client, edital)
+
+
+def test_o_pdf_tambem_nao_denuncia(client, edital):
+    def texto():
+        resposta = ler(client, edital, "relatorio-do-edital-pdf", "post")
+        # Cada emissão tem número próprio.
+        return re.sub(r"missão nº \d+", "", " ".join(texto_do_pdf(resposta).split()))
+
+    montar(edital, ativas=4)
+    antes = texto()
+    assert "não diz se houve cancelamento" in antes
+    cancelar_de_todo_jeito(edital)
+    assert texto() == antes
 
 
 def test_com_cinco_ativas_o_relatorio_volta_a_dizer_tudo(client, edital):
@@ -155,11 +258,6 @@ def test_com_pouca_gente_a_secao_so_diz_que_omite(client, edital, com_canceladas
     montar(edital, ativas=4, abertas=6, pararam=(2, 0, 0, 0))
     if com_canceladas:
         Pessoa(edital).ate_abrir().enviar().cancelar()
-    assert secao(client, edital).startswith("Detalhe omitido: menos de 5 inscrições neste Edital. ")
-
-
-def test_so_quem_cancelou_nao_vira_ninguem_clicou(client, edital):
-    Pessoa(edital).ate_abrir().enviar().cancelar()
     assert secao(client, edital).startswith("Detalhe omitido: menos de 5 inscrições neste Edital. ")
 
 

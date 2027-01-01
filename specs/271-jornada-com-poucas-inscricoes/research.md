@@ -26,6 +26,18 @@ A omissão por vaga olhava só para as enviadas, e calava a vaga com mais perdas
 
 Esse número de quem parou junta quem não abriu e quem deixou em rascunho, e o relatório não dá os rascunhos do perfil pequeno: só a soma aparece.
 
+## D-006 — O que a revisão independente achou
+
+A primeira versão passava nos testes e falhava em três lugares, todos reproduzidos por quem revisou:
+
+- **A cobertura contava quem cancelou.** Sem ativa nem rascunho, "a medição não alcançou inscrições suficientes" só podia falar de uma cancelada.
+- **A vaga em que só houve cancelada entrava na tabela com zero**, e fazia outra linha sumir.
+- **"Ninguém clicou" sumia** quando alguém tinha cancelado.
+
+Resta um caso, aceito: depois de trinta dias a jornada fechada não diz se a pessoa cancelou. Num Edital pequeno em que faltou medir o clique de alguém, uma cancelada fechada pode encobrir essa falta. Não revela nada a quem lê; só torna o aviso de medição incompleta menos sensível.
+
+O anexo do relatório dizia que o GPS não registra cancelamento nem desistência de inscrição. Deixou de ser verdade na `190`, e a frase saiu.
+
 ## D-005 — O que a regra não protege
 
 Quem tem acesso à lista de inscrições vê as canceladas pelo nome: é o trabalho dele. A regra protege o relatório, que se imprime e circula. E quem guardar a página de ontem pode compará-la com a de hoje; isso já valia para o alto do relatório.

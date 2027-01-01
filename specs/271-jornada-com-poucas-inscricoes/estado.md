@@ -17,7 +17,9 @@ Edital com 120 jornadas iniciadas e 70 formulários abertos. Em cada um, três p
 | 5 | 0 | 120 | 70 | 5 enviaram | sim | sim | |
 | 5 | 3 | 123 | 73 | 8 enviaram | sim, 3 | sim | sim, como se espera |
 
-"Não mudou" é a comparação do texto inteiro da página, e não só da seção.
+"Não mudou" é a comparação do texto inteiro da página, e não só da seção. Os testes repetem a comparação no PDF, com as inscrições encerradas, com o Edital cancelado, com as jornadas fechadas, e com cancelamento em vaga sem movimento ou sem o clique medido.
+
+Uma revisão independente derrubou a primeira versão em três pontos, todos corrigidos ([research](research.md)).
 
 ## O que falta
 

@@ -245,7 +245,7 @@ def test_com_todos_os_cliques_perdidos_nao_se_diz_que_ninguem_clicou(selecao, ab
     relatorio = SimpleNamespace(edital=selecao, periodo_aberto=aberto)
     ninguem = montar(relatorio)
     assert (ninguem.aviso if ninguem else None) == (
-        "Ninguém clicou em “Inscrever-se” até agora." if aberto else None
+        "Até agora, nenhuma jornada a mostrar." if aberto else None
     )
     perder(selecao, 3, 12)
     assert montar(relatorio).aviso.startswith(

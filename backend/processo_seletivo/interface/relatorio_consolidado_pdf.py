@@ -57,7 +57,7 @@ NAO_REGISTRADOS = (
     "matrícula efetivada, nem quantas vagas foram de fato preenchidas;",
     "a data em que um evento previsto aconteceu: o GPS guarda as datas previstas e as dos atos "
     "registrados;",
-    "homologação, cancelamento ou desistência de inscrição, e presença em prova;",
+    "homologação de inscrição e presença em prova;",
     "a causa de procura alta ou baixa.",
 )
 DEFINICOES = (
