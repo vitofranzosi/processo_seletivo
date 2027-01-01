@@ -58,5 +58,12 @@ def test_o_ato_que_faz_avancar_continua_dizendo_o_que_nao_se_desfaz(tela):
     texto = " ".join((TELAS / tela).read_text().split())
 
     assert any(
-        frase in texto for frase in ("não se desfaz", "imutável", "rreversível", "Não há desfazer")
+        frase in texto
+        for frase in (
+            "não se desfaz",
+            "não se apaga",
+            "imutável",
+            "rreversível",
+            "Não há desfazer",
+        )
     ), tela
