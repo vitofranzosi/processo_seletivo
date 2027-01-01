@@ -508,7 +508,7 @@ def _gravar_o_ato(inscricao, *, modalidade, grupo, versao, agora, data_nasciment
     que aconteceu foi um sorteio infeliz — e ele não teria o que fazer com essa informação.
     """
     for tentativa in range(TENTATIVAS_DE_PROTOCOLO):
-        protocolo = _protocolo_inedito(agora.year)
+        protocolo = _protocolo_inedito(agora)
         try:
             with transaction.atomic():
                 compare_and_swap(
@@ -619,14 +619,14 @@ def _conferir_arquivos(inscricao):
             )
 
 
-def _protocolo_inedito(ano: int) -> str:
+def _protocolo_inedito(instante) -> str:
     """Sorteia até achar um que ainda não existe; a unicidade final é do banco.
 
     Cinco tentativas e depois falha alto: com trinta e um caracteres e oito posições, colidir cinco
     vezes seguidas não é azar — é sinal de que alguma coisa está errada, e insistir esconderia.
     """
     for _ in range(TENTATIVAS_DE_PROTOCOLO):
-        protocolo = gerar(ano)
+        protocolo = gerar(instante)
         if not Inscricao.objects.filter(protocolo=protocolo).exists():
             return protocolo
     raise DomainError(

@@ -15,4 +15,14 @@ from zoneinfo import ZoneInfo
 
 ZONA = ZoneInfo("America/Sao_Paulo")
 
-__all__ = ["ZONA"]
+
+def ano_institucional(instante) -> int:
+    """O ano em que o instante cai para a instituição, e não em UTC.
+
+    `instante.year` responde em UTC: o ato das 21h às 24h de 31 de dezembro, em Brasília, saía com o
+    ano seguinte no protocolo, ao lado de um comprovante datado de 31 de dezembro.
+    """
+    return instante.astimezone(ZONA).year
+
+
+__all__ = ["ZONA", "ano_institucional"]
