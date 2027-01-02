@@ -253,7 +253,7 @@ def test_a_jornada_completa_pela_interface_administrativa(
 
     # 1. A presidência abre a Etapa e lê a prontidão — no resumo que já existia.
     corpo = client.get(organizacao).content.decode()
-    assert "prontas para consolidar" in corpo
+    assert "2 inscrições já podem ser consolidadas." in corpo
     assert "ainda não há avaliação concluída" in corpo
 
     # 2. Consolida as duas prontas num ato só — atravessando a conferência, que declara o alcance

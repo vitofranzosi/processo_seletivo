@@ -1,9 +1,17 @@
-{% extends "interface/base.html" %}{% load interface_extras %}
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}Distribuir — {{ etapa.name }}{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">{{ etapa.name }}</span></nav>{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/ocupacao.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/distribuicao.css' %}">{% endblock %}
 {% block conteudo %}
+{% comment %}
+**A tela diz em que pé a Etapa está e o que fazer** (293). Ela era praticamente a mesma com ninguém
+designado, com nada a distribuir e com tudo consolidado, e nos três casos o botão verde só levava a uma
+recusa. A situação e as ações são as da derivação do Centro (`etapa_explicada.py`), com os nomes dele, e
+cada formulário só aparece onde o comando o aceitaria. Os envios são os de antes (FR-20030).
+{% endcomment %}
 <h1>{{ etapa.name }}</h1>
-<p class="sub">Edital {{ edital.number }}/{{ edital.year }} — {{ processo.title }}</p>
+<p class="sub">Edital {{ edital.number }}/{{ edital.year }} — {{ processo.title }} · <a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Edital</a></p>
+<div class="distribuicao-da-etapa">
 
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro }}</p>{% endif %}
 
@@ -30,97 +38,6 @@ mesma frase 75 vezes, uma por par, o que enterra a informação em vez de dá-la
 </div>
 {% endif %}
 
-{% comment %} Os lugares da Etapa logo abaixo do título (079, `FR-1785`), como os do Processo, da Comissão e da
-   Alocação. Ela morava depois de "Quem está alocado", que tem uma linha por pessoa: descia com a banca,
-   e no celular ficava abaixo da primeira tela. As mensagens do último envio vêm antes, como nas telas
-   vizinhas; as ações não saem do lugar, cada uma ao lado do número ou da frase a que responde. {% endcomment %}
-<p class="acoes-do-painel">
-  <a class="acao" href="{% url 'interface:impedimentos' edital.id etapa.id %}">Impedimentos</a>
-  {% comment %}
-  O caminho até o desfecho de quem **não foi avaliado** — faltou, não compareceu, descumpriu
-  pré-requisito. Ele sai daqui porque é aqui que a presidência acompanha a Etapa, e é uma tela
-  própria porque o ato tem conteúdo próprio e elimina (D-1).
-  {% endcomment %}
-  <a class="acao" href="{% url 'interface:registrar-ocorrencia' edital.id etapa.id %}">Registrar ocorrência</a>
-  <a class="acao" href="{% url 'interface:resultados-da-etapa' edital.id etapa.id %}">Resultados</a>
-  <a class="acao" href="{% url 'interface:trilha-da-avaliacao' edital.id etapa.id %}">Trilha</a>
-</p>
-
-{% comment %}
-A agenda da Etapa (167, UX-765): quando cada pessoa é atendida, para a Etapa que exige
-comparecimento. Opcional por Etapa. Vazia, a seção diz para que serve e que pode ser configurada antes
-de a lista fechar — a agenda acompanha a participação, e não guarda lista própria.
-{% endcomment %}
-<section class="cartao" aria-labelledby="agenda-da-etapa-titulo">
-  <h2 id="agenda-da-etapa-titulo">Agenda</h2>
-  {% if agenda_da_etapa.publicacao %}
-  <p><span class="situacao s-PUBLICADO">Agenda publicada</span> em {{ agenda_da_etapa.publicacao.praticado_em|date:"d/m/Y" }}. A página pública e a área de cada pessoa mostram o horário.</p>
-  <p><a class="acao" href="{% url 'interface:agenda-publicada' edital.id etapa.id %}">Ver a agenda publicada</a></p>
-  {% url 'interface:distribuicao' edital.id etapa.id as url_da_distribuicao %}{% include "interface/_coerencia_da_agenda.html" with coerencia=agenda_aqui.coerencia so_conflitos=True %}
-  {% elif agenda_da_etapa.existe %}
-  <p><span class="situacao s-EM_ELABORACAO">Agenda em montagem</span> Nada é público até a agenda ser conferida e publicada.</p>
-  <p>{{ agenda_da_etapa.com_horario }} de {{ agenda_da_etapa.participantes }} pessoa{{ agenda_da_etapa.participantes|pluralize:"s" }} com horário · {{ agenda_da_etapa.horarios }} horário{{ agenda_da_etapa.horarios|pluralize:"s" }}{% if agenda_da_etapa.falta %} · <strong>faltam {{ agenda_da_etapa.falta }}</strong>{% endif %}</p>
-  <p><a class="acao" href="{% url 'interface:agenda-montar' edital.id etapa.id %}">Montar a agenda</a> <a class="acao" href="{% url 'interface:agenda-configurar' edital.id etapa.id %}">Ajustar a configuração</a></p>
-  {% url 'interface:distribuicao' edital.id etapa.id as url_da_distribuicao %}{% include "interface/_coerencia_da_agenda.html" with coerencia=agenda_aqui.coerencia so_conflitos=True %}
-  {% else %}
-  <p><strong>Esta Etapa ainda não tem agenda.</strong></p>
-  <p>Se a Etapa exige que cada pessoa compareça num dia e horário, configure os dias, as janelas e as bancas. Dá para fazer isso antes de a lista de participantes estar fechada: a agenda acompanha a lista.</p>
-  <p><a class="acao" href="{% url 'interface:agenda-configurar' edital.id etapa.id %}">Configurar a agenda</a></p>
-  {% endif %}
-</section>
-
-{% comment %}
-O que falta, antes do detalhe (FR-014). É a resposta que esta tela existe para dar.
-
-Os números **são o filtro**: "3 sem avaliador suficiente" é onde a presidência quer chegar, e ler o
-número num cartão para depois procurá-lo num `select` é pedir duas vezes a mesma coisa. Quantas
-avaliações a Etapa declara não é contagem que se filtra — é propriedade do Edital, e mora na ficha.
-{% endcomment %}
-{% comment %} Na largura do que diz (057, FR-1057): eram dois ou três dados numa faixa de 1.232 px. {% endcomment %}
-<dl class="ficha curta">
-  <div><dt>Avaliações por inscrição</dt><dd class="destaque">{{ resumo.previstas }}</dd></div>
-  <div><dt>Participantes desta Etapa</dt><dd>{{ resumo.inscricoes }}</dd></div>
-</dl>
-
-<nav class="filtros-da-mesa" aria-label="Filtrar por cobertura">
-  <a href="?" {% if not cobertura %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.inscricoes }}</strong> <span>todas</span></a>
-  <a href="?cobertura=sem_nenhum" {% if cobertura == "sem_nenhum" %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.sem_nenhum }}</strong> <span>sem nenhum avaliador</span></a>
-  <a href="?cobertura=carente" {% if cobertura == "carente" %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.carentes }}</strong> <span>sem avaliador suficiente</span></a>
-  <a href="?cobertura=avaliacao_pendente" {% if cobertura == "avaliacao_pendente" %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.sem_conclusao }}</strong> <span>com avaliação pendente</span></a>
-</nav>
-
-{% comment %}
-A prontidão da `013` **acrescenta** dimensões a este mesmo resumo, e não abre um painel ao lado
-dele: cobertura, conclusão e prontidão são perguntas sobre a mesma população, e contá-las em dois
-lugares daria dois números para a mesma Etapa (D-004).
-
-Os seis números fecham: participantes, eliminadas antes e aguardando a anterior somam o total
-submetido; e prontas, não consolidáveis e consolidadas somam os participantes. Quem confere a
-tela pode somar.
-{% endcomment %}
-{% if bloqueio_da_etapa %}
-<p class="aviso" role="status">
-  Esta Etapa não pode ser consolidada: {{ bloqueio_da_etapa.1 }}.
-</p>
-{% endif %}
-{% comment %}
-**O impedimento anunciado antes da tentativa**, como a tela da Comissão faz com a presidência
-ausente. Distribuir com o período de inscrições em curso é recusado nos três caminhos — a
-distribuição manual, a proposta do rodízio e a confirmação dela —, e esta tela oferecia os dois
-botões sem dizer nada: a frase aparecia depois do clique, com a seleção de dez pessoas já montada.
-
-É a mesma frase da recusa, e de propósito: duas redações do mesmo impedimento divergem no dia em
-que uma delas muda. A saída faz parte dela — "não pode" sem dizer por onde sair era metade da
-informação, e o ato cujo nome sugere a solução, Encerrar, é outro e não se desfaz.
-{% endcomment %}
-{% if inscricoes_em_curso %}
-<p class="aviso" role="status"><strong>Ainda não é possível distribuir esta Etapa.</strong>
-  {{ inscricoes_em_curso.detail }}</p>
-{% endif %}
 {% if erro_da_consolidacao %}
 <p class="erro" role="alert">{{ erro_da_consolidacao }}</p>
 {% endif %}
@@ -143,154 +60,15 @@ são três linhas. A informação — "o que impede" — some no meio da repeti�
 {% comment %} O que vem depois do ato, e a volta ao Edital (198, FR-10013). {% endcomment %}
 {% include "interface/_em_seguida.html" %}
 
-{% comment %}
-O recorte do alcance (163, UX-732): numa Etapa que só alcança algumas Modalidades, o total menor não
-pode parecer perda de inscrição. A frase diz o número ao lado do total, e só aparece onde há recorte.
-{% endcomment %}
-{% if resumo.fora_do_alcance %}
-<p>{% if resumo.alcancadas %}<strong>{{ resumo.alcancadas }}</strong> {{ resumo.alcancadas|plural:"inscrição alcançada,inscrições alcançadas" }}, de {{ resumo.total }}: a Etapa só se aplica a algumas Modalidades.{% else %}Nenhuma inscrição alcançada: nenhuma das {{ resumo.total }} se inscreveu numa Modalidade a que a Etapa se aplica.{% endif %}</p>
-{% endif %}
-<nav class="filtros-da-mesa" aria-label="Filtrar por prontidão para consolidar">
-  <a href="?prontidao=pronta" {% if prontidao == "pronta" %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.prontas }}</strong> <span>prontas para consolidar</span></a>
-  {% comment %}
-  **"Ainda não consolidáveis", e não "com impedimento".** Esta mesma tela oferece "Impedimentos",
-  que é o conflito de interesse entre avaliador e candidato (012, FR-042): lado a lado, "6 com
-  impedimento" era lido como "seis candidatos têm conflito com a banca" — o contrário do que o
-  número conta, que é quem ainda não pode ser consolidado, quase sempre por falta de avaliação.
-  {% endcomment %}
-  <a href="?prontidao=nao-consolidavel" {% if prontidao == "nao-consolidavel" %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.nao_consolidaveis }}</strong> <span>ainda não consolidáveis{% if resumo.aguardando_pareceres %}, {{ resumo.aguardando_pareceres }} aguardando pareceres{% endif %}</span></a>
-  <a href="?prontidao=consolidada" {% if prontidao == "consolidada" %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.consolidadas }}</strong> <span>já consolidadas</span></a>
-  {% if resumo.aguardando_anterior %}
-  <a href="?prontidao=aguardando-anterior" {% if prontidao == "aguardando-anterior" %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.aguardando_anterior }}</strong> <span>aguardando a Etapa anterior</span></a>
-  {% endif %}
-  {% if resumo.eliminadas_antes %}
-  <a href="?prontidao=eliminada-antes" {% if prontidao == "eliminada-antes" %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.eliminadas_antes }}</strong> <span>eliminadas antes</span></a>
-  {% endif %}
-  {% comment %}
-  Quem a faixa não alcançou **é nomeado aqui**, e não some da tela (014, FR-210, UX-026). Ele não é
-  eliminado nem aguarda a Etapa anterior: foi considerado, tem posição na ordem, e a norma
-  publicada o deixou de fora — e é essa diferença que o candidato lê como "não fui chamado" em vez
-  de "não sei por quê".
-  {% endcomment %}
-  {% if resumo.fora_do_corte %}
-  <a href="?prontidao=fora-do-corte" {% if prontidao == "fora-do-corte" %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.fora_do_corte }}</strong> <span>fora do corte</span></a>
-  {% endif %}
-  {% if resumo.fora_do_alcance %}
-  <a href="?prontidao=fora-do-alcance" {% if prontidao == "fora-do-alcance" %}aria-current="page"{% endif %}>
-    <strong>{{ resumo.fora_do_alcance }}</strong> <span>fora do alcance desta Etapa</span></a>
-  {% endif %}
-</nav>
-
-{% comment %}
-**Uma decisão, um ato — quantas forem as prontas.** A consolidação saía só da seleção da listagem,
-e a seleção é da página: com 600 prontas eram 24 rodadas de filtrar, marcar, conferir e confirmar
-para o que a presidência decide uma vez (013, FR-018, SC-002 — "sem interação por inscrição"). A
-listagem continua paginada, porque mil linhas não se leem numa tela; o que deixa de ser paginado é
-o alcance do ato.
-
-O botão fica logo depois do número que ele consolida, e leva à mesma conferência de dois passos: ela
-declara cada inscrição e a consequência antes de o ato acontecer, e é ali que ele se confirma. A
-frase diz o que sai do ato antes do clique, pela mesma razão que a do rodapé da tabela (030,
-FR-422).
-{% endcomment %}
-{% if resumo.prontas and not bloqueio_da_etapa %}
-<form method="post" action="{% url 'interface:consolidar-resultados' edital.id etapa.id %}">
-  {% csrf_token %}
-  <input type="hidden" name="alcance" value="prontas">
-  <input type="hidden" name="chave_idempotencia" value="{{ chave_consolidacao_das_prontas }}">
-  <p class="definicoes"><dfn>Consolidar</dfn> transforma as avaliações concluídas no
-    <strong>Resultado da Etapa</strong> de cada inscrição, e não se desfaz. Antes de confirmar, a
-    próxima tela mostra cada uma e a consequência dela.</p>
-  {% comment %}
-  Secundário e marcado, como "Consolidar as selecionadas" lá embaixo (081, FR-1828): é o mesmo ato,
-  e com dois desenhos a página dizia que a consolidação em lote era menos grave que a da seleção.
-  {% endcomment %}
-  <p class="acoes">
-    <button type="submit" class="botao secundario"
-            aria-describedby="consolidar-prontas-irreversivel">{% if resumo.prontas == 1 %}Consolidar a inscrição pronta{% else %}Consolidar as {{ resumo.prontas }} prontas{% endif %}</button>
-    <span class="marca-irreversivel" id="consolidar-prontas-irreversivel">irreversível</span>
-  </p>
-</form>
-{% endif %}
-
-<section aria-labelledby="carga">
-  <h2 id="carga">Quem está alocado</h2>
-  {% if carga %}
-  {% comment %} Três colunas não precisam da página inteira. {% endcomment %}
-  <div class="tabela-rolavel tabela-estreita">
-  <table class="tabela">
-    <caption class="oculto">Carga por avaliador nesta Etapa</caption>
-    <thead><tr><th scope="col">Avaliador</th><th scope="col" class="numero">Atribuídas</th><th scope="col" class="numero">Concluídas</th></tr></thead>
-    <tbody>
-      {% for linha in carga %}
-      <tr>
-        <td>{% rotulo_ou_nome linha.membro.display_label linha.membro.identity_subject %}
-          {% with frases=conflitos_da_pessoa|dicionario_simples:linha.membro.identity_subject %}{% if frases %}<span class="marca-em-dois-lugares">em dois lugares</span>{% endif %}{% endwith %}</td>
-        <td class="numero">{{ linha.atribuidas }}</td>
-        <td class="numero">{{ linha.concluidas }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  {% else %}
-  <p class="vazio">Ninguém está alocado nesta Etapa ainda.
-    <a href="{% url 'interface:comissao' processo.id %}?edital={{ edital.id }}#etapa-{{ etapa.id }}">Designar avaliadores</a></p>
-  {% endif %}
-</section>
-
-{% if paradas %}
-<section aria-labelledby="avaliacoes-paradas">
-  <h2 id="avaliacoes-paradas">Avaliações paradas</h2>
-  {% comment %}
-  EC-003 da `012`: quem perdeu a alocação continua com as atribuições **ativas e inertes**. Desde a
-  `248` a seção traz só as pendentes, por pessoa, e o gesto que as devolve a "sem avaliador" — a
-  retirada e a conferência dela, que já existiam. Alocar de novo só devolve o trabalho a quem ainda
-  integra a comissão: quem saiu e voltou é outro vínculo.
-  {% endcomment %}
-  <p class="aviso" role="status">Estavam com quem já não está alocado nesta Etapa, e ninguém pode concluí-las.
-    Retire-as para distribuir a outra pessoa. As avaliações concluídas não entram aqui e continuam valendo.</p>
-  {% for grupo in paradas %}
-  <form method="post" action="{% url 'interface:distribuicao-remover' edital.id etapa.id %}" class="linha-de-acoes">
-    {% csrf_token %}
-    {% for atribuicao in grupo.atribuicoes %}<input type="hidden" name="atribuicao_id" value="{{ atribuicao.id }}">{% endfor %}
-    <p><strong>{% rotulo_ou_nome grupo.membro.display_label grupo.membro.identity_subject %}</strong>:
-      {{ grupo.atribuicoes|length }} {{ grupo.atribuicoes|length|plural:"avaliação,avaliações" }}.
-      {% if grupo.continua %}Continua na comissão: <a href="{% url 'interface:comissao' processo.id %}?edital={{ edital.id }}#etapa-{{ etapa.id }}">alocar de novo</a> também devolve o trabalho.{% else %}Saiu da comissão.{% endif %}</p>
-    <button type="submit" class="acao">Retirar {{ grupo.atribuicoes|length|plural:"a avaliação,as avaliações" }} para distribuir de novo</button>
-  </form>
-  {% endfor %}
-</section>
-{% endif %}
-
-{% comment %}
-A reabertura **não mora aqui**. Ela morava, com uma linha e um formulário por avaliação concluída,
-e sem paginar: na metade de uma Etapa de 600 inscritos com dupla avaliação eram 601 formulários
-empilhados acima da área de trabalho — 679 KB e setenta mil pixels de altura, medidos. A tela que a
-presidência mais recarrega crescia com o trabalho já feito.
-
-Ela agora mora onde já se olha uma conclusão para decidir sobre ela: a página das conclusões
-preservadas, que é paginada, filtrável e mostra pontuação, parecer, versão e instante (FR-091).
-{% endcomment %}
-<p class="ajuda">Para reabrir uma avaliação concluída, com motivo registrado, vá a
-  <a href="{% url 'interface:conclusoes-preservadas' edital.id etapa.id %}">conclusões
-  preservadas</a> — é lá que se vê o que foi concluído antes de decidir sobre aquilo.</p>
-
+{% if proposta %}
 {% comment %}
 FR-107: o sistema **propõe**, a presidência confirma. A proposta não grava nada; o que ela mostra é
-o que vai acontecer, pessoa por pessoa, e o ato registrado é o da confirmação. O caminho manual,
-abaixo, continua existindo inteiro — quem quer escolher inscrição por inscrição escolhe.
+o que vai acontecer, pessoa por pessoa, e o ato registrado é o da confirmação. Ela vem no alto, no
+lugar da situação: aparecia no meio da página, entre a agenda e a lista (293).
 {% endcomment %}
-<section aria-labelledby="rodizio">
-  <h2 id="rodizio">Distribuir o que falta</h2>
-  {% if proposta %}
+<section aria-labelledby="proposta-titulo">
   <div class="aviso" role="status" tabindex="-1" autofocus>
+    <h2 id="proposta-titulo">Confira a distribuição</h2>
     <p><strong>{{ proposta.total }}</strong> atribuiç{{ proposta.total|pluralize:"ão,ões" }} em
       <strong>{{ proposta.inscricoes }}</strong> inscriç{{ proposta.inscricoes|pluralize:"ão,ões" }},
       distribuídas por menor carga.{% if agenda_aqui.existe %} As inscrições são percorridas na ordem da agenda — dia, horário, banca —, e ninguém recebe duas entrevistas ao mesmo tempo.{% endif %} Confira antes de confirmar — nada foi gravado ainda.</p>
@@ -332,50 +110,137 @@ abaixo, continua existindo inteiro — quem quer escolher inscrição por inscri
       </p>
     </form>
   </div>
-  {% else %}
-  <p class="ajuda">O sistema propõe uma distribuição entre quem você escolher, equilibrando a carga
-    de cada um, e mostra a proposta inteira antes de gravar. A decisão continua sendo sua: nada
-    acontece sem a sua confirmação.</p>
-  <form method="post">
-    {% csrf_token %}
-    <input type="hidden" name="acao" value="propor">
-    {% comment %} Em colunas, como o "Retirar atribuições" abaixo: são tantas caixas quanto há
-       gente alocada, e uma banca de dez virava uma coluna de vinte linhas — com a carga de cada
-       um numa linha própria, longe do nome a que pertence. {% endcomment %}
-    <fieldset class="em-colunas">
-      <legend>Entre quem distribuir</legend>
-      {% for linha in carga %}
-      <label for="rodizio-{{ linha.membro.id }}">
-        <input type="checkbox" id="rodizio-{{ linha.membro.id }}" name="membro_id" value="{{ linha.membro.id }}">
-        {% rotulo_ou_nome linha.membro.display_label linha.membro.identity_subject %}
-        <span class="ajuda">{{ linha.atribuidas }} hoje</span>
-      </label>
-      {% endfor %}
-    </fieldset>
-    <p class="acoes"><button type="submit" class="botao">Propor distribuição</button></p>
-  </form>
+</section>
+{% else %}
+<section class="situacao-das-vagas" aria-label="Situação da Etapa">
+  <p class="frase-da-situacao">{{ situacao.frase }}</p>
+  {% for frase in situacao.complemento %}<p>{{ frase }}</p>{% endfor %}
+  {% if situacao.acao.forma %}{% include "interface/_gesto_da_etapa.html" with acao=situacao.acao principal=True %}
+  {% elif situacao.acao %}<p class="acoes"><a class="botao" href="{{ situacao.acao.url }}">{{ situacao.acao.rotulo }}</a></p>{% endif %}
+  {% if proximo_passo %}{% include "interface/_em_seguida.html" with em_seguida=proximo_passo %}{% endif %}
+  {% if situacao.tambem %}
+  <div class="tambem-pode">
+    <h2>Também já pode ser feito</h2>
+    {% for acao in situacao.tambem %}{% if acao.forma %}{% include "interface/_gesto_da_etapa.html" with principal=False %}{% else %}<p><a href="{{ acao.url }}">{{ acao.rotulo }}</a></p>{% endif %}{% endfor %}
+  </div>
   {% endif %}
 </section>
+{% endif %}
 
-<section aria-labelledby="inscricoes">
-  <h2 id="inscricoes">Inscrições, uma a uma</h2>
+{% if numeros.total and comecou %}
+{% comment %}
+Três números no lugar de dez (293, D-002): as duas faixas contavam a mesma população por dois ângulos, e
+quase tudo era zero. As outras contagens continuam no filtro da lista, só as que existem.
+{% endcomment %}
+<ul class="resumo" aria-label="As inscrições desta Etapa, em números">
+  <li><strong>{{ numeros.total }}</strong>{{ numeros.total|plural:"Inscrição,Inscrições" }}</li>
+  <li><strong>{{ numeros.avaliadas }}</strong>{{ numeros.avaliadas|plural:"Avaliada,Avaliadas" }}</li>
+  <li>{% if numeros.pendentes %}<a href="?pendentes=1#inscricoes">{% endif %}<strong>{{ numeros.pendentes }}</strong>{{ numeros.pendentes|plural:"Pendente,Pendentes" }}{% if numeros.pendentes %}</a>{% endif %}</li>
+  {% if numeros.sem_avaliacao %}<li><strong>{{ numeros.sem_avaliacao }}</strong>Com resultado, sem avaliação</li>{% endif %}
+</ul>
+{% if numeros.parte is not None %}<p class="parte-concluida">{{ numeros.parte }}% das avaliações concluídas</p>{% endif %}
+{% endif %}
+{% comment %}
+O recorte do alcance (163, UX-732): numa Etapa que só alcança algumas Modalidades, o total menor não
+pode parecer perda de inscrição. A frase diz o número ao lado do total, e só aparece onde há recorte.
+{% endcomment %}
+{% if resumo.fora_do_alcance %}
+<p>{% if resumo.alcancadas %}<strong>{{ resumo.alcancadas }}</strong> {{ resumo.alcancadas|plural:"inscrição alcançada,inscrições alcançadas" }}, de {{ resumo.total }}: a Etapa só se aplica a algumas Modalidades.{% else %}Nenhuma inscrição alcançada: nenhuma das {{ resumo.total }} se inscreveu numa Modalidade a que a Etapa se aplica.{% endif %}</p>
+{% endif %}
 
-  <form method="get" class="filtros" role="search">
+{% if agenda_da_etapa.existe %}
+{% comment %}
+A agenda da Etapa (167, UX-765), à vista só para quem a configurou (293, FR-20009): em toda Etapa, e com a
+Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
+{% endcomment %}
+<section class="cartao" aria-labelledby="agenda-da-etapa-titulo">
+  <h2 id="agenda-da-etapa-titulo">Agenda</h2>
+  {% if agenda_da_etapa.publicacao %}
+  <p><span class="situacao s-PUBLICADO">Agenda publicada</span> em {{ agenda_da_etapa.publicacao.praticado_em|date:"d/m/Y" }}. A página pública e a área de cada pessoa mostram o horário.</p>
+  <p><a class="acao" href="{% url 'interface:agenda-publicada' edital.id etapa.id %}">Ver a agenda publicada</a></p>
+  {% else %}
+  <p><span class="situacao s-EM_ELABORACAO">Agenda em montagem</span> Nada é público até a agenda ser conferida e publicada.</p>
+  <p>{{ agenda_da_etapa.com_horario }} de {{ agenda_da_etapa.participantes }} pessoa{{ agenda_da_etapa.participantes|pluralize:"s" }} com horário · {{ agenda_da_etapa.horarios }} horário{{ agenda_da_etapa.horarios|pluralize:"s" }}{% if agenda_da_etapa.falta %} · <strong>faltam {{ agenda_da_etapa.falta }}</strong>{% endif %}</p>
+  {% if not situacao.so_consulta %}<p><a class="acao" href="{% url 'interface:agenda-montar' edital.id etapa.id %}">Montar a agenda</a> <a class="acao" href="{% url 'interface:agenda-configurar' edital.id etapa.id %}">Ajustar a configuração</a></p>{% endif %}
+  {% endif %}
+  {% url 'interface:distribuicao' edital.id etapa.id as url_da_distribuicao %}{% include "interface/_coerencia_da_agenda.html" with coerencia=agenda_aqui.coerencia so_conflitos=True %}
+</section>
+{% endif %}
+
+{% if paradas %}
+<section aria-labelledby="avaliacoes-paradas">
+  <h2 id="avaliacoes-paradas">Avaliações paradas</h2>
+  {% comment %}
+  EC-003 da `012`: quem perdeu a alocação continua com as atribuições **ativas e inertes**. Desde a
+  `248` a seção traz só as pendentes, por pessoa, e o gesto que as devolve a "sem avaliador" — a
+  retirada e a conferência dela, que já existiam. Alocar de novo só devolve o trabalho a quem ainda
+  integra a comissão: quem saiu e voltou é outro vínculo.
+  {% endcomment %}
+  <p class="aviso" role="status">Estavam com quem já não está alocado nesta Etapa, e ninguém pode concluí-las.
+    {% if not situacao.so_consulta %}Retire-as para distribuir a outra pessoa. {% endif %}As avaliações concluídas não entram aqui e continuam valendo.</p>
+  {% for grupo in paradas %}
+  <form method="post" action="{% url 'interface:distribuicao-remover' edital.id etapa.id %}" class="linha-de-acoes">
+    {% csrf_token %}
+    {% for atribuicao in grupo.atribuicoes %}<input type="hidden" name="atribuicao_id" value="{{ atribuicao.id }}">{% endfor %}
+    <p><strong>{% rotulo_ou_nome grupo.membro.display_label grupo.membro.identity_subject %}</strong>:
+      {{ grupo.atribuicoes|length }} {{ grupo.atribuicoes|length|plural:"avaliação,avaliações" }}.
+      {% if grupo.continua %}Continua na comissão: <a href="{% url 'interface:comissao' processo.id %}?edital={{ edital.id }}#etapa-{{ etapa.id }}">alocar de novo</a> também devolve o trabalho.{% else %}Saiu da comissão.{% endif %}</p>
+    {% if not situacao.so_consulta %}<button type="submit" class="acao">Retirar {{ grupo.atribuicoes|length|plural:"a avaliação,as avaliações" }} para distribuir de novo</button>{% endif %}
+  </form>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if carga and comecou %}
+<section aria-labelledby="carga">
+  <h2 id="carga">Quem avalia</h2>
+  {% comment %} Quem tem mais a concluir vem primeiro (293, FR-20004). Só a ordem e a parte concluída: o GPS não
+     conhece a disponibilidade de ninguém, e por isso nenhuma cor ou palavra avalia o ritmo (D-003). {% endcomment %}
+  <p class="nota">Em ordem do que falta concluir.</p>
+  <table class="vagas-por-lista quem-avalia" role="table">
+    <caption class="oculto">Carga por avaliador nesta Etapa</caption>
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Avaliador</th><th scope="col" role="columnheader" class="numero">Recebidas</th><th scope="col" role="columnheader" class="numero">Concluídas</th><th scope="col" role="columnheader" class="numero">Pendentes</th><th scope="col" role="columnheader">Progresso</th></tr></thead>
+    <tbody role="rowgroup">
+      {% for linha in carga %}
+      <tr role="row">
+        <th scope="row" role="rowheader">{{ linha.nome }}
+          {% with frases=conflitos_da_pessoa|dicionario_simples:linha.membro.identity_subject %}{% if frases %}<span class="marca-em-dois-lugares">em dois lugares</span>{% endif %}{% endwith %}</th>
+        <td role="cell" class="numero" data-coluna="Recebidas">{{ linha.atribuidas }}</td>
+        <td role="cell" class="numero" data-coluna="Concluídas">{{ linha.concluidas }}</td>
+        <td role="cell" class="numero" data-coluna="Pendentes"><strong>{{ linha.pendentes }}</strong>{% if linha.pendentes %} <a href="?avaliador={{ linha.membro.identity_subject|urlencode }}&amp;pendentes=1#inscricoes" aria-label="Ver {{ linha.pendentes|plural:"a,as" }} {{ linha.pendentes }} de {{ linha.nome }}">Ver {{ linha.pendentes|plural:"a,as" }} {{ linha.pendentes }}</a>{% endif %}</td>
+        <td role="cell" class="progresso-de-quem" data-coluna="Progresso">{% if linha.parte is None %}<span class="nenhuma">Nenhuma recebida</span>{% else %}<progress value="{{ linha.parte }}" max="100" aria-hidden="true"></progress> {{ linha.parte }}%{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% comment %} O alvo dos links fica dentro do bloco: é o que faz o navegador abri-lo ao chegar (277). {% endcomment %}
+<details class="outra-coisa lista-da-etapa"{% if lista_aberta %} open{% endif %}>
+<summary>Ver as inscrições, uma a uma</summary>
+<section id="inscricoes" aria-label="Inscrições, uma a uma" class="acoes-da-lista">
+  <form method="get" action="#inscricoes" class="filtros" role="search">
     <p class="campo">
-      <label for="cobertura">Cobertura</label>
-      <select id="cobertura" name="cobertura">
+      <label for="q">Nome ou inscrição</label>
+      <input type="search" id="q" name="q" value="{{ busca }}">
+    </p>
+    <p class="campo">
+      <label for="mostrar">Mostrar</label>
+      <select id="mostrar" name="mostrar">
         <option value="">Todas</option>
-        <option value="sem_nenhum" {% if cobertura == "sem_nenhum" %}selected{% endif %}>Sem nenhum avaliador</option>
-        <option value="carente" {% if cobertura == "carente" %}selected{% endif %}>Sem avaliador suficiente</option>
-        <option value="incompleta" {% if cobertura == "incompleta" %}selected{% endif %}>Com parte dos avaliadores</option>
-        <option value="completa" {% if cobertura == "completa" %}selected{% endif %}>Completas</option>
-        {% comment %}
-        Este é sobre **progresso**, e não sobre cobertura: ter avaliador não é ter avaliação, e
-        “o que ainda falta avaliar” era a pergunta da véspera do resultado que a tela não respondia.
-        {% endcomment %}
-        <option value="avaliacao_pendente" {% if cobertura == "avaliacao_pendente" %}selected{% endif %}>Com avaliação pendente</option>
+        {% for valor, rotulo, quantas, escolhido in grupos %}<option value="{{ valor }}"{% if escolhido %} selected{% endif %}>{{ rotulo }} ({{ quantas }})</option>{% endfor %}
       </select>
     </p>
+    {% if quem_filtra %}
+    <p class="campo">
+      <label for="avaliador">Avaliador</label>
+      <select id="avaliador" name="avaliador">
+        <option value="">Qualquer um</option>
+        {% for valor, nome, escolhido in quem_filtra %}<option value="{{ valor }}"{% if escolhido %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+      </select>
+    </p>
+    {% endif %}
     {% if agenda_aqui.existe %}
     {% comment %} A sessão da agenda (179, FR-8204, UX-970): dia e banca, no mesmo formulário dos
     filtros de hoje. Com o dia, a lista vem em ordem de horário, e a sessão inteira numa página. {% endcomment %}
@@ -394,71 +259,76 @@ abaixo, continua existindo inteiro — quem quer escolher inscrição por inscri
       </select>
     </p>
     {% endif %}
-    <p class="campo">
-      <label for="avaliador">Avaliador</label>
-      <input type="search" id="avaliador" name="avaliador" value="{{ avaliador }}"
-             aria-describedby="ajuda-avaliador">
-      <span class="ajuda" id="ajuda-avaliador">Identificador institucional, exato.</span>
-    </p>
-    <p class="acoes"><button type="submit" class="botao">Filtrar</button></p>
+    <p class="so-pendentes"><label for="pendentes"><input type="checkbox" id="pendentes" name="pendentes" value="1"{% if so_pendentes %} checked{% endif %}> Só com avaliação pendente</label></p>
+    <p class="acoes"><button type="submit" class="botao">Filtrar</button>{% if filtros %} <a class="acao" href="{% url 'interface:distribuicao' edital.id etapa.id %}#inscricoes">Limpar</a>{% endif %}</p>
   </form>
+  <p role="status"><strong>{{ pagina.paginator.count|contagem:"inscrição,inscrições" }}</strong>{% if pagina.has_other_pages %} · página {{ pagina.number }} de {{ pagina.paginator.num_pages }}{% endif %}</p>
 
   {% if agenda_aqui.em_montagem %}<p class="aviso">Horários da agenda em montagem: ainda podem mudar até a publicação.</p>{% endif %}
   {% if linhas %}
-  <form method="post">
+  {% comment %} Sem ato possível sobre a seleção, não há o que marcar (FR-20001). {% endcomment %}
+  {% if seleciona %}<form method="post">
     {% csrf_token %}
     <input type="hidden" name="acao" value="distribuir">
     <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+  {% endif %}
 
+    {% if escolhe_quem %}
     <fieldset class="em-colunas">
       <legend>Para quem</legend>
-      {% for linha in carga %}
+      {% for linha in por_nome %}
       <label for="membro-{{ linha.membro.id }}">
         <input type="checkbox" id="membro-{{ linha.membro.id }}" name="membro_id" value="{{ linha.membro.id }}">
-        {% rotulo_ou_nome linha.membro.display_label linha.membro.identity_subject %}
+        {{ linha.nome }}
       </label>
       {% endfor %}
     </fieldset>
+    {% endif %}
 
     <div class="tabela-rolavel">
-  <table class="tabela" data-selecionavel>
+  <table role="table" class="tabela inscricoes-da-etapa"{% if seleciona %} data-selecionavel{% endif %}>
       <caption class="oculto">Inscrições submetidas desta Etapa</caption>
-      <thead>
-        <tr>
-          <th scope="col"><span class="oculto">Selecionar</span></th>
-          {% if agenda_aqui.existe %}<th scope="col">Horário</th>{% endif %}
-          <th scope="col">Inscrição</th>
+      <thead role="rowgroup">
+        <tr role="row">
+          {% if seleciona %}<th scope="col" role="columnheader"><span class="oculto">Selecionar</span></th>{% endif %}
+          {% if agenda_aqui.existe %}<th scope="col" role="columnheader">Horário</th>{% endif %}
+          <th scope="col" role="columnheader">Inscrição</th>
           {% comment %}
           **Quem distribui decide sobre pessoas, e a tela só dizia protocolos.** Conferir
           impedimento — que é o ato que esta mesma tela oferece — exige saber de quem se trata, e a
           tela de ordenação, ao lado, já nomeia. O nome sai da coluna que a própria inscrição
           guarda: nenhuma consulta por linha, que é o custo que a `012` tirou daqui (FR-006).
           {% endcomment %}
-          <th scope="col">Participante</th>
-          <th scope="col">Atribuídas</th>
-          <th scope="col">Concluídas</th>
-          <th scope="col">Prontidão</th>
-          <th scope="col">Quem avalia</th>
+          <th scope="col" role="columnheader">Participante</th>
+          <th scope="col" role="columnheader">Quem avalia</th>
+          <th scope="col" role="columnheader">Concluídas</th>
+          <th scope="col" role="columnheader">Situação</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {% for linha in linhas %}
-        <tr>
-          <td>
+        <tr role="row">
+          {% if seleciona %}<td role="cell" class="marca-da-linha">
             <input type="checkbox" name="inscricao_id" value="{{ linha.inscricao.id }}"
                    id="inscricao-{{ linha.inscricao.id }}"
                    aria-label="Inscrição {{ linha.inscricao.protocolo|default:linha.inscricao.id }}">
+          </td>{% endif %}
+          {% if agenda_aqui.existe %}<td role="cell" class="horario-da-linha" data-coluna="Horário">{% if linha.horario %}{{ linha.horario.inicio|date:"d/m" }} {{ linha.horario.inicio|date:"H:i" }}–{{ linha.horario.fim|date:"H:i" }} · {{ linha.horario.banca_nome }}{% else %}Sem horário{% endif %}</td>{% endif %}
+          <td role="cell" data-coluna="Inscrição" class="protocolo-da-linha">{% if seleciona %}<label for="inscricao-{{ linha.inscricao.id }}">{{ linha.inscricao.protocolo|default:linha.inscricao.id }}</label>{% else %}{{ linha.inscricao.protocolo|default:linha.inscricao.id }}{% endif %}</td>
+          <td role="cell" data-coluna="Participante">{{ linha.inscricao.nome|default:"—" }}</td>
+          <td role="cell" data-coluna="Quem avalia">
+            {% for atribuicao in linha.atribuicoes %}
+            <span class="quem">{% rotulo_ou_nome atribuicao.membro.display_label atribuicao.membro.identity_subject %}</span>{% if not forloop.last %}, {% endif %}
+            {% empty %}Sem avaliador
+            {% endfor %}
+            {% with marcas=agenda_aqui.marcas|dicionario_simples:linha.inscricao.id %}{% for frase in marcas %}<p class="conflito-de-horario">Em dois lugares: {{ frase }}.</p>{% endfor %}{% endwith %}
           </td>
-          {% if agenda_aqui.existe %}<td class="horario-da-linha">{% if linha.horario %}{{ linha.horario.inicio|date:"d/m" }} {{ linha.horario.inicio|date:"H:i" }}–{{ linha.horario.fim|date:"H:i" }} · {{ linha.horario.banca_nome }}{% else %}Sem horário{% endif %}</td>{% endif %}
-          <td><label for="inscricao-{{ linha.inscricao.id }}">{{ linha.inscricao.protocolo|default:linha.inscricao.id }}</label></td>
-          <td>{{ linha.inscricao.nome|default:"—" }}</td>
-          <td>{{ linha.atribuidas }} de {{ resumo.previstas }}{% if linha.faltam %} — faltam {{ linha.faltam }}{% endif %}</td>
-          <td>{{ linha.concluidas }} de {{ resumo.previstas }}</td>
+          <td role="cell" data-coluna="Concluídas">{{ linha.concluidas }} de {{ resumo.previstas }}{% if linha.faltam and linha.atribuicoes %}<span class="falta-avaliador">{{ linha.faltam|contagem:"avaliador a menos,avaliadores a menos" }}</span>{% endif %}</td>
           {% comment %}
           A causa vai ao lado da linha, e não numa tela de erro: quem precisa agir precisa saber
           **o que** fazer, e "erro" não diz (FR-012).
           {% endcomment %}
-          <td class="motivo-da-prontidao">{% if linha.prontidao %}{{ linha.prontidao.1 }}{% endif %}
+          <td role="cell" class="motivo-da-prontidao" data-coluna="Situação">{% if linha.prontidao %}{{ linha.prontidao.1 }}{% endif %}
             {% with reabilitada=reabilitadas|dicionario_simples:linha.inscricao.id %}
             {% if reabilitada %}
             {% comment %}
@@ -471,19 +341,13 @@ abaixo, continua existindo inteiro — quem quer escolher inscrição por inscri
             {% endif %}
             {% endwith %}
           </td>
-          <td>
-            {% for atribuicao in linha.atribuicoes %}
-            <span class="quem">{% rotulo_ou_nome atribuicao.membro.display_label atribuicao.membro.identity_subject %}</span>{% if not forloop.last %}, {% endif %}
-            {% empty %}—
-            {% endfor %}
-            {% with marcas=agenda_aqui.marcas|dicionario_simples:linha.inscricao.id %}{% for frase in marcas %}<p class="conflito-de-horario">Em dois lugares: {{ frase }}.</p>{% endfor %}{% endwith %}
-          </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 
+    {% if consolida_selecao %}
     {% comment %}
     **O que a consolidação produz, dito antes de ela ser acionada** (030, FR-422). A auditoria
     encontrou aqui o mesmo padrão que o marco classificatório: a prosa da tela é precisa e
@@ -499,8 +363,11 @@ abaixo, continua existindo inteiro — quem quer escolher inscrição por inscri
       que a ordem classificatória vai ler. O Resultado da Etapa é imutável, e consolidar acontece
       uma vez: a presidência confirma um cálculo, e não o informa. Quem ainda não tem avaliação
       suficiente é recusado, e a recusa diz por quê.</p>
+    {% endif %}
+    {% if seleciona %}
     <p class="acoes">
-      <button type="submit" class="botao">Distribuir as selecionadas</button>
+      {% if escolhe_quem %}<button type="submit" class="botao">Distribuir as selecionadas</button>{% endif %}
+      {% if consolida_selecao %}
       {% comment %}
       `formaction` em vez de um segundo formulário: a seleção é a mesma, e duplicar as caixas
       obrigaria quem usa a tela a marcar duas vezes as mesmas inscrições. A rota, porém, é outra —
@@ -522,15 +389,17 @@ abaixo, continua existindo inteiro — quem quer escolher inscrição por inscri
         Consolidar as selecionadas
       </button>
       <span class="marca-irreversivel" id="consolidar-selecionadas-irreversivel">irreversível</span>
+      {% endif %}
     </p>
-  </form>
+    {% endif %}
+  {% if seleciona %}</form>{% endif %}
 
   {% comment %}
   Formulário próprio, e rota própria: `acao` decidindo entre criar e remover no mesmo envio foi
   como a 011 descobriu que ramo irmão decide sozinho, e aqui o custo do engano seria retirar
   trabalho de alguém. A via comum alcança apenas quem ainda não concluiu (FR-092).
   {% endcomment %}
-  {% if tem_atribuicoes %}
+  {% if tem_atribuicoes and not situacao.so_consulta %}
   <form method="post" action="{% url 'interface:distribuicao-remover' edital.id etapa.id %}">
     {% csrf_token %}
     <input type="hidden" name="chave_idempotencia" value="{{ chave_remocao }}">
@@ -559,20 +428,38 @@ abaixo, continua existindo inteiro — quem quer escolher inscrição por inscri
   {% endcomment %}
   {% if pagina.has_other_pages %}
   <nav class="paginacao" aria-label="Páginas de inscrições">
-    {% if pagina.has_previous %}
-    <a href="?pagina={{ pagina.previous_page_number }}{% if cobertura %}&cobertura={{ cobertura }}{% endif %}{% if avaliador %}&avaliador={{ avaliador }}{% endif %}{% if prontidao %}&prontidao={{ prontidao }}{% endif %}{% if dia %}&dia={{ dia }}{% endif %}{% if banca %}&banca={{ banca }}{% endif %}">Anterior</a>
-    {% endif %}
+    {% if pagina.has_previous %}<a href="?pagina={{ pagina.previous_page_number }}{% if filtros %}&amp;{{ filtros }}{% endif %}#inscricoes">Anterior</a>{% endif %}
     <span aria-current="page">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
-    {% if pagina.has_next %}
-    <a href="?pagina={{ pagina.next_page_number }}{% if cobertura %}&cobertura={{ cobertura }}{% endif %}{% if avaliador %}&avaliador={{ avaliador }}{% endif %}{% if prontidao %}&prontidao={{ prontidao }}{% endif %}{% if dia %}&dia={{ dia }}{% endif %}{% if banca %}&banca={{ banca }}{% endif %}">Próxima</a>
-    {% endif %}
+    {% if pagina.has_next %}<a href="?pagina={{ pagina.next_page_number }}{% if filtros %}&amp;{{ filtros }}{% endif %}#inscricoes">Próxima</a>{% endif %}
   </nav>
   {% endif %}
 
   {% else %}
-  <p class="vazio">Nenhuma inscrição submetida corresponde a este filtro.</p>
+  <p class="vazio">Nenhuma inscrição corresponde a este filtro.</p>
   {% endif %}
 </section>
+</details>
+
+{% comment %}
+Os outros lugares da Etapa (079, `FR-1785`, revista pela 293): uma faixa de botões no alto competia com o que
+fazer agora. Aqui cada um diz para que serve. A reabertura mora nas conclusões preservadas, onde se vê o que
+foi concluído antes de decidir sobre aquilo (FR-091 da `012`).
+{% endcomment %}
+<details class="outra-coisa">
+<summary>Precisa fazer outra coisa?</summary>
+<ul class="outros-lugares">
+  {% if not situacao.so_consulta %}
+  <li><a href="{% url 'interface:registrar-ocorrencia' edital.id etapa.id %}">Registrar ocorrência</a> <span class="ajuda">quem faltou, não compareceu ou descumpriu uma exigência</span></li>
+  <li><a href="{% url 'interface:comissao' processo.id %}?edital={{ edital.id }}#etapa-{{ etapa.id }}">Mudar quem avalia esta Etapa</a> <span class="ajuda">na Equipe do Processo, onde uma pessoa também assume tudo de outra</span></li>
+  {% if not agenda_da_etapa.existe %}<li><a href="{% url 'interface:agenda-configurar' edital.id etapa.id %}">Configurar a agenda</a> <span class="ajuda">se cada pessoa comparece num dia e horário</span></li>{% endif %}
+  {% endif %}
+  <li><a href="{% url 'interface:impedimentos' edital.id etapa.id %}">Impedimentos</a> <span class="ajuda">entre quem avalia e quem é avaliado</span></li>
+  <li><a href="{% url 'interface:resultados-da-etapa' edital.id etapa.id %}">Resultados</a></li>
+  <li><a href="{% url 'interface:conclusoes-preservadas' edital.id etapa.id %}">Conclusões preservadas</a> <span class="ajuda">ver o que foi concluído{% if not situacao.so_consulta %}, e reabrir com motivo{% endif %}</span></li>
+  <li><a href="{% url 'interface:trilha-da-avaliacao' edital.id etapa.id %}">Trilha</a> <span class="ajuda">quem fez o quê, e quando</span></li>
+</ul>
+</details>
+</div>
 {% comment %}
 A caixa de "selecionar todas desta página" é criada pelo script, e não pelo template: sem
 JavaScript ela não aparece, e as marcações individuais continuam sendo o caminho — controle que

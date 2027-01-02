@@ -191,6 +191,19 @@ def coerencia(
         if contagem.get(h.inscricao_id, 0) < previstas
         and (participantes is None or str(h.inscricao_id) in participantes)
     ]
+    if resultado.sem_avaliador_suficiente:
+        # **Quem já tem Resultado não espera avaliador** — a ausência registrada, por exemplo —, e a
+        # lista para onde o número leva não a traz (293). Só pergunta quando há de quem.
+        from processo_seletivo.resultados.models import ResultadoEtapa
+
+        com_resultado = set(
+            ResultadoEtapa.vigentes.filter(
+                inscricao_id__in=resultado.sem_avaliador_suficiente, etapa_id=etapa_id
+            ).values_list("inscricao_id", flat=True)
+        )
+        resultado.sem_avaliador_suficiente = [
+            i for i in resultado.sem_avaliador_suficiente if i not in com_resultado
+        ]
     resultado.conflitos = conflitos_da_etapa(edital, etapa_id, horarios=horarios, agora=agora)
     for c in resultado.conflitos:
         resultado.rotulos.setdefault(c.pessoa, c.pessoa)

@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from django.urls import reverse
 
-from tests.fixtures.comissao import constituir
+from tests.fixtures.comissao import constituir, inscrever
 from tests.fixtures.mesa import montar_cenario_da_presidencia
 from tests.fixtures.resultado import montar_etapa_de_leitura_unica, semear_prontas
 from tests.interface.conftest import identificar
@@ -33,6 +33,17 @@ def marca(identificador):
 @pytest.fixture
 def cenario(gestor, api_client, manager_headers, raiz_de_arquivos):
     return montar_cenario_da_presidencia(gestor, api_client, manager_headers)
+
+
+@pytest.fixture
+def com_os_dois_atos(gestor, api_client, manager_headers):
+    """Uma pronta e uma sem avaliador: os dois atos sobre a seleção têm o que alcançar (293)."""
+    etapa = montar_etapa_de_leitura_unica(
+        gestor, api_client, manager_headers, seed=1812, codigo="1812"
+    )
+    semear_prontas(etapa, 1, primeiro=1)
+    inscrever(etapa["edital"], 1, primeiro=50)
+    return {**etapa, "etapa": etapa["primeira"]}
 
 
 def distribuicao(client, cenario):
@@ -56,10 +67,10 @@ def acoes_sobre_a_selecao(pagina):
 @pytest.mark.django_db
 @pytest.mark.integration
 def test_consolidar_as_selecionadas_tem_o_desenho_dos_atos_irreversiveis(
-    client, seletor_ligado, cenario
+    client, seletor_ligado, com_os_dois_atos
 ):
     """`FR-1820`, `SC-711`: um botão cheio sobre a seleção, e a marca logo depois do outro."""
-    acoes = acoes_sobre_a_selecao(distribuicao(client, cenario))
+    acoes = acoes_sobre_a_selecao(distribuicao(client, com_os_dois_atos))
 
     assert acoes.count('class="botao"') == 1
     assert DISTRIBUIR in acoes
@@ -72,10 +83,10 @@ def test_consolidar_as_selecionadas_tem_o_desenho_dos_atos_irreversiveis(
 
 @pytest.mark.django_db
 @pytest.mark.integration
-def test_a_marca_descreve_o_botao_para_quem_nao_a_ve(client, seletor_ligado, cenario):
+def test_a_marca_descreve_o_botao_para_quem_nao_a_ve(client, seletor_ligado, com_os_dois_atos):
     """`FR-1827`: o leitor de tela anuncia "irreversível" junto do botão, no foco, e não só quem
     percorre a página linha a linha."""
-    acoes = acoes_sobre_a_selecao(distribuicao(client, cenario))
+    acoes = acoes_sobre_a_selecao(distribuicao(client, com_os_dois_atos))
 
     abertura = acoes.split('class="botao secundario"')[1].split(">")[0]
     alvo = re.search(r'aria-describedby="([^"]+)"', abertura).group(1)
@@ -87,8 +98,9 @@ def test_a_marca_descreve_o_botao_para_quem_nao_a_ve(client, seletor_ligado, cen
 def test_consolidar_as_prontas_tem_o_mesmo_desenho(
     client, seletor_ligado, gestor, api_client, manager_headers
 ):
-    """`FR-1828`: o mesmo ato com o mesmo desenho nos dois lugares da página — nenhum botão cheio
-    leva à consolidação, e as duas marcas descrevem os seus botões."""
+    """`FR-1828`, revista pela 293: consolidar as prontas é a ação da vez quando é ela que o Centro
+    indica, e só então o botão é cheio. O rótulo diz que o clique abre a conferência, e a marca
+    continua descrevendo o ato. Sobre a seleção, o desenho continua secundário."""
     etapa = montar_etapa_de_leitura_unica(
         gestor, api_client, manager_headers, seed=1811, codigo="1811"
     )
@@ -104,23 +116,26 @@ def test_consolidar_as_prontas_tem_o_mesmo_desenho(
     linha = linha[
         linha.index('<p class="acoes">') : linha.index("</p>", linha.index('<p class="acoes">'))
     ]
-    assert '<button type="submit" class="botao secundario"' in linha
+    assert '<button type="submit" class="botao"' in linha
     assert 'aria-describedby="consolidar-prontas-irreversivel"' in linha
-    assert "Consolidar as 2 prontas</button>" in linha
+    assert "Conferir e consolidar as 2</button>" in linha
     assert marca("consolidar-prontas-irreversivel") in linha
     cheios = re.findall(r'<button type="submit" class="botao"[^>]*>\s*([^<]*)', pagina)
-    assert not [rotulo for rotulo in cheios if "Consolidar" in rotulo]
+    assert [r.strip() for r in cheios if "onsolidar" in r] == ["Conferir e consolidar as 2"]
 
 
 @pytest.mark.django_db
 @pytest.mark.integration
-def test_consolidar_as_selecionadas_continua_onde_e_como_estava(client, seletor_ligado, cenario):
+def test_consolidar_as_selecionadas_continua_onde_e_como_estava(
+    client, seletor_ligado, com_os_dois_atos
+):
     """`FR-1821`: o mesmo destino, nome e valor, depois de "Distribuir", e a frase da `FR-422` da
     030 antes dos dois."""
-    pagina = distribuicao(client, cenario)
+    pagina = distribuicao(client, com_os_dois_atos)
     acoes = acoes_sobre_a_selecao(pagina)
     destino = reverse(
-        "interface:consolidar-resultados", args=[cenario["edital"].id, cenario["etapa"]]
+        "interface:consolidar-resultados",
+        args=[com_os_dois_atos["edital"].id, com_os_dois_atos["etapa"]],
     )
 
     consolidar = acoes.split('class="botao secundario"')[1].split(">")[0]

@@ -113,74 +113,57 @@ def test_na_distribuicao_a_trilha_passa_pelo_edital(client, seletor_ligado, cena
 LUGARES = ("Impedimentos", "Registrar ocorrência", "Resultados", "Trilha")
 
 
-def test_os_lugares_da_etapa_vem_logo_abaixo_do_titulo(client, seletor_ligado, cenario):
-    """`FR-1785`, `SC-693`: a faixa antes da ficha, com os mesmos quatro links, na mesma ordem,
-    no mesmo desenho."""
+def test_os_lugares_da_etapa_ficam_entre_as_outras_acoes(client, seletor_ligado, cenario):
+    """`FR-1785`, `SC-693`, revistas pela 293: os mesmos lugares, cada um uma vez, depois do que
+    fazer agora — a faixa de botões no alto competia com a ação da vez."""
     identificar(client, "maria", [])
     edital, etapa = cenario["edital"], cenario["etapa"]
     pagina = conteudo(abrir(client, "interface:distribuicao", edital.id, etapa))
 
-    assert pagina.count('<p class="acoes-do-painel">') == 1
-    inicio = pagina.index('<p class="acoes-do-painel">')
-    faixa = pagina[inicio : pagina.index("</p>", inicio)]
-    assert pagina.index('<p class="sub">') < inicio < pagina.index('<dl class="ficha curta">')
     rotas = (
-        "interface:impedimentos",
         "interface:registrar-ocorrencia",
+        "interface:impedimentos",
         "interface:resultados-da-etapa",
         "interface:trilha-da-avaliacao",
     )
-    esperados = [
-        f'<a class="acao" href="{reverse(rota, args=[edital.id, etapa])}">{rotulo}</a>'
-        for rota, rotulo in zip(rotas, LUGARES, strict=True)
-    ]
-    niveis_em_ordem(faixa, esperados)
+    bloco = pagina[pagina.index('<ul class="outros-lugares">') :]
+    niveis_em_ordem(bloco, [f'href="{reverse(rota, args=[edital.id, etapa])}"' for rota in rotas])
+    for rotulo in LUGARES:
+        assert pagina.count(f">{rotulo}</a>") == 1, rotulo
+    assert pagina.index("frase-da-situacao") < pagina.index('<ul class="outros-lugares">')
 
 
-def test_as_mensagens_do_ultimo_envio_vem_antes_da_faixa():
-    """`FR-1785`: título, o que acabou de acontecer, e então os lugares — a ordem da Comissão e da
-    Alocação."""
+def test_as_mensagens_do_ultimo_envio_vem_antes_da_situacao():
+    """`FR-1785`: título, o que acabou de acontecer, e então em que pé a Etapa está."""
     texto = (TEMPLATES / "distribuicao.html").read_text()
     corpo = texto.split("{% block conteudo %}")[1]
 
-    marcos = ["<h1>", "{% if erro %}", "{% if resultado %}", '<p class="acoes-do-painel">']
+    marcos = ["<h1>", "{% if erro %}", "{% if resultado %}", '<p class="frase-da-situacao">']
     niveis_em_ordem(corpo, marcos)
 
 
-def test_nenhuma_acao_da_distribuicao_sai_do_lugar():
-    """`FR-1786`: os avisos, os desfechos e as ações continuam na ordem de antes da 079, cada um ao
-    lado do número ou da frase a que responde — e a faixa vem antes de todos."""
+def test_a_ordem_da_distribuicao():
+    """`FR-1786`, revista pela 293: a situação e a ação, os números, quem avalia, a lista com os
+    atos dela e as outras ações — e cada ato ao lado da frase que o explica."""
     corpo = (TEMPLATES / "distribuicao.html").read_text().split("{% block conteudo %}")[1]
 
     marcos = [
-        '<p class="acoes-do-painel">',
-        '<dl class="ficha curta">',
-        'aria-label="Filtrar por cobertura"',
-        "{% if bloqueio_da_etapa %}",
-        "{% if inscricoes_em_curso %}",
         "{% if consolidacao %}",
-        'aria-label="Filtrar por prontidão para consolidar"',
-        '<input type="hidden" name="alcance" value="prontas">',
-        '<h2 id="carga">',
-        '<h2 id="avaliacoes-paradas">',
-        "conclusões\n  preservadas</a>",
-        '<h2 id="rodizio">',
         "Confirmar esta distribuição",
-        "Propor distribuição",
-        '<h2 id="inscricoes">',
+        '<p class="frase-da-situacao">',
+        'aria-label="As inscrições desta Etapa, em números"',
+        '<h2 id="agenda-da-etapa-titulo">',
+        '<h2 id="avaliacoes-paradas">',
+        '<h2 id="carga">',
+        '<section id="inscricoes"',
         "<dfn>Consolidar</dfn> é transformar",
         # Os botões, e não o rótulo solto: um comentário do template cita o segundo deles.
         '<button type="submit" class="botao">Distribuir as selecionadas</button>',
         "formaction=\"{% url 'interface:consolidar-resultados' edital.id etapa.id %}\"",
         '<button type="submit" class="acao perigoso">Retirar as selecionadas</button>',
+        '<ul class="outros-lugares">',
     ]
     niveis_em_ordem(corpo, marcos)
-    assert corpo.count('<p class="acoes-do-painel">') == 1
-    # A retirada continua contornada de perigo. As cheias eram seis até a 081, que tirou o desenho
-    # cheio das duas consolidações — a da seleção e a das prontas —, porque o ato não se desfaz
-    # (`FR-1820` e `FR-1828` da 081); as outras quatro não mudaram.
-    assert '<button type="submit" class="acao perigoso">Retirar as selecionadas</button>' in corpo
-    assert corpo.count('class="botao"') == 4
 
 
 # ---- a Alocação ------------------------------------------------------------------------------

@@ -11,7 +11,7 @@ import pytest
 from django.urls import reverse
 
 from tests.fixtures.comissao import inscrever
-from tests.fixtures.resultado import montar_etapa_de_leitura_unica
+from tests.fixtures.resultado import montar_etapa_de_leitura_unica, semear_prontas
 from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db]
@@ -53,7 +53,10 @@ def test_a_segunda_pagina_filtrada_continua_filtrada(client, seletor_ligado, com
 
 
 def test_a_acao_de_consolidar_esta_na_tela(client, seletor_ligado, com_muitas):
+    # Sem nenhuma pronta, o botão só levaria à recusa, e a tela não o oferece (293, FR-20001).
     identificar(client, "maria", ["gestor"])
+    assert "Consolidar as selecionadas" not in client.get(organizacao(com_muitas)).content.decode()
+    semear_prontas(com_muitas, 1, primeiro=900)
     corpo = client.get(organizacao(com_muitas)).content.decode()
     assert "Consolidar as selecionadas" in corpo
     assert (

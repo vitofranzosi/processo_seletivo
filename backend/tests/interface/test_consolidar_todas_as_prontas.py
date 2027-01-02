@@ -61,7 +61,7 @@ def test_a_tela_oferece_consolidar_todas_as_prontas_com_o_numero(client, seletor
     identificar(client, "maria", ["gestor"])
     corpo = client.get(_organizacao(etapa)).content.decode()
 
-    assert f"Consolidar as {PRONTAS} prontas" in corpo
+    assert f"Conferir e consolidar as {PRONTAS}" in corpo
     assert 'name="alcance" value="prontas"' in corpo
 
 

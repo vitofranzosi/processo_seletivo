@@ -29,6 +29,24 @@ def banca(gestor, processo_a, edital_a, comissao_de_a, etapa_a1):
     return comissao_de_a["joao"]
 
 
+def distribuir_e_concluir(gestor, edital, etapa, membro, inscricoes):
+    from processo_seletivo.avaliacoes.application.distribuicao import distribuir
+    from tests.fixtures.mesa import concluir_como
+
+    distribuir(
+        actor=gestor,
+        processo_id=edital.processo_id,
+        edital_id=edital.id,
+        etapa_id=etapa,
+        membro_ids=[membro.id],
+        inscricao_ids=[i.id for i in inscricoes],
+        idempotency_key="distribuir-e-concluir",
+        correlation_id="teste",
+    )
+    for inscricao in inscricoes:
+        concluir_como({"edital": edital, "etapa": etapa}, membro.identity_subject, inscricao)
+
+
 @pytest.fixture
 def presidente(client, seletor_ligado):
     identificar(client, "carlos", ["gestor"])
@@ -36,16 +54,14 @@ def presidente(client, seletor_ligado):
 
 
 def test_a_tela_diz_o_que_falta_antes_do_detalhe(presidente, tela, edital_a, banca):
+    """FR-014, como a 293 a escreve: a situação e a ação, e o detalhe depois, no filtro da lista."""
     inscrever(edital_a, 3)
 
     corpo = presidente.get(tela).content.decode()
 
-    # Os números são o filtro: ler a contagem num cartão para depois procurá-la num `select` é
-    # pedir duas vezes a mesma coisa.
-    assert "sem avaliador suficiente" in corpo
+    assert corpo.index("Falta distribuir as 3 inscrições.") < corpo.index('id="inscricoes"')
     # O número leva ao conjunto que ele conta — inclusive quem não tem avaliador nenhum (045).
-    assert "cobertura=carente" in corpo
-    assert "Avaliações por inscrição" in corpo
+    assert '<option value="cobertura:carente">Sem avaliador suficiente (3)</option>' in corpo
 
 
 @pytest.mark.performance
@@ -63,7 +79,7 @@ def test_mil_inscricoes_paginam_e_filtram(presidente, tela, edital_a, banca):
     assert resposta.status_code == 200
     assert f"Página 1 de {ceil(1000 / POR_PAGINA)}" in corpo
     assert corpo.count('name="inscricao_id"') == POR_PAGINA
-    assert "1000</strong>" in corpo
+    assert "<strong>1000 inscrições</strong>" in corpo
     filtrada = presidente.get(f"{tela}?cobertura=sem_nenhum").content.decode()
     assert filtrada.count('name="inscricao_id"') == POR_PAGINA
 
@@ -331,7 +347,7 @@ def etapa_do(tela):
 
 
 def test_a_tela_declara_o_que_a_consolidacao_produz_antes_da_acao(
-    presidente, tela, edital_a, banca
+    presidente, tela, edital_a, banca, gestor, etapa_a1
 ):
     """FR-422 — o botão é irreversível, e o que sai dele não estava escrito em lugar nenhum.
 
@@ -342,11 +358,11 @@ def test_a_tela_declara_o_que_a_consolidacao_produz_antes_da_acao(
     **Antes** é ordem de leitura, e não só presença: quem rolou até a tabela não volta ao topo da
     página para descobrir o que vai acontecer.
     """
-    inscrever(edital_a, 3)
+    distribuir_e_concluir(gestor, edital_a, etapa_a1, banca, inscrever(edital_a, 3)[:1])
 
     corpo = presidente.get(tela).content.decode()
 
-    declaracao = corpo.index("<dfn>Consolidar</dfn>")
+    declaracao = corpo.index("<dfn>Consolidar</dfn> é transformar")
     acao = corpo.index("Consolidar as selecionadas")
 
     assert declaracao < acao, "a declaração vem antes da ação, e não depois dela"
@@ -381,13 +397,13 @@ def test_o_numero_sem_avaliador_suficiente_abre_uma_lista_do_mesmo_tamanho(
     )
 
     corpo = presidente.get(tela).content.decode()
-    numero = re.search(r'href="\?cobertura=carente"[^>]*>\s*<strong>(\d+)</strong>', corpo)
+    numero = re.search(r'value="cobertura:carente">Sem avaliador suficiente \((\d+)\)<', corpo)
     assert numero, "o número não leva ao filtro que ele conta"
     # Só os protocolos: o ajudante recolhe também o nome de quem já avalia a linha.
     listados = [
         item
         for item in protocolos_listados(
-            presidente.get(f"{tela}?cobertura=carente").content.decode()
+            presidente.get(f"{tela}?mostrar=cobertura:carente").content.decode()
         )
         if item.startswith("INS-")
     ]

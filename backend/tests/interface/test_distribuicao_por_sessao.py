@@ -77,6 +77,8 @@ def test_em_montagem_a_tela_avisa(presidente, gestor, edital_a, etapa_a2):
 
 def test_o_filtro_recorta_a_sessao_em_ordem_de_horario(presidente, gestor, edital_a, etapa_a2):
     inscrever(edital_a, 6)
+    # Sem ninguém alocado não há a quem distribuir, e a lista vem sem as caixas (293).
+    comissao(gestor, edital_a, etapa_a2, ["av1"])
     agenda(gestor, edital_a, etapa_a2, quantas_bancas=2)
     sessoes = por_sessao(edital_a, etapa_a2)
     (dia, banca_nome) = sorted(sessoes)[1]
