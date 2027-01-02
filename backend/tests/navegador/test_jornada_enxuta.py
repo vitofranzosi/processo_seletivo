@@ -137,3 +137,43 @@ def test_trocar_de_vaga_pergunta_so_a_quem_digitou(ate_os_dados):
 
 def test_ampliados_o_codigo_e_os_dados_nao_rolam_para_o_lado(ate_os_dados):
     assert ate_os_dados(MAIS_ESTREITA).evaluate(SOBRA) <= 0
+
+
+# A letra do Linux é mais larga que a do macOS, e foi ela que mostrou o que a suíte
+# local não via (#885).
+LETRA_LARGA = """async () => {
+  const folha = new CSSStyleSheet();
+  folha.replaceSync("*{font-family:Verdana,'DejaVu Sans',sans-serif !important}");
+  document.adoptedStyleSheets = [folha];
+  await new Promise(pronto => requestAnimationFrame(() => requestAnimationFrame(pronto)));
+}"""
+
+
+def test_com_a_letra_larga_e_a_pagina_ampliada_nada_rola_para_o_lado(abrir):  # noqa: F811
+    """SC-12401, do rascunho à conclusão, com as gavetas abertas."""
+    pagina = abrir(MAIS_ESTREITA)
+    for radio in ("modalidade", "grupo"):
+        campo = pagina.locator(f"input[name={radio}]").first
+        if radio == "modalidade":
+            with pagina.expect_navigation():
+                campo.check()
+        else:
+            campo.check()
+    pagina.locator("#telefone").fill("(27) 99999-0000")
+    anexar_todos(pagina)
+    for gaveta in pagina.locator("#documentos summary").all():
+        gaveta.click()
+    pagina.evaluate(LETRA_LARGA)
+    assert pagina.evaluate(SOBRA) <= 0, "sua inscrição"
+
+    pagina.get_by_role("button", name="Revisar inscrição").click()
+    pagina.wait_for_url("**/revisao")
+    pagina.evaluate(LETRA_LARGA)
+    assert pagina.evaluate(SOBRA) <= 0, "revisão"
+
+    pagina.locator("#veracidade").check()
+    pagina.locator("#ciencia").check()
+    pagina.get_by_role("button", name="Enviar inscrição").click()
+    expect(pagina.get_by_role("heading", name="Sua inscrição foi enviada")).to_be_visible()
+    pagina.evaluate(LETRA_LARGA)
+    assert pagina.evaluate(SOBRA) <= 0, "conclusão"

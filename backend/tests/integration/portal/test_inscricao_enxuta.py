@@ -149,6 +149,9 @@ def test_encerrado_o_prazo_nada_convida(client, api_client, selecao, inscricao_d
         assert "O período de inscrições terminou" in corpo
         assert "Envie até" not in corpo and "ainda não enviada" not in corpo
         assert "não dá para alterar" not in corpo and "Falta escolher" not in corpo
+        assert "Falta informar" not in corpo and ">Editar<" not in _tela(
+            client, inscricao_de_maria, rota
+        )
 
 
 def test_a_vaga_tem_a_troca_ao_lado_e_nenhuma_frase_a_repete(client, selecao):
@@ -219,3 +222,10 @@ def test_sem_script_o_aviso_da_troca_de_vaga_fica_a_vista(client, selecao):
 
     recusada = client.post(reverse("portal:meus-dados"), {"nome": "Ana", "cpf": "1"})
     assert 'data-por-salvar="sim"' in recusada.content.decode()
+
+
+def test_de_sua_inscricao_se_chega_aonde_se_corrige_o_nome(client, inscricao_de_maria):
+    identificar(client, MARIA)
+    volta = reverse("portal:inscricao", args=[inscricao_de_maria.pk])
+    corpo = _tela(client, inscricao_de_maria)
+    assert f'{reverse("portal:meus-dados")}?destino={volta}">Corrigir<' in corpo

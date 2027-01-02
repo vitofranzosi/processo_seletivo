@@ -16,6 +16,10 @@ Um leitor sem histórico criticou as telas de hoje, e outro procurou na versão 
 | Os avisos vão ao e-mail principal | A pessoa passa a olhar só o segundo | "Serve para entrar; os avisos vão para o principal." |
 | O assunto na gaveta do nome social | Fora de contexto, "O que muda" não diz nada | "O que muda com o nome social" |
 
+## A terceira leitura, nas telas prontas
+
+Um leitor viu as telas da implementação, com os estados raros. Dele vieram quatro mudanças: o documento que vale pontos não se recolhe; "Corrigir" ao lado de "Seus dados"; a revisão fechada sem "Editar"; e "Releia as regras" no lugar de "Leia o que mudou", que prometia uma lista que a tela não tem. Não entrou o pedido de dizer, junto de "Documentos completos", que falta o telefone: a página não sabe o que se digitou depois de aberta, e o botão já leva ao campo vazio.
+
 ## D-001 — O Decreto pede destaque, e não citação
 
 O art. 3º do Decreto nº 8.727/2016 pede o campo "nome social" em destaque nos formulários, acompanhado do nome civil. Nenhum artigo pede que o formulário o cite. Lido no Planalto em 01/01/2027.

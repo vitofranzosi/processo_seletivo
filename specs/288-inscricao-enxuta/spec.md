@@ -35,8 +35,9 @@ A régua é a diretriz do AGENTS.md: a informação necessária, à pessoa certa
 ### Edge Cases
 
 - **Quem já atingiu o limite de inscrições do Edital** lê quando as inscrições terminam, e não "envie até".
-- **Prazo encerrado, inscrições suspensas ou Edital cancelado**: os avisos ficam como eram, e nada convida a enviar.
+- **Prazo encerrado, inscrições suspensas ou Edital cancelado**: os avisos ficam como eram, e nada convida a enviar nem a editar. O que faltou aparece como "Não informado".
 - **Inscrições suspensas com documento por anexar**: a caixa diz quantos não foram anexados, sem dizer que é definitivo.
+- **Nome ou CPF errado**: "Corrigir", ao lado de "Seus dados", leva aonde se corrige e traz de volta.
 - **Edital retificado**: a lista do que mudou e do que será removido fica inteira.
 - **Só o Requerimento de Matrícula falta**: a revisão diz isso, e não "falta 1 documento". A inscrição não diz que o envio é na próxima tela.
 - **Vaga com uma modalidade só**: ela é informada, e a revisão não manda escolher.
@@ -51,7 +52,7 @@ A régua é a diretriz do AGENTS.md: a informação necessária, à pessoa certa
 - **FR-19400**: Nenhuma frase MUST repetir o que o título, o rótulo ou o botão da mesma tela já dizem. A lista das frases está em [research.md](research.md).
 - **FR-19401**: "Sua inscrição" e a revisão MUST dizer juntos, com as mesmas palavras, que a inscrição ainda não foi enviada e até quando se pode enviar. A primeira MUST dizer também quantos documentos faltam, e as três informações MUST continuar juntas depois de cada envio de arquivo.
 - **FR-19402**: A regra do arquivo MUST aparecer uma vez, antes da lista, e MUST ser a descrição de cada campo de arquivo.
-- **FR-19403**: O texto do Edital sobre um documento MUST ficar à vista enquanto ele falta. Anexado, MUST ficar a um toque, com um nome que diga o que é. Nenhuma palavra dele muda.
+- **FR-19403**: O texto do Edital sobre um documento MUST ficar à vista enquanto ele falta. Anexado, MUST ficar a um toque, com um nome que diga o que é. O do documento que comprova critério de pontuação MUST ficar à vista sempre. Nenhuma palavra dele muda.
 - **FR-19404**: A revisão MUST dizer, antes do botão de enviar, que depois não dá para alterar.
 - **FR-19405**: A revisão com pendência MUST dizer cada coisa que falta uma vez no aviso, com o caminho até ela. A concorrência que falta escolher MUST estar entre elas.
 - **FR-19406**: O campo "nome social" MUST ter destaque entre os outros, e MUST ficar sempre à vista. A explicação e a referência ao Decreto nº 8.727/2016 MAY ficar a um toque.

@@ -28,7 +28,7 @@ o foco vai para ele. Quem esqueceu o telefone precisa cair onde ele se digita.
 <form method="post" id="dados-da-inscricao" data-campos="{% url 'portal:guardar-campos' inscricao.id %}">
   {% csrf_token %}
   <section class="painel" aria-labelledby="seus-dados">
-    <h2 id="seus-dados">Seus dados</h2>
+    <div class="titulo-com-editar"><h2 id="seus-dados">Seus dados</h2>{% if not fechada %}<a class="editar" href="{% url 'portal:meus-dados' %}?destino={% url 'portal:inscricao' inscricao.id %}">Corrigir<span class="oculto"> nome ou CPF</span></a>{% endif %}</div>
     {% comment %}
     Informação, e não campo desabilitado sem explicação (FR-037): estes três vêm da identidade e
     não são digitados de novo. Só o telefone é pedido, porque só ele o sistema não sabe — e quando

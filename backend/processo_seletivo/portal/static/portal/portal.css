@@ -552,6 +552,8 @@ details.como-converter li{margin-bottom:.4rem}
 .dados.lado-a-lado :is(dt,dd){margin:0;overflow-wrap:anywhere}
 .titulo-com-editar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 1rem;margin:1.5rem 0 .5rem}
 .titulo-com-editar h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.painel>.titulo-com-editar{margin:0 0 .75rem;padding-bottom:.6rem;border-bottom:1px solid var(--borda)}
+.painel>.titulo-com-editar h2{font-size:1.05rem}
 .consequencia-do-envio{margin:.75rem 0;font-weight:600}
 @media (max-width:17rem){
   .dados.lado-a-lado{grid-template-columns:minmax(0,1fr)}
@@ -922,6 +924,7 @@ fieldset.campo{border:0;padding:0;min-width:0}
 #documentos .requisito.completo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1rem}
 #documentos .requisito.completo>*{flex:0 0 100%;}
 /* Nome comprido ocupa a linha inteira, e a troca desce. */
+#documentos .requisito.completo>.instrucao{padding-left:1.85rem}
 #documentos .requisito.completo>.arquivo{flex:1 1 auto}
 #documentos .requisito.completo>.envio-de-novo:not([open]){flex:0 0 auto}
 #documentos .requisito.completo>details[open],#documentos .requisito.completo>.o-que-o-edital-pede{padding-left:1.85rem}
@@ -946,6 +949,7 @@ fieldset.campo{border:0;padding:0;min-width:0}
 .escolher .botao-arquivo{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;
   padding:.55rem .9rem;border:1px solid var(--verde-texto);border-radius:4px;
   color:var(--verde-texto);background:var(--branco);font-weight:600;font-size:.9375rem}
+.escolher .botao-arquivo{max-width:100%;min-width:0;overflow-wrap:anywhere}
 .escolher .botao-arquivo:hover{background:var(--verde-claro)}
 /* "Tirar foto" é botão de verdade, e não herda a letra da página (284). */
 .escolher button.botao-arquivo{font-family:inherit;line-height:inherit}
@@ -1233,6 +1237,8 @@ form.convite{margin:.75rem 0 0}
    é um ato administrativo registrado, e não um prêmio. */
 .envio-concluido{margin:0 0 1rem;padding:1.1rem 1.1rem 1.25rem;background:var(--branco);
   border:1px solid var(--borda);border-top:4px solid var(--sucesso);border-radius:var(--raio)}
+/* Endereço de e-mail e palavra comprida quebram, em vez de alargar a página ampliada (288). */
+.envio-concluido,.depois-do-envio{overflow-wrap:anywhere}
 .envio-concluido h1{display:flex;align-items:center;gap:.6rem;margin:0 0 .5rem}
 .marca-do-envio{display:inline-grid;place-items:center;flex:0 0 2rem;height:2rem;border-radius:50%;
   background:var(--sucesso);color:var(--branco);font-size:1.1rem;line-height:1}

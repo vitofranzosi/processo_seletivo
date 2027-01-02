@@ -40,7 +40,7 @@ exige.
         <span class="marca" aria-hidden="true">{% if linha.enviado and not fechada %}✓{% else %}○{% endif %}</span>
         <span>{{ linha.nome }}{% if not linha.obrigatorio %} <span class="ajuda">(facultativo)</span>{% endif %}</span>
       </p>
-      {% if not linha.enviado or fechada %}{% include "portal/_o_que_o_edital_pede.html" %}{% endif %}
+      {% if not linha.enviado or fechada or linha.comprova %}{% include "portal/_o_que_o_edital_pede.html" %}{% endif %}
       {% if linha.enviado %}
       <p class="arquivo">
         <span class="oculto">Anexado:</span>
@@ -142,7 +142,7 @@ exige.
         {% endif %}
       </div>
       {% if linha.enviado %}</details>
-      {% if linha.instrucao or linha.comprova or linha.modelo %}
+      {% if not linha.comprova and linha.instrucao or not linha.comprova and linha.modelo %}
       <details class="o-que-o-edital-pede">
         <summary>O que o Edital pede<span class="oculto"> em {{ linha.nome }}</span></summary>
         {% include "portal/_o_que_o_edital_pede.html" %}
