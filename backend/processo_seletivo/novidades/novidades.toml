@@ -69,6 +69,24 @@ prs = [892]
 specs = ["288"]
 
 [[nota]]
+id = "foto-na-convocacao"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Quem é convocado também fotografa os documentos, e a foto vira PDF"
+resumo = """
+Na convocação, no Requerimento assinado e no pedido de identificação, o candidato toca em “Tirar foto”, confere e envia.
+Você recebe um PDF só por documento, com o nome dele, e menos gente perde o prazo procurando como converter uma foto.
+"""
+exemplo = """
+Um convocado imprime o Requerimento, a mãe assina, e ele fotografa as três páginas pelo celular. Elas chegam a você num
+arquivo só, com o nome do documento.
+"""
+documentacao = "foto-nas-outras-telas"
+prs = [887]
+specs = ["287"]
+
+[[nota]]
 id = "foto-que-vira-pdf"
 data = 2027-01-01
 categoria = "novidade"
