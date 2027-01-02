@@ -64,19 +64,19 @@ de quem sabe — e é por isso que esta tela pede a identidade e o motivo, em ve
     <select id="identity_subject" name="identity_subject" required>
       <option value="">Selecione</option>
       {% for linha in carga %}
-      <option value="{{ linha.membro.identity_subject }}">{% rotulo_ou_nome linha.membro.display_label linha.membro.identity_subject %}</option>
+      <option value="{{ linha.membro.identity_subject }}"{% if linha.membro.identity_subject == digitado.identity_subject %} selected{% endif %}>{% rotulo_ou_nome linha.membro.display_label linha.membro.identity_subject %}</option>
       {% endfor %}
     </select>
   </p>
   <p class="campo">
     <label for="inscricao_id">Inscrição</label>
-    <input type="text" id="inscricao_id" name="inscricao_id" required
+    <input type="text" id="inscricao_id" name="inscricao_id" value="{{ digitado.inscricao_id|default:"" }}" required
            aria-describedby="ajuda-inscricao">
     <span class="ajuda" id="ajuda-inscricao">Protocolo da inscrição, como ele aparece na distribuição — ou o identificador.</span>
   </p>
   <p class="campo">
     <label for="motivo">Motivo</label>
-    <textarea id="motivo" name="motivo" rows="3" required aria-describedby="ajuda-motivo"></textarea>
+    <textarea id="motivo" name="motivo" rows="3" required aria-describedby="ajuda-motivo">{{ digitado.motivo|default:"" }}</textarea>
     <span class="ajuda" id="ajuda-motivo">É o motivo que sustenta o ato, e ele fica registrado.</span>
   </p>
   <p class="acoes"><button type="submit" class="botao">Registrar impedimento</button></p>

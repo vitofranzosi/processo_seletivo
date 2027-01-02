@@ -213,6 +213,7 @@ def inscricoes_da_etapa(
     banca=None,
     busca=None,
     pendentes=False,
+    primeiras=None,
 ):
     """As inscrições submetidas do Edital, com quantas avaliações cada uma já tem.
 
@@ -238,6 +239,7 @@ def inscricoes_da_etapa(
     nem caixa (FR-20006), numa leitura a mais, só quando há busca. `pendentes` é o que falta: com
     `avaliador`, o que falta **a ele** — com duas avaliações por inscrição, a inscrição pendente
     pode estar com a outra pessoa (FR-20005) —; sem ele, a inscrição que ainda espera avaliação.
+    `primeiras` é uma página só, com tantas linhas, na ordem da lista (FR-20025).
     """
     previstas = avaliacoes_previstas(etapa)
     da_etapa = {}
@@ -343,9 +345,9 @@ def inscricoes_da_etapa(
                 str(i.id),
             ),
         )
-        paginas = Paginator(itens, POR_PAGINA_DA_SESSAO)
+        paginas = Paginator(itens, primeiras or POR_PAGINA_DA_SESSAO)
     else:
-        paginas = Paginator(consulta, POR_PAGINA)
+        paginas = Paginator(consulta, primeiras or POR_PAGINA)
     pagina_atual = paginas.get_page(pagina)
     linhas = [
         {

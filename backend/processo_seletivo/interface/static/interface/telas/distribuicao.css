@@ -32,3 +32,16 @@
   .inscricoes-da-etapa td[data-coluna]::before{content:attr(data-coluna) ": ";color:var(--texto-fraco);
     font-size:.8125rem}
 }
+/* A seleção entre páginas: a barra acompanha a lista, e diz o que não está à vista (D-007). */
+.barra-da-selecao{position:sticky;bottom:0;background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);
+  padding:.6rem .85rem;margin-top:1rem}
+.barra-da-selecao:has([data-limpar][hidden]){position:static}
+.barra-da-selecao p{margin:0;display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center}
+.barra-da-selecao ul{margin:.6rem 0 0;padding:0;list-style:none;max-height:14rem;overflow:auto}
+.barra-da-selecao li{display:flex;justify-content:space-between;gap:1rem;padding:.2rem 0;border-top:1px solid var(--linha)}
+.primeiras-da-lista{display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:center;margin:0 0 .75rem}
+.primeiras-da-lista label{margin:0}
+.primeiras-da-lista input{width:6rem}
+.com-as-selecionadas{margin-top:1rem}
+.impedir{display:block;font-size:.8125rem;color:var(--texto-fraco)}
+.distribuicao-da-etapa fieldset[data-todos]>button{justify-self:start;margin-top:.4rem}

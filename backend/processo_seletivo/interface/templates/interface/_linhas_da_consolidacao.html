@@ -1,0 +1,58 @@
+{% load interface_extras %}{% comment %} As linhas de um quadro da conferência da consolidação: quem, a consequência e por quê (293). {% endcomment %}
+  <div class="tabela-rolavel">
+    <table class="tabela">
+      <caption class="oculto">Inscrições que virarão Resultado</caption>
+      <thead>
+        <tr>
+          <th scope="col">Inscrição</th>
+          <th scope="col">Participante</th>
+          <th scope="col">Consequência</th>
+          <th scope="col">Por quê</th>
+          {% if comprova_o_grupo %}<th scope="col">Grupo comprovado</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in itens %}
+        <tr>
+          <td class="protocolo-da-linha">{{ item.inscricao.protocolo|default:item.inscricao.id }}</td>
+          <td>{{ item.inscricao.nome|default:"—" }}</td>
+          {% comment %}
+          A consequência vem calculada, e não escolhida: não há campo para informá-la aqui pela
+          mesma razão que não há na Mesa — a presidência confirma um cálculo, não o informa
+          (FR-016). E ao lado dela a causa que o domínio já escreve — "pontuação inferior à nota
+          mínima da Etapa (45 < 60)" —, que é o que o Resultado vai guardar e o que responderá a
+          um recurso. A nota sozinha não diria por que o desfecho foi aquele, e a forma decisória
+          não tem nota nenhuma.
+
+          O cumprimento de decisão é dito, porque ele é a única porta pela qual consolidar sucede
+          um Resultado protegido (FR-068).
+          {% endcomment %}
+          <td>{% if item.efeito == "RETIRADA_DA_RESERVA" %}Retirada da reserva{% else %}{{ item.efeito|title }}{% endif %}{% if item.mantido %} <span class="situacao s-EM_REVISAO">como já estava</span>{% elif item.cumprindo %} <span class="situacao s-EM_REVISAO">em cumprimento de decisão</span>{% endif %}{% if item.linha_da_deliberacao %} <span class="ajuda">{{ item.linha_da_deliberacao }}</span>{% endif %}</td>
+          <td>{{ item.causa }}</td>
+          {% if comprova_o_grupo %}
+          {% comment %}
+          O grupo de prioridade que a documentação comprova (204, UX-2503): o declarado vem escolhido,
+          e a alternativa é só um grupo de prioridade menor, com o motivo. Os campos ficam aqui, ao
+          lado da pessoa, e pertencem ao formulário do ato por `form`.
+          {% endcomment %}
+          <td>{% if item.comprovacao.opcoes %}
+            <div class="grupo-comprovado">
+              <label class="oculto" for="grupo-{{ item.inscricao.id }}">Grupo comprovado por {{ item.inscricao.nome|default:item.inscricao.protocolo }}</label>
+              <select form="consolidar" id="grupo-{{ item.inscricao.id }}" name="grupo-{{ item.inscricao.id }}">
+                <option value="">{{ item.comprovacao.declarado }} (comprovou o declarado)</option>
+                {% for grupo in item.comprovacao.opcoes %}
+                <option value="{{ grupo.id }}"{% if grupo.id == item.grupo_escolhido %} selected{% endif %}>{{ grupo.name }}</option>
+                {% endfor %}
+              </select>
+              <div class="motivo-do-grupo">
+                <label for="motivo-do-grupo-{{ item.inscricao.id }}">Por que não comprova o declarado</label>
+                <textarea form="consolidar" id="motivo-do-grupo-{{ item.inscricao.id }}" name="motivo-do-grupo-{{ item.inscricao.id }}" rows="2">{{ item.motivo_digitado }}</textarea>
+              </div>
+            </div>
+          {% else %}{{ item.comprovacao.declarado|default:"—" }}{% endif %}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>

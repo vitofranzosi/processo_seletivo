@@ -155,3 +155,21 @@ def test_sem_a_base_da_gestao_da_comissao_a_recusa_de_hoje(
     identificar(client, "joao", ["avaliador"])
     resposta = client.get(_tela(edital_a, etapa_a2, dia="2026-11-23"))
     assert resposta.status_code in (403, 404)
+
+
+def test_as_primeiras_da_sessao_vem_na_ordem_do_horario(presidente, gestor, edital_a, etapa_a2):
+    """A seleção lê a mesma lista da tela, com o dia e a banca, na ordem dela (293, FR-20025)."""
+    inscrever(edital_a, 8)
+    comissao(gestor, edital_a, etapa_a2, ["av1"])
+    agenda(gestor, edital_a, etapa_a2, quantas_bancas=2)
+    corpo = presidente.get(_tela(edital_a, etapa_a2)).content.decode()
+    dia = re.search(r'id="dia".*?<option value="([0-9-]{10})"', corpo, re.DOTALL).group(1)
+    banca = re.search(r'id="banca".*?<option value="([^"]{36})"', corpo, re.DOTALL).group(1)
+
+    corpo, na_tela = _sessao(presidente, edital_a, etapa_a2, dia, banca)
+    selecao = reverse("interface:distribuicao-selecao", args=[edital_a.id, etapa_a2])
+    primeiras = presidente.get(f"{selecao}?primeiras=3&dia={dia}&banca={banca}").json()
+
+    assert len(na_tela) == 4
+    assert primeiras["inscricoes"] == na_tela[:3]
+    assert "na ordem do horário" in corpo

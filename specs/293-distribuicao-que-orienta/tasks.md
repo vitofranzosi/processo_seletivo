@@ -12,11 +12,11 @@
 
 ## PR 2
 
-- [ ] T010 A marca e a origem das inscrições (FR-20020, FR-20021)
-- [ ] T011 As conferências de distribuir e de retirar (FR-20022, FR-20023, FR-20028, FR-20029)
-- [ ] T012 A seleção entre páginas e as primeiras N (FR-20024, FR-20025, UX-8302)
-- [ ] T013 O impedimento pela linha (FR-20026)
-- [ ] T014 A conferência da consolidação (FR-20027, SC-12904)
-- [ ] T015 Os cenários pedidos na validação, com 600 inscrições e 12 ou 30 avaliadores (SC-12902, SC-12903, FR-20031)
+- [x] T010 A marca e a origem das inscrições (FR-20020, FR-20021)
+- [x] T011 As conferências de distribuir e de retirar (FR-20022, FR-20023, FR-20028, FR-20029)
+- [x] T012 A seleção entre páginas e as primeiras N (FR-20024, FR-20025, UX-8302)
+- [x] T013 O impedimento pela linha (FR-20026)
+- [x] T014 A conferência da consolidação (FR-20027, SC-12904)
+- [x] T015 Os cenários pedidos na validação, com 600 inscrições e 12 ou 30 avaliadores (SC-12902, SC-12903, FR-20031)
 - [ ] T016 Medidas, telas e revisão independente
 - [ ] T017 Novidades e Visão do Sistema, depois do merge

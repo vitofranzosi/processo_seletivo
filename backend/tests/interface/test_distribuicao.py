@@ -229,8 +229,8 @@ def test_a_proposta_de_rodizio_mostra_o_plano_e_nao_grava(presidente, tela, edit
 
     corpo = presidente.post(tela, {"acao": "propor", "membro_id": [str(banca.id)]}).content.decode()
 
-    assert "Confira antes de confirmar" in corpo
-    assert "nada foi gravado ainda" in corpo
+    assert "Confira a distribuição" in corpo
+    assert "Nada foi gravado ainda" in corpo
     assert "Confirmar esta distribuição" in corpo
     assert not Atribuicao.objects.filter(edital=edital_a).exists()
 

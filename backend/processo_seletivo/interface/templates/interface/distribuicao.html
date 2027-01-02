@@ -11,7 +11,7 @@ cada formulário só aparece onde o comando o aceitaria. Os envios são os de an
 {% endcomment %}
 <h1>{{ etapa.name }}</h1>
 <p class="sub">Edital {{ edital.number }}/{{ edital.year }} — {{ processo.title }} · <a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Edital</a></p>
-<div class="distribuicao-da-etapa">
+<div class="distribuicao-da-etapa" data-selecao="{{ edital.id }}:{{ etapa.id }}" data-selecao-url="{% url 'interface:distribuicao-selecao' edital.id etapa.id %}"{% if selecao_feita %} data-selecao-feita{% endif %}>
 
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro }}</p>{% endif %}
 
@@ -51,7 +51,7 @@ são três linhas. A informação — "o que impede" — some no meio da repeti�
   {% if consolidacao.agrupados %}
   <ul>
     {% for grupo in consolidacao.agrupados %}
-    <li>{{ grupo.motivo }} — {{ grupo.inscricoes|join:", " }}</li>
+    <li>{{ grupo.motivo }} — {{ grupo.exemplos }}</li>
     {% endfor %}
   </ul>
   {% endif %}
@@ -69,9 +69,9 @@ lugar da situação: aparecia no meio da página, entre a agenda e a lista (293)
 <section aria-labelledby="proposta-titulo">
   <div class="aviso" role="status" tabindex="-1" autofocus>
     <h2 id="proposta-titulo">Confira a distribuição</h2>
-    <p><strong>{{ proposta.total }}</strong> atribuiç{{ proposta.total|pluralize:"ão,ões" }} em
-      <strong>{{ proposta.inscricoes }}</strong> inscriç{{ proposta.inscricoes|pluralize:"ão,ões" }},
-      distribuídas por menor carga.{% if agenda_aqui.existe %} As inscrições são percorridas na ordem da agenda — dia, horário, banca —, e ninguém recebe duas entrevistas ao mesmo tempo.{% endif %} Confira antes de confirmar — nada foi gravado ainda.</p>
+    {% if not proposta.total %}<p><strong>Ninguém do grupo escolhido pode receber as inscrições que faltam.</strong></p>{% else %}<p><strong>{{ proposta.inscricoes|contagem:"inscrição recebe,inscrições recebem" }}</strong> avaliador{% if proposta.total != proposta.inscricoes %}, em {{ proposta.total }} avaliações{% endif %}.
+      Nada foi gravado ainda.</p>{% endif %}
+    {% if proposta.com_resultado %}<p>{{ proposta.com_resultado|contagem:"delas já tem,delas já têm" }} resultado sem avaliação, como uma ausência registrada.</p>{% endif %}
     <div class="tabela-rolavel">
     <table class="tabela">
       <caption class="oculto">Quanto cada pessoa recebe nesta proposta</caption>
@@ -88,14 +88,16 @@ lugar da situação: aparecia no meio da página, entre a agenda e a lista (293)
       </tbody>
     </table>
     </div>
+    <p>A divisão é pelo total de cada pessoa, com o que já concluiu: quem tem menos recebe primeiro.{% if agenda_aqui.existe %} As inscrições são percorridas na ordem da agenda — dia, horário, banca —, e ninguém recebe duas entrevistas ao mesmo tempo.{% endif %}</p>
+    {% if proposta.voltam %}<p><strong>{{ proposta.voltam|contagem:"inscrição volta,inscrições voltam" }} a quem as tinha.</strong> Para evitar, cancele e desmarque a pessoa.</p>{% endif %}
     {% if proposta.fora %}
-    <p><strong>{{ proposta.fora|length }}</strong> inscriç{{ proposta.fora|length|pluralize:"ão,ões" }}
-      não fica{{ proposta.fora|length|pluralize:"m" }} completa{{ proposta.fora|length|pluralize:"s" }}:</p>
+    <p><strong>{{ proposta.fora|length|contagem:"inscrição não fica completa,inscrições não ficam completas" }}:</strong></p>
     <ul class="motivos">
-      {% for item in proposta.fora|slice:":10" %}
-      <li>inscrição {{ item.inscricao }} — faltam {{ item.faltam }}: {{ item.motivo }}</li>
+      {% for grupo in proposta.por_motivo %}
+      <li><strong>{{ grupo.quantas }}</strong> — {{ grupo.motivo }}
+        <details{% if grupo.quantas <= 8 %} open{% endif %}><summary>Ver quais</summary>
+        <ul>{% for item in grupo.todas %}<li>inscrição {{ item.inscricao }} — {{ item.faltam|plural:"falta,faltam" }} {{ item.faltam }}</li>{% endfor %}</ul></details></li>
       {% endfor %}
-      {% if proposta.fora|length > 10 %}<li>… e mais {{ proposta.fora|length|add:"-10" }}.</li>{% endif %}
     </ul>
     {% endif %}
     <form method="post">
@@ -105,8 +107,8 @@ lugar da situação: aparecia no meio da página, entre a agenda e a lista (293)
       <input type="hidden" name="assinatura" value="{{ proposta.assinatura }}">
       {% for id in proposta.membro_ids %}<input type="hidden" name="membro_id" value="{{ id }}">{% endfor %}
       <p class="acoes">
-        <button type="submit" class="botao">Confirmar esta distribuição</button>
-        <a class="acao" href="{% url 'interface:distribuicao' edital.id etapa.id %}">Cancelar</a>
+        {% if proposta.total %}<button type="submit" class="botao">Confirmar esta distribuição</button>{% endif %}
+        <a class="acao" href="{% url 'interface:distribuicao' edital.id etapa.id %}">{% if proposta.total %}Cancelar{% else %}Voltar e escolher outras pessoas{% endif %}</a>
       </p>
     </form>
   </div>
@@ -217,7 +219,7 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
 {% endif %}
 
 {% comment %} O alvo dos links fica dentro do bloco: é o que faz o navegador abri-lo ao chegar (277). {% endcomment %}
-<details class="outra-coisa lista-da-etapa"{% if lista_aberta %} open{% endif %}>
+<details class="outra-coisa lista-da-etapa" id="lista-da-etapa"{% if lista_aberta %} open{% endif %}>
 <summary>Ver as inscrições, uma a uma</summary>
 <section id="inscricoes" aria-label="Inscrições, uma a uma" class="acoes-da-lista">
   <form method="get" action="#inscricoes" class="filtros" role="search">
@@ -265,26 +267,14 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
   <p role="status"><strong>{{ pagina.paginator.count|contagem:"inscrição,inscrições" }}</strong>{% if pagina.has_other_pages %} · página {{ pagina.number }} de {{ pagina.paginator.num_pages }}{% endif %}</p>
 
   {% if agenda_aqui.em_montagem %}<p class="aviso">Horários da agenda em montagem: ainda podem mudar até a publicação.</p>{% endif %}
-  {% if linhas %}
-  {% comment %} Sem ato possível sobre a seleção, não há o que marcar (FR-20001). {% endcomment %}
-  {% if seleciona %}<form method="post">
+  {% comment %} Sem ato possível sobre a seleção, não há o que marcar (FR-20001). O formulário existe também na
+  lista vazia: o que foi selecionado noutra página continua à vista. {% endcomment %}
+  {% if seleciona %}<form method="post" id="da-selecao">
     {% csrf_token %}
     <input type="hidden" name="acao" value="distribuir">
     <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   {% endif %}
-
-    {% if escolhe_quem %}
-    <fieldset class="em-colunas">
-      <legend>Para quem</legend>
-      {% for linha in por_nome %}
-      <label for="membro-{{ linha.membro.id }}">
-        <input type="checkbox" id="membro-{{ linha.membro.id }}" name="membro_id" value="{{ linha.membro.id }}">
-        {{ linha.nome }}
-      </label>
-      {% endfor %}
-    </fieldset>
-    {% endif %}
-
+    {% if linhas %}
     <div class="tabela-rolavel">
   <table role="table" class="tabela inscricoes-da-etapa"{% if seleciona %} data-selecionavel{% endif %}>
       <caption class="oculto">Inscrições submetidas desta Etapa</caption>
@@ -321,6 +311,7 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
             <span class="quem">{% rotulo_ou_nome atribuicao.membro.display_label atribuicao.membro.identity_subject %}</span>{% if not forloop.last %}, {% endif %}
             {% empty %}Sem avaliador
             {% endfor %}
+            {% if escolhe_quem or retira_selecao %}<a class="impedir" href="{% url 'interface:impedimentos' edital.id etapa.id %}?inscricao={{ linha.inscricao.id }}{% if linha.atribuicoes|length == 1 %}&amp;avaliador={{ linha.atribuicoes.0.membro.identity_subject|urlencode }}{% endif %}" aria-label="Registrar impedimento na inscrição {{ linha.inscricao.protocolo|default:linha.inscricao.id }}">Impedimento</a>{% endif %}
             {% with marcas=agenda_aqui.marcas|dicionario_simples:linha.inscricao.id %}{% for frase in marcas %}<p class="conflito-de-horario">Em dois lugares: {{ frase }}.</p>{% endfor %}{% endwith %}
           </td>
           <td role="cell" data-coluna="Concluídas">{{ linha.concluidas }} de {{ resumo.previstas }}{% if linha.faltam and linha.atribuicoes %}<span class="falta-avaliador">{{ linha.faltam|contagem:"avaliador a menos,avaliadores a menos" }}</span>{% endif %}</td>
@@ -346,7 +337,46 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
       </tbody>
     </table>
   </div>
+    {% else %}
+    <p class="vazio">Nenhuma inscrição corresponde a este filtro.</p>
+    {% endif %}
 
+    {% comment %}
+    O que fazer com as selecionadas, depois da lista: primeiro quem é, depois o ato (D-006). A barra que
+    conta as de outras páginas é do script, e fica à vista enquanto a lista é percorrida.
+    {% endcomment %}
+    {% if seleciona %}
+    <div class="com-as-selecionadas">
+    {% if escolhe_quem %}
+    <fieldset class="em-colunas" data-todos>
+      <legend>Distribuir para</legend>
+      {% for linha in por_nome %}
+      <label for="membro-{{ linha.membro.id }}">
+        <input type="checkbox" id="membro-{{ linha.membro.id }}" name="membro_id" value="{{ linha.membro.id }}">
+        {{ linha.nome }}
+      </label>
+      {% endfor %}
+    </fieldset>
+    <p class="acoes"><button type="submit" class="botao">Distribuir as selecionadas</button></p>
+    {% endif %}
+    {% if retira_selecao %}
+    {% comment %}
+    Rota própria, com a mesma seleção: `acao` decidindo entre criar e remover no mesmo envio foi como a 011
+    descobriu que ramo irmão decide sozinho. A conferência diz quem perde o quê, e a via comum alcança apenas
+    quem ainda não concluiu (FR-092).
+    {% endcomment %}
+    {% if escolhe_de_quem %}<p class="campo">
+      <label for="retirar_de">Retirar de</label>
+      <select id="retirar_de" name="retirar_de">
+        <option value="">Todos que avaliam</option>
+        {% for valor, nome, escolhido in quem_filtra %}<option value="{{ valor }}"{% if escolhido %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+      </select>
+    </p>{% endif %}
+    <p class="acoes"><button type="submit" class="acao perigoso"
+              formaction="{% url 'interface:distribuicao-remover' edital.id etapa.id %}"
+              name="chave_idempotencia" value="{{ chave_remocao }}">Retirar as selecionadas</button>
+      <span class="ajuda">Para passar tudo de uma pessoa a outra, use a <a href="{% url 'interface:comissao' processo.id %}?edital={{ edital.id }}#etapa-{{ etapa.id }}">Equipe do Processo</a>.</span></p>
+    {% endif %}
     {% if consolida_selecao %}
     {% comment %}
     **O que a consolidação produz, dito antes de ela ser acionada** (030, FR-422). A auditoria
@@ -363,11 +393,7 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
       que a ordem classificatória vai ler. O Resultado da Etapa é imutável, e consolidar acontece
       uma vez: a presidência confirma um cálculo, e não o informa. Quem ainda não tem avaliação
       suficiente é recusado, e a recusa diz por quê.</p>
-    {% endif %}
-    {% if seleciona %}
     <p class="acoes">
-      {% if escolhe_quem %}<button type="submit" class="botao">Distribuir as selecionadas</button>{% endif %}
-      {% if consolida_selecao %}
       {% comment %}
       `formaction` em vez de um segundo formulário: a seleção é a mesma, e duplicar as caixas
       obrigaria quem usa a tela a marcar duas vezes as mesmas inscrições. A rota, porém, é outra —
@@ -389,38 +415,11 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
         Consolidar as selecionadas
       </button>
       <span class="marca-irreversivel" id="consolidar-selecionadas-irreversivel">irreversível</span>
-      {% endif %}
     </p>
     {% endif %}
+    </div>
+    {% endif %}
   {% if seleciona %}</form>{% endif %}
-
-  {% comment %}
-  Formulário próprio, e rota própria: `acao` decidindo entre criar e remover no mesmo envio foi
-  como a 011 descobriu que ramo irmão decide sozinho, e aqui o custo do engano seria retirar
-  trabalho de alguém. A via comum alcança apenas quem ainda não concluiu (FR-092).
-  {% endcomment %}
-  {% if tem_atribuicoes and not situacao.so_consulta %}
-  <form method="post" action="{% url 'interface:distribuicao-remover' edital.id etapa.id %}">
-    {% csrf_token %}
-    <input type="hidden" name="chave_idempotencia" value="{{ chave_remocao }}">
-    <fieldset class="em-colunas">
-      {% comment %}
-      Em colunas: são duas por inscrição, e uma página de 25 inscrições dava 48 caixas empilhadas —
-      mil e seiscentos pixels de altura para uma escolha que quase sempre é de uma linha só.
-      {% endcomment %}
-      <legend>Retirar atribuições</legend>
-      {% for linha in linhas %}
-        {% for atribuicao in linha.atribuicoes %}
-        <label for="atribuicao-{{ atribuicao.id }}">
-          <input type="checkbox" id="atribuicao-{{ atribuicao.id }}" name="atribuicao_id" value="{{ atribuicao.id }}">
-          {% rotulo_ou_nome atribuicao.membro.display_label atribuicao.membro.identity_subject %} — inscrição {{ linha.inscricao.protocolo|default:linha.inscricao.id }}
-        </label>
-        {% endfor %}
-      {% endfor %}
-    </fieldset>
-    <p class="acoes"><button type="submit" class="acao perigoso">Retirar as selecionadas</button></p>
-  </form>
-  {% endif %}
 
   {% comment %}
   Mil inscrições não cabem numa tela (FR-049). A paginação preserva o filtro, senão avançar de
@@ -432,10 +431,6 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
     <span aria-current="page">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
     {% if pagina.has_next %}<a href="?pagina={{ pagina.next_page_number }}{% if filtros %}&amp;{{ filtros }}{% endif %}#inscricoes">Próxima</a>{% endif %}
   </nav>
-  {% endif %}
-
-  {% else %}
-  <p class="vazio">Nenhuma inscrição corresponde a este filtro.</p>
   {% endif %}
 </section>
 </details>
@@ -465,5 +460,18 @@ A caixa de "selecionar todas desta página" é criada pelo script, e não pelo t
 JavaScript ela não aparece, e as marcações individuais continuam sendo o caminho — controle que
 existe no HTML e só funciona com script promete o que não cumpre.
 {% endcomment %}
+{% if seleciona %}
+{% if linhas %}<template id="primeiras-da-lista"><p class="primeiras-da-lista" data-filtros="{{ filtros }}"><label for="quantas-primeiras">Selecionar as primeiras</label>
+  <input type="number" id="quantas-primeiras" min="1" max="{{ pagina.paginator.count }}" value="{{ pagina.paginator.count }}" required form="">
+  <span>de {{ pagina.paginator.count }}, na ordem {% if dia or banca %}do horário{% else %}do protocolo{% endif %}</span>
+  <button type="button" class="acao">Selecionar</button></p></template>{% endif %}
+<template id="barra-da-selecao"><div class="barra-da-selecao" role="group" aria-label="Seleção" tabindex="-1">
+  <p><span role="status" data-quantas></span>
+    <button type="button" class="acao" data-ver aria-expanded="false" hidden>Ver selecionadas</button>
+    <button type="button" class="acao" data-limpar hidden>Limpar seleção</button></p>
+  <div data-relacao hidden></div>
+</div></template>
+{% endif %}
 {% load static %}<script src="{% static 'interface/selecao.js' %}" defer></script>
+<script src="{% static 'interface/selecao-da-etapa.js' %}" defer></script>
 {% endblock %}

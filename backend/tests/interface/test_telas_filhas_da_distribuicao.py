@@ -101,7 +101,7 @@ def test_na_conferencia_da_retirada_a_trilha_passa_pela_etapa(client, seletor_li
     assert trilha.rstrip().endswith('<span aria-current="page">Conferir</span>')
     assert comeca_pelo_titulo(corpo)
     assert "<h1>Confira antes de retirar</h1>" in corpo
-    assert '<button type="submit" class="botao perigoso">Retirar 1 atribuição</button>' in corpo
+    assert '<button type="submit" class="botao perigoso">Retirar 1 avaliação</button>' in corpo
     assert "Cancelar e voltar" in conteudo(corpo)
     assert Atribuicao.objects.filter(ativo=True).count() == 1, "conferir não retira nada"
 

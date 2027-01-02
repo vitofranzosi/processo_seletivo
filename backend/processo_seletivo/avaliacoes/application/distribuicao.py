@@ -639,6 +639,8 @@ def propor_rodizio(*, actor, processo, edital_id, etapa_id, membro_ids):
             for membro in membros
         ],
         "fora": [item.declarada() for item in fora],
+        # Quem recebe qual, para a conferência dizer quantas voltam a quem as perdeu (293).
+        "pares": [(inscricao.id, membro.identity_subject) for inscricao, membro in pares],
         "assinatura": rodizio.assinar(pares),
         "membro_ids": [str(i) for i in ids_membros],
     }

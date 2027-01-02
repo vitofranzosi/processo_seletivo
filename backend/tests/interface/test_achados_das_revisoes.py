@@ -56,9 +56,9 @@ def distribuicao(client, cenario):
 
 
 def acoes_sobre_a_selecao(pagina):
-    """O parágrafo das ações do formulário das inscrições: o que começa em "Distribuir"."""
-    inicio = pagina.rindex('<p class="acoes">', 0, pagina.index(DISTRIBUIR))
-    return pagina[inicio : pagina.index("</p>", pagina.index(DISTRIBUIR))]
+    """O que se faz com as selecionadas, depois da lista: de "Distribuir" ao fim do formulário."""
+    inicio = pagina.index('<div class="com-as-selecionadas">')
+    return pagina[inicio : pagina.index("</form>", inicio)]
 
 
 # ---- o que não se desfaz não pesa como a rotina ----------------------------------------------
@@ -78,7 +78,7 @@ def test_consolidar_as_selecionadas_tem_o_desenho_dos_atos_irreversiveis(
     rotulo, depois = consolidar.split("</button>")
     assert "Consolidar as selecionadas" in rotulo
     # A marca acompanha o botão que qualifica, e é a última coisa da linha.
-    assert depois.strip() == marca("consolidar-selecionadas-irreversivel")
+    assert depois.split("</p>")[0].strip() == marca("consolidar-selecionadas-irreversivel")
 
 
 @pytest.mark.django_db
@@ -129,8 +129,9 @@ def test_consolidar_as_prontas_tem_o_mesmo_desenho(
 def test_consolidar_as_selecionadas_continua_onde_e_como_estava(
     client, seletor_ligado, com_os_dois_atos
 ):
-    """`FR-1821`: o mesmo destino, nome e valor, depois de "Distribuir", e a frase da `FR-422` da
-    030 antes dos dois."""
+    """`FR-1821`: o mesmo destino, nome e valor, depois de "Distribuir", e a frase da `FR-422`
+    da 030 logo antes dele. Com a única avaliação já concluída, não há o que retirar (293,
+    FR-20001)."""
     pagina = distribuicao(client, com_os_dois_atos)
     acoes = acoes_sobre_a_selecao(pagina)
     destino = reverse(
@@ -142,8 +143,8 @@ def test_consolidar_as_selecionadas_continua_onde_e_como_estava(
     assert f'formaction="{destino}"' in consolidar
     assert 'name="chave_idempotencia"' in consolidar
     assert acoes.index(DISTRIBUIR) < acoes.index("Consolidar as selecionadas")
-    assert pagina.index("<dfn>Consolidar</dfn> é transformar") < pagina.index(DISTRIBUIR)
-    assert '<button type="submit" class="acao perigoso">Retirar as selecionadas</button>' in pagina
+    assert acoes.index("<dfn>Consolidar</dfn> é transformar") < acoes.index("botao secundario")
+    assert "Retirar as selecionadas" not in pagina
 
 
 def test_a_marca_nao_estica_em_linha_flexivel():

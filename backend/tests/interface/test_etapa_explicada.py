@@ -395,8 +395,8 @@ def test_a_lista_vem_recolhida_e_abre_para_quem_pergunta(client, banca):
     fechada, _ = abrir_banca(client, banca)
     aberta, _ = abrir_banca(client, banca, "?pagina=1")
 
-    assert '<details class="outra-coisa lista-da-etapa">' in fechada
-    assert '<details class="outra-coisa lista-da-etapa" open>' in aberta
+    assert '<details class="outra-coisa lista-da-etapa" id="lista-da-etapa">' in fechada
+    assert '<details class="outra-coisa lista-da-etapa" id="lista-da-etapa" open>' in aberta
 
 
 def test_os_outros_lugares_da_etapa_continuam_ao_alcance(client, p1):
