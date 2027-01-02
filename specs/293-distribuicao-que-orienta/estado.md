@@ -1,5 +1,5 @@
 # Estado da 293
 
-Dois PRs: a situação, a orientação e o acompanhamento; e as operações e as conferências. Os dois estão implementados e medidos ([verificacao.md](verificacao.md)).
+Entregue em dois PRs: a situação, a orientação e o acompanhamento (#894); e as operações e as conferências (#897). Medidas e cenários em [verificacao.md](verificacao.md).
 
-Faltam as Novidades e a Visão do Sistema, depois do merge, e o uso por pessoas do Cefor.
+Falta o uso por pessoas do Cefor, e a resposta da instituição à D-004: ao redistribuir, igualar o total de cada avaliador ou o que ainda falta a cada um.
