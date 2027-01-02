@@ -5,7 +5,6 @@ As fotos são desenhadas pelo próprio navegador, como em `test_jornada_da_foto.
 """
 
 import re
-import time
 from datetime import timedelta
 
 import pytest
@@ -14,7 +13,6 @@ from django.utils import timezone
 
 expect = pytest.importorskip("playwright.sync_api", reason="sem o grupo opcional navegador").expect
 
-from processo_seletivo.coincidencias.application import evidencias  # noqa: E402
 from processo_seletivo.coincidencias.models import EvidenciaDeIdentificacao  # noqa: E402
 from processo_seletivo.convocacao.models import ApresentacaoDeDocumento  # noqa: E402
 from tests.fixtures import documentos_da_convocacao as d  # noqa: E402
@@ -424,17 +422,16 @@ ENVIAR_E_INTERROMPER = """async (corpo) => {
 }"""
 
 
-def test_na_identificacao_nao_se_comeca_foto_durante_o_envio(identificacao, monkeypatch):
+def test_na_identificacao_nao_se_comeca_foto_durante_o_envio(identificacao):
     """E o envio interrompido devolve a página: a foto continua ali, e sair volta a perguntar."""
-    verdadeiro = evidencias.enviar
-    demora = [4]
-
-    def lento(**kwargs):
-        time.sleep(demora[0])
-        return verdadeiro(**kwargs)
-
-    monkeypatch.setattr(evidencias, "enviar", lento)
     pagina = identificacao()
+    # O envio fica preso no navegador. Demorado no servidor, ele seguia vivo depois de
+    # interrompido, e terminava no banco já limpo, dentro do teste seguinte.
+    presos = []
+    pagina.route(
+        "**/identificacao/",
+        lambda rota: presos.append(rota) if rota.request.method == "POST" else rota.continue_(),
+    )
     pagina.clock.install()
     perguntas = perguntas_ao_sair(pagina)
     fotografar(pagina, pagina.locator("main"), foto(pagina))
@@ -442,6 +439,7 @@ def test_na_identificacao_nao_se_comeca_foto_durante_o_envio(identificacao, monk
     expect(pagina.get_by_text("Falta enviar")).to_be_visible()
     visto = pagina.evaluate(ENVIAR_E_INTERROMPER)
     assert visto == {"travado": True, "campoAbre": False, "pergunta": False}
+    assert len(presos) == 1
     pagina.clock.run_for(61_000)
     expect(pagina.get_by_role("button", name="Tirar foto")).to_be_enabled()
     expect(pagina.get_by_text("Falta enviar")).to_be_visible()
