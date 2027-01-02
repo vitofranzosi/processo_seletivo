@@ -197,7 +197,7 @@ def coerencia(
         from processo_seletivo.resultados.models import ResultadoEtapa
 
         com_resultado = set(
-            ResultadoEtapa.objects.filter(
+            ResultadoEtapa.vigentes.filter(
                 inscricao_id__in=resultado.sem_avaliador_suficiente, etapa_id=etapa_id
             ).values_list("inscricao_id", flat=True)
         )
