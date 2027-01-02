@@ -389,7 +389,7 @@ def ler(
         todas.append(
             Acao(
                 "obsoleta",
-                conceitos.CONCEITOS[a.APURACAO]["simples"],
+                conceitos.ato_simples(a.APURACAO, a.SUCEDER_APURACAO),
                 "Abrir ocupação",
                 fatos.enderecos["ocupacao"],
                 "Enquanto isso, o GPS não aceita convocar por esta lista.",
