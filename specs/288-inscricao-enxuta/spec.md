@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: autorizada pelo usuário em 01/01/2027, depois do comparativo antes e depois das telas.
+**Status**: autorizada pelo usuário em 01/01/2027, depois do comparativo antes e depois das telas, com três ajustes: perguntar antes de perder o que foi digitado, em "Trocar vaga"; dizer na revisão quando falta escolher a concorrência; e manter "Nenhum arquivo escolhido" sem JavaScript.
 
 > **Faixa de identificadores.** Abre em **FR-19400**, **SC-12400** e **UX-7800**. Os números 286 e 287 ficam para duas branches de outras sessões.
 
@@ -43,7 +43,8 @@ A régua é a diretriz do AGENTS.md: a informação necessária, à pessoa certa
 - **Recusa de um arquivo já anexado**: o motivo aparece, e o envio de outro já vem aberto.
 - **Campo pela metade**: a tela diz o defeito e que ainda não foi salvo.
 - **Quem usa leitor de tela** continua a ouvir a etapa e o nome do documento em cada botão, e cada "Editar" diz o quê.
-- **Sem JavaScript**: o botão "Anexar" continua, e as gavetas abrem sozinhas do navegador.
+- **Sem JavaScript**: o botão "Anexar" continua, com "Nenhum arquivo escolhido" ao lado, e a tela dos dados diz que trocar de vaga perde o que foi digitado. As gavetas são do próprio navegador.
+- **Dados recusados pelo servidor**: o que a pessoa digitou volta aos campos e ainda não foi salvo; trocar de vaga pergunta.
 
 ## Requirements
 
@@ -55,6 +56,7 @@ A régua é a diretriz do AGENTS.md: a informação necessária, à pessoa certa
 - **FR-19405**: A revisão com pendência MUST dizer cada coisa que falta uma vez no aviso, com o caminho até ela. A concorrência que falta escolher MUST estar entre elas.
 - **FR-19406**: O campo "nome social" MUST ter destaque entre os outros, e MUST ficar sempre à vista. A explicação e a referência ao Decreto nº 8.727/2016 MAY ficar a um toque.
 - **FR-19407**: Os avisos de prazo, suspensão, cancelamento, limite e retificação, as duas declarações e as recusas de arquivo MUST continuar à vista.
+- **FR-19409**: "Trocar vaga", em "Seus dados", MUST perguntar antes de descartar o que foi digitado, e MUST NOT perguntar a quem não tem o que perder.
 - **FR-19408**: Regra, permissão, ordem das etapas e dado guardado MUST NOT mudar.
 - **UX-7800**: A inscrição MUST NOT pedir nenhum toque a mais.
 - **UX-7801**: A 375 por 812, a vaga, os quatro campos e o botão de "Seus dados" MUST caber na primeira tela de quem ainda não preencheu.

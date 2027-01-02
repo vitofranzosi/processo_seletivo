@@ -486,7 +486,7 @@ details.como-converter li{margin-bottom:.4rem}
    compete com a ação principal. A marca ✓/○ acompanha a cor porque cor sozinha não distingue
    estado para quem não a enxerga (SC-UX-005). */
 .resumo-documentos{display:grid;gap:.15rem;
-  margin:.75rem 0 .5rem;padding:.6rem .75rem;border-radius:4px;font-size:.9375rem;
+  margin:.75rem 0;padding:.6rem .75rem;border-radius:4px;font-size:.9375rem;
   background:var(--branco);border:1px solid var(--borda);border-left:4px solid var(--borda)}
 /* A situação, o prazo e o que falta, uma linha cada (288). Em 375 px, os três cabem acima da dobra (211,
    UX-3104). Sem o verde de concluído, que dizia o contrário. */
@@ -916,6 +916,7 @@ fieldset.campo{border:0;padding:0;min-width:0}
 #documentos .progresso-documentos{margin-bottom:.35rem}
 #documentos .requisito:focus{position:relative;z-index:1;outline-offset:4px;background:var(--branco)}
 #documentos .requisito:not(.completo) .marca{display:none}
+#documentos .requisito:not(.completo) .arquivo{padding-left:0}
 #documentos .requisito:not(.completo) .envio{margin-top:.5rem}
 :is(#documentos,.conferencia) .requisito .arquivo{margin:0;padding:0 0 0 1.85rem;background:none}
 #documentos .requisito.completo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1rem}
@@ -924,7 +925,7 @@ fieldset.campo{border:0;padding:0;min-width:0}
 #documentos .requisito.completo>.arquivo{flex:1 1 auto}
 #documentos .requisito.completo>.envio-de-novo:not([open]){flex:0 0 auto}
 #documentos .requisito.completo>details[open],#documentos .requisito.completo>.o-que-o-edital-pede{padding-left:1.85rem}
-#documentos .requisito.completo summary{cursor:pointer;font-size:.9375rem;font-weight:400;color:var(--verde-texto)}
+#documentos .requisito.completo summary{cursor:pointer;padding:.2rem 0;font-size:.9375rem;font-weight:400;color:var(--verde-texto)}
 #documentos .requisito.completo .envio-de-novo{margin-top:0}
 #documentos .requisito.completo .nome{margin:0}
 .conferencia .requisito{padding:.5rem 0;background:none}

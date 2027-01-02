@@ -111,6 +111,7 @@ exige.
               {% if linha.enviado %}Escolher outro PDF{% else %}Escolher arquivo PDF{% endif %}
             </label>
             <span class="nome-do-arquivo" data-nome-do-arquivo></span>
+            <noscript><span class="nome-do-arquivo">Nenhum arquivo escolhido</span></noscript>
             {% comment %}
             **"Anexar", e não "Enviar"** (211, D-010): o clique em "Enviar" era o que convencia a
             pessoa de que já tinha se inscrito. "Enviar" fica para a inscrição.

@@ -6,8 +6,10 @@ import pytest
 
 expect = pytest.importorskip("playwright.sync_api", reason="sem o grupo opcional navegador").expect
 
-from tests.fixtures.candidato import pdf  # noqa: E402
-from tests.fixtures.tela_do_navegador import CELULAR  # noqa: E402
+from django.core import mail  # noqa: E402
+
+from tests.fixtures.candidato import PERFIL_DOCENTE, pdf  # noqa: E402
+from tests.fixtures.tela_do_navegador import CELULAR, Tela  # noqa: E402
 from tests.navegador.test_jornada_no_iphone import MAIS_ESTREITA, abrir  # noqa: E402,F401
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -77,3 +79,61 @@ def test_cada_gaveta_e_cada_botao_dizem_de_que_documento_sao(abrir):  # noqa: F8
         assert f"{gaveta} {nome}" in " ".join(
             primeiro.locator("summary", has_text=gaveta.split(" em")[0]).text_content().split()
         )
+
+
+@pytest.fixture
+def ate_os_dados(navegador, live_server, settings, request, selecao):
+    """Da vaga a "Seus dados", com um e-mail novo."""
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    tela = Tela(navegador, live_server, request.node.name)
+
+    def ir(tamanho):
+        pagina = tela._nova(tamanho)
+        pagina.goto(f"{live_server.url}/selecoes/{selecao.id}/")
+        pagina.locator(f'form[action$="/vagas/{PERFIL_DOCENTE}/inscrever"] button').click()
+        mail.outbox.clear()
+        pagina.get_by_label("Seu e-mail").fill("nova@exemplo.test")
+        pagina.get_by_role("button", name="Receber código de acesso").click()
+        pagina.wait_for_url("**/acesso/codigo")
+        assert pagina.evaluate(SOBRA) <= 0
+        codigo = re.search(r"\b(\d{6})\b", mail.outbox[-1].body).group(1)
+        pagina.get_by_label("Código de seis dígitos").fill(codigo)
+        pagina.get_by_role("button", name="Continuar a inscrição").click()
+        pagina.wait_for_url("**/meus-dados")
+        return pagina
+
+    yield ir
+    tela.fechar()
+    assert tela.violacoes == [], "violação da política de conteúdo no console"
+
+
+def test_trocar_de_vaga_pergunta_so_a_quem_digitou(ate_os_dados):
+    """Decisão do usuário: o aviso saiu da tela, e a pergunta vem na hora de perder."""
+    pagina = ate_os_dados(CELULAR)
+    perguntas = []
+
+    def nao(dialogo):
+        perguntas.append(dialogo.message)
+        dialogo.dismiss()
+
+    pagina.on("dialog", nao)
+    troca = pagina.get_by_role("link", name="Trocar vaga")
+    pagina.get_by_label("Nome civil completo").fill("Pessoa de Teste")
+    troca.click()
+    assert perguntas == ["O que você digitou não será salvo. Trocar de vaga?"]
+    expect(pagina.get_by_label("Nome civil completo")).to_have_value("Pessoa de Teste")
+
+    # Recusada pelo servidor, a página volta com o que ela digitou, ainda por salvar.
+    pagina.get_by_role("button", name="Salvar e continuar").click()
+    expect(pagina.locator("#erro-cpf")).to_be_visible()
+    troca.click()
+    assert len(perguntas) == 2
+
+    pagina.remove_listener("dialog", nao)
+    pagina.goto(pagina.url)
+    troca.click()
+    pagina.wait_for_url("**/selecoes/*/")
+
+
+def test_ampliados_o_codigo_e_os_dados_nao_rolam_para_o_lado(ate_os_dados):
+    assert ate_os_dados(MAIS_ESTREITA).evaluate(SOBRA) <= 0

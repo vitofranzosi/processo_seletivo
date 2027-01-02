@@ -12,6 +12,7 @@
 | FR-19405 | `E::test_a_revisao_diz_que_falta_a_concorrencia_e_nao_oferece_enviar`, `E::test_a_concorrencia_escolhida_nao_se_cobra` |
 | FR-19406 | `E::test_o_nome_social_tem_destaque_e_o_decreto_fica_na_explicacao` |
 | FR-19407 | `E::test_encerrado_o_prazo_nada_convida`, e os casos de prazo, suspensão, limite e retificação que já existiam |
+| FR-19409 | `N::test_trocar_de_vaga_pergunta_so_a_quem_digitou`, `E::test_sem_script_o_aviso_da_troca_de_vaga_fica_a_vista` |
 | FR-19408, UX-7800 | A suíte do portal: só mudaram os textos conferidos. O roteiro medido antes e depois é o mesmo |
 | UX-7801 | `D::test_um_toque_depois_dos_dados` |
 | UX-7802 | `N::test_cada_gaveta_e_cada_botao_dizem_de_que_documento_sao` |

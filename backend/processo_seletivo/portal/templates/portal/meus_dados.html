@@ -8,6 +8,7 @@ Pedidos uma vez na vida da identidade, e reusados em todas as inscrições segui
 `009` nunca vê esta tela: a reconciliação já trouxe nome e CPF.
 {% endcomment %}
 {% include "portal/_vaga_do_destino.html" %}
+{% if outra_vaga %}<noscript><p class="ajuda">Se trocar de vaga, o que você digitou aqui não será salvo.</p></noscript>{% endif %}
 {% comment %}
 **Para que os dados servem, dito no ponto da coleta** (072, FR-1627), em uma linha (288). O texto abaixo é a proposta que aguarda validação de quem responde pela proteção de dados
 (`specs/072-jornada-publica-do-portal/validacao-humana.md`); sem ela, a feature não se publica.
@@ -18,7 +19,7 @@ coleta, como a `072` pede para nome e CPF.
 {% endcomment %}
 <p class="sub finalidade-dos-dados">Seus dados identificam você nas inscrições e nos resultados. Só pedimos uma vez.</p>
 
-<form method="post" action="{% url 'portal:meus-dados' %}" novalidate>
+<form method="post" action="{% url 'portal:meus-dados' %}" novalidate data-por-salvar="{% if erros %}sim{% endif %}">
   {% csrf_token %}
   <div class="campo">
     <label for="nome">Nome civil completo <span class="ajuda">(como no documento)</span></label>
@@ -128,6 +129,7 @@ coleta, como a `072` pede para nome e CPF.
   {% endif %}
 </form>
 {% load static %}<script src="{% static 'portal/nome-social.js' %}" defer></script>
+{% if outra_vaga %}<script src="{% static 'portal/trocar-vaga.js' %}" defer></script>{% endif %}
 {% if cpf_editavel %}<script src="{% static 'portal/cpf.js' %}" defer></script>{% endif %}
 {% if data_editavel %}<script src="{% static 'portal/data.js' %}" defer></script>{% endif %}
 {% endblock %}

@@ -3,6 +3,7 @@
 import re
 
 import pytest
+from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
@@ -67,7 +68,9 @@ def test_a_regra_do_arquivo_aparece_uma_vez_e_descreve_cada_campo(client, inscri
         'type="file" id="arquivo-'
     )
     assert corpo.index('id="regra-dos-arquivos"') < corpo.index('class="requisitos-lista"')
-    assert "Nenhum arquivo escolhido" not in corpo
+    # Só para quem está sem script, que não vê o nome do arquivo aparecer.
+    assert "Nenhum arquivo escolhido" not in re.sub(r"<noscript>.*?</noscript>", "", corpo)
+    assert "Nenhum arquivo escolhido" in corpo
 
 
 def test_o_que_o_edital_pede_fica_a_vista_ate_anexar_e_a_um_toque_depois(
@@ -145,7 +148,7 @@ def test_encerrado_o_prazo_nada_convida(client, api_client, selecao, inscricao_d
         corpo = _limpo(_tela(client, inscricao_de_maria, rota))
         assert "O período de inscrições terminou" in corpo
         assert "Envie até" not in corpo and "ainda não enviada" not in corpo
-        assert "não dá para alterar" not in corpo
+        assert "não dá para alterar" not in corpo and "Falta escolher" not in corpo
 
 
 def test_a_vaga_tem_a_troca_ao_lado_e_nenhuma_frase_a_repete(client, selecao):
@@ -196,3 +199,23 @@ def test_quem_ouve_a_tela_sabe_que_o_arquivo_esta_anexado(
     encerrar_inscricoes(api_client, selecao, timezone.now())
     linha = _requisito(_tela(client, inscricao_de_maria), DOCUMENTO_DE_TODOS)
     assert re.search(r"anexado em \d\d/\d\d/\d{4}", linha) and "Trocar ou remover" not in linha
+
+
+def test_sem_script_o_aviso_da_troca_de_vaga_fica_a_vista(client, selecao):
+    """Com script, a pergunta vem na hora (`test_jornada_enxuta.py`). O Chromium da suíte, com o
+    script desligado, não desenha o `<noscript>`: aqui se lê o HTML."""
+    from tests.integration.portal.test_contexto_do_acesso import codigo
+
+    destino = reverse("portal:inscrever", args=[selecao.id, PERFIL_DOCENTE])
+    client.get(reverse("portal:acesso"), {"destino": destino})
+    client.post(reverse("portal:acesso"), {"email": "nova@exemplo.test"})
+    resposta = client.post(
+        reverse("portal:acesso-codigo"), {"codigo": codigo(mail.outbox)}, follow=True
+    )
+    corpo = resposta.content.decode()
+    avisos = " ".join(re.findall(r"<noscript>(.*?)</noscript>", corpo, re.S))
+    assert "o que você digitou aqui não será salvo" in avisos
+    assert 'data-por-salvar=""' in corpo and "trocar-vaga.js" in corpo
+
+    recusada = client.post(reverse("portal:meus-dados"), {"nome": "Ana", "cpf": "1"})
+    assert 'data-por-salvar="sim"' in recusada.content.decode()
