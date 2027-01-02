@@ -311,7 +311,8 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
             <span class="quem">{% rotulo_ou_nome atribuicao.membro.display_label atribuicao.membro.identity_subject %}</span>{% if not forloop.last %}, {% endif %}
             {% empty %}Sem avaliador
             {% endfor %}
-            {% if escolhe_quem or retira_selecao %}<a class="impedir" href="{% url 'interface:impedimentos' edital.id etapa.id %}?inscricao={{ linha.inscricao.id }}{% if linha.atribuicoes|length == 1 %}&amp;avaliador={{ linha.atribuicoes.0.membro.identity_subject|urlencode }}{% endif %}" aria-label="Registrar impedimento na inscrição {{ linha.inscricao.protocolo|default:linha.inscricao.id }}">Impedimento</a>{% endif %}
+            {% comment %} O identificador só vai no endereço, como valor do campo que ele preenche; na tela, o nome (107). {% endcomment %}
+            {% if escolhe_quem or retira_selecao %}{% with unico=linha.atribuicoes.0.membro.identity_subject %}<a class="impedir" href="{% url 'interface:impedimentos' edital.id etapa.id %}?inscricao={{ linha.inscricao.id }}{% if linha.atribuicoes|length == 1 %}&amp;avaliador={{ unico|urlencode }}{% endif %}" aria-label="Registrar impedimento na inscrição {{ linha.inscricao.protocolo|default:linha.inscricao.id }}">Impedimento</a>{% endwith %}{% endif %}
             {% with marcas=agenda_aqui.marcas|dicionario_simples:linha.inscricao.id %}{% for frase in marcas %}<p class="conflito-de-horario">Em dois lugares: {{ frase }}.</p>{% endfor %}{% endwith %}
           </td>
           <td role="cell" data-coluna="Concluídas">{{ linha.concluidas }} de {{ resumo.previstas }}{% if linha.faltam and linha.atribuicoes %}<span class="falta-avaliador">{{ linha.faltam|contagem:"avaliador a menos,avaliadores a menos" }}</span>{% endif %}</td>

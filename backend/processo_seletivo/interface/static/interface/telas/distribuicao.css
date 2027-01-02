@@ -37,7 +37,7 @@
   padding:.6rem .85rem;margin-top:1rem}
 .barra-da-selecao:has([data-limpar][hidden]){position:static}
 .barra-da-selecao p{margin:0;display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:center}
-.barra-da-selecao ul{margin:.6rem 0 0;padding:0;list-style:none;max-height:14rem;overflow:auto}
+.barra-da-selecao ul{position:relative;margin:.6rem 0 0;padding:0;list-style:none;max-height:14rem;overflow:auto}
 .barra-da-selecao li{display:flex;justify-content:space-between;gap:1rem;padding:.2rem 0;border-top:1px solid var(--linha)}
 .primeiras-da-lista{display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:center;margin:0 0 .75rem}
 .primeiras-da-lista label{margin:0}
