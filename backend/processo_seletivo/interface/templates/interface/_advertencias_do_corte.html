@@ -1,7 +1,7 @@
 {% load interface_extras %}{% comment %}
 Os avisos antes do botão de definir quem avança (152, FR-5828). O comando aceita definir agora: são
-recomendação, e dizem o preço.
+recomendação, e dizem o preço. O que continua possível é o botão que o diz ("mesmo assim"; 290).
 {% endcomment %}
-{% if espera_do_corte %}<p class="aviso" role="note"><strong>Recomendação: aguarde.</strong> {{ espera_do_corte.razao }}. Definir agora continua possível.</p>{% endif %}
+{% if espera_do_corte %}<p class="aviso" role="note"><strong>Recomendação: aguarde.</strong> {{ espera_do_corte.razao }}.</p>{% endif %}
 {% comment %} O reingresso pendente (141, FR-4840, UX-342): a mesma pergunta que segura a definição no andamento (FR-4841). {% endcomment %}
-{% if reingressos %}<p class="aviso" role="note"><strong>{{ reingressos }} {{ reingressos|plural:"inscrição reabilitada,inscrições reabilitadas" }} por recurso {{ reingressos|plural:"está,estão" }} sem resultado numa Etapa desta classificação.</strong> Definindo agora, {{ reingressos|plural:"ela fica,elas ficam" }} de fora, porque {{ reingressos|plural:"está,estão" }} sem posição. Quando o resultado sair, será preciso refazer a classificação e esta definição, com motivo. Definir agora continua possível.</p>{% endif %}
+{% if reingressos %}<p class="aviso" role="note"><strong>{{ reingressos }} {{ reingressos|plural:"inscrição reabilitada,inscrições reabilitadas" }} por recurso {{ reingressos|plural:"está,estão" }} sem resultado numa Etapa desta classificação.</strong> Definindo agora, {{ reingressos|plural:"ela fica,elas ficam" }} de fora, porque {{ reingressos|plural:"está,estão" }} sem posição. Quando o resultado sair, será preciso refazer a classificação e esta definição, com motivo.</p>{% endif %}

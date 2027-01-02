@@ -80,7 +80,7 @@ def situacao(lida, **opcoes):
         (
             leitura([chamada(n=n) for n in (1, 2, 3)]),
             {"vagas": 3},
-            "3 pessoas convocadas para 3 vagas. Todas estão no prazo de resposta.",
+            "3 pessoas convocadas para 3 vagas. Todas aguardam resposta, sem data de vencimento.",
         ),
         (
             leitura([chamada(dias=9), chamada(n=2, dias=3)]),
@@ -98,7 +98,7 @@ def situacao(lida, **opcoes):
             leitura([chamada(fim=OK), chamada(n=2), chamada(n=3)]),
             {"vagas": 3},
             "3 pessoas convocadas para 3 vagas. 1 vaga confirmada. "
-            "Outras 2 pessoas estão no prazo de resposta.",
+            "Outras 2 pessoas aguardam resposta, sem data de vencimento.",
         ),
         (leitura([chamada(fim=OK)]), {}, "A vaga está confirmada."),
         (
@@ -111,7 +111,7 @@ def situacao(lida, **opcoes):
             leitura([chamada()], estado="OBSOLETE"),
             {},
             "A apuração das vagas está desatualizada. "
-            "1 pessoa convocada está no prazo de resposta.",
+            "1 pessoa convocada aguarda resposta, sem data de vencimento.",
         ),
         (
             leitura(estado="NO_VACANCY_TABLE"),
@@ -133,7 +133,7 @@ def situacao(lida, **opcoes):
             leitura([chamada(fim=OK, especie=nomes.PARA_REGULARIZAR), chamada(n=2)]),
             {"vagas": 2},
             "2 pessoas convocadas para 2 vagas. 1 vaga confirmada. "
-            "Outra pessoa está no prazo de resposta.",
+            "Outra pessoa aguarda resposta, sem data de vencimento.",
         ),
         (
             leitura(),

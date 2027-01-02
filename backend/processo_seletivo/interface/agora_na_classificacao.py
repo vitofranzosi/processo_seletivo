@@ -16,8 +16,9 @@ from dataclasses import dataclass, field
 
 from django.utils import timezone
 
+from processo_seletivo.classificacao.domain import faixa
 from processo_seletivo.interface import andamento as a
-from processo_seletivo.interface import conceitos
+from processo_seletivo.interface import conceitos, quem_faz_o_que
 from processo_seletivo.interface import conducao_do_marco as conducao
 
 #: O ponto da derivação que dá a célula de cada operação. Na ordem, o do sorteio, quando há um.
@@ -115,12 +116,14 @@ def ler(
     nome_da_etapa="",
     aceitaria=lambda operacao: set(),
     estado_final="",
+    com_quem=lambda responsavel, **onde: ("", ""),
 ):
     """O alto da tela e a tabela, ou `None` quando a derivação não trouxe este marco (FR-17112).
 
     `aceitaria(operacao)` devolve as listas em que a conferência praticaria o ato agora. É ela que
     responde o que dá para antecipar, e só quando alguma lista espera: adivinhar errou nos dois
     sentidos. `estado_final` é "encerrado" ou "cancelado", quando o Processo já terminou.
+    `com_quem(responsavel)` devolve `(nomes, falta)` de quem pratica o ato (290, FR-19606).
     """
     pontos = {
         ponto.tipo: ponto
@@ -140,6 +143,7 @@ def ler(
         nome_da_etapa,
         aceitaria,
         estado_final,
+        com_quem,
     ).montar()
 
 
@@ -156,10 +160,12 @@ class _Leitura:
         nome_da_etapa,
         aceitaria,
         estado_final,
+        com_quem,
     ):
         self.atual, self.perfil, self.marco, self.pontos = atual, perfil, marco, pontos
         self.sorteia, self.etapa = sorteia, nome_da_etapa
         self.aceitaria, self.estado_final = aceitaria, estado_final
+        self.com_quem = com_quem
         self.avanca = conducao.avanca(marco)
         #: O que o corte define, como sujeito da frase, e como ele se chama na tabela.
         self.o_corte = "quem avança" if self.avanca else "o limite da chamada"
@@ -449,13 +455,27 @@ class _Leitura:
         return f"Depois, o candidato lê o resultado{prazo if primeiro else ''}."
 
     def _noutro_lugar(self):
-        """A primeira providência fora desta tela: convocar, avaliar quem avançou. A que é da pessoa
-        vem antes da que ela só pode praticar."""
+        """A primeira providência fora desta tela: avaliar quem avançou, convocar. A que é da pessoa
+        vem antes da que ela só pode praticar, e a necessária, antes da condicional (290).
+
+        **A Etapa que este corte governa entra**, e as outras não (FR-19604): as providências de
+        Etapa são do Edital, e não do Perfil, e por isso a tela dizia "falta o resultado de quem
+        avançou" sem caminho até lá.
+        """
         daqui = {tipo for tipos in PONTOS.values() for tipo in tipos} | set(DO_SORTEIO)
+        governada = str(faixa.etapa_governada(self.marco.get("cutRule")) or "")
+        da_etapa = [
+            item
+            for item in self.atual.providencias
+            if governada and quem_faz_o_que.etapa_da(item) == governada
+        ]
         return next(
             (
                 item
-                for item in sorted(self.perfil.providencias, key=lambda item: not item.sua)
+                for item in sorted(
+                    [*da_etapa, *self.perfil.providencias],
+                    key=lambda item: (not item.sua, item.condicional),
+                )
                 if item.url
                 and item.situacao in a.A_PRATICAR
                 and not (item.marco_id == str(self.marco["id"]) and item.natureza in daqui)
@@ -484,12 +504,27 @@ class _Leitura:
             ]
             if not abertas:
                 continue
-            quem = "quem publica resultados" if operacao == conducao.PUBLICAR else "a comissão"
             sorteio = self.sorteia and operacao == conducao.ORDENAR
             titulo = "Realizar o sorteio" if sorteio else self._titulo(operacao, 0)
             quais = self._quais(abertas)
-            frases.append(f"{titulo}{f' ({quais})' if quais else ''} está com {quem}.")
+            frases.append(
+                self._com_quem_esta(
+                    f"{titulo}{f' ({quais})' if quais else ''}",
+                    abertas[0].celulas[operacao].responsavel,
+                    "quem tem o papel Publicador"
+                    if operacao == conducao.PUBLICAR
+                    else "a comissão",
+                )
+            )
         return frases
+
+    def _com_quem_esta(self, ato, responsavel, papel):
+        """Quem pratica, pelo nome; a falta de quem pratique; ou o papel, para quem não vê os nomes
+        (290, FR-19606)."""
+        nomes, falta = self.com_quem(responsavel, perfil_id=self.perfil.perfil.get("id"))
+        if falta:
+            return f"{ato}: {falta}."
+        return f"{ato} está com {nomes or papel}."
 
     # --- a situação ------------------------------------------------------------------------------
 

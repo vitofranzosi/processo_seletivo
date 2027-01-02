@@ -9,7 +9,7 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
   <h2 id="situacao-da-pessoa">Situação
     {% if linha.renuncia %}<span class="situacao s-EM_REVISAO">Renúncia à espera de registro</span>
     {% elif linha.estado == "CONVOCADO_PRAZO_NAO_INICIADO" %}<span class="situacao s-CANCELADO">{{ linha.canal.pastilha_sem_comunicacao }}</span>
-    {% elif linha.estado == "CONVOCADO_PRAZO_EM_CURSO" %}<span class="situacao s-PUBLICADO">Prazo em curso</span>
+    {% elif linha.estado == "CONVOCADO_PRAZO_EM_CURSO" %}<span class="situacao s-PUBLICADO">{% if linha.convocacao.vencimento %}Prazo em curso{% else %}Sem data de vencimento{% endif %}</span>
     {% elif linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %}<span class="situacao s-EM_REVISAO">Vencimento decorrido</span>
     {% elif linha.desfecho.renuncia_id %}<span class="situacao s-ENCERRADO">Renúncia registrada</span>
     {% else %}<span class="situacao s-ENCERRADO">{{ linha.desfecho.get_especie_display }}</span>{% endif %}

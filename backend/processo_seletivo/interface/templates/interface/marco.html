@@ -57,8 +57,8 @@ gravados (`FR-823`, `FR-824`). O próximo passo é a situação e a ação, logo
 </section>
 {% endif %}
 {% if agora.proximo %}
-{% comment %} Nada a fazer aqui: o próximo ato da pessoa, com o caminho (267, FR-17104). {% endcomment %}
-<p class="com-outros"><strong>Próximo:</strong> <a href="{{ agora.proximo.url }}">{{ agora.proximo.nome }}</a>{% if agora.proximo.listas %}, em {{ agora.proximo.listas|join:", " }}{% endif %}.</p>
+{% comment %} Nada a fazer aqui: o próximo ato da pessoa, com o caminho (267, FR-17104), a avaliação de quem avançou inclusive (290, FR-19604). {% endcomment %}
+<p class="com-outros"><strong>Próximo:</strong> <a href="{{ agora.proximo.url }}">{{ agora.proximo.nome }}</a>{% if agora.proximo.listas %}, em {{ agora.proximo.listas|join:", " }}{% elif agora.proximo.chave.0 == "etapa" %}, em {{ agora.proximo.lugar }}{% endif %}.</p>
 {% endif %}
 {% for frase in agora.com_outros %}<p class="com-outros">{{ frase }}</p>{% endfor %}
 {% if conducao_para_emitir or conducao_para_publicar %}

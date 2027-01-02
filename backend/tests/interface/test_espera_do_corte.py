@@ -40,8 +40,9 @@ def test_a_tela_do_corte_diz_a_consequencia_antes_do_botao_e_o_botao_continua(cl
     corpo = client.get(reverse("interface:corte", args=[edital.id, m900.MARCO_1])).content.decode()
 
     aviso = corpo.index("Recomendação: aguarde.")
-    botao = '<button type="submit" class="botao">Definir quem avança</button>'
-    assert aviso < corpo.index(botao)
+    # O botão continua, e deixa de ser o principal (290, FR-19608).
+    botao = '<button type="submit" class="acao">Definir mesmo assim</button>'
+    assert aviso < corpo.index(">Voltar sem definir</a>") < corpo.index(botao)
     assert "obrigaria a definir de novo" in corpo
 
 
