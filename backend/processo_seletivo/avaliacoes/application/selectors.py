@@ -78,12 +78,20 @@ def carga_por_avaliador(*, edital, etapa_id, participantes=None):
         .order_by("membro__identity_subject")
     )
     so_delas = {} if participantes is None else {"inscricao_id__in": list(participantes)}
-    contagem = dict(
-        Atribuicao.objects.filter(edital=edital, etapa_id=etapa_id, ativo=True, **so_delas)
+    # `total` são todas as ativas, a carga pela qual a proposta divide (FR-107 da `012`); `delas`,
+    # as de quem participa. **Sem participantes não há filtro**: o vazio esvaziaria a agregação.
+    contagem = {
+        quem: (total, delas if participantes is None or participantes else 0)
+        for quem, total, delas in Atribuicao.objects.filter(
+            edital=edital, etapa_id=etapa_id, ativo=True
+        )
         .values_list("membro_id")
-        .annotate(total=Count("id"))
-        .values_list("membro_id", "total")
-    )
+        .annotate(
+            total=Count("id"),
+            delas=Count("id", filter=Q(**so_delas)) if participantes else Count("id"),
+        )
+        .values_list("membro_id", "total", "delas")
+    }
     concluidas = dict(
         Avaliacao.objects.filter(
             atribuicao__edital=edital,
@@ -99,10 +107,11 @@ def carga_por_avaliador(*, edital, etapa_id, participantes=None):
     linhas = []
     for alocacao in alocados:
         quem = alocacao.membro_id
-        recebidas, feitas = contagem.get(quem, 0), concluidas.get(quem, 0)
+        (ativas, recebidas), feitas = contagem.get(quem, (0, 0)), concluidas.get(quem, 0)
         linhas.append(
             {
                 "membro": alocacao.membro,
+                "ativas": ativas,
                 "atribuidas": recebidas,
                 "concluidas": feitas,
                 "pendentes": recebidas - feitas,

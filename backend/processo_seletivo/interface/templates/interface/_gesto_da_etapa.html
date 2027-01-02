@@ -13,7 +13,7 @@ Os dois gestos da Etapa que são formulários desta tela (293): pedir a proposta
     <label for="rodizio-{{ linha.membro.id }}">
       <input type="checkbox" id="rodizio-{{ linha.membro.id }}" name="membro_id" value="{{ linha.membro.id }}">
       {{ linha.nome }}
-      <span class="ajuda">{% if linha.atribuidas %}{{ linha.atribuidas|contagem:"recebida,recebidas" }}, {{ linha.pendentes|contagem:"pendente,pendentes" }}{% else %}nenhuma recebida{% endif %}</span>
+      <span class="ajuda">{% if linha.ativas %}{{ linha.ativas|contagem:"recebida,recebidas" }}, {{ linha.pendentes|contagem:"pendente,pendentes" }}{% else %}nenhuma recebida{% endif %}</span>
     </label>
     {% endfor %}
   </fieldset>

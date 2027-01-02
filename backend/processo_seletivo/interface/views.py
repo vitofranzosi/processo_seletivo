@@ -8241,6 +8241,9 @@ def distribuicao(request, edital_id, etapa_id):
     em_curso = recusa_por_inscricoes_em_curso(
         conteudo_publicado, timezone.now(), suspensao=suspensao_aberta(edital.id)
     )
+    minhas = next(
+        (x["pendentes"] for x in carga if x["membro"].identity_subject == ator.subject), 0
+    )
     situacao = etapa_explicada.explicar(
         edital,
         etapa_id,
@@ -8252,14 +8255,7 @@ def distribuicao(request, edital_id, etapa_id):
             conteudo=conteudo_publicado,
             panorama=panorama,
             resumo=resumo,
-            minhas=next(
-                (
-                    linha["pendentes"]
-                    for linha in carga
-                    if linha["membro"].identity_subject == ator.subject
-                ),
-                0,
-            ),
+            minhas=minhas,
         ),
         carga=carga,
         final=(
@@ -8269,6 +8265,7 @@ def distribuicao(request, edital_id, etapa_id):
         ),
         bloqueio=panorama["bloqueio_da_etapa"],
         em_curso=bool(em_curso),
+        minhas=minhas,
     )
     resultado = request.session.pop("resultado_da_distribuicao", None)
     consolidacao = request.session.pop("resultado_da_consolidacao", None)
@@ -8283,6 +8280,7 @@ def distribuicao(request, edital_id, etapa_id):
     )
     consolida_selecao = (
         not situacao.so_consulta
+        and not em_curso
         and not panorama["bloqueio_da_etapa"]
         and bool(situacao.consolida or resumo.get("reavaliacoes"))
     )

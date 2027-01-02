@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+from django.urls import reverse
 
 from processo_seletivo.interface import andamento as a
 from processo_seletivo.interface import etapa_explicada as x
@@ -188,3 +189,49 @@ def test_o_processo_final_diz_qual_e_e_nada_oferece(final):
     assert dita.frase == f"Processo {final}. Esta tela é só para consulta."
     assert dita.complemento == ("3 inscrições ficaram sem avaliação.",)
     assert dita.acao is None and not dita.tambem and not dita.distribui and not dita.consolida
+
+
+def test_com_gente_esperando_a_vez_a_etapa_nao_terminou():
+    """Um Perfil consolidado e o outro à espera do corte: "Etapa concluída: 2 de 2" era falso."""
+    feita = resumo(
+        inscricoes=2, avaliadas=2, consolidadas=2, sem_conclusao=0, aguardando_anterior=2
+    )
+    corte = a.Celula(a.DEPOIS, razao="só participa a faixa do corte, e ele não foi emitido")
+
+    dita = explicar(celula=corte, resumo=feita)
+
+    assert not dita.concluida
+    assert dita.frase == "2 de 2 com resultado, e 2 inscrições ainda esperam a vez."
+    assert dita.complemento == ("Só participa a faixa do corte, e ele não foi emitido.",)
+    assert explicar(resumo={**feita, "aguardando_anterior": 0}).concluida
+
+
+def test_com_o_corte_para_tras_distribuir_nao_e_a_vez():
+    corte = providencia(
+        a.CORTE,
+        "Emitir a geração sucessora do corte",
+        situacao=a.IMPEDIDO,
+        url="",
+        razao="o corte vigente está para trás",
+    )
+
+    dita = explicar([corte], resumo=resumo(carentes=3, carentes_abertas=3, sem_nenhum=3))
+
+    assert dita.acao is None and dita.distribui
+    assert [outra.forma for outra in dita.tambem] == [x.DISTRIBUIR]
+    assert dita.frase == "Definir até quem pode ser convocado: o corte vigente está para trás."
+
+
+def test_com_as_inscricoes_reabertas_a_pronta_tambem_espera():
+    dita = explicar(em_curso=True, resumo=resumo(prontas=1, avaliadas=1))
+
+    assert not dita.consolida and dita.acao is None and dita.tambem == ()
+
+
+def test_quem_preside_e_avalia_le_as_suas_mesmo_quando_o_centro_cala():
+    celula = a.Celula(a.DEPOIS, razao="só participa a faixa do corte, e ele não foi emitido")
+
+    dita = explicar(celula=celula, minhas=2)
+
+    minha = reverse("interface:minha-etapa", args=[EDITAL.id, ETAPA])
+    assert [(outra.rotulo, outra.url) for outra in dita.tambem] == [("Avaliar 2 inscrições", minha)]

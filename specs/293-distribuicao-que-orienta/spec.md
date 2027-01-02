@@ -83,7 +83,7 @@ Marta preside a comissão. Abre a Etapa e lê a situação e a próxima ação, 
 - Quem saiu da Etapa com avaliações pendentes: a ação é retirá-las para distribuir de novo.
 - Inscrição consolidada por ocorrência, sem avaliação: não conta como pendente.
 - Reavaliação determinada por recurso: aparece como ação, e se consolida pela seleção, uma a uma.
-- Inscrições ainda abertas ou corte por refazer: a tela diz o que se espera, sem oferecer o ato. Com caso de CPF em análise, a página continua recusando a leitura, como antes, com a razão.
+- Inscrições ainda abertas: a tela diz o que se espera, sem oferecer o ato. Corte por refazer: a espera vem na frente, e distribuir, que o GPS aceita, fica entre as outras ações. Com caso de CPF em análise, a página continua recusando a leitura, como antes, com a razão.
 - Corte em só um dos Perfis: as inscrições do outro se distribuem enquanto ele não sai.
 - Vídeo que não confirmou: a inscrição está pronta, e vai à entrevista, e não à consolidação.
 - Ninguém participa porque a Etapa anterior não terminou.

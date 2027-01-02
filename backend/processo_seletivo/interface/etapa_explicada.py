@@ -45,11 +45,14 @@ class Situacao:
     concluida: bool = False
 
 
-def explicar(edital, etapa_id, *, resumo, lida, carga, final="", bloqueio=None, em_curso=False):
+def explicar(
+    edital, etapa_id, *, resumo, lida, carga, final="", bloqueio=None, em_curso=False, minhas=0
+):
     """A `Situacao` da Etapa. `lida` é o que `andamento.da_etapa` devolve.
 
     `final` é o estado do Processo que já não aceita ato ("encerrado", "cancelado"); `em_curso`, as
-    inscrições ainda abertas: é a única espera em que o comando recusa distribuir.
+    inscrições ainda abertas: é a única espera em que o comando recusa distribuir e consolidar.
+    `minhas`, as avaliações da própria pessoa: o Centro as cala em algumas esperas, e a Mesa não.
     """
     celula, providencias, sem_efeito = lida
     total = resumo["inscricoes"]
@@ -83,7 +86,7 @@ def explicar(edital, etapa_id, *, resumo, lida, carga, final="", bloqueio=None, 
         item.contagem or 0 for item, _ in praticaveis if item.ato.startswith("Encaminhar ")
     )
     prontas = (resumo.get("prontas") or 0) - a_encaminhar
-    consolida = prontas > 0 and not bloqueio
+    consolida = prontas > 0 and not bloqueio and not em_curso
     formas = {outra.forma for _, outra in praticaveis}
     tambem = [outra for _, outra in praticaveis[1:]]
     acao = praticaveis[0][1] if praticaveis else None
@@ -95,12 +98,25 @@ def explicar(edital, etapa_id, *, resumo, lida, carga, final="", bloqueio=None, 
         extra.append(Acao(_conferir_a_distribuicao(sem_avaliador), forma=DISTRIBUIR))
     if consolida and CONSOLIDAR not in formas:
         extra.append(Acao(_consolidar(prontas), forma=CONSOLIDAR))
+    if minhas and not any(item.natureza == a.AVALIAR for item, _ in praticaveis):
+        url = reverse("interface:minha-etapa", args=[edital.id, etapa_id])
+        extra.append(Acao(a.ato_de_avaliar(minhas), url))
     if acao is None:
         acao = _saida_da_espera(impedidas)
-    distribui_primeiro = acao is None and bool(extra) and extra[0].forma == DISTRIBUIR
+    # Com o corte para trás, quem participa ainda pode mudar: distribuir é aceito, e não é a vez.
+    corte_para_tras = any(item.natureza == a.CORTE for item in impedidas)
+    distribui_primeiro = (
+        acao is None and not corte_para_tras and bool(extra) and extra[0].forma == DISTRIBUIR
+    )
     if distribui_primeiro:
         acao = extra.pop(0)
-    concluida = bool(total) and not abertas and not praticaveis
+    # Com gente esperando a Etapa anterior ou o corte, a Etapa não terminou.
+    concluida = (
+        bool(total)
+        and not abertas
+        and not praticaveis
+        and not (resumo.get("aguardando_anterior") or 0)
+    )
     frase, complemento = _frase(
         celula,
         da_vez,
@@ -351,6 +367,13 @@ def _frase(celula, primeiro, impedidas, resumo, *, sem_avaliador, prontas, concl
         return _da_espera(primeira), complemento
     if concluida:
         return f"Etapa concluída: {total} de {total} com resultado.", complemento
+    # Quem espera a Etapa anterior e quem espera o corte: a mesma contagem do panorama.
+    esperam = resumo.get("aguardando_anterior") or 0
+    if total and esperam and not resumo["inscricoes"] - (resumo.get("consolidadas") or 0):
+        quantas = _n(esperam, "inscrição ainda espera", "inscrições ainda esperam")
+        razao = celula.razao if celula is not None and celula.situacao == a.DEPOIS else ""
+        complemento += [_ponto(_maiuscula(razao))] if razao else []
+        return f"{total} de {total} com resultado, e {quantas} a vez.", complemento
     if celula is not None and celula.situacao == a.DEPOIS:
         return _ponto(_maiuscula(celula.razao)), complemento
     pendentes = pendentes_de(resumo)
@@ -358,9 +381,8 @@ def _frase(celula, primeiro, impedidas, resumo, *, sem_avaliador, prontas, concl
         quantas = _n(pendentes, "inscrição", "inscrições")
         return f"{quantas} em avaliação. Nada depende de você agora.", complemento
     if not total:
-        aguardam = resumo.get("aguardando_anterior") or 0
-        if aguardam:
-            quantas = _n(aguardam, "inscrição aguarda", "inscrições aguardam")
+        if esperam:
+            quantas = _n(esperam, "inscrição aguarda", "inscrições aguardam")
             return f"{quantas} o resultado da Etapa anterior.", complemento
         return "Nenhuma inscrição participa desta Etapa.", complemento
     # Participantes sem conclusão, sem avaliação a fazer e sem providência: a lista diz por quê.

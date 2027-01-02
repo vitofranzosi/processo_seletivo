@@ -235,6 +235,8 @@ def test_processo_encerrado_e_so_para_consulta(client, p1):
     conteudo = corpo[corpo.index("<h1>") :]
     assert '<form method="post"' not in conteudo
     assert "Resultados</a>" in conteudo and "Trilha</a>" in conteudo
+    consulta = reverse("interface:impedimentos", args=[p1["edital"].id, p1["etapa"]])
+    assert consulta in conteudo
     for ato in ("registrar-ocorrencia", "agenda-configurar"):
         destino = reverse(f"interface:{ato}", args=[p1["edital"].id, p1["etapa"]])
         assert destino not in conteudo, ato
@@ -656,6 +658,8 @@ def test_a_linha_do_avaliador_fecha_com_quem_deixou_de_participar(
 
     [linha] = contexto["carga"]
     assert (linha["atribuidas"], linha["concluidas"], linha["pendentes"]) == (1, 0, 1)
+    # A proposta divide pela carga inteira (012, FR-107), e é ela que a escolha mostra.
+    assert linha["ativas"] == 2
 
 
 def test_o_filtro_alcanca_quem_saiu_da_etapa(client, gestor, p1):
