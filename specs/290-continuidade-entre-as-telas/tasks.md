@@ -10,4 +10,4 @@
 - [x] T008 "A enviar" e a convocação sem data, em `quadro_da_convocacao.py`, `agora_na_convocacao.py` e `convocacao_conferir.html`
 - [x] T009 Testes, em `backend/tests/interface/test_continuidade_entre_telas.py`
 - [x] T010 As palavras, em `agora_na_convocacao.py`, `conceitos.py` e nos templates da convocação (segundo PR)
-- [ ] T011 Novidades e Visão do Sistema, depois do merge
+- [x] T011 Novidades e Visão do Sistema, depois do merge
