@@ -6,4 +6,4 @@
 - [x] T007 Inventário dos rascunhos, em `backend/processo_seletivo/inscricoes/management/commands/inventariar_pdfs_que_nao_abrem.py`
 - [x] T004 PDF de verdade na suíte, em `backend/tests/fixtures/arquivo_pdf.py`
 - [x] T005 Provar em `backend/tests/unit/test_pdf_que_abre.py` e `backend/tests/integration/portal/test_pdf_que_nao_abre.py`
-- [ ] T006 Novidades e Visão do Sistema, depois do merge
+- [x] T006 Novidades e Visão do Sistema, depois do merge
