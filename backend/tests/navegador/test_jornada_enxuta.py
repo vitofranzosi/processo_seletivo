@@ -135,6 +135,17 @@ def test_trocar_de_vaga_pergunta_so_a_quem_digitou(ate_os_dados):
     pagina.wait_for_url("**/selecoes/*/")
 
 
+def test_com_a_letra_larga_os_dados_cabem_na_primeira_tela(ate_os_dados):
+    """UX-7801, com a letra que só a CI tinha."""
+    pagina = ate_os_dados(CELULAR)
+    pagina.evaluate(LETRA_LARGA)
+    for parte in (
+        pagina.locator(".vaga-do-destino"),
+        pagina.get_by_role("button", name="Salvar e continuar"),
+    ):
+        expect(parte).to_be_in_viewport(ratio=1)
+
+
 def test_ampliados_o_codigo_e_os_dados_nao_rolam_para_o_lado(ate_os_dados):
     assert ate_os_dados(MAIS_ESTREITA).evaluate(SOBRA) <= 0
 
@@ -161,6 +172,9 @@ def test_com_a_letra_larga_e_a_pagina_ampliada_nada_rola_para_o_lado(abrir):  # 
             campo.check()
     pagina.locator("#telefone").fill("(27) 99999-0000")
     anexar_todos(pagina)
+    # Fechada, a gaveta também mede o que guarda: foi assim que a CI rolou, e a aberta não.
+    pagina.evaluate(LETRA_LARGA)
+    assert pagina.evaluate(SOBRA) <= 0, "gavetas fechadas"
     for gaveta in pagina.locator("#documentos summary").all():
         gaveta.click()
     pagina.evaluate(LETRA_LARGA)

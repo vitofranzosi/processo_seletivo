@@ -508,6 +508,13 @@ details.como-converter li{margin-bottom:.4rem}
 }
 /* Sobe o primeiro campo: no celular, a vaga, os quatro campos e o botão cabem numa tela (288). */
 .finalidade-dos-dados{margin:0 0 .75rem}
+/* Com a letra larga, os espaços entre os campos empurravam o botão para fora da primeira tela. */
+@media (max-width:30rem){
+  .dados-da-pessoa .campo{gap:.2rem;margin-bottom:.7rem}
+  .dados-da-pessoa .campo.nome-social{padding:.6rem .85rem}
+  .dados-da-pessoa .campo.nome-social summary{min-height:2rem}
+  .vaga-do-destino:has(~.finalidade-dos-dados){gap:0 .75rem;margin-bottom:.75rem;padding:.4rem .8rem}
+}
 /* O nome social em destaque entre os campos, como pede o Decreto 8.727/2016, art. 3º (243, 288). */
 .campo.nome-social{padding:.75rem .85rem;border:1px solid var(--verde);border-radius:6px;background:var(--verde-claro)}
 .campo.nome-social .trecho-do-edital{margin:0;padding:0;border:0}
@@ -926,7 +933,7 @@ fieldset.campo{border:0;padding:0;min-width:0}
 /* Nome comprido ocupa a linha inteira, e a troca desce. */
 #documentos .requisito.completo>.instrucao{padding-left:1.85rem}
 #documentos .requisito.completo>.arquivo{flex:1 1 auto}
-#documentos .requisito.completo>.envio-de-novo:not([open]){flex:0 0 auto}
+#documentos .requisito.completo>.envio-de-novo:not([open]){flex:0 1 auto;min-width:0;max-width:100%;}
 #documentos .requisito.completo>details[open],#documentos .requisito.completo>.o-que-o-edital-pede{padding-left:1.85rem}
 #documentos .requisito.completo summary{cursor:pointer;padding:.2rem 0;font-size:.9375rem;font-weight:400;color:var(--verde-texto)}
 #documentos .requisito.completo .envio-de-novo{margin-top:0}

@@ -19,7 +19,7 @@ coleta, como a `072` pede para nome e CPF.
 {% endcomment %}
 <p class="sub finalidade-dos-dados">Seus dados identificam você nas inscrições e nos resultados. Só pedimos uma vez.</p>
 
-<form method="post" action="{% url 'portal:meus-dados' %}" novalidate data-por-salvar="{% if erros %}sim{% endif %}">
+<form method="post" action="{% url 'portal:meus-dados' %}" novalidate class="dados-da-pessoa" data-por-salvar="{% if erros %}sim{% endif %}">
   {% csrf_token %}
   <div class="campo">
     <label for="nome">Nome civil completo <span class="ajuda">(como no documento)</span></label>
