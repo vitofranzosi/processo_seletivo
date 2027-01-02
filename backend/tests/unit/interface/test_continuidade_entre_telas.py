@@ -193,14 +193,14 @@ def test_as_bases_se_leem_uma_vez_e_a_falta_diz_o_vinculo(monkeypatch):
     assert leituras == [1]
 
 
-# --- "Aguardando" (FR-19609) ---------------------------------------------------------------------
+# --- "A enviar" (FR-19609) ---------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
     ("estado", "codigo"),
     [
-        (nomes.CONVOCADO_PRAZO_EM_CURSO, quadro.AGUARDANDO),
-        (nomes.CONVOCADO_PRAZO_NAO_INICIADO, quadro.AGUARDANDO),
+        (nomes.CONVOCADO_PRAZO_EM_CURSO, quadro.A_ENVIAR),
+        (nomes.CONVOCADO_PRAZO_NAO_INICIADO, quadro.A_ENVIAR),
         (nomes.CONVOCADO_VENCIMENTO_DECORRIDO, quadro.NAO_ENVIADO),
     ],
 )

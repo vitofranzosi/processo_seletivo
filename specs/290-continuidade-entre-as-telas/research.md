@@ -8,7 +8,9 @@ A condicional vai para depois na lista, e não some nem espera. O comando de cha
 
 A `136` pôs essa Etapa em Vagas, porque é onde quem conduz a pratica. Os atos ficam lá. O que muda é a conta da fase Avaliação: ela só fecha quando essa Etapa também termina, e o detalhe da fase a mostra entre os passos.
 
-## D-003 — "Aguardando" é só desenho
+## D-003 — "A enviar" é só desenho
+
+A primeira palavra foi "Aguardando", que não quebra: com sete documentos, a relação rolava para o lado em 1280 px. A CI acusou.
 
 O filtro "quem não enviou", a contagem da coluna e o passo da pessoa continuam lendo que o documento falta. Trocar o estado faria a relação perder quem ainda deve.
 
@@ -27,4 +29,4 @@ A `127` o mostrava só depois do ato, para abrir a tela não pagar a derivação
 
 ## D-007 — O que a revisão independente mudou
 
-Quem não participou do código achou 17 pontos, com a suíte verde. Os de maior peso: "nenhum membro alocado a esta Etapa" com gente alocada; "Aguardando" para quem já renunciou; próximo passo em Processo encerrado; e quem preside e também publica continuava sem ver as outras convocações. Todos corrigidos, e os que dependem de estado, presos por teste.
+Quem não participou do código achou 17 pontos, com a suíte verde. Os de maior peso: "nenhum membro alocado a esta Etapa" com gente alocada; "A enviar" para quem já renunciou; próximo passo em Processo encerrado; e quem preside e também publica continuava sem ver as outras convocações. Todos corrigidos, e os que dependem de estado, presos por teste.

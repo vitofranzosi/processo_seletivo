@@ -37,7 +37,7 @@ NAO_SAIU = "nao_saiu"
 # --- Os sinais (FR-12113, FR-12114, UX-3700) ------------------------------------------------------
 
 NAO_ENVIADO = "nao_enviado"
-AGUARDANDO = "aguardando"
+A_ENVIAR = "a_enviar"
 COMECADO = "comecado"
 PENDENTE = "pendente"
 ENVIADO = "enviado"
@@ -71,7 +71,9 @@ SINAIS = {
     s.codigo: s
     for s in (
         Sinal(NAO_ENVIADO, "×", "Não enviado", "não chegou"),
-        Sinal(AGUARDANDO, "◷", "Aguardando", "ainda não chegou, e a pessoa ainda pode enviar"),
+        # Duas palavras, que quebram na coluna: com uma comprida, sete documentos rolavam a
+        # página para o lado (SC-5904).
+        Sinal(A_ENVIAR, "◷", "A enviar", "ainda não chegou, e a pessoa ainda pode enviar"),
         Sinal(COMECADO, "…", "Só começado", "rascunho não é envio"),
         Sinal(PENDENTE, "!", "Pendente", "conferido e devolvido"),
         Sinal(ENVIADO, "↑", "Enviado", "chegou, e ainda não foi conferido"),
@@ -145,7 +147,7 @@ def _no_prazo(sinal, linha):
         nomes.CONVOCADO_PRAZO_EM_CURSO,
         nomes.CONVOCADO_PRAZO_NAO_INICIADO,
     )
-    return SINAIS[AGUARDANDO] if corre and sinal.codigo == NAO_ENVIADO else sinal
+    return SINAIS[A_ENVIAR] if corre and sinal.codigo == NAO_ENVIADO else sinal
 
 
 def nao_chegou(lido, *, recebe=True):
@@ -690,7 +692,7 @@ def _desenhar(linha, do_grupo, presentes):
 
 def _se_ve(sinal):
     """No estreito só fica o que falta ou está pendente (UX-3705)."""
-    return sinal.codigo in (NAO_ENVIADO, AGUARDANDO, PENDENTE, COMECADO, A_VERIFICAR, SEM_REGISTRO)
+    return sinal.codigo in (NAO_ENVIADO, A_ENVIAR, PENDENTE, COMECADO, A_VERIFICAR, SEM_REGISTRO)
 
 
 def entrega(linha):
