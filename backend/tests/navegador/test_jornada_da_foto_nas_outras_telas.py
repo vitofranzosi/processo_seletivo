@@ -336,7 +336,11 @@ def test_o_requerimento_assinado_a_mao_vai_num_pdf_so(tela, fx):  # noqa: F811
     with pagina.expect_download() as baixado:
         assinado.get_by_role("link", name="Baixar o Requerimento para assinar").click()
     assert baixado.value.path().read_bytes().startswith(b"%PDF")
+    pagina.locator("a[href^='mailto:']").first.click()
+    pagina.wait_for_timeout(1200)
     assert perguntas == []
+    tentar_sair(pagina)
+    assert perguntas == ["beforeunload"], "a exceção é do toque, e não da página"
     fotografar(pagina, assinado, foto(pagina, "PÁGINA 1"))
     expect(paginas(pagina)).to_have_count(1)
     tocar(pagina, "Acrescentar o verso", foto(pagina, "PÁGINA 2"))
@@ -346,6 +350,19 @@ def test_o_requerimento_assinado_a_mao_vai_num_pdf_so(tela, fx):  # noqa: F811
     recebido = ApresentacaoDeDocumento.objects.get(nome_original__startswith="Requerimento")
     assert recebido.nome_original.startswith("Requerimento de Matrícula assinado")
     assert len(folhas(bytes_de(recebido))) == 2
+
+
+def test_com_a_sessao_expirada_baixar_leva_a_tela_de_acesso(tela, fx):  # noqa: F811
+    """O navegador não pode guardar a tela de acesso como se fosse o Requerimento."""
+    cenario = r.montar(fx, "nav-foto-expirada")
+    r.enviar(cenario.pessoa, **r.RESPONSAVEL)
+    pagina = tela.candidato(cenario.pessoa, **TOQUE)
+    convocacao = tela.servidor.url + reverse("portal:convocacao", args=[cenario.pessoa.id])
+    pagina.goto(convocacao)
+    pagina.context.clear_cookies()
+    with pagina.expect_navigation():
+        pagina.get_by_role("link", name="Baixar o Requerimento para assinar").click()
+    assert pagina.url != convocacao
 
 
 # --- A identificação ----------------------------------------------------------------------------
@@ -393,31 +410,43 @@ def test_na_identificacao_o_pdf_segue_sem_mudar_e_apaga_o_aviso(identificacao):
     assert bytes_de(evidencia) == pdf_de(b"documento ficticio")
 
 
+ENVIAR_E_INTERROMPER = """async (corpo) => {
+  const espera = (ms) => new Promise((f) => setTimeout(f, ms));
+  const campo = document.getElementById('id_arquivo');
+  const botao = document.querySelector('[data-tirar-foto]');
+  const sair = () => !window.dispatchEvent(new Event('beforeunload', {cancelable: true}));
+  campo.form.requestSubmit();
+  await espera(300);
+  const clique = new MouseEvent('click', {bubbles: true, cancelable: true});
+  const visto = {travado: botao.disabled, campoAbre: campo.dispatchEvent(clique), pergunta: sair()};
+  window.stop();
+  return visto;
+}"""
+
+
 def test_na_identificacao_nao_se_comeca_foto_durante_o_envio(identificacao, monkeypatch):
+    """E o envio interrompido devolve a página: a foto continua ali, e sair volta a perguntar."""
     verdadeiro = evidencias.enviar
+    demora = [4]
 
     def lento(**kwargs):
-        time.sleep(1.5)
+        time.sleep(demora[0])
         return verdadeiro(**kwargs)
 
     monkeypatch.setattr(evidencias, "enviar", lento)
     pagina = identificacao()
+    pagina.clock.install()
+    perguntas = perguntas_ao_sair(pagina)
     fotografar(pagina, pagina.locator("main"), foto(pagina))
     usar(pagina)
     expect(pagina.get_by_text("Falta enviar")).to_be_visible()
-    pagina.evaluate(
-        """() => {
-          const enviar = document.querySelector('main form button[type=submit]');
-          enviar.form.addEventListener('submit', () => setTimeout(() => {
-            sessionStorage.travado = document.querySelector('[data-tirar-foto]').disabled;
-          }, 0));
-          enviar.click();
-        }"""
-    )
-    expect(pagina.get_by_role("heading", name="Documento recebido")).to_be_visible()
-    assert pagina.evaluate("sessionStorage.travado") == "true"
-    pagina.locator("summary", has_text="Enviar outro arquivo").click()
+    visto = pagina.evaluate(ENVIAR_E_INTERROMPER)
+    assert visto == {"travado": True, "campoAbre": False, "pergunta": False}
+    pagina.clock.run_for(61_000)
     expect(pagina.get_by_role("button", name="Tirar foto")).to_be_enabled()
+    expect(pagina.get_by_text("Falta enviar")).to_be_visible()
+    tentar_sair(pagina)
+    assert perguntas == ["beforeunload"]
 
 
 def test_a_foto_arrastada_e_cancelada_devolve_o_ultimo_arquivo(identificacao):

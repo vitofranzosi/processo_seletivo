@@ -37,7 +37,7 @@ O motivo da pendencia e o de quem conferiu, sem o nome de quem conferiu (FR-3584
   {% if item.lido.e_a_assinatura and not obrigacoes.decidida %}{% include "portal/_o_que_se_assina.html" with lido=item.lido %}{% endif %}
   {% if item.lido.instrucao and not obrigacoes.decidida %}<p class="instrucao">{{ item.lido.instrucao }}</p>{% endif %}
   {% if item.lido.modelo and not obrigacoes.decidida %}
-  <p class="instrucao"><a class="documento secundaria" href="{% url 'public-anexo' item.lido.modelo.artefato_id %}" download>Baixar o modelo: {{ item.lido.modelo.rotulo }}</a></p>
+  <p class="instrucao"><a class="documento secundaria" href="{% url 'public-anexo' item.lido.modelo.artefato_id %}" data-baixar>Baixar o modelo: {{ item.lido.modelo.rotulo }}</a></p>
   {% endif %}
 
   {% comment %}

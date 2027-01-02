@@ -42,7 +42,8 @@ Três telas do portal recebem arquivo. A inscrição é a da `284`. Faltam duas:
 - **A mesma foto para dois documentos**: o aviso de arquivo repetido vale para o PDF montado quando os bytes são os mesmos.
 - **Envio em curso**: não se começa uma foto.
 - **A internet caiu no meio do envio**: na convocação, o PDF da foto continua escolhido, para tentar de novo. Na identificação, que envia como qualquer formulário, o navegador mostra a página de erro dele, e a foto se tira de novo.
-- **Baixar um arquivo da própria página, com foto escolhida**: baixa, sem perguntar.
+- **Baixar um arquivo da própria página, ou tocar no e-mail de atendimento, com foto escolhida**: abre, sem perguntar.
+- **Envio da identificação interrompido pela pessoa**: depois de um minuto, a tela volta a aceitar foto e a perguntar antes de sair.
 - **Sair com uma foto escolhida e não enviada**: o navegador pergunta. Depois de enviar, não pergunta.
 - **Recusa do servidor**: a página recarrega, e a foto precisa ser tirada de novo, como o arquivo precisa ser escolhido de novo.
 - **Substituir um documento já enviado**: também aceita foto.

@@ -3,8 +3,7 @@ O requerimento assinado, no cartão dele (242, FR-14461, FR-14462, FR-14464): qu
 se for o caso, por que se pede de novo. Recebe `lido` e, onde o portal não recebe arquivo, `fora_do_portal` e `no_local`. O prazo é o da convocação, que a
 página já mostra no alto.
 
-`download` nos links de baixar: sem ele, o navegador trata o toque como saída da página, e pergunta se
-a pessoa quer perder a foto que escolheu (287).
+`data-baixar` nos links de baixar: `foto.js` não pergunta se a pessoa quer sair da página (287).
 {% endcomment %}
 {% if lido.pede_o_requerimento_antes %}
 <p class="instrucao">Primeiro, <a href="{% url 'portal:requerimento' inscricao.id %}">envie o Requerimento de Matrícula</a>. Depois você baixa o documento, e seu responsável legal assina.</p>
@@ -19,7 +18,7 @@ a pessoa quer perder a foto que escolheu (287).
   <li data-com-foto="Envie aqui o Requerimento assinado, com todas as páginas. Se a assinatura for digital, envie o PDF original: a foto perde a assinatura.">Envie o PDF assinado aqui, com todas as páginas.</li>
 </ol>
 {% endif %}
-<p class="instrucao"><a class="documento secundaria" href="{% url 'portal:requerimento-para-assinar' inscricao.id %}" download>Baixar o Requerimento para assinar</a></p>
+<p class="instrucao"><a class="documento secundaria" href="{% url 'portal:requerimento-para-assinar' inscricao.id %}" data-baixar>Baixar o Requerimento para assinar</a></p>
 {% elif lido.e_a_prova %}
 <p class="instrucao">Você declarou que é uma pessoa emancipada. A prova entra no lugar da assinatura do responsável.{% if lido.assinatura_superada %} Você atualizou o Requerimento, e por isso ela é pedida de novo.{% endif %}</p>
 {% endif %}

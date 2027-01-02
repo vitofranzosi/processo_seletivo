@@ -149,6 +149,8 @@
   var proximas = []; // fotos escolhidas com outra ainda por conferir
   var vez = 0;
   var porEnviar = new Set(); // os PDFs de foto postos num campo, que só existem nesta página
+  var enviando = false; // o formulário comum foi enviado, e a resposta ainda não chegou
+  var semSair = false; // o toque foi num link que não tira a pessoa da página
 
   function no(nome) {
     return painel.querySelector("[data-foto-" + nome + "]");
@@ -421,6 +423,7 @@
     fechar();
   });
   raiz.addEventListener("beforeunload", function (evento) {
+    if (enviando || semSair) return;
     if ((aberto && aberto.paginas.length) || fotoPorEnviar()) evento.preventDefault();
   });
   document.body.addEventListener("htmx:afterSettle", oferecer);
@@ -472,9 +475,11 @@
     return Array.from(document.querySelectorAll("[data-arquivo]")).some(eDaFoto);
   }
 
-  /* A resposta do envio troca a página, e levaria embora a foto que começasse agora. */
-  function travar(onde, sim) {
-    onde.querySelectorAll("[data-tirar-foto]").forEach(function (b) {
+  /* A resposta do envio troca a página, e levaria embora a foto que começasse agora. O campo não é
+     desabilitado, porque sairia do envio: o que não abre é o seletor dele. */
+  function travar(sim) {
+    enviando = sim;
+    document.querySelectorAll("[data-tirar-foto]").forEach(function (b) {
       b.disabled = sim;
     });
   }
@@ -488,7 +493,9 @@
         gesto,
         function (evento) {
           var campo = evento.target;
-          if (campo.matches("[data-arquivo]")) antes = { campo: campo, arquivo: campo.files[0] };
+          if (!campo.matches("[data-arquivo]")) return;
+          if (enviando) evento.preventDefault();
+          else antes = { campo: campo, arquivo: campo.files[0] };
         },
         true
       );
@@ -511,16 +518,30 @@
       var recado = campo.matches("[data-arquivo]") && campo.form.querySelector("[data-falta-enviar]");
       if (recado) recado.textContent = eDaFoto(campo) ? recado.dataset.faltaEnviar : "";
     });
+    /* O navegador não avisa que a pessoa interrompeu o envio: depois de um minuto sem resposta, a
+       página volta a aceitar foto, e a perguntar antes de sair. */
+    var prazo = 0;
     document.addEventListener("submit", function (evento) {
-      if (evento.defaultPrevented) return;
-      evento.target.querySelectorAll("[data-arquivo]").forEach(function (campo) {
-        if (campo.files.length) porEnviar.delete(marca(campo.files[0]));
-      });
-      travar(evento.target, true);
+      if (evento.defaultPrevented || !evento.target.querySelector("[data-arquivo]")) return;
+      travar(true);
+      clearTimeout(prazo);
+      prazo = setTimeout(travar, 60000, false);
     });
-    /* A volta pelo "voltar" do navegador mostra a página como estava no envio. */
+    /* A volta pelo "voltar" do navegador mostra a página como estava no envio, que já chegou. */
     raiz.addEventListener("pageshow", function () {
-      travar(document, false);
+      if (enviando) porEnviar.clear();
+      clearTimeout(prazo);
+      travar(false);
+    });
+    /* Baixar um arquivo e escrever um e-mail não tiram a pessoa daqui, e o navegador pergunta assim
+       mesmo. O atributo `download` calaria a pergunta, e com a sessão expirada guardaria a tela de
+       acesso como se fosse o documento. */
+    document.addEventListener("click", function (evento) {
+      if (!evento.target.closest("a[data-baixar], a[href^='mailto:']")) return;
+      semSair = true;
+      setTimeout(function () {
+        semSair = false;
+      }, 1000);
     });
   }
 
