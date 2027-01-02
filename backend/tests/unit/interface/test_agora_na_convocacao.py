@@ -340,7 +340,7 @@ def test_quem_nao_pratica_le_com_quem_esta_o_ato():
     ]
     assert chaves(ler(pedidas, papeis={**SO_LE, "confere": True})) == ["a_conferir"]
     obsoleta = ler([], leitura([chamada()], estado="OBSOLETE"), papeis=SO_LE)
-    assert obsoleta.com_outros == [(agora.CONDUZ, ["definir quem ocupa cada vaga"])]
+    assert obsoleta.com_outros == [(agora.CONDUZ, ["atualizar quem ocupa cada vaga"])]
 
 
 SEM_ATO = {"trabalho": False, "ato": False, "url": ""}

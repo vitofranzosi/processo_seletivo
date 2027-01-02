@@ -213,8 +213,8 @@ def test_a_apuracao_obsoleta_fica_a_vista_com_a_causa_e_a_saida(client, base):
 
     lida = conferir(client, edital)
     assert "A definição das vagas precisa ser atualizada." in lida.lida
-    assert "O que mudou depois da apuração:" in lida.lida
-    assert "convocar sobre ela é recusado." in lida.lida
+    assert "O que mudou depois da definição das vagas:" in lida.lida
+    assert "o GPS não aceita convocar por esta lista." in lida.lida
     assert 'class="confirmar"' not in lida.content.decode().split('id="fila"')[0]
 
 
@@ -361,7 +361,7 @@ def test_a_apuracao_obsoleta_e_dita_a_quem_so_le(client, base):
         sair(base[0], edital, feita)
     identificar(client, "alba", ["auditor"])
     assert (
-        "Com quem conduz a convocação: definir quem ocupa cada vaga." in tela(client, edital).lida
+        "Com quem conduz a convocação: atualizar quem ocupa cada vaga." in tela(client, edital).lida
     )
 
 
