@@ -8,7 +8,7 @@
 - [x] T004 A busca, os filtros e a lista recolhida (FR-20006 a FR-20008)
 - [x] T005 Agenda e outras ações no contexto (FR-20009)
 - [x] T006 Os testes das situações e da igualdade dos envios (FR-20030, SC-12905)
-- [ ] T007 Medidas, telas e revisão independente (SC-12901)
+- [x] T007 Medidas, telas e revisão independente (SC-12901)
 
 ## PR 2
 
