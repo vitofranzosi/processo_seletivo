@@ -6,4 +6,4 @@
 - [x] T004 Folha e scripts, em `backend/processo_seletivo/portal/static/portal/`
 - [x] T005 Limite, concorrência que falta e prazo no bloco, em `backend/processo_seletivo/portal/views.py`
 - [x] T006 Provar em `backend/tests/integration/portal/test_inscricao_enxuta.py` e `backend/tests/navegador/test_jornada_enxuta.py`
-- [ ] T007 Novidades e Visão do Sistema, depois do merge. Duas notas antigas citam botões que mudaram de nome
+- [x] T007 Novidades e Visão do Sistema, depois do merge, com o nome novo dos botões em duas notas antigas
