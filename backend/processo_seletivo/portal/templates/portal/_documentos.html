@@ -143,7 +143,7 @@ exige.
       </div>
       {% if linha.enviado %}</details>
       {% if not linha.comprova and linha.instrucao or not linha.comprova and linha.modelo %}
-      <details class="o-que-o-edital-pede">
+      <details>
         <summary>O que o Edital pede<span class="oculto"> em {{ linha.nome }}</span></summary>
         {% include "portal/_o_que_o_edital_pede.html" %}
       </details>

@@ -928,16 +928,16 @@ fieldset.campo{border:0;padding:0;min-width:0}
 #documentos .requisito:not(.completo) .arquivo{padding-left:0}
 #documentos .requisito:not(.completo) .envio{margin-top:.5rem}
 :is(#documentos,.conferencia) .requisito .arquivo{margin:0;padding:0 0 0 1.85rem;background:none}
-#documentos .requisito.completo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1rem}
+/* O recuo é do documento, e não de cada parte: a troca que desce de linha fica sob o nome do arquivo. */
+#documentos .requisito.completo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1rem;padding:.7rem 0 .7rem 1.85rem}
 #documentos .requisito.completo>*{flex:0 0 100%;}
 /* Nome comprido ocupa a linha inteira, e a troca desce. */
-#documentos .requisito.completo>.instrucao{padding-left:1.85rem}
 #documentos .requisito.completo>.arquivo{flex:1 1 auto}
 #documentos .requisito.completo>.envio-de-novo:not([open]){flex:0 1 auto;min-width:0;max-width:100%;}
-#documentos .requisito.completo>details[open],#documentos .requisito.completo>.o-que-o-edital-pede{padding-left:1.85rem}
 #documentos .requisito.completo summary{cursor:pointer;padding:.2rem 0;font-size:.9375rem;font-weight:400;color:var(--verde-texto)}
 #documentos .requisito.completo .envio-de-novo{margin-top:0}
-#documentos .requisito.completo .nome{margin:0}
+#documentos .requisito.completo .nome{margin:0 0 0 -1.85rem;width:calc(100% + 1.85rem);flex-basis:calc(100% + 1.85rem)}
+#documentos .requisito.completo .arquivo{padding-left:0}
 .conferencia .requisito{padding:.5rem 0;background:none}
 .conferencia .requisito .nome{margin:0;font-weight:400}
 .conferencia .requisito>:is(.recusa,.ajuda){margin:0 0 0 1.85rem}

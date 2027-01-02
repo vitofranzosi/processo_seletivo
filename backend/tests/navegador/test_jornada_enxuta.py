@@ -165,6 +165,17 @@ LETRA_LARGA = """async () => {
 }"""
 
 
+def test_a_troca_que_desce_de_linha_fica_sob_o_nome_do_arquivo(abrir):  # noqa: F811
+    pagina = abrir({"width": 320, "height": 640})
+    anexar_todos(pagina, "identidade.pdf")
+    pagina.evaluate(LETRA_LARGA)
+    documento = pagina.locator("#documentos .requisito").first
+    arquivo = documento.get_by_role("link", name="identidade.pdf").bounding_box()
+    for gaveta in (".envio-de-novo", "details:not(.envio-de-novo)"):
+        caixa = documento.locator(gaveta).bounding_box()
+        assert caixa["y"] > arquivo["y"] and abs(caixa["x"] - arquivo["x"]) < 1, gaveta
+
+
 def test_com_a_letra_larga_e_a_pagina_ampliada_nada_rola_para_o_lado(abrir):  # noqa: F811
     """SC-12401, do rascunho à conclusão, com as gavetas abertas."""
     pagina = abrir(MAIS_ESTREITA)
