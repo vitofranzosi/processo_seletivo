@@ -32,6 +32,7 @@ import functools
 import logging
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from types import SimpleNamespace
 
 from django.urls import reverse
 from django.utils import timezone
@@ -2524,13 +2525,13 @@ class Alcance:
         return self.pratica(responsavel)
 
 
-def da_etapa(edital, ator, etapa_id, *, conteudo, panorama, resumo, agora=None):
+def da_etapa(edital, ator, etapa_id, *, conteudo, panorama, resumo, minhas=0, agora=None):
     """`(a célula, as providências, sem_efeito)` de uma Etapa, para a tela da distribuição (293).
 
     **O leitor do Centro restrito, e não uma segunda regra**: a tela diz a situação e as ações com
     os nomes que o Centro usa. `panorama` e `resumo` são os que a tela já leu, e por isso perguntar
-    aqui não custa a derivação do Edital inteiro (FR-20012). A avaliação da própria pessoa fica de
-    fora: é da carga dela, que a tela também já tem.
+    aqui não custa a derivação do Edital inteiro (FR-20012). `minhas` são as avaliações que esperam
+    pela própria pessoa, da carga que a tela também já leu: quem preside e avalia as tem na ordem.
 
     **A Etapa de que nenhum ato depende é lida como as outras**: o Centro não a cobra, e por isso
     não a deriva, mas quem abriu a tela dela veio distribuir ou consolidar. `sem_efeito` é o que a
@@ -2543,7 +2544,18 @@ def da_etapa(edital, ator, etapa_id, *, conteudo, panorama, resumo, agora=None):
     leitor.periodo = periodo_de_inscricoes(
         leitor.conteudo, leitor.agora, suspensao=leitor.suspensao_das_inscricoes
     )
-    leitor.trabalho = []
+    leitor.trabalho = (
+        [
+            SimpleNamespace(
+                natureza="avaliacao",
+                chave=("avaliacao", edital.id, eid),
+                quantidade=minhas,
+                url=reverse("interface:minha-etapa", args=[edital.id, eid]),
+            )
+        ]
+        if minhas
+        else []
+    )
     leitor.inscritos_por_perfil = {"": len(panorama["estados"])} if panorama["estados"] else {}
     leitor.etapas = [leitor.etapas_por_id[eid]] if eid in leitor.etapas_por_id else []
     leitor.lidos = {eid: (panorama, resumo)}
@@ -2954,7 +2966,9 @@ class _Leitor:
                     bloqueio=panorama["bloqueio_da_etapa"],
                     participantes=resumo_da_tela.get("participantes", resumo_da_tela["inscricoes"]),
                     carentes=resumo_da_tela["carentes_abertas"],
-                    sem_conclusao=resumo_da_tela["sem_conclusao"],
+                    # A ausente, com Resultado e sem avaliação, não espera avaliador nem avaliação:
+                    # as duas contas a deixam de fora, ou a diferença a cobraria (293).
+                    sem_conclusao=resumo_da_tela["sem_conclusao"] - resumo_da_tela["sem_avaliacao"],
                     paradas=resumo_da_tela["paradas"],
                     sem_quem_conclua=resumo_da_tela["sem_quem_conclua"],
                     prontas=resumo_da_tela.get("prontas", 0),

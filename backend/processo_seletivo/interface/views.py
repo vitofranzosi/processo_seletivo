@@ -8252,20 +8252,27 @@ def distribuicao(request, edital_id, etapa_id):
             conteudo=conteudo_publicado,
             panorama=panorama,
             resumo=resumo,
+            minhas=next(
+                (
+                    linha["pendentes"]
+                    for linha in carga
+                    if linha["membro"].identity_subject == ator.subject
+                ),
+                0,
+            ),
         ),
         carga=carga,
-        ativo=edital.processo.status not in PROCESSO_FINAL,
-        bloqueio=panorama["bloqueio_da_etapa"],
-        minhas=next(
-            (
-                linha["pendentes"]
-                for linha in carga
-                if linha["membro"].identity_subject == ator.subject
-            ),
-            0,
+        final=(
+            edital.processo.get_status_display().lower()
+            if edital.processo.status in PROCESSO_FINAL
+            else ""
         ),
-        minha_url=reverse("interface:minha-etapa", args=[edital.id, etapa_id]),
+        bloqueio=panorama["bloqueio_da_etapa"],
+        em_curso=bool(em_curso),
     )
+    resultado = request.session.pop("resultado_da_distribuicao", None)
+    consolidacao = request.session.pop("resultado_da_consolidacao", None)
+    gravou = (resultado or {}).get("feitas") or (consolidacao or {}).get("feitas")
     # A distribuição manual e a consolidação da seleção, só onde o comando as aceitaria (293,
     # FR-20001). A reavaliação cumprida se consolida por aqui, uma a uma.
     escolhe_quem = (
@@ -8277,7 +8284,7 @@ def distribuicao(request, edital_id, etapa_id):
     consolida_selecao = (
         not situacao.so_consulta
         and not panorama["bloqueio_da_etapa"]
-        and bool(resumo.get("prontas") or resumo.get("reavaliacoes"))
+        and bool(situacao.consolida or resumo.get("reavaliacoes"))
     )
     # A página seguinte leva a pergunta inteira, menos a própria página (FR-049).
     filtros = request.GET.copy()
@@ -8311,9 +8318,12 @@ def distribuicao(request, edital_id, etapa_id):
                 "escolhe_quem": escolhe_quem,
                 "consolida_selecao": consolida_selecao,
                 "seleciona": escolhe_quem or consolida_selecao,
-                # O próximo passo do Edital custa a derivação inteira: só a Etapa concluída o lê.
+                # O próximo passo do Edital custa a derivação inteira: só a Etapa concluída o lê, e
+                # depois de um ato o "Em seguida" já o diz.
                 "proximo_passo": (
-                    continuidade.em_seguida(edital, ator) if situacao.concluida else None
+                    continuidade.em_seguida(edital, ator)
+                    if situacao.concluida and not gravou
+                    else None
                 ),
                 # A seção "Agenda" da Etapa (167, UX-765): a participação é a que o resumo acima
                 # já contou, e não uma segunda leitura.
@@ -8328,7 +8338,11 @@ def distribuicao(request, edital_id, etapa_id):
                 # decisão alterou" é do painel de Resultados. Foi tentar respondê-la nas duas
                 # telas que quebrou esta: aqui as linhas são dicionários de prontidão, e não
                 # `ResultadoEtapa`.
-                "avaliador": avaliador,
+                "quem_filtra": etapa_explicada.quem_filtra(
+                    avaliadores,
+                    avaliacao_selectors.avaliaram_e_sairam(edital=edital, etapa_id=etapa_id),
+                    avaliador,
+                ),
                 "dia": dia,
                 "banca": banca,
                 "agenda_aqui": agenda_aqui,
@@ -8337,19 +8351,13 @@ def distribuicao(request, edital_id, etapa_id):
                 ),
                 "erro": erro,
                 "proposta": proposta,
-                "resultado": (resultado := request.session.pop("resultado_da_distribuicao", None)),
-                "consolidacao": (
-                    consolidacao := request.session.pop("resultado_da_consolidacao", None)
-                ),
+                "resultado": resultado,
+                "consolidacao": consolidacao,
                 # O que vem depois de distribuir, remover, consolidar ou encaminhar, e a volta ao
                 # Edital: a Distribuição morava fora dele (198, FR-10013, B5 da auditoria).
                 # Só quando algo foi gravado: o lote recusado por inteiro é recusa, e não ato
                 # (Edge Cases da `198`).
-                "em_seguida": continuidade.depois_do_ato(
-                    (resultado or {}).get("feitas") or (consolidacao or {}).get("feitas"),
-                    edital,
-                    ator,
-                ),
+                "em_seguida": continuidade.depois_do_ato(gravou, edital, ator),
                 "erro_da_consolidacao": request.session.pop("erro_da_consolidacao", None),
                 "chave_consolidacao": uuid4().hex,
                 "chave_consolidacao_das_prontas": uuid4().hex,

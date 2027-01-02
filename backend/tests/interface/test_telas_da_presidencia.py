@@ -151,7 +151,6 @@ def test_a_ordem_da_distribuicao():
         "{% if consolidacao %}",
         "Confirmar esta distribuição",
         '<p class="frase-da-situacao">',
-        "{% if bloqueio_da_etapa %}",
         'aria-label="As inscrições desta Etapa, em números"',
         '<h2 id="agenda-da-etapa-titulo">',
         '<h2 id="avaliacoes-paradas">',

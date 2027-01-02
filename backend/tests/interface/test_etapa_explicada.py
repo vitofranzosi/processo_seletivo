@@ -17,6 +17,8 @@ from processo_seletivo.comissoes.application.alocacao import remover_alocacao
 from processo_seletivo.comissoes.domain.etapas import conteudo_vigente, etapa_vigente
 from processo_seletivo.comissoes.models import AlocacaoEtapa
 from processo_seletivo.interface import andamento as a
+from processo_seletivo.interface import etapa_explicada
+from processo_seletivo.interface import providencias as prov
 from processo_seletivo.recursos.application.julgar import julgar
 from processo_seletivo.resultados.application.consolidacao import consolidar
 from processo_seletivo.resultados.application.prontidao import panorama_da_etapa
@@ -64,7 +66,7 @@ def abrir(client, cenario, consulta="", quem="maria", papeis=()):
     identificar(client, quem, list(papeis))
     resposta = client.get(url(cenario, consulta))
     assert resposta.status_code == 200
-    confere_com_o_centro(cenario, ator_institucional(quem, *papeis))
+    confere_com_o_centro(cenario, ator_institucional(quem, *papeis), resposta.context["situacao"])
     return resposta.content.decode(), resposta.context
 
 
@@ -72,8 +74,8 @@ def texto(corpo):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", corpo))
 
 
-def confere_com_o_centro(cenario, ator):
-    """A mesma lista de atos, na mesma ordem, com a mesma situação e o mesmo destino."""
+def confere_com_o_centro(cenario, ator, situacao):
+    """A mesma lista de atos, na ordem do Centro, e a ação destacada é a primeira (SC-12900)."""
     from processo_seletivo.avaliacoes.application.selectors import resumo_da_etapa
 
     edital, eid = cenario["edital"], str(cenario["etapa"])
@@ -83,6 +85,10 @@ def confere_com_o_centro(cenario, ator):
     panorama = panorama_da_etapa(
         edital=edital, etapa=etapa, conteudo=conteudo, exigir_periodo=False
     )
+    carga = carga_por_avaliador(
+        edital=edital, etapa_id=cenario["etapa"], participantes=panorama["participantes"]
+    )
+    minhas = [x["pendentes"] for x in carga if x["membro"].identity_subject == ator.subject]
     _, da_tela, _ = a.da_etapa(
         edital,
         ator,
@@ -90,17 +96,21 @@ def confere_com_o_centro(cenario, ator):
         conteudo=conteudo,
         panorama=panorama,
         resumo=resumo_da_etapa(edital=edital, etapa=etapa, panorama=panorama),
+        minhas=sum(minhas),
     )
-    do_centro = [
-        p
-        for p in a.do_edital(edital, ator).providencias
-        if p.chave[:2] == ("etapa", eid) and not (p.natureza == a.AVALIAR and p.url)
-    ]
+    do_centro = [p for p in a.do_edital(edital, ator).providencias if p.chave[:2] == ("etapa", eid)]
 
     def dito(lista):
-        return [(p.ato, p.situacao, p.url, p.sua) for p in lista if p.natureza != a.AVALIAR]
+        return [(p.ato, p.situacao, p.url, p.sua) for p in prov.ordenar(prov.agrupar(lista))]
 
     assert dito(da_tela) == dito(do_centro)
+    com_destino = [p for p in prov.ordenar(prov.agrupar(do_centro)) if p.url]
+    if com_destino and edital.processo.status not in ("ENCERRADO", "CANCELADO"):
+        primeira, acao = com_destino[0], situacao.acao
+        formas = {"Distribuir ": "distribuir", "Consolidar ": "consolidar"}
+        forma = next((f for k, f in formas.items() if primeira.ato.startswith(k)), "")
+        assert acao.forma == forma
+        assert forma or acao.rotulo == primeira.nome
 
 
 def consolidar_todas(cenario, inscricoes, chave="consolida"):
@@ -225,6 +235,9 @@ def test_processo_encerrado_e_so_para_consulta(client, p1):
     conteudo = corpo[corpo.index("<h1>") :]
     assert '<form method="post"' not in conteudo
     assert "Resultados</a>" in conteudo and "Trilha</a>" in conteudo
+    for ato in ("registrar-ocorrencia", "agenda-configurar"):
+        destino = reverse(f"interface:{ato}", args=[p1["edital"].id, p1["etapa"]])
+        assert destino not in conteudo, ato
 
 
 def test_quem_preside_e_avalia_le_o_que_espera_por_ela(client, gestor, p1):
@@ -452,7 +465,9 @@ def lida(client, cenario, etapa, quem="maria", papeis=()):
     resposta = client.get(url(cenario))
     assert resposta.status_code == 200
     if "Nenhum ato do GPS depende" not in resposta.content.decode():
-        confere_com_o_centro(cenario, ator_institucional(quem, *papeis))
+        confere_com_o_centro(
+            cenario, ator_institucional(quem, *papeis), resposta.context["situacao"]
+        )
     return resposta.content.decode(), resposta.context
 
 
@@ -530,7 +545,7 @@ def test_a_reavaliacao_determinada_e_a_acao_e_mantem_a_selecao(
     corpo, contexto = lida(client, cenario, cenario["etapa"], "carlos", ["gestor"])
 
     situacao = contexto["situacao"]
-    assert situacao.frase == "1 reavaliação determinada por recurso espera outro avaliador."
+    assert situacao.frase == "1 reavaliação determinada por recurso a cumprir."
     assert situacao.acao.url.endswith("?prontidao=reavaliacao-determinada#inscricoes")
     assert contexto["escolhe_quem"] and contexto["consolida_selecao"]
     lista = client.get(situacao.acao.url.split("#")[0]).context
@@ -583,3 +598,100 @@ def test_com_as_inscricoes_abertas_nada_se_distribui(
     assert contexto["situacao"].frase == "Ainda não é possível distribuir esta Etapa."
     assert "deixaria sem avaliador quem se inscrever depois" in corpo
     assert 'value="propor"' not in corpo and 'value="distribuir"' not in corpo
+
+
+def test_a_ausente_nao_vira_avaliacao_a_fazer(client, gestor, p1):
+    """Com tudo avaliado e uma ausência, o Centro cobrava "Avaliar 1 inscrição distribuída"."""
+    eliminar_na_primeira(gestor, p1["edital"], p1["etapa"], p1["inscricoes"][2:], chave="uma")
+    for inscricao in p1["inscricoes"][:2]:
+        concluir_como(p1, "joao", inscricao)
+
+    _, contexto = abrir(client, p1)
+
+    atos = [
+        p.ato
+        for p in a.do_edital(p1["edital"], ator_institucional("maria")).providencias
+        if p.chave[:2] == ("etapa", str(p1["etapa"]))
+    ]
+    assert atos == ["Consolidar 2 inscrições prontas"]
+    assert contexto["situacao"].frase == (
+        "As 2 inscrições foram avaliadas. Falta consolidar os resultados."
+    )
+    assert contexto["numeros"]["parte"] == 100
+    # O filtro não a conta como sem avaliador: ela já tem resultado.
+    assert "Sem avaliador suficiente" not in [g[1] for g in contexto["grupos"]]
+
+
+def test_a_parte_concluida_fecha_com_excesso_e_com_ausencia(gestor, banca):
+    """Uma conclusão a mais não completa a falta de outra, e a de quem faltou não entra na conta."""
+    from processo_seletivo.avaliacoes.application.selectors import resumo_da_etapa
+
+    edital, etapa = banca["edital"], etapa_vigente(banca["edital"], banca["etapa"])
+    # Duas por inscrição, e a uma que tem só a do joao vira ausência: sobram 3 de 6.
+    eliminar_na_primeira(gestor, edital, banca["etapa"], banca["inscricoes"][3:], chave="falta")
+    panorama = panorama_da_etapa(edital=edital, etapa=etapa)
+    lido = etapa_explicada.numeros(resumo_da_etapa(edital=edital, etapa=etapa, panorama=panorama))
+    assert (lido["pendentes"], lido["sem_avaliacao"], lido["parte"]) == (3, 1, 50)
+
+    # A mesma Etapa prevendo uma: duas inscrições com duas conclusões, e uma com uma só.
+    for inscricao in banca["inscricoes"][:2]:
+        concluir_como(banca, "joao", inscricao)
+    uma = {**etapa, "evaluationsPerRegistration": 1}
+    numeros = etapa_explicada.numeros(resumo_da_etapa(edital=edital, etapa=uma))
+    assert (numeros["avaliadas"], numeros["parte"]) == (4, 100)
+    assert resumo_da_etapa(edital=edital, etapa=uma)["conclusoes"] == 4
+
+
+def test_a_linha_do_avaliador_fecha_com_quem_deixou_de_participar(
+    client, gestor, api_client, manager_headers, seletor_ligado
+):
+    """Eliminada na Etapa anterior depois de distribuída: recebidas 2, concluídas 1, pendentes 0."""
+    cenario = montar_tres_etapas(gestor, api_client, manager_headers, seed=2933, codigo="2933")
+    inscricoes = inscrever(cenario["edital"], 2, primeiro=1)
+    na_terceira = {**cenario, "etapa": cenario["terceira"]}
+    distribuir_para(na_terceira, gestor, ["joao"], inscricoes, chave="antes")
+    eliminar_na_primeira(gestor, cenario["edital"], cenario["primeira"], inscricoes[:1])
+
+    _, contexto = lida(client, cenario, cenario["terceira"])
+
+    [linha] = contexto["carga"]
+    assert (linha["atribuidas"], linha["concluidas"], linha["pendentes"]) == (1, 0, 1)
+
+
+def test_o_filtro_alcanca_quem_saiu_da_etapa(client, gestor, p1):
+    """As conclusões de quem saiu se procuram pelo nome dele, e o campo diz por quem filtra."""
+    concluir_como(p1, "joao", p1["inscricoes"][0])
+    alocacao = AlocacaoEtapa.objects.get(edital=p1["edital"], etapa_id=p1["etapa"])
+    remover_alocacao(
+        actor=gestor,
+        processo_id=p1["processo"].id,
+        alocacao_id=alocacao.id,
+        idempotency_key="joao-saiu-2",
+        correlation_id="teste",
+    )
+
+    corpo, contexto = abrir(client, p1, "?avaliador=joao")
+
+    assert contexto["quem_filtra"] == [("joao", "joao (saiu da Etapa)", True)]
+    assert '<option value="joao" selected>' in corpo
+    assert contexto["pagina"].paginator.count == 2
+
+
+def test_depois_de_consolidar_as_ultimas_o_proximo_passo_sai_uma_vez(client, gestor, p1):
+    distribuir_para(p1, gestor, ["joao"], p1["inscricoes"][2:], chave="resto")
+    for inscricao in p1["inscricoes"]:
+        concluir_como(p1, "joao", inscricao)
+    identificar(client, "maria", [])
+    client.post(
+        reverse("interface:consolidar-resultados", args=[p1["edital"].id, p1["etapa"]]),
+        {
+            "inscricao_id": [str(i.id) for i in p1["inscricoes"]],
+            "confirmar": "1",
+            "chave_idempotencia": "ultimas",
+        },
+    )
+
+    corpo = client.get(url(p1)).content.decode()
+
+    assert "Etapa concluída: 3 de 3 com resultado." in corpo
+    assert corpo.count("Em seguida, neste Edital:") == 1

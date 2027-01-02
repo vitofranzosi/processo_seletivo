@@ -127,12 +127,6 @@ lugar da situação: aparecia no meio da página, entre a agenda e a lista (293)
 </section>
 {% endif %}
 
-{% if bloqueio_da_etapa %}
-<p class="aviso" role="status">
-  Esta Etapa não pode ser consolidada: {{ bloqueio_da_etapa.1 }}.
-</p>
-{% endif %}
-
 {% if numeros.total and comecou %}
 {% comment %}
 Três números no lugar de dez (293, D-002): as duas faixas contavam a mesma população por dois ângulos, e
@@ -183,7 +177,7 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
   integra a comissão: quem saiu e voltou é outro vínculo.
   {% endcomment %}
   <p class="aviso" role="status">Estavam com quem já não está alocado nesta Etapa, e ninguém pode concluí-las.
-    Retire-as para distribuir a outra pessoa. As avaliações concluídas não entram aqui e continuam valendo.</p>
+    {% if not situacao.so_consulta %}Retire-as para distribuir a outra pessoa. {% endif %}As avaliações concluídas não entram aqui e continuam valendo.</p>
   {% for grupo in paradas %}
   <form method="post" action="{% url 'interface:distribuicao-remover' edital.id etapa.id %}" class="linha-de-acoes">
     {% csrf_token %}
@@ -191,7 +185,7 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
     <p><strong>{% rotulo_ou_nome grupo.membro.display_label grupo.membro.identity_subject %}</strong>:
       {{ grupo.atribuicoes|length }} {{ grupo.atribuicoes|length|plural:"avaliação,avaliações" }}.
       {% if grupo.continua %}Continua na comissão: <a href="{% url 'interface:comissao' processo.id %}?edital={{ edital.id }}#etapa-{{ etapa.id }}">alocar de novo</a> também devolve o trabalho.{% else %}Saiu da comissão.{% endif %}</p>
-    <button type="submit" class="acao">Retirar {{ grupo.atribuicoes|length|plural:"a avaliação,as avaliações" }} para distribuir de novo</button>
+    {% if not situacao.so_consulta %}<button type="submit" class="acao">Retirar {{ grupo.atribuicoes|length|plural:"a avaliação,as avaliações" }} para distribuir de novo</button>{% endif %}
   </form>
   {% endfor %}
 </section>
@@ -238,12 +232,12 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
         {% for valor, rotulo, quantas, escolhido in grupos %}<option value="{{ valor }}"{% if escolhido %} selected{% endif %}>{{ rotulo }} ({{ quantas }})</option>{% endfor %}
       </select>
     </p>
-    {% if carga %}
+    {% if quem_filtra %}
     <p class="campo">
       <label for="avaliador">Avaliador</label>
       <select id="avaliador" name="avaliador">
         <option value="">Qualquer um</option>
-        {% for linha in por_nome %}<option value="{{ linha.membro.identity_subject }}"{% if avaliador == linha.membro.identity_subject %} selected{% endif %}>{{ linha.nome }}</option>{% endfor %}
+        {% for valor, nome, escolhido in quem_filtra %}<option value="{{ valor }}"{% if escolhido %} selected{% endif %}>{{ nome }}</option>{% endfor %}
       </select>
     </p>
     {% endif %}
@@ -292,49 +286,49 @@ Etapa já concluída, ela ocupava o alto da página para dizer que não existia.
     {% endif %}
 
     <div class="tabela-rolavel">
-  <table class="tabela inscricoes-da-etapa"{% if seleciona %} data-selecionavel{% endif %}>
+  <table role="table" class="tabela inscricoes-da-etapa"{% if seleciona %} data-selecionavel{% endif %}>
       <caption class="oculto">Inscrições submetidas desta Etapa</caption>
-      <thead>
-        <tr>
-          {% if seleciona %}<th scope="col"><span class="oculto">Selecionar</span></th>{% endif %}
-          {% if agenda_aqui.existe %}<th scope="col">Horário</th>{% endif %}
-          <th scope="col">Inscrição</th>
+      <thead role="rowgroup">
+        <tr role="row">
+          {% if seleciona %}<th scope="col" role="columnheader"><span class="oculto">Selecionar</span></th>{% endif %}
+          {% if agenda_aqui.existe %}<th scope="col" role="columnheader">Horário</th>{% endif %}
+          <th scope="col" role="columnheader">Inscrição</th>
           {% comment %}
           **Quem distribui decide sobre pessoas, e a tela só dizia protocolos.** Conferir
           impedimento — que é o ato que esta mesma tela oferece — exige saber de quem se trata, e a
           tela de ordenação, ao lado, já nomeia. O nome sai da coluna que a própria inscrição
           guarda: nenhuma consulta por linha, que é o custo que a `012` tirou daqui (FR-006).
           {% endcomment %}
-          <th scope="col">Participante</th>
-          <th scope="col">Quem avalia</th>
-          <th scope="col">Concluídas</th>
-          <th scope="col">Situação</th>
+          <th scope="col" role="columnheader">Participante</th>
+          <th scope="col" role="columnheader">Quem avalia</th>
+          <th scope="col" role="columnheader">Concluídas</th>
+          <th scope="col" role="columnheader">Situação</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {% for linha in linhas %}
-        <tr>
-          {% if seleciona %}<td class="marca-da-linha">
+        <tr role="row">
+          {% if seleciona %}<td role="cell" class="marca-da-linha">
             <input type="checkbox" name="inscricao_id" value="{{ linha.inscricao.id }}"
                    id="inscricao-{{ linha.inscricao.id }}"
                    aria-label="Inscrição {{ linha.inscricao.protocolo|default:linha.inscricao.id }}">
           </td>{% endif %}
-          {% if agenda_aqui.existe %}<td class="horario-da-linha" data-coluna="Horário">{% if linha.horario %}{{ linha.horario.inicio|date:"d/m" }} {{ linha.horario.inicio|date:"H:i" }}–{{ linha.horario.fim|date:"H:i" }} · {{ linha.horario.banca_nome }}{% else %}Sem horário{% endif %}</td>{% endif %}
-          <td data-coluna="Inscrição" class="protocolo-da-linha">{% if seleciona %}<label for="inscricao-{{ linha.inscricao.id }}">{{ linha.inscricao.protocolo|default:linha.inscricao.id }}</label>{% else %}{{ linha.inscricao.protocolo|default:linha.inscricao.id }}{% endif %}</td>
-          <td data-coluna="Participante">{{ linha.inscricao.nome|default:"—" }}</td>
-          <td data-coluna="Quem avalia">
+          {% if agenda_aqui.existe %}<td role="cell" class="horario-da-linha" data-coluna="Horário">{% if linha.horario %}{{ linha.horario.inicio|date:"d/m" }} {{ linha.horario.inicio|date:"H:i" }}–{{ linha.horario.fim|date:"H:i" }} · {{ linha.horario.banca_nome }}{% else %}Sem horário{% endif %}</td>{% endif %}
+          <td role="cell" data-coluna="Inscrição" class="protocolo-da-linha">{% if seleciona %}<label for="inscricao-{{ linha.inscricao.id }}">{{ linha.inscricao.protocolo|default:linha.inscricao.id }}</label>{% else %}{{ linha.inscricao.protocolo|default:linha.inscricao.id }}{% endif %}</td>
+          <td role="cell" data-coluna="Participante">{{ linha.inscricao.nome|default:"—" }}</td>
+          <td role="cell" data-coluna="Quem avalia">
             {% for atribuicao in linha.atribuicoes %}
             <span class="quem">{% rotulo_ou_nome atribuicao.membro.display_label atribuicao.membro.identity_subject %}</span>{% if not forloop.last %}, {% endif %}
             {% empty %}Sem avaliador
             {% endfor %}
             {% with marcas=agenda_aqui.marcas|dicionario_simples:linha.inscricao.id %}{% for frase in marcas %}<p class="conflito-de-horario">Em dois lugares: {{ frase }}.</p>{% endfor %}{% endwith %}
           </td>
-          <td data-coluna="Concluídas">{{ linha.concluidas }} de {{ resumo.previstas }}{% if linha.faltam and linha.atribuicoes %}<span class="falta-avaliador">{{ linha.faltam|contagem:"avaliador a menos,avaliadores a menos" }}</span>{% endif %}</td>
+          <td role="cell" data-coluna="Concluídas">{{ linha.concluidas }} de {{ resumo.previstas }}{% if linha.faltam and linha.atribuicoes %}<span class="falta-avaliador">{{ linha.faltam|contagem:"avaliador a menos,avaliadores a menos" }}</span>{% endif %}</td>
           {% comment %}
           A causa vai ao lado da linha, e não numa tela de erro: quem precisa agir precisa saber
           **o que** fazer, e "erro" não diz (FR-012).
           {% endcomment %}
-          <td class="motivo-da-prontidao" data-coluna="Situação">{% if linha.prontidao %}{{ linha.prontidao.1 }}{% endif %}
+          <td role="cell" class="motivo-da-prontidao" data-coluna="Situação">{% if linha.prontidao %}{{ linha.prontidao.1 }}{% endif %}
             {% with reabilitada=reabilitadas|dicionario_simples:linha.inscricao.id %}
             {% if reabilitada %}
             {% comment %}
@@ -454,12 +448,14 @@ foi concluído antes de decidir sobre aquilo (FR-091 da `012`).
 <details class="outra-coisa">
 <summary>Precisa fazer outra coisa?</summary>
 <ul class="outros-lugares">
+  {% if not situacao.so_consulta %}
   <li><a href="{% url 'interface:registrar-ocorrencia' edital.id etapa.id %}">Registrar ocorrência</a> <span class="ajuda">quem faltou, não compareceu ou descumpriu uma exigência</span></li>
   <li><a href="{% url 'interface:impedimentos' edital.id etapa.id %}">Impedimentos</a> <span class="ajuda">entre quem avalia e quem é avaliado</span></li>
   <li><a href="{% url 'interface:comissao' processo.id %}?edital={{ edital.id }}#etapa-{{ etapa.id }}">Mudar quem avalia esta Etapa</a> <span class="ajuda">na Equipe do Processo, onde uma pessoa também assume tudo de outra</span></li>
   {% if not agenda_da_etapa.existe %}<li><a href="{% url 'interface:agenda-configurar' edital.id etapa.id %}">Configurar a agenda</a> <span class="ajuda">se cada pessoa comparece num dia e horário</span></li>{% endif %}
+  {% endif %}
   <li><a href="{% url 'interface:resultados-da-etapa' edital.id etapa.id %}">Resultados</a></li>
-  <li><a href="{% url 'interface:conclusoes-preservadas' edital.id etapa.id %}">Conclusões preservadas</a> <span class="ajuda">ver o que foi concluído, e reabrir com motivo</span></li>
+  <li><a href="{% url 'interface:conclusoes-preservadas' edital.id etapa.id %}">Conclusões preservadas</a> <span class="ajuda">ver o que foi concluído{% if not situacao.so_consulta %}, e reabrir com motivo{% endif %}</span></li>
   <li><a href="{% url 'interface:trilha-da-avaliacao' edital.id etapa.id %}">Trilha</a> <span class="ajuda">quem fez o quê, e quando</span></li>
 </ul>
 </details>

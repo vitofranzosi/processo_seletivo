@@ -83,7 +83,9 @@ Marta preside a comissão. Abre a Etapa e lê a situação e a próxima ação, 
 - Quem saiu da Etapa com avaliações pendentes: a ação é retirá-las para distribuir de novo.
 - Inscrição consolidada por ocorrência, sem avaliação: não conta como pendente.
 - Reavaliação determinada por recurso: aparece como ação, e se consolida pela seleção, uma a uma.
-- Inscrições ainda abertas, corte por refazer, caso de CPF em análise: a tela diz o que se espera, sem oferecer o ato.
+- Inscrições ainda abertas ou corte por refazer: a tela diz o que se espera, sem oferecer o ato. Com caso de CPF em análise, a página continua recusando a leitura, como antes, com a razão.
+- Corte em só um dos Perfis: as inscrições do outro se distribuem enquanto ele não sai.
+- Vídeo que não confirmou: a inscrição está pronta, e vai à entrevista, e não à consolidação.
 - Ninguém participa porque a Etapa anterior não terminou.
 - A agenda publicada ou em montagem, com conflito de horário.
 
@@ -103,7 +105,7 @@ Marta preside a comissão. Abre a Etapa e lê a situação e a próxima ação, 
 - **FR-20009**: Agenda, impedimentos, ocorrência, resultados, conclusões e trilha MUST continuar alcançáveis. A agenda configurada fica à vista; sem agenda, a tela a lembra enquanto nada foi distribuído, e depois a deixa entre as outras ações.
 - **FR-20010**: Consolidar as prontas, todas ou as selecionadas, MUST continuar possível com outras em avaliação, e a explicação do ato MUST continuar ao lado do botão (FR-422 da `030`).
 - **FR-20011**: As avaliações de quem saiu da Etapa MUST aparecer na situação, com o gesto que as devolve.
-- **FR-20012**: A leitura da tela MUST ter custo constante de consultas, e MUST NOT derivar o Centro inteiro a cada abertura.
+- **FR-20012**: A leitura da tela MUST ter custo constante de consultas, e MUST NOT derivar o Centro inteiro a cada abertura. A exceção é a Etapa concluída, que lê dele o próximo passo do Edital.
 
 ### PR 2 — Operações e conferências
 
