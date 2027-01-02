@@ -16,7 +16,7 @@
 | FR-19408, UX-7800 | A suíte do portal: só mudaram os textos conferidos. O roteiro medido antes e depois é o mesmo |
 | UX-7801 | `D::test_um_toque_depois_dos_dados` |
 | UX-7802 | `N::test_cada_gaveta_e_cada_botao_dizem_de_que_documento_sao` |
-| SC-12400, SC-12401 | A medida abaixo, `N::test_o_documento_anexado_encolhe`, `N::test_com_nome_comprido_as_gavetas_abrem_e_nada_rola_para_o_lado` e `N::test_com_a_letra_larga_e_a_pagina_ampliada_nada_rola_para_o_lado` |
+| SC-12400, SC-12401 | A medida abaixo, `N::test_anexado_o_documento_recolhe_o_que_servia_para_anexar`, `N::test_com_nome_comprido_as_gavetas_abrem_e_nada_rola_para_o_lado` e `N::test_com_a_letra_larga_e_a_pagina_ampliada_nada_rola_para_o_lado` |
 
 ## A medida
 

@@ -26,12 +26,17 @@ def anexar_todos(pagina, nome=COMPRIDO):
         expect(pendentes).to_have_count(faltam - 1)
 
 
-def test_o_documento_anexado_encolhe(abrir):  # noqa: F811
+def test_anexado_o_documento_recolhe_o_que_servia_para_anexar(abrir):  # noqa: F811
+    """Fica o nome, o arquivo e as gavetas. A altura não se mede: com instrução de uma linha só e
+    letra larga, o que entra ocupa mais do que o que sai."""
     pagina = abrir(CELULAR)
-    lista = pagina.locator("#documentos .requisitos-lista")
-    antes = lista.bounding_box()["height"]
+    primeiro = pagina.locator("#documentos .requisito").first
+    escolher = primeiro.locator("label.botao-arquivo")
+    expect(escolher).to_be_visible()
     anexar_todos(pagina, "identidade.pdf")
-    assert lista.bounding_box()["height"] < antes
+    expect(primeiro.get_by_role("link", name="identidade.pdf")).to_be_visible()
+    expect(escolher).to_be_hidden()
+    expect(primeiro.get_by_text("Frente e verso em arquivo único.")).to_be_hidden()
 
 
 @pytest.mark.parametrize("tamanho", [CELULAR, MAIS_ESTREITA], ids=["375", "176"])
