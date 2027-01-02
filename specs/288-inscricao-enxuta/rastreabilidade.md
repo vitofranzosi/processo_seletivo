@@ -21,4 +21,14 @@
 
 Palavras do GPS, sem nome, valor nem texto do Edital, e altura em telas de 375 por 812.
 
-MEDIDA
+| Tela | Palavras, Edital com reserva | Altura | Palavras, Edital simples | Altura |
+|---|---|---|---|---|
+| E-mail | 47 → 27 | 1,0 → 1,0 | 51 → 31 | 1,0 → 1,0 |
+| Código | 141 → 56 | 1,6 → 1,1 | 149 → 60 | 1,7 → 1,2 |
+| Seus dados | 133 → 48 | 1,6 → 1,0 | 141 → 52 | 1,7 → 1,0 |
+| Sua inscrição | 336 → 170 | 6,7 → 4,9 | 141 → 96 | 1,8 → 1,4 |
+| Revisar e enviar | 121 → 113 | 4,1 → 2,9 | 86 → 77 | 1,7 → 1,3 |
+| Inscrição enviada | 146 → 114 | 1,5 → 1,4 | 171 → 132 | 1,7 → 1,5 |
+| **Total** | **924 → 528** | **16,5 → 12,4** | **739 → 448** | **9,5 → 7,5** |
+
+O Edital com reserva é o modelo de ingresso por títulos, com nove documentos na ampla e dez na reserva. O simples é o de chamada pública por sorteio, sem documentos.

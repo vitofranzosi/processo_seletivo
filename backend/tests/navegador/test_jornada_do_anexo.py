@@ -377,7 +377,9 @@ def test_quem_abriu_outro_documento_continua_nele(abrir, devagar):
     resumo = pagina.locator("li.requisito").first.locator(".envio-de-novo summary")
     resumo.click()
     contagem(pagina, 2)
-    expect(pagina.locator("li.requisito").first.locator(".envio-de-novo")).to_have_attribute("open", "")
+    expect(pagina.locator("li.requisito").first.locator(".envio-de-novo")).to_have_attribute(
+        "open", ""
+    )
     expect(pagina.locator("li.requisito").first.locator(".envio-de-novo summary")).to_be_focused()
 
 
