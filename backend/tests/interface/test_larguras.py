@@ -350,7 +350,8 @@ def test_os_numeros_da_distribuicao_sao_o_filtro(
 ):
     """Ler a contagem num cartão para depois procurá-la num `select` é pedir duas vezes o mesmo.
 
-    "Sem avaliador suficiente" é onde a presidência quer chegar; o número é o caminho.
+    Desde a 293 a contagem está **no** filtro, e só a que existe: as duas faixas de cartões tinham
+    dez números, quase todos zero.
     """
     from tests.fixtures.comissao import inscrever
 
@@ -361,12 +362,10 @@ def test_os_numeros_da_distribuicao_sao_o_filtro(
         reverse("interface:distribuicao", args=[edital_a.id, etapa_a1])
     ).content.decode()
 
-    # Dentro do controle, e não em qualquer lugar da página: o que se prende é que o número
-    # **seja** o filtro, e não que o endereço exista em algum canto.
-    controle = re.search(r'<nav class="filtros-da-mesa"[^>]*>(.*?)</nav>', corpo, re.S)
-    assert controle, "a distribuição tem o controle de cobertura"
-    for alvo in ("?cobertura=sem_nenhum", "?cobertura=carente", "?cobertura=avaliacao_pendente"):
-        assert alvo in controle.group(1), alvo
+    filtro = re.search(r'<select id="mostrar"[^>]*>(.*?)</select>', corpo, re.S).group(1)
+    assert "Sem avaliador suficiente (2)" in filtro
+    assert "(0)" not in filtro
+    assert 'class="filtros-da-mesa"' not in corpo
 
 
 def test_nenhuma_tela_anuncia_um_estado_como_sucesso(client, seletor_ligado, gestor, processo_a):

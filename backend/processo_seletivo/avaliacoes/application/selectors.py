@@ -12,7 +12,7 @@ cumprir o que a Etapa declarou (FR-014).
 from uuid import UUID
 
 from django.core.paginator import Paginator
-from django.db.models import Count, Exists, Max, OuterRef, Prefetch, Q
+from django.db.models import Count, Exists, Max, OuterRef, Prefetch, Q, Sum
 
 from processo_seletivo.avaliacoes.domain.previsao import (
     avaliacoes_previstas,
@@ -29,6 +29,7 @@ from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
 from processo_seletivo.comissoes.models import AlocacaoEtapa
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.texto import dobrar
 
 POR_PAGINA = 25
 
@@ -58,12 +59,16 @@ def alocacao_do_membro():
     )
 
 
-def carga_por_avaliador(*, edital, etapa_id):
+def carga_por_avaliador(*, edital, etapa_id, participantes=None):
     """Quantas atribuições ativas cada pessoa alocada tem — inclusive quem tem zero.
 
     Quem está alocado e não recebeu nada é justamente quem a presidência procura, então a lista
     parte da **alocação** e traz a contagem, em vez de partir das atribuições e perder quem não
     tem nenhuma.
+
+    `participantes` são os do panorama, de quem já o leu: com eles, `pendentes` é a conta da Mesa
+    (`pendentes_por_membro`), que não cobra a inscrição eliminada depois de distribuída (293,
+    FR-20004). Sem eles, é o que falta das ativas, sem consulta a mais.
     """
     alocados = (
         AlocacaoEtapa.objects.filter(edital=edital, etapa_id=etapa_id, ativo=True)
@@ -87,14 +92,28 @@ def carga_por_avaliador(*, edital, etapa_id):
         .annotate(total=Count("id"))
         .values_list("atribuicao__membro_id", "total")
     )
-    return [
-        {
-            "membro": alocacao.membro,
-            "atribuidas": contagem.get(alocacao.membro_id, 0),
-            "concluidas": concluidas.get(alocacao.membro_id, 0),
-        }
-        for alocacao in alocados
-    ]
+    da_mesa = (
+        None
+        if participantes is None
+        else pendentes_por_membro_nas_etapas(
+            edital=edital, participantes_por_etapa={etapa_id: participantes}
+        )
+    )
+    linhas = []
+    for alocacao in alocados:
+        quem = alocacao.membro_id
+        recebidas, feitas = contagem.get(quem, 0), concluidas.get(quem, 0)
+        linhas.append(
+            {
+                "membro": alocacao.membro,
+                "atribuidas": recebidas,
+                "concluidas": feitas,
+                "pendentes": (
+                    recebidas - feitas if da_mesa is None else da_mesa.get((str(etapa_id), quem), 0)
+                ),
+            }
+        )
+    return linhas
 
 
 def pendentes_por_membro(*, edital, etapa_id, participantes):
@@ -188,6 +207,8 @@ def inscricoes_da_etapa(
     horarios=None,
     dia=None,
     banca=None,
+    busca=None,
+    pendentes=False,
 ):
     """As inscrições submetidas do Edital, com quantas avaliações cada uma já tem.
 
@@ -208,6 +229,11 @@ def inscricoes_da_etapa(
     diz o horário e a banca, e `dia` e `banca` recortam a sessão. Com o recorte, a lista vem em
     ordem de horário e numa página só, até `POR_PAGINA_DA_SESSAO` (FR-8204, UX-970). Sem `horarios`,
     nada muda — nem uma consulta a mais.
+
+    **`busca` e `pendentes` são da 293.** A busca compara parte do nome ou do protocolo sem acento
+    nem caixa (FR-20006), numa leitura a mais, só quando há busca. `pendentes` é o que falta: com
+    `avaliador`, o que falta **a ele** — com duas avaliações por inscrição, a inscrição pendente
+    pode estar com a outra pessoa (FR-20005) —; sem ele, a inscrição que ainda espera avaliação.
     """
     previstas = avaliacoes_previstas(etapa)
     da_etapa = {}
@@ -252,6 +278,34 @@ def inscricoes_da_etapa(
             atribuicoes__membro__identity_subject=avaliador,
             atribuicoes__etapa_id=etapa["id"],
             atribuicoes__ativo=True,
+        )
+    if pendentes and avaliador:
+        # A conta da Mesa, para o número da tabela e a lista que ele abre serem o mesmo conjunto.
+        consulta = consulta.filter(
+            Exists(
+                Atribuicao.objects.filter(
+                    inscricao=OuterRef("pk"),
+                    etapa_id=etapa["id"],
+                    ativo=True,
+                    membro__identity_subject=avaliador,
+                ).exclude(avaliacao__estado=Avaliacao.Estado.CONCLUIDA)
+            )
+        )
+    elif pendentes:
+        # Quem já tem Resultado não espera avaliação: a ocorrência consolida sem ela.
+        consulta = consulta.filter(concluidas__lt=previstas).exclude(
+            id__in=(panorama or {}).get("resultados") or ()
+        )
+    if busca and busca.strip():
+        procurado = dobrar(busca.strip())
+        consulta = consulta.filter(
+            id__in=[
+                identidade
+                for identidade, nome, protocolo in Inscricao.objects.filter(
+                    edital=edital, status=Inscricao.Status.SUBMETIDA
+                ).values_list("id", "nome", "protocolo")
+                if procurado in dobrar(nome) or procurado in dobrar(protocolo)
+            ]
         )
     if cobertura == SEM_NENHUM:
         consulta = consulta.filter(atribuidas=0)
@@ -376,7 +430,8 @@ def resumo_da_etapa(*, edital, etapa, panorama=None, conteudo=None):
     pendente = Atribuicao.objects.filter(
         inscricao=OuterRef("pk"), etapa_id=etapa["id"], ativo=True
     ).exclude(avaliacao__estado=Avaliacao.Estado.CONCLUIDA)
-    aberta = ~Q(id__in=(panorama or {}).get("resultados") or ())
+    resultados = (panorama or {}).get("resultados") or ()
+    aberta = ~Q(id__in=resultados)
     por_inscricao = populacao.annotate(
         parada=Exists(pendente.exclude(Exists(alocacao_do_membro()))),
         em_curso=Exists(pendente.filter(Exists(alocacao_do_membro()))),
@@ -399,6 +454,20 @@ def resumo_da_etapa(*, edital, etapa, panorama=None, conteudo=None):
         sem_nenhum=Count("id", filter=Q(atribuidas=0)),
         completas=Count("id", filter=Q(atribuidas__gte=previstas)),
         avaliadas=Count("id", filter=Q(concluidas__gte=previstas)),
+        conclusoes=Sum("concluidas"),
+        # Consolidada sem avaliação: a ocorrência. Não foi avaliada nem está pendente (293, D-002).
+        # E a sem avaliador que já tem Resultado: não falta distribuí-la. Só com Resultado: o
+        # conjunto vazio num filtro esvazia a agregação inteira.
+        **(
+            {
+                "sem_avaliacao": Count("id", filter=Q(concluidas__lt=previstas, id__in=resultados)),
+                "carentes_decididas": Count(
+                    "id", filter=Q(atribuidas__lt=previstas, id__in=resultados)
+                ),
+            }
+            if resultados
+            else {}
+        ),
         paradas=Count("id", filter=Q(parada=True) & aberta),
         sem_quem_conclua=Count(
             "id",
@@ -432,12 +501,17 @@ def resumo_da_etapa(*, edital, etapa, panorama=None, conteudo=None):
         # "Sem avaliador suficiente" é a pergunta da véspera do prazo (EC-001), e ela não é a
         # mesma que "sem nenhum": uma inscrição com uma das duas avaliações também está carente.
         "carentes": total - completas,
+        # As que ainda esperam avaliador: a ausente, com Resultado e sem avaliador, não espera.
+        "carentes_abertas": total - completas - por_inscricao.get("carentes_decididas", 0),
         # Sem participante a pergunta não se faz; com participante e ninguém alocado, a
         # distribuição não tem a quem atribuir, e o que falta é alocar (196, FR-9821).
         "sem_alocacao": bool(total) and not por_inscricao["com_alocacao"],
         # Cobertura e progresso são perguntas diferentes: ter avaliador não é ter avaliação, e é
         # esta que a presidência faz na véspera do resultado.
         "sem_conclusao": total - por_inscricao["avaliadas"],
+        "avaliadas": por_inscricao["avaliadas"],
+        "sem_avaliacao": por_inscricao.get("sem_avaliacao", 0),
+        "conclusoes": por_inscricao["conclusoes"] or 0,
         # As inscrições com avaliação parada, e, delas, as que ninguém pode concluir agora: com
         # tudo distribuído e nenhuma em curso, "avaliar" não é de ninguém (248, FR-15101).
         "paradas": por_inscricao["paradas"],

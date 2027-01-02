@@ -241,6 +241,7 @@ from processo_seletivo.interface import (
     demonstracao,
     duvidas_dos_visitantes,
     encerramento,
+    etapa_explicada,
     forms,
     identidade,
     leitura_do_sorteio,
@@ -8207,19 +8208,80 @@ def distribuicao(request, edital_id, etapa_id):
     )
     dia = request.GET.get("dia") or ""
     banca = request.GET.get("banca") or ""
+    # Um filtro só para as contagens da `012` e da `013` (293, FR-20007). Os endereços com
+    # `cobertura` e `prontidao` continuam valendo: outras telas os usam.
+    mostrar = request.GET.get("mostrar") or ""
+    campo, _, valor = mostrar.partition(":")
+    cobertura = valor if campo == "cobertura" else request.GET.get("cobertura") or ""
+    prontidao = valor if campo == "prontidao" else request.GET.get("prontidao") or ""
+    avaliador = request.GET.get("avaliador") or ""
+    busca = (request.GET.get("q") or "").strip()
+    so_pendentes = request.GET.get("pendentes") == "1"
     linhas, pagina = avaliacao_selectors.inscricoes_da_etapa(
         edital=edital,
         etapa=etapa,
         pagina=request.GET.get("pagina") or 1,
-        cobertura=request.GET.get("cobertura") or None,
-        avaliador=request.GET.get("avaliador") or None,
+        cobertura=cobertura or None,
+        avaliador=avaliador or None,
         panorama=panorama,
-        prontidao=request.GET.get("prontidao") or None,
+        prontidao=prontidao or None,
         horarios=agenda_aqui.horarios,
         dia=dia or None,
         banca=banca or None,
+        busca=busca or None,
+        pendentes=so_pendentes,
     )
     resumo = avaliacao_selectors.resumo_da_etapa(edital=edital, etapa=etapa, panorama=panorama)
+    carga = avaliacao_selectors.carga_por_avaliador(
+        edital=edital, etapa_id=etapa_id, participantes=panorama["participantes"]
+    )
+    avaliadores = etapa_explicada.em_ordem_do_que_falta(carga)
+    # **O impedimento anunciado antes de alguém bater nele**: distribuir com o período aberto é
+    # recusado nos três caminhos, e a tela não oferece o que seria recusado.
+    em_curso = recusa_por_inscricoes_em_curso(
+        conteudo_publicado, timezone.now(), suspensao=suspensao_aberta(edital.id)
+    )
+    situacao = etapa_explicada.explicar(
+        edital,
+        etapa_id,
+        resumo=resumo,
+        lida=andamento.da_etapa(
+            edital,
+            ator,
+            etapa_id,
+            conteudo=conteudo_publicado,
+            panorama=panorama,
+            resumo=resumo,
+        ),
+        carga=carga,
+        ativo=edital.processo.status not in PROCESSO_FINAL,
+        bloqueio=panorama["bloqueio_da_etapa"],
+        minhas=next(
+            (
+                linha["pendentes"]
+                for linha in carga
+                if linha["membro"].identity_subject == ator.subject
+            ),
+            0,
+        ),
+        minha_url=reverse("interface:minha-etapa", args=[edital.id, etapa_id]),
+    )
+    # A distribuição manual e a consolidação da seleção, só onde o comando as aceitaria (293,
+    # FR-20001). A reavaliação cumprida se consolida por aqui, uma a uma.
+    escolhe_quem = (
+        bool(carga)
+        and not situacao.so_consulta
+        and not em_curso
+        and bool(situacao.distribui or resumo.get("reavaliacoes"))
+    )
+    consolida_selecao = (
+        not situacao.so_consulta
+        and not panorama["bloqueio_da_etapa"]
+        and bool(resumo.get("prontas") or resumo.get("reavaliacoes"))
+    )
+    # A página seguinte leva a pergunta inteira, menos a própria página (FR-049).
+    filtros = request.GET.copy()
+    filtros.pop("pagina", None)
     return marcar_como_privada(
         render(
             request,
@@ -8230,24 +8292,32 @@ def distribuicao(request, edital_id, etapa_id):
                 "etapa": etapa,
                 "linhas": linhas,
                 "pagina": pagina,
-                "carga": avaliacao_selectors.carga_por_avaliador(edital=edital, etapa_id=etapa_id),
+                "carga": avaliadores,
+                # Quem escolhe alguém procura pelo nome; a tabela é que segue o que falta.
+                "por_nome": sorted(avaliadores, key=lambda linha: linha["nome"].casefold()),
                 "resumo": resumo,
+                "situacao": situacao,
+                "numeros": etapa_explicada.numeros(resumo),
+                # Antes da primeira distribuição, os números e a tabela seriam uma coluna de zeros.
+                "comecou": bool(resumo["atribuicoes"] or resumo.get("consolidadas")),
+                "grupos": etapa_explicada.grupos(
+                    resumo, cobertura=cobertura, prontidao_=prontidao, mostrar=mostrar
+                ),
+                "busca": busca,
+                "so_pendentes": so_pendentes,
+                "filtros": filtros.urlencode(),
+                # A lista vem recolhida, e aberta a quem perguntou algo a ela (FR-20008).
+                "lista_aberta": bool(request.GET),
+                "escolhe_quem": escolhe_quem,
+                "consolida_selecao": consolida_selecao,
+                "seleciona": escolhe_quem or consolida_selecao,
+                # O próximo passo do Edital custa a derivação inteira: só a Etapa concluída o lê.
+                "proximo_passo": (
+                    continuidade.em_seguida(edital, ator) if situacao.concluida else None
+                ),
                 # A seção "Agenda" da Etapa (167, UX-765): a participação é a que o resumo acima
                 # já contou, e não uma segunda leitura.
                 "agenda_da_etapa": _resumo_da_agenda(edital, etapa_id, resumo),
-                "prontidao": request.GET.get("prontidao") or "",
-                # **O impedimento anunciado antes de alguém bater nele**, como a tela da Comissão
-                # faz com a presidência ausente. Distribuir com o período aberto é recusado pelo
-                # domínio nos três caminhos, e a tela oferecia os dois botões sem dizer nada: a
-                # frase só aparecia depois do clique, com a seleção já montada. É a mesma recusa,
-                # lida da mesma função — sem consulta nova, porque o conteúdo já está em mão.
-                "inscricoes_em_curso": (
-                    recusa_por_inscricoes_em_curso(
-                        conteudo_publicado,
-                        timezone.now(),
-                        suspensao=suspensao_aberta(edital.id),
-                    )
-                ),
                 "bloqueio_da_etapa": panorama["bloqueio_da_etapa"],
                 # Quem voltou ao certame por recurso aparece **nomeada** na Mesa: sem isso, ela
                 # entraria na lista como mais uma pendente, e a presidência não saberia por que
@@ -8258,8 +8328,7 @@ def distribuicao(request, edital_id, etapa_id):
                 # decisão alterou" é do painel de Resultados. Foi tentar respondê-la nas duas
                 # telas que quebrou esta: aqui as linhas são dicionários de prontidão, e não
                 # `ResultadoEtapa`.
-                "cobertura": request.GET.get("cobertura") or "",
-                "avaliador": request.GET.get("avaliador") or "",
+                "avaliador": avaliador,
                 "dia": dia,
                 "banca": banca,
                 "agenda_aqui": agenda_aqui,

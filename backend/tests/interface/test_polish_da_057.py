@@ -295,8 +295,8 @@ def test_os_documentos_da_inscricao_seguem_a_mesa():
 
 def test_a_ficha_curta_tem_a_largura_do_conteudo():
     assert "width:fit-content" in regra(".ficha.curta")
-    for template in ("distribuicao.html", "minha_etapa.html"):
-        assert '<dl class="ficha curta">' in (GESTAO / template).read_text(), template
+    # A da distribuição saiu com a 293: os dois dados viraram frase e número.
+    assert '<dl class="ficha curta">' in (GESTAO / "minha_etapa.html").read_text()
     assert '<dl class="ficha">' in (GESTAO / "mesa_inscricao.html").read_text(), "a da mesa fica"
 
 

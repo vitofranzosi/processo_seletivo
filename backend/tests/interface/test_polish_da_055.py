@@ -221,12 +221,10 @@ def test_a_barra_de_filtro_alinha_pelo_topo_e_o_botao_desce_a_altura_do_rotulo()
     assert regra(".filtro .escolha") == "height:2.5rem"
 
 
-@pytest.mark.parametrize(
-    ("template", "campo"),
-    [("inscricoes.html", "ajuda-busca-inscricoes"), ("distribuicao.html", "ajuda-avaliador")],
-)
-def test_a_ajuda_do_filtro_continua_ligada_ao_campo(template, campo):
-    corpo = (GESTAO / template).read_text()
+def test_a_ajuda_do_filtro_continua_ligada_ao_campo():
+    """A do avaliador, na distribuição, saiu com a 293: o campo passou a oferecer os nomes."""
+    campo = "ajuda-busca-inscricoes"
+    corpo = (GESTAO / "inscricoes.html").read_text()
 
     assert f'aria-describedby="{campo}"' in corpo
     assert f'<span class="ajuda" id="{campo}">' in corpo

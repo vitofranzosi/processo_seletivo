@@ -1,0 +1,43 @@
+{% load interface_extras %}{% comment %}
+Os dois gestos da Etapa que são formulários desta tela (293): pedir a proposta e consolidar as prontas.
+`acao` é a `etapa_explicada.Acao`; `principal` escolhe o desenho do botão, e não muda o que ele envia.
+{% endcomment %}
+{% if acao.forma == "distribuir" %}
+<form method="post" class="gesto-de-distribuir">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="propor">
+  {% comment %} Em colunas: são tantas caixas quanto há gente alocada, com o que falta a cada um ao lado do nome. {% endcomment %}
+  <fieldset class="em-colunas">
+    <legend>Entre quem distribuir</legend>
+    {% for linha in por_nome %}
+    <label for="rodizio-{{ linha.membro.id }}">
+      <input type="checkbox" id="rodizio-{{ linha.membro.id }}" name="membro_id" value="{{ linha.membro.id }}">
+      {{ linha.nome }}
+      <span class="ajuda">{% if linha.atribuidas %}{{ linha.atribuidas|contagem:"recebida,recebidas" }}, {{ linha.pendentes|contagem:"pendente,pendentes" }}{% else %}nenhuma recebida{% endif %}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  {% if not agenda_da_etapa.existe and not resumo.atribuicoes %}<p>Cada pessoa tem dia e horário para comparecer? <a href="{% url 'interface:agenda-configurar' edital.id etapa.id %}">Configure a agenda</a> antes de distribuir.</p>{% endif %}
+  <p class="acoes"><button type="submit" class="botao{% if not principal %} secundario{% endif %}">{{ acao.rotulo }}</button></p>
+  <p class="ajuda">A próxima tela mostra quanto cada pessoa recebe. Nada é gravado antes da sua confirmação.</p>
+</form>
+{% else %}
+{% comment %}
+**Uma decisão, um ato — quantas forem as prontas** (013, FR-018, SC-002): o alcance é o da Etapa, e não o da
+página. Leva à conferência de dois passos, que declara cada inscrição e a consequência antes do ato. A frase
+fica ao lado do botão (030, FR-422), e a marca descreve o botão (081, FR-1827).
+{% endcomment %}
+<form method="post" action="{% url 'interface:consolidar-resultados' edital.id etapa.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="alcance" value="prontas">
+  <input type="hidden" name="chave_idempotencia" value="{{ chave_consolidacao_das_prontas }}">
+  <p class="definicoes"><dfn>Consolidar</dfn> transforma as avaliações concluídas no
+    <strong>Resultado da Etapa</strong> de cada inscrição, e não se desfaz. Antes de confirmar, a
+    próxima tela mostra cada uma e a consequência dela.</p>
+  <p class="acoes">
+    <button type="submit" class="botao{% if not principal %} secundario{% endif %}"
+            aria-describedby="consolidar-prontas-irreversivel">{{ acao.rotulo }}</button>
+    <span class="marca-irreversivel" id="consolidar-prontas-irreversivel">irreversível</span>
+  </p>
+</form>
+{% endif %}

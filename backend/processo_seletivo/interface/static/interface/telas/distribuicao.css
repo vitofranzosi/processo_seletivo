@@ -1,0 +1,31 @@
+/* A distribuição que orienta (293). A situação, a tabela e os blocos recolhidos são da folha da ocupação (277). */
+.distribuicao-da-etapa .resumo{margin-bottom:.5rem}
+.distribuicao-da-etapa .resumo a{color:inherit;text-decoration:underline;text-decoration-color:var(--linha)}
+.parte-concluida{margin:0 0 1.25rem;color:var(--texto-fraco)}
+.tambem-pode{border-top:1px solid var(--linha);margin-top:1rem;padding-top:.75rem}
+.tambem-pode>h2{font-size:1rem;margin:0 0 .4rem}
+.tambem-pode>p{margin:0 0 .4rem}
+.gesto-de-distribuir{margin-top:.6rem}
+.gesto-de-distribuir>.ajuda{margin:.4rem 0 0}
+.quem-avalia{margin-top:.4rem}
+.quem-avalia td.numero a{white-space:nowrap;margin-left:.35rem}
+/* A barra repete o número escrito ao lado: nenhuma cor diz se o ritmo é bom ou ruim. */
+.progresso-de-quem progress{width:6rem;height:.5rem;accent-color:var(--verde);vertical-align:middle}
+.protocolo-da-linha{white-space:nowrap}
+.falta-avaliador{display:block;color:var(--texto-fraco);font-size:.8125rem}
+.so-pendentes{margin:0;align-self:center}
+.lista-da-etapa{margin-top:1.5rem}
+.outros-lugares{margin:.6rem 0 0;padding-left:1.1rem}
+.outros-lugares li{margin:.35rem 0}
+.outros-lugares .ajuda{display:inline;margin-left:.25rem}
+@media(max-width:700px){
+  .inscricoes-da-etapa,.inscricoes-da-etapa :is(tbody,tr,td){display:block;width:auto}
+  .inscricoes-da-etapa thead tr{display:block;border:0}
+  .inscricoes-da-etapa thead th:not(:first-child){display:none}
+  .inscricoes-da-etapa tbody tr{position:relative;border:1px solid var(--linha);border-radius:var(--raio);
+    background:var(--branco);padding:.6rem .85rem .6rem 2.5rem;margin:0 0 .6rem}
+  .inscricoes-da-etapa td{border:0;padding:.1rem 0;max-width:none}
+  .inscricoes-da-etapa .marca-da-linha{position:absolute;left:.85rem;top:.6rem}
+  .inscricoes-da-etapa td[data-coluna]::before{content:attr(data-coluna) ": ";color:var(--texto-fraco);
+    font-size:.8125rem}
+}

@@ -2564,6 +2564,34 @@ def do_edital(edital, ator, *, agora=None, em_curso=None, perfis=None, trabalho=
         return None
 
 
+def da_etapa(edital, ator, etapa_id, *, conteudo, panorama, resumo, agora=None):
+    """`(a célula, as providências, sem_efeito)` de uma Etapa, para a tela da distribuição (293).
+
+    **O leitor do Centro restrito, e não uma segunda regra**: a tela diz a situação e as ações com
+    os nomes que o Centro usa. `panorama` e `resumo` são os que a tela já leu, e por isso perguntar
+    aqui não custa a derivação do Edital inteiro (FR-20012). A avaliação da própria pessoa fica de
+    fora: é da carga dela, que a tela também já tem.
+
+    **A Etapa de que nenhum ato depende é lida como as outras**: o Centro não a cobra, e por isso
+    não a deriva, mas quem abriu a tela dela veio distribuir ou consolidar. `sem_efeito` é o que a
+    tela diz a mais.
+    """
+    from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
+
+    leitor = _Leitor(edital, ator, conteudo, agora or timezone.now())
+    eid = str(etapa_id)
+    leitor.periodo = periodo_de_inscricoes(
+        leitor.conteudo, leitor.agora, suspensao=leitor.suspensao_das_inscricoes
+    )
+    leitor.trabalho = []
+    leitor.inscritos_por_perfil = {"": len(panorama["estados"])} if panorama["estados"] else {}
+    leitor.etapas = [leitor.etapas_por_id[eid]] if eid in leitor.etapas_por_id else []
+    leitor.lidos = {eid: (panorama, resumo)}
+    sem_efeito = expectativa_das_etapas(leitor.conteudo).get(eid, SEM_EFEITO) == SEM_EFEITO
+    lida = leitor._etapas_no_edital({eid: ESPERADA}).get(eid) or {}
+    return lida.get("resumo"), leitor.providencias, sem_efeito
+
+
 def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False):
     """`(primeira em aberto desta lista, [(rótulo, célula)] das outras listas do marco, Perfil)`.
 
@@ -2671,6 +2699,9 @@ class _Leitor:
         #: O que `_pode_faltar_congelar` compara, lido uma vez para o Edital, e só se perguntado.
         self._congeladas = None
         self._com_inscricao = None
+        #: `{etapa: (panorama, resumo)}` que a tela já leu (293): a Distribuição pergunta pela Etapa
+        #: dela, e não relê o que acabou de contar.
+        self.lidos = {}
 
     def _ler_participacao(self, ler):
         """`ler()`, ou `None` quando a porta da participação a recusa (182, sobre 127 e 138).
@@ -2903,8 +2934,10 @@ class _Leitor:
                     if eid in governadas
                     else True
                 )
+                lido, resumo_lido = self.lidos.get(eid) or (None, None)
                 panorama = (
-                    self._ler_participacao(
+                    lido
+                    or self._ler_participacao(
                         lambda etapa=etapa: prontidao.panorama_da_etapa(
                             edital=self.edital, etapa=etapa, conteudo=self.conteudo
                         )
@@ -2914,11 +2947,13 @@ class _Leitor:
                 if not panorama:
                     fatos.update(self._fatos_da_recusa())
             if panorama:
-                resumo_da_tela = resumo_da_etapa(edital=self.edital, etapa=etapa, panorama=panorama)
+                resumo_da_tela = resumo_lido or resumo_da_etapa(
+                    edital=self.edital, etapa=etapa, panorama=panorama
+                )
                 fatos.update(
                     bloqueio=panorama["bloqueio_da_etapa"],
                     participantes=resumo_da_tela.get("participantes", resumo_da_tela["inscricoes"]),
-                    carentes=resumo_da_tela["carentes"],
+                    carentes=resumo_da_tela["carentes_abertas"],
                     sem_conclusao=resumo_da_tela["sem_conclusao"],
                     paradas=resumo_da_tela["paradas"],
                     sem_quem_conclua=resumo_da_tela["sem_quem_conclua"],
