@@ -1,5 +1,5 @@
 # Estado da 278
 
-**Implementada em 01/01/2027, em PR próprio, sem merge.** Vale em todo ambiente, sem migration.
+**Na `main` desde 01/01/2027 (#867).** Vale em todo ambiente, sem migration.
 
-Dependem de decisão do usuário: guardar esses dados no rascunho, aproveitar a data de nascimento do cadastro e levá-los ao comprovante. Depois do merge, faltam Novidades e Visão do Sistema.
+Novidades e Visão do Sistema escritas. O que dependia de decisão entrou depois: os dados no rascunho (`280`), a data de nascimento do cadastro (`281`) e os dados no comprovante (`282`).

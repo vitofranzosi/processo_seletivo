@@ -15,6 +15,161 @@
 # ---- janeiro de 2027 -----------------------------------------------------------------------------
 
 [[nota]]
+id = "foto-que-vira-pdf"
+data = 2027-01-01
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Na inscrição, a foto do documento vira PDF no próprio celular"
+resumo = """
+Quem só tem o documento em papel toca em “Tirar foto”, confere a imagem e anexa. Acabou a busca por um aplicativo que
+converta foto em PDF, no meio da inscrição.
+"""
+exemplo = """
+Uma candidata fotografa a frente da identidade, acrescenta o verso e toca em “Sim, anexar”. As duas páginas chegam num
+arquivo só, com o nome do documento.
+"""
+documentacao = "foto-que-vira-pdf"
+prs = [879]
+specs = ["284"]
+
+[[nota]]
+id = "pdf-que-nao-abre"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "O PDF que não abre é recusado na hora, e não na análise"
+resumo = """
+Arquivo incompleto ou que pede senha agora é recusado quando o candidato o envia, com o que fazer. Você deixa de
+descobrir na análise que o documento não abre, quando já não dá para trocá-lo.
+"""
+exemplo = """
+Um candidato anexa um diploma que baixou pela metade. Na mesma hora ele lê que o arquivo está incompleto, baixa de novo
+e envia o certo, ainda dentro do prazo.
+"""
+documentacao = "pdf-que-nao-abre"
+prs = [880]
+specs = ["285"]
+
+[[nota]]
+id = "inscricao-enviada-sem-duvida"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Depois de enviar, o candidato sabe que deu certo e o que vem agora"
+resumo = """
+A tela abre com “Sua inscrição foi enviada”, o protocolo, o botão do comprovante e a próxima data da seleção. Antes, a
+pessoa caía num documento longo, cheio de códigos, com o botão do comprovante lá no fim.
+"""
+exemplo = """
+Um candidato envia pelo celular e lê, sem rolar a página: “Sua inscrição foi enviada”. Ele baixa o comprovante e vê que
+a relação de inscritos sai no dia 11.
+"""
+documentacao = "conclusao-da-inscricao"
+prs = [874]
+specs = ["282"]
+
+[[nota]]
+id = "dados-do-edital-guardados"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "O que o Edital pergunta não se perde mais na inscrição"
+resumo = """
+Os dados que o seu Edital pede, como meses de experiência, agora são preenchidos junto dos outros e se guardam sozinhos.
+Valores impossíveis, como “-5 meses”, são recusados na hora, antes de contarem na classificação.
+"""
+exemplo = """
+Uma candidata informa 30 meses, sai para procurar o diploma e volta no dia seguinte. Os 30 meses estão lá. Na revisão,
+ela só confere e envia.
+"""
+documentacao = "dados-do-edital-no-rascunho"
+prs = [867, 872]
+specs = ["278", "280"]
+
+[[nota]]
+id = "prazo-e-volta-na-inscricao"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "O candidato vê até quando pode enviar, e volta de onde parou"
+resumo = """
+A inscrição e a revisão mostram a data e a hora em que as inscrições terminam. Quem volta depois de o acesso vencer
+entra de novo e cai na mesma página, em vez de ler que ela não existe.
+"""
+exemplo = """
+Um candidato deixa a inscrição aberta à noite e a recarrega de manhã. Ele confirma o e-mail, e a inscrição reaparece
+como estava, com o aviso: “As inscrições terminam em 11/01/2027 às 23h59”.
+"""
+documentacao = "prazo-e-volta"
+prs = [868]
+specs = ["279"]
+
+[[nota]]
+id = "inscricao-no-iphone"
+data = 2027-01-01
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: no iPhone, o botão de revisar parecia não funcionar"
+resumo = """
+Faltando marcar uma opção, a página agora vai até ela e mostra o aviso. E quem aumenta a letra da tela não precisa mais
+rolar para o lado.
+"""
+prs = [876, 885]
+specs = ["276", "283"]
+
+[[nota]]
+id = "conferir-quem-ocupa-cada-vaga"
+data = 2027-01-01
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Veja quem ocupa cada vaga antes de confirmar"
+resumo = """
+Antes de definir as vagas, você lê os nomes de quem fica com cada uma, quem ficou de fora e por quê. E o GPS só confirma
+o que você leu: se alguém mudar no meio do caminho, ele para e mostra quem entrou e quem saiu.
+"""
+exemplo = """
+Você confere 20 nomes. Antes de confirmar, uma pessoa desiste e outra assume o lugar dela. Continuam 20, mas o GPS não
+deixa passar: “Passa a ocupar: Ana. Deixa de ocupar: Bruno.” Você confere de novo e confirma.
+"""
+onde = "Na tela Ocupação de vagas."
+documentacao = "conferir-as-vagas"
+prs = [870]
+specs = ["277"]
+
+[[nota]]
+id = "ocupacao-que-se-explica"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Saiba por que cada vaga ainda está aberta"
+resumo = """
+A tela das vagas agora mostra, lista a lista, quantas têm ocupante, quantas faltam e o motivo de cada vaga aberta. No alto,
+ela diz em que pé você está e o que fazer agora.
+"""
+exemplo = """
+Faltam duas vagas na ampla. Você lê ao lado: “1 pessoa desistiu. 1 pessoa não foi habilitada. Há 3 suplentes habilitados
+na fila.” Não precisa abrir outra tela para entender.
+"""
+onde = "Na tela Ocupação de vagas."
+documentacao = "ocupacao-que-se-explica"
+prs = [866]
+specs = ["277"]
+
+[[nota]]
+id = "centro-leva-a-lista-que-falta"
+data = 2027-01-01
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: a página do Edital leva à lista que falta"
+resumo = """
+Com a ampla concorrência pronta e as cotas por fazer, o botão da página do Edital voltava sempre à ampla. Agora ele leva
+você às listas que ainda faltam.
+"""
+documentacao = "centro-de-controle"
+prs = [875]
+specs = ["139"]
+
+[[nota]]
 id = "modalidades-explicadas"
 data = 2027-01-01
 categoria = "novidade"
