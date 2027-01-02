@@ -18,5 +18,5 @@
 - [x] T013 O impedimento pela linha (FR-20026)
 - [x] T014 A conferência da consolidação (FR-20027, SC-12904)
 - [x] T015 Os cenários pedidos na validação, com 600 inscrições e 12 ou 30 avaliadores (SC-12902, SC-12903, FR-20031)
-- [ ] T016 Medidas, telas e revisão independente
-- [ ] T017 Novidades e Visão do Sistema, depois do merge
+- [x] T016 Medidas, telas e revisão independente
+- [x] T017 Novidades e Visão do Sistema, depois do merge
