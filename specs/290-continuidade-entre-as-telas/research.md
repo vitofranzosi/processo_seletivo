@@ -34,3 +34,7 @@ Quem não participou do código achou 17 pontos, com a suíte verde. Os de maior
 ## D-008 — Até onde vão as palavras
 
 Mudam as telas do percurso. Ficam como estão: o "no GPS: …" do Centro, que é decisão anterior e liga o nome simples ao do registro; as recusas dos comandos de convocar e de ocupar, que são do domínio; o histórico e os relatórios, que descrevem atos; e a conta recolhida em "De onde vêm os números".
+
+## D-009 — O que a revisão das palavras achou
+
+O PR das palavras não tinha passado por revisão independente. Ela achou uma frase falsa: com indeferidos na lista, "todos até o limite definido já foram chamados". A fila vazia não prova isso, e a tela diz agora que não há mais quem convocar. Achou também nomes desencontrados: a tela das vagas ainda dizia "Atualizar a ocupação", e "quem avança" aparecia onde o limite só vale para convocar. E uma perda anterior à iniciativa: o mesmo ato, à espera por razões diferentes em duas listas, virava uma linha em Minhas atividades.

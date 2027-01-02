@@ -533,5 +533,5 @@ def _sem_ninguem_a_chamar(leitura, vaga, fatos):
     if espera := fatos.espera():
         # O beco `J-06`: a faixa já trouxe gente, e a Etapa que a habilita ainda não terminou.
         return [], f"{espera[:1].upper()}{espera[1:]}."
-    sub = "Há vaga a ocupar, e todos até o limite definido já foram chamados."
+    sub = "Há vaga a ocupar, e não há mais quem convocar até o limite definido."
     return [Acao("faixa", a.PROXIMA_FAIXA, "Abrir ocupação", fatos.enderecos["ocupacao"], sub)], ""

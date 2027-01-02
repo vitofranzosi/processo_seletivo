@@ -197,6 +197,7 @@ from processo_seletivo.editais.domain.recortes import (
     NOME_DA_AMPLA,
     ROTULO_DA_AMPLA,
     com_o_nome_curto,
+    ha_homonima_da_ampla,
     recortes_do_perfil,
 )
 from processo_seletivo.editais.domain.regras_usuais_do_sorteio import REGRAS_USUAIS
@@ -5089,7 +5090,13 @@ def _destinos_do_marco(edital, marco, *, sorteia, pode_classificar, pode_divulga
         # garantia da `033` de que a tela não oferece destino que quem olha não abre. As duas
         # condições moram a dez linhas uma da outra, e confundi-las produz becos opostos.
         destinos.append(
-            {"rotulo": "quem avança", "url": reverse("interface:corte", args=[edital.id, marco_id])}
+            {
+                # O nome é o do ato: sem Etapa a alimentar, ninguém avança (267, FR-17108).
+                "rotulo": "quem avança"
+                if conducao_do_marco.avanca(marco)
+                else "até quem pode ser convocado",
+                "url": reverse("interface:corte", args=[edital.id, marco_id]),
+            }
         )
         destinos.append(
             {"rotulo": "vagas", "url": reverse("interface:ocupacao", args=[edital.id, marco_id])}
@@ -12143,8 +12150,14 @@ def _o_proximo(atual, edital, marco_id, lista_id, todas_as_listas, depois_de=Non
             "com_quem": "" if sua else de_quem(celula),
         }
 
+    homonima = ha_homonima_da_ampla(
+        rotulo
+        for no_perfil in atual.perfis
+        if no_perfil.perfil is perfil
+        for _, rotulo in no_perfil.listas
+    )
     das_outras = [
-        (NOME_DA_AMPLA if rotulo == ROTULO_DA_AMPLA else rotulo, item(celula))
+        (NOME_DA_AMPLA if rotulo == ROTULO_DA_AMPLA and not homonima else rotulo, item(celula))
         for rotulo, celula in outras
     ]
     # A condicional por último, como no Centro (290, FR-19600).

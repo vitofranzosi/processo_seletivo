@@ -100,6 +100,13 @@ def test_o_mesmo_ato_com_numero_em_duas_listas_sao_duas_atividades():
         a._Leitor._acrescentar(leitor, celula, onde="x", marco=marco, perfil=perfil, lista=lista)
     linhas = [atividades.Linha(x, leitor.edital, (), "", 0) for x in leitor.providencias]
     assert len(atividades.fundir(linhas)) == 2
+    # Sem número e à espera por razões diferentes, o Centro também mostra duas.
+    leitor.providencias.clear()
+    for lista in ("Ampla", "PPP"):
+        espera = a.Celula(a.AGUARDA, natureza=a.CORTE, ato="Definir", razao=f"espera da {lista}")
+        a._Leitor._acrescentar(leitor, espera, onde="x", marco=marco, perfil=perfil, lista=lista)
+    esperas = [atividades.Linha(x, leitor.edital, (), "", 0) for x in leitor.providencias]
+    assert len(p.agrupar(leitor.providencias)) == len(atividades.fundir(esperas)) == 2
     # As bases da mesma pessoa sobre o mesmo ato continuam numa linha só.
     assert len(atividades.fundir([linhas[0], linhas[0]])) == 1
 

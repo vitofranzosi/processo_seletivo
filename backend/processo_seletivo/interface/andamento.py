@@ -30,7 +30,6 @@ se aplica* ou *Pendente*, pela regra do ato.
 
 import functools
 import logging
-import re
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 
@@ -4835,9 +4834,10 @@ class _Leitor:
                     celula.situacao,
                     celula.responsavel,
                     celula.ato,
-                    # "Convocar 3 titulares" em duas listas são dois atos, como em `agrupar`: sem a
-                    # lista na chave, Minhas atividades mostrava um e perdia o outro (291).
-                    *((lista,) if lista and re.search(r"\d", celula.ato) else ()),
+                    # O mesmo ato em duas listas que `agrupar` não juntou, pelo número ou pela razão
+                    # da espera, são duas linhas: sem a lista na chave, Minhas atividades mostrava
+                    # uma e perdia a outra (291).
+                    lista or "",
                 ),
                 marco_id=str(marco.get("id")) if marco else "",
                 perfil_id=str(perfil.get("id")) if perfil else "",

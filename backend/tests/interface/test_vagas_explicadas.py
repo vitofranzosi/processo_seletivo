@@ -236,7 +236,12 @@ def test_a_vaga_que_passou_e_nao_foi_contada_tem_lugar_proprio(client, montar): 
     assert "Atualize a ocupação para saber quem pode preenchê-la." in lido
     assert "Aguardando atualização" in lido
     conferencia = reverse("interface:emitir-apuracao", args=[certame.edital.id, MARCO])
-    assert vagas["acao"] == ("Atualizar a ocupação da ampla concorrência", conferencia, False, "")
+    assert vagas["acao"] == (
+        "Atualizar quem ocupa cada vaga da ampla concorrência",
+        conferencia,
+        False,
+        "",
+    )
     assert '<div id="lista-1" class="acoes-da-lista">' in resposta.content.decode()
 
 

@@ -292,3 +292,30 @@ def test_a_ampla_perde_o_complemento_e_o_guarda_quando_desambigua():
 
 def test_refazer_as_vagas_tem_um_nome_so():
     assert c.ato_simples(a.APURACAO, a.SUCEDER_APURACAO) == "Atualizar quem ocupa cada vaga"
+
+
+def test_a_ampla_so_guarda_o_complemento_quando_outra_lista_tem_o_nome_dela():
+    """FR-19611, também com outra grafia de maiúsculas."""
+    from processo_seletivo.editais.domain.recortes import ROTULO_DA_AMPLA, com_o_nome_curto
+
+    ampla = (None, ROTULO_DA_AMPLA)
+    assert com_o_nome_curto([ampla, ("p", "PPP")])[0] == (None, "Ampla concorrência")
+    for homonima in ("Ampla concorrência (AC)", "Ampla Concorrência (AC)"):
+        assert com_o_nome_curto([ampla, ("x", homonima)])[0] == ampla
+
+
+def test_com_indeferidos_a_tela_nao_diz_que_todos_ja_foram_chamados():
+    """A fila vazia não prova que todos foram chamados: quem foi indeferido está fora dela."""
+    from types import SimpleNamespace
+
+    from processo_seletivo.interface import agora_na_convocacao as agora
+
+    fatos = SimpleNamespace(
+        com_quadro=True,
+        continuacao_admitida=True,
+        espera=lambda: "",
+        enderecos={"ocupacao": "/o/"},
+    )
+    leitura = {"esgotou": True, "corte": {"id": "c"}, "fila": []}
+    [acao], _ = agora._sem_ninguem_a_chamar(leitura, None, fatos)
+    assert "não há mais quem convocar até o limite definido" in acao.sub

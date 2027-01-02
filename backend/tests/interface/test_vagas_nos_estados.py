@@ -222,7 +222,7 @@ def test_os_resultados_que_saem_depois_pedem_atualizacao(client, classificado):
             "A conta mudou depois da definição, por um resultado ou por outra lista."
         ]
     assert vagas["acao"].url.endswith("/ocupacao/apurar")
-    assert resposta.content.decode().count("Conferir e atualizar a ocupação</a>") == 2
+    assert resposta.content.decode().count("Conferir e atualizar quem ocupa cada vaga</a>") == 2
     definir(certame, None, PPI, motivo="Resultados novos")
     assert abrir(client, certame.edital)[1]["frase"] == "Todas as vagas têm ocupante."
 

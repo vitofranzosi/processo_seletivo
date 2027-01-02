@@ -3,7 +3,7 @@
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ voltar }}">Ocupação de vagas</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/conferencia-do-marco.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/corte.css' %}">{% endblock %}
 {% block conteudo %}
-<h1>Confira antes de {% if vigente %}definir de novo{% else %}definir{% endif %} quem ocupa cada vaga</h1>
+<h1>Confira antes de {% if vigente %}atualizar{% else %}definir{% endif %} quem ocupa cada vaga</h1>
 {% comment %}
 **O que se confirma é o que se lê aqui, pessoa por pessoa** (277, FR-18222). O botão de cada lista gravava no
 clique, sem mostrar quem ocuparia. Abrir não grava nada; o envio leva a assinatura do que esta página mostrou,
@@ -41,6 +41,6 @@ e a lista que mudou volta para cá dizendo quem entrou e quem saiu.
     {% if vigente %}<li>A definição de {{ vigente.emitida_em|date:"d/m/Y, à\s H\hi" }} deixa de valer, e continua no registro.</li>{% endif %}
     <li>A definição fica registrada em seu nome e <strong>não se apaga</strong>. Corrigir depois é definir de novo, com motivo.</li>
   </ul>
-  <p class="acoes">{% comment %} Com resultado pendente, o caminho recomendado é o botão de cima, e este fica em segundo plano (FR-18226). {% endcomment %}{% comment %} Recomendado aguardar, o principal é voltar (291, FR-19703). {% endcomment %}{% if recomenda_aguardar %}<a href="{{ voltar }}" class="{% if conteudo.esperam %}acao{% else %}botao{% endif %}">Voltar sem {% if vigente %}atualizar{% else %}definir{% endif %}</a> <button type="submit" class="acao">{% if vigente %}Atualizar a ocupação{% else %}Definir{% endif %} mesmo assim</button>{% else %}<button type="submit" class="botao">{% if vigente %}Atualizar a ocupação{% else %}{% nome_do_ato "apuracao" %}{% endif %}</button> <a href="{{ voltar }}" class="acao">Cancelar e voltar</a>{% endif %}</p>
+  <p class="acoes">{% comment %} Com resultado pendente, o caminho recomendado é o botão de cima, e este fica em segundo plano (FR-18226). {% endcomment %}{% comment %} Recomendado aguardar, o principal é voltar (291, FR-19703). {% endcomment %}{% if recomenda_aguardar %}<a href="{{ voltar }}" class="{% if conteudo.esperam %}acao{% else %}botao{% endif %}">Voltar sem {% if vigente %}atualizar{% else %}definir{% endif %}</a> <button type="submit" class="acao">{% if vigente %}Atualizar{% else %}Definir{% endif %} mesmo assim</button>{% else %}<button type="submit" class="botao">{% if vigente %}Atualizar quem ocupa cada vaga{% else %}{% nome_do_ato "apuracao" %}{% endif %}</button> <a href="{{ voltar }}" class="acao">Cancelar e voltar</a>{% endif %}</p>
 </form>
 {% endblock %}
