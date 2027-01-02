@@ -222,7 +222,7 @@ class TestOutrasTelas:
 
         secao = secao_da_ppi(ocupacao(client, silente))
 
-        assert "o próximo passo é emitir a apuração seguinte" in secao
+        assert "o próximo passo é atualizar quem ocupa cada vaga" in secao
         assert "causar-faixa" not in secao and "faixa seguinte com" not in secao
 
     def test_o_centro_nomeia_o_impedimento(self, client, seletor_ligado, esgotada):
@@ -246,7 +246,7 @@ class TestOutrasTelas:
             reverse("interface:convocacao", args=[disponivel["edital"].id, MARCO]) + f"?lista={PPI}"
         ).content.decode()
 
-        assert "Nenhum candidato a convocar" in corpo
+        assert "Não há mais quem convocar até o limite definido." in corpo
         assert f"{DESTINAR}</p>" in corpo and "Abrir ocupação" in corpo
 
     def test_a_declaracao_pedida_assim_mesmo_e_recusada(self, client, seletor_ligado, disponivel):

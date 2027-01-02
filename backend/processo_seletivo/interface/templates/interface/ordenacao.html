@@ -30,7 +30,7 @@ pessoa tinha escrito.
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível classificar a lista:</strong> {{ erro }}</p>{% endif %}
 {% comment %} O que foi gravado, e em qual lista (126, FR-4015). {% endcomment %}
 {% if resultado %}<p class="sucesso" role="status" tabindex="-1"><strong>Lista classificada</strong>{% if recorte_atual %}: {{ recorte_atual.rotulo }}{% endif %}{% if resultado.comPosicao is not None %}, {{ resultado.comPosicao }} com posição e {{ resultado.semPosicao }} sem posição{% endif %}.</p>{% endif %}
-{% if resultado %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
+{% if resultado or ato_vigente and recomputavel and not obsoleto and not recusada and not erro %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
 
 {% if recusada %}
 <section class="aviso" role="alert" tabindex="-1" autofocus aria-labelledby="mudou-desde-a-leitura">

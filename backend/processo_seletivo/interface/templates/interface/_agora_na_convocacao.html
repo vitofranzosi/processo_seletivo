@@ -26,7 +26,7 @@ não há. A ação cujo formulário é desta tela leva à seção dele, logo aba
   {% elif sem_inscrito %}
   <p class="cc-nenhuma-sua"><strong>Nenhuma ação nesta lista.</strong></p>
   {% elif leitura.ocupacao.estado == "NOT_APPRAISED" %}
-  <p class="cc-nenhuma-sua"><strong>A convocação começa depois da apuração das vagas.</strong> A tela da ocupação diz se ela já pode ser emitida.</p>
+  <p class="cc-nenhuma-sua"><strong>A convocação começa depois de definir quem ocupa as vagas.</strong> A tela das vagas diz se já dá para definir.</p>
   <p class="acoes"><a class="acao" href="{% url 'interface:ocupacao' edital.id marco_id %}">Abrir ocupação</a></p>
   {% else %}
   <p class="cc-nenhuma-sua"><strong>Nenhuma ação pendente nesta lista.</strong></p>

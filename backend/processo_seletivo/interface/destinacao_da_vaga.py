@@ -618,7 +618,7 @@ EDITAL_SILENTE = "Este Edital não declara o que acontece com a vaga reservada n
 #: sobra é a de uma apuração que ainda não foi sucedida, e o próximo passo é emiti-la.
 REVERSAO_POR_SALDO = (
     "A reversão declarada é aplicada pela apuração desta lista, que cede à ampla concorrência a "
-    "quantidade não preenchida: o próximo passo é emitir a apuração seguinte desta lista."
+    "quantidade não preenchida: o próximo passo é atualizar quem ocupa cada vaga."
 )
 #: A lista de sorteio em que ninguém concorreu, sob a reversão por saldo.
 SALDO_SEM_APURACAO = (

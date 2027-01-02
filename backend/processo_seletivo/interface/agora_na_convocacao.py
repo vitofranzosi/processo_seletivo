@@ -25,6 +25,12 @@ from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 #: As seções da tela que têm o formulário da ação: com uma ação só, a seção vem no lugar da lista.
 TITULARES, PENDENTES, FILA = "titulares", "pendentes", "fila"
 
+#: Sem ninguém que se possa escolher, a seção só explica.
+VER_A_FILA = "Ver a fila"
+
+#: O que o estado permite, e não exige: as que a derivação do Centro marca como condicionais.
+CONDICIONAIS = frozenset({"vaga_sem_chamada", "faixa"})
+
 NAO_APURADA, SEM_QUADRO, OBSOLETA = "NOT_APPRAISED", "NO_VACANCY_TABLE", "OBSOLETE"
 
 
@@ -68,6 +74,18 @@ class Agora:
         if len(self.acoes) != 1 or self.porque or self.aviso_a_explicar:
             return ""
         return self.acoes[0].secao
+
+    @property
+    def nada_necessario(self):
+        """Se a lista não pede ato desta pessoa: o que há é condicional, ou não há (290)."""
+        return all(acao.chave in CONDICIONAIS for acao in self.acoes)
+
+    @property
+    def convoca(self):
+        """Se alguma ação desta pessoa chama alguém: é onde cabe o aviso do resultado (291)."""
+        return any(
+            acao.secao in (TITULARES, FILA) and acao.verbo != VER_A_FILA for acao in self.acoes
+        )
 
     @property
     def acao_unica(self):
@@ -143,25 +161,28 @@ def _complemento(linhas, ativas, *, nao_preenchidas=0, nomeadas=False):
         )
     if no_prazo:
         quantas = len(no_prazo)
+        vencimentos = [x["convocacao"].vencimento for x in no_prazo if x["convocacao"].vencimento]
+        # "No prazo de resposta" afirma um prazo que ninguém informou (290, FR-19610).
+        uma_so, varias_ = (
+            ("está no prazo de resposta", "estão no prazo de resposta")
+            if vencimentos
+            else ("aguarda resposta", "aguardam resposta")
+        )
         if nomeadas and quantas == ativas:
-            frase = f"{'Ela está' if quantas == 1 else 'Todas estão'} no prazo de resposta"
+            frase = f"Ela {uma_so}" if quantas == 1 else f"Todas {varias_}"
         elif confirmadas or prontas:
-            uma, varias = "Outra", f"Outras {quantas}"
-            frase = f"{uma if quantas == 1 else varias} " + (
-                "pessoa está no prazo de resposta"
-                if quantas == 1
-                else "pessoas estão no prazo de resposta"
+            frase = (
+                f"Outra pessoa {uma_so}" if quantas == 1 else f"Outras {quantas} pessoas {varias_}"
             )
         else:
-            frase = _n(
-                quantas,
-                "pessoa convocada está no prazo de resposta",
-                "pessoas convocadas estão no prazo de resposta",
-            )
-        vencimentos = [x["convocacao"].vencimento for x in no_prazo if x["convocacao"].vencimento]
+            frase = _n(quantas, f"pessoa convocada {uma_so}", f"pessoas convocadas {varias_}")
         if vencimentos:
             ate = _quando(min(vencimentos))
             frase += f", até {ate}" if quantas == 1 else f"; o primeiro prazo termina em {ate}"
+            if sem_data := quantas - len(vencimentos):
+                frase += f", e {sem_data} {'não tem' if sem_data == 1 else 'não têm'} data"
+        else:
+            frase += ", sem data de vencimento"
         partes.append(frase + ".")
     return " ".join(partes)
 
@@ -183,7 +204,7 @@ def situacao(
     if sem_inscrito:
         return Situacao(
             "Não se aplica.",
-            "Ninguém concorre por esta lista: não há ocupação a apurar nem quem convocar.",
+            "Ninguém concorre por esta lista: não há vaga a ocupar nem quem convocar.",
         )
     # Quem está de pé: em aberto ou com a vaga confirmada. Quem encerrou sem ocupar fica no quadro.
     de_pe = [x for x in linhas if x["desfecho"] is None or x.get("apto")]
@@ -195,9 +216,9 @@ def situacao(
     if estado == SEM_QUADRO:
         return Situacao("Este Edital não publicou quadro de vagas para esta lista.", complemento)
     if estado == NAO_APURADA:
-        return Situacao("As vagas ainda não foram apuradas.", complemento)
+        return Situacao("Ainda não foi definido quem ocupa as vagas.", complemento)
     if estado == OBSOLETA:
-        return Situacao("A apuração das vagas está desatualizada.", complemento)
+        return Situacao("A definição das vagas precisa ser atualizada.", complemento)
     if not vagas:
         return Situacao("Nenhuma vaga a ocupar nesta lista.", complemento)
     if not linhas:
@@ -244,7 +265,7 @@ def _quem_vem(leitura):
     fila = leitura.get("fila") or []
     if leitura.get("esgotou") or not fila:
         if leitura.get("corte"):
-            return "Nenhum candidato a convocar na faixa atual."
+            return "Não há mais quem convocar até o limite definido."
         return "Nenhum candidato a convocar nesta lista."
     if all(pessoa.get("noutra_lista") for pessoa in fila):
         return "Quem está na fila foi convocado por outra lista do curso."
@@ -272,7 +293,7 @@ def _da_vaga(leitura, pergunta):
         "vaga_sem_chamada",
         nome_da_proxima(leitura),
         # Sem ninguém que se possa escolher, a seção explica, e não tem formulário.
-        "Ver a fila" if all(x.get("noutra_lista") for x in fila) else "Abrir formulário",
+        VER_A_FILA if all(x.get("noutra_lista") for x in fila) else "Abrir formulário",
         sub=(
             f"{detalhe[:1].upper()}{detalhe[1:]}."
             if parada
@@ -378,10 +399,10 @@ def ler(
         todas.append(
             Acao(
                 "obsoleta",
-                conceitos.CONCEITOS[a.APURACAO]["simples"],
+                conceitos.ato_simples(a.APURACAO, a.SUCEDER_APURACAO),
                 "Abrir ocupação",
                 fatos.enderecos["ocupacao"],
-                "A apuração está desatualizada, e convocar sobre ela é recusado.",
+                "Enquanto isso, o GPS não aceita convocar por esta lista.",
             )
         )
     for pergunta in perguntas:
@@ -506,11 +527,11 @@ def _sem_ninguem_a_chamar(leitura, vaga, fatos):
         return [], "Não há mais quem convocar nesta lista."
     if not fatos.continuacao_admitida:
         return [], (
-            "Este Edital não publicou continuação além da faixa. A vaga fica a ocupar; o que fazer "
-            "com ela é o que o Edital disser."
+            "Este Edital não prevê chamar além do limite definido. A vaga fica a ocupar; o que "
+            "fazer com ela é o que o Edital disser."
         )
     if espera := fatos.espera():
         # O beco `J-06`: a faixa já trouxe gente, e a Etapa que a habilita ainda não terminou.
         return [], f"{espera[:1].upper()}{espera[1:]}."
-    sub = "Há vaga a ocupar, e a faixa atual não tem mais candidatos."
+    sub = "Há vaga a ocupar, e não há mais quem convocar até o limite definido."
     return [Acao("faixa", a.PROXIMA_FAIXA, "Abrir ocupação", fatos.enderecos["ocupacao"], sub)], ""

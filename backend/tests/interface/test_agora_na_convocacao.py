@@ -29,7 +29,7 @@ from tests.fixtures import jornada_do_convocado as jornada
 from tests.fixtures import ocupacao_da_tela
 from tests.fixtures.confirmar_vagas import Turma
 from tests.fixtures.convocacao import convocar, montar_cenario_da_convocacao, montar_o_69
-from tests.fixtures.corte import MARCO
+from tests.fixtures.corte import MARCO, regra
 from tests.fixtures.duas_listas import montar_duas_listas
 from tests.fixtures.edital import PROFILE_ID
 from tests.fixtures.sorteio import LISTA_PPI
@@ -212,9 +212,9 @@ def test_a_apuracao_obsoleta_fica_a_vista_com_a_causa_e_a_saida(client, base):
     identificar(client, "carlos", ["gestor"])
 
     lida = conferir(client, edital)
-    assert "A apuração das vagas está desatualizada." in lida.lida
-    assert "O que mudou depois da apuração:" in lida.lida
-    assert "convocar sobre ela é recusado." in lida.lida
+    assert "A definição das vagas precisa ser atualizada." in lida.lida
+    assert "O que mudou depois da definição das vagas:" in lida.lida
+    assert "o GPS não aceita convocar por esta lista." in lida.lida
     assert 'class="confirmar"' not in lida.content.decode().split('id="fila"')[0]
 
 
@@ -247,6 +247,27 @@ def test_no_edital_silente_os_dois_caminhos_da_vaga(client, base, prazo_encerrad
         "Declarar a vaga não preenchida",
         a.RETIFICAR_A_REVERSAO,
     ]
+
+
+@pytest.mark.parametrize("continuacao", ["ALLOWED", "NONE"])
+def test_com_indeferido_no_limite_nao_diz_que_todos_foram_chamados(client, base, continuacao):
+    """A fila acaba com uma vaga livre, e há quem nunca foi chamado: o indeferido. A tela dizia
+    "todos até o limite definido já foram chamados" ao lado de "1 inscrição indeferida"."""
+    corte = regra(targetCount=3, continuation=continuacao)
+    edital = montar_cenario_da_convocacao(*base, geral=3, indeferidas=(0,), cut=corte)[0]
+    for n in range(2):
+        chamar_e_responder(edital, base[0], proximo(edital), nomes.ACEITE, f"290-ind-{n}")
+    identificar(client, "carlos", ["gestor"])
+
+    lida = tela(client, edital)
+    leitura = lida.context["leitura"]
+    assert leitura["esgotou"] and len(leitura["regularizaveis"]) == 1
+    for falsa in ("já foram chamados", "todos já chamados", "podiam ser chamadas"):
+        assert falsa not in lida.lida
+    assert "1 inscrição indeferida dentro do limite definido." in lida.lida
+    assert "ão há mais quem convocar até o limite definido" in lida.lida
+    if continuacao == "ALLOWED":
+        assert "ou convocar para regularizar quem foi indeferido." in lida.lida
 
 
 def test_com_a_etapa_governada_em_aberto_nao_se_pede_outra_faixa(client, base):
@@ -361,7 +382,7 @@ def test_a_apuracao_obsoleta_e_dita_a_quem_so_le(client, base):
         sair(base[0], edital, feita)
     identificar(client, "alba", ["auditor"])
     assert (
-        "Com quem conduz a convocação: definir quem ocupa cada vaga." in tela(client, edital).lida
+        "Com quem conduz a convocação: atualizar quem ocupa cada vaga." in tela(client, edital).lida
     )
 
 

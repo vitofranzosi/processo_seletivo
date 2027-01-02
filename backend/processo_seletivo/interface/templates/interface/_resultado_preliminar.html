@@ -1,0 +1,6 @@
+{% comment %}
+O resultado que ainda pode mudar, antes de definir as vagas e de convocar (291). **Avisa, e não impede**: o
+ato continua disponível, e é o rótulo do botão que diz isso. `avisos_do_resultado` é `[(aviso, rótulos)]`; os
+rótulos só vêm quando o aviso não vale para todas as listas da página.
+{% endcomment %}
+{% for aviso, rotulos in avisos_do_resultado %}<div class="aviso" role="note"><p><strong>{{ aviso.titulo }}{% if rotulos %}: {{ rotulos|join:", " }}{% endif %}</strong></p><p>{{ aviso.frase }}</p></div>{% endfor %}

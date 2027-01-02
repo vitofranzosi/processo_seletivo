@@ -244,7 +244,7 @@ def test_o_gesto_dos_vencidos_aparece_e_registra_um_por_pessoa(
 
     assert DesfechoDaConvocacao.objects.filter(especie=nomes.NAO_ATENDIMENTO).count() == 2
     assert "2 desfechos de não atendimento registrados" in pagina
-    assert "A apuração seguinte deste recorte foi emitida no mesmo ato" in pagina
+    assert "As vagas desta lista foram atualizadas no mesmo ato" in pagina
 
 
 def test_as_comunicacoes_que_falharam_sao_reemitidas_num_gesto(

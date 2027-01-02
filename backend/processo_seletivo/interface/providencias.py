@@ -62,6 +62,9 @@ class Providencia:
     #: Os nomes de cada ato de uma espera juntada (U2): `ato` vira "ato; ato", e só a natureza da
     #: primeira fica. Sem eles, `nome` trocaria a linha inteira pelo nome do primeiro ato.
     nomes: tuple = ()
+    #: `((aviso do resultado preliminar, (lista,)), …)`, quando o ato depende dele (291). **Só
+    #: texto**: não entra na chave de nada, para que avisos diferentes não virem ações diferentes.
+    ressalvas: tuple = ()
 
     @classmethod
     def da_celula(
@@ -113,6 +116,7 @@ class Providencia:
             advertencia=celula.advertencia,
             lista_vazia=celula.lista_vazia,
             avanca=celula.avanca,
+            ressalvas=((celula.ressalva, (rotulo or lugar,)),),
         )
 
     @classmethod
@@ -130,6 +134,13 @@ class Providencia:
             desde=objeto.desde,
             lugar=objeto.titulo,
         )
+
+    @property
+    def avisos(self):
+        """`[(aviso, [listas])]`, com as listas só quando o aviso não vale para todas (291)."""
+        from processo_seletivo.interface import resultado_preliminar
+
+        return resultado_preliminar.juntar(self.ressalvas)
 
     @property
     def grupo(self):
@@ -288,6 +299,7 @@ def _juntar(primeira, outra):
         )
     lugares = _unicos([*primeira.lugar.split("; "), outra.lugar])
     listas = tuple(_unicos([*primeira.listas, *outra.listas]))
+    ressalvas = (*primeira.ressalvas, *outra.ressalvas)
     ato = primeira.ato
     if primeira.lista_vazia and len(listas) > 1:
         ato = _PLURAL_DA_LISTA_VAZIA.get(ato, ato)
@@ -296,6 +308,7 @@ def _juntar(primeira, outra):
         url=url,
         ato=ato,
         listas=listas,
+        ressalvas=ressalvas,
         lugar="; ".join(lugares),
         onde=primeira.onde if len(lugares) == 1 else "; ".join(lugares),
     )
@@ -335,11 +348,16 @@ def ordenar(providencias):
     na ordem da derivação — a do Perfil e a da jornada, que é estável. As de outros papéis, por
     papel, para que a pessoa leia "quem publica resultado" uma vez. As que esperam, na ordem da
     derivação. Nada aqui sugere urgência que o sistema não sabe.
+
+    **A condicional vem depois de toda necessária** (290, FR-19600): chamar o suplente da ampla
+    aparecia antes dos titulares das reservadas, só porque a ampla é lida primeiro. É a separação
+    que Minhas atividades já fazia ("Se for preciso").
     """
     indice = {id(item): n for n, item in enumerate(providencias)}
     suas = sorted(
         (p for p in providencias if p.grupo == SUA),
         key=lambda p: (
+            p.condicional,
             p.ate is None,
             p.ate.timestamp() if p.ate else 0,
             p.desde is None,
@@ -350,7 +368,11 @@ def ordenar(providencias):
     ordem_dos_papeis = {papel: n for n, papel in enumerate(a.ORDEM_DOS_PAPEIS)}
     outras = sorted(
         (p for p in providencias if p.grupo == DE_OUTRO),
-        key=lambda p: (ordem_dos_papeis.get(p.responsavel, len(ordem_dos_papeis)), indice[id(p)]),
+        key=lambda p: (
+            ordem_dos_papeis.get(p.responsavel, len(ordem_dos_papeis)),
+            p.condicional,
+            indice[id(p)],
+        ),
     )
     espera = [p for p in providencias if p.grupo == EM_ESPERA]
     return suas + outras + espera

@@ -76,7 +76,8 @@ PROXIMO_SUPLENTE = "Convocar o próximo suplente"
 PROXIMA_DA_FILA = "Convocar a próxima pessoa da fila"
 #: Quem está à frente foi chamado por outra lista do curso, e não pode ser chamado por esta (223).
 VAGA_COM_A_FILA_PARADA = "Preencher a vaga disponível"
-PROXIMA_FAIXA = "Solicitar a próxima faixa de classificação"
+SUCEDER_APURACAO = "Emitir a apuração sucessora"
+PROXIMA_FAIXA = "Chamar mais pessoas da lista"
 #: O que se pode praticar e daria errado agora (`Celula.advertencia`).
 ATENCAO, SINAL_DA_ATENCAO = "Atenção", "!"
 SINAIS = {
@@ -272,6 +273,12 @@ class Celula:
     #: Na ordem *Depois*: há ordem vigente, e ela está para trás — a sucessora é que espera (141,
     #: FR-4833). Sem o dado, o resultado leria "não há ordem vigente a divulgar", o que é falso.
     vigente_para_tras: bool = False
+    #: O ato chama alguém: é o que o aviso do resultado preliminar precisa saber (291).
+    convoca: bool = False
+    #: O que se sabe e pode mudar o que se vai praticar (`resultado_preliminar.Aviso`, 291). **Não
+    #: muda a situação, nem de quem é, nem o link**: a tela diz, e quem decide continua podendo. Nem
+    #: separa na tabela duas listas que dizem o mesmo: ela não mostra o aviso.
+    ressalva: object = field(default=None, compare=False)
 
     @property
     def rotulo(self):
@@ -1564,7 +1571,7 @@ def situacao_da_apuracao(f):
         return _c(
             OBSOLETO,
             natureza=APURACAO,
-            ato="Emitir a apuração sucessora",
+            ato=SUCEDER_APURACAO,
             responsavel=CONDUZ,
             razao="a apuração vigente está para trás",
             url=url,
@@ -2025,6 +2032,7 @@ def situacoes_da_convocacao(f):
                 razao=_frase(impedimento.get("detalhe") or ""),
                 url=com_ancora(url, "titulares"),
                 contagem=titulares,
+                convoca=True,
             )
         )
     faltando = f.get("faltando") or 0
@@ -2041,6 +2049,8 @@ def situacoes_da_convocacao(f):
                     + " sem chamada em aberto",
                     url=com_ancora(url, "fila"),
                     condicional=True,
+                    # Com a fila toda chamada por outra lista não há quem chamar (223).
+                    convoca=f.get("ha_quem_chamar", True),
                     contagem=sem_chamada,
                 )
             )
@@ -2062,7 +2072,7 @@ def situacoes_da_convocacao(f):
                     natureza=APURACAO,
                     ato=PROXIMA_FAIXA,
                     responsavel=CONDUZ,
-                    razao="não há mais quem chamar dentro da faixa, e há vaga a ocupar",
+                    razao="não há mais quem chamar até o limite definido, e há vaga a ocupar",
                     url=f.get("url_da_ocupacao") or "",
                     condicional=True,
                     contagem=sem_chamada,
@@ -2089,7 +2099,8 @@ def situacoes_da_convocacao(f):
                         else ""
                     )
                     if f.get("ate")
-                    else "o prazo do candidato está correndo"
+                    # Sem data, não há prazo que o GPS saiba acompanhar (290, FR-19610).
+                    else "o prazo do candidato não tem data de vencimento informada"
                 ),
                 url=_relacao(f, "em_curso"),
                 ate=f.get("ate"),
@@ -2604,8 +2615,12 @@ def do_edital(edital, ator, *, agora=None, em_curso=None, perfis=None, trabalho=
         return None
 
 
-def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False):
+def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False, depois_de=None):
     """`(primeira em aberto desta lista, [(rótulo, célula)] das outras listas do marco, Perfil)`.
+
+    `depois_de` é o tipo do ato que acabou de ser praticado: se ele agora espera a resposta de
+    alguém, é essa a continuação da lista, e não o ato que outro papel deve ao marco (290,
+    FR-19603) — convocadas doze pessoas, a tela mandava "publicar o resultado definitivo".
 
     É a leitura das transições (R-012). `todas_as_listas` lê o marco inteiro — a semente vale para
     todas as listas, e depois de observá-la o próximo passo é do marco, e não de uma lista (item 4
@@ -2658,8 +2673,22 @@ def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False
             # A lista já sorteada não espera a semente: a que falta é da sucessora de outra.
             and not any(q.tipo == SORTEIO and feita(q.celula(lista)) for q in pontos)
         ]
+        respostas = [
+            c
+            for p in pontos
+            if p.tipo == depois_de
+            for lista in listas
+            for c in [p.celula(lista)]
+            if c is not None and c.situacao == AGUARDA
+        ]
+        # Quem acumula papéis lê a continuação do ato antes do que deve por outro papel: convocada
+        # uma lista, as outras a convocar, e não a publicação que também é dela.
+        do_ato = {id(c) for p in pontos if p.tipo == depois_de for c in p.celulas.values()}
+        minhas = [c for c in do_marco if preferir and preferir(c, perfil.perfil)]
         candidatas = [
-            *(c for c in do_marco if preferir and preferir(c, perfil.perfil)),
+            *(c for c in minhas if id(c) in do_ato),
+            *respostas,
+            *minhas,
             *(c for c in do_marco if c.situacao in A_PRATICAR),
             *espera,
             *(c for c in paralelas if preferir and preferir(c, perfil.perfil)),
@@ -2671,16 +2700,24 @@ def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False
         for lista, rotulo in [] if todas_as_listas else perfil.listas:
             if _chave(lista) == alvo:
                 continue
-            primeira = next(
-                (p.celula(lista) for p in pontos if (p.celula(lista) or _VAZIA).em_aberto), None
-            )
+            # **A mesma preferência desta lista** (290, FR-19602): a primeira em aberto era a
+            # publicação do definitivo, que vem antes da convocação na jornada, e a tela calava os
+            # titulares que a própria pessoa tinha a chamar.
+            abertas = [
+                c for p in pontos for c in [p.celula(lista)] if c is not None and c.em_aberto
+            ]
+            minhas = [c for c in abertas if preferir and preferir(c, perfil.perfil)]
+            preferidas = [
+                *(c for c in minhas if id(c) in do_ato),
+                *minhas,
+                *(c for c in abertas if c.situacao in A_PRATICAR),
+                *abertas,
+            ]
+            primeira = preferidas[0] if preferidas else None
             if primeira is not None:
                 outras.append((rotulos.get(lista, rotulo), primeira))
         return desta, outras, perfil.perfil
     return None, [], None
-
-
-_VAZIA = Celula(DEPOIS)
 
 
 class _Leitor:
@@ -3523,6 +3560,10 @@ class _Leitor:
                     perfil, marco, lista, derivadas[APURACAO]
                 )
             derivadas[RESULTADO] = resultado
+
+            # O aviso do resultado que ainda pode mudar, lido só se há ato a praticar agora (291).
+            do_resultado = (marco, lista, celulas.get("publicar") or {}, definitiva)
+            derivadas[APURACAO] = self._com_a_ressalva(derivadas[APURACAO], *do_resultado)
             convocacao, da_convocacao = self._convocacao(
                 perfil,
                 marco,
@@ -3533,6 +3574,9 @@ class _Leitor:
                 nome_da_governada or "",
             )
             derivadas[CONVOCACAO] = convocacao
+            da_convocacao = [
+                self._com_a_ressalva(c, *do_resultado) if c.convoca else c for c in da_convocacao
+            ]
             for tipo, celula in derivadas.items():
                 if tipo in pontos:
                     pontos[tipo].celulas[chave] = celula
@@ -3937,6 +3981,33 @@ class _Leitor:
             edital=self.edital, marco=marco, lista_id=lista, at=self.agora, definitiva=definitiva
         )
 
+    def _com_a_ressalva(self, celula, marco, lista, publicar, definitiva):
+        """A célula com o aviso do resultado preliminar desta lista (291, FR-19701). Só o texto
+        muda: a situação, o link, a contagem e de quem é o ato ficam como estavam.
+
+        **A aferição já lida basta quando ela fala do recurso**; qualquer outra recusa dela não diz
+        nada do prazo, e então se pergunta de novo, pela leitura da tela.
+        """
+        from processo_seletivo.divulgacao.domain import publicabilidade as p
+        from processo_seletivo.interface import resultado_preliminar
+
+        if celula.situacao not in (PENDENTE, OBSOLETO):
+            return celula
+        divulgado = divulgado_da_celula(publicar)
+        admite = bool((marco.get("appealWindow") or {}).get("admits"))
+        if divulgado != PRELIMINAR:
+            natureza = "DEFINITIVA" if divulgado == DEFINITIVO else None
+            aviso = resultado_preliminar.compor(natureza=natureza, admite_recurso=admite)
+        elif definitiva and definitiva.get("nivel") != p.IMPEDIMENTO:
+            aviso = resultado_preliminar.compor(natureza="PRELIMINAR", admite_recurso=admite)
+        elif definitiva and definitiva.get("codigo") == p.JANELA_ABERTA:
+            aviso = resultado_preliminar.compor(
+                natureza="PRELIMINAR", prazo=definitiva["ate"], admite_recurso=admite
+            )
+        else:
+            aviso = resultado_preliminar.da_lista(self.edital, marco, lista, at=self.agora)
+        return replace(celula, ressalva=aviso)
+
     # --- o resultado -----------------------------------------------------------------------
 
     def _resultado(self, marco, lista, celula, ordem):
@@ -4083,6 +4154,7 @@ class _Leitor:
             "faltando": faltando,
             "fila": 0 if leitura.get("esgotou") else len(leitura.get("fila") or []),
             "proxima": agora_na_convocacao.nome_da_proxima(leitura),
+            "ha_quem_chamar": any(not x.get("noutra_lista") for x in leitura.get("fila") or []),
             "esgotou": leitura.get("esgotou"),
             "corte_vigente": corte is not None and corte.situacao == FEITO,
             # **O Edital que não admite continuação não tem faixa seguinte** (D-011 e FR-226 da
@@ -4811,6 +4883,10 @@ class _Leitor:
                     celula.situacao,
                     celula.responsavel,
                     celula.ato,
+                    # O mesmo ato em duas listas que `agrupar` não juntou, pelo número ou pela razão
+                    # da espera, são duas linhas: sem a lista na chave, Minhas atividades mostrava
+                    # uma e perdia a outra (291).
+                    lista or "",
                 ),
                 marco_id=str(marco.get("id")) if marco else "",
                 perfil_id=str(perfil.get("id")) if perfil else "",

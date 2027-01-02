@@ -308,7 +308,9 @@ def test_o_lote_repete_a_recomendacao_de_esperar(client, cenario, monkeypatch):
     url = reverse("interface:gesto-do-marco", args=[edital.id, MARCO, "cortar"])
     lido = _texto(client.post(url, {}).content.decode())
 
-    assert "Recomendação: aguarde. Aguarde o fim do prazo de recurso. Definir agora" in lido
+    assert "Recomendação: aguarde. Aguarde o fim do prazo de recurso." in lido
+    # O botão principal é o de voltar, e definir continua possível (290, FR-19608).
+    assert "Voltar sem definir Definir mesmo assim em 1 lista" in lido
     assert "1 inscrição reabilitada por recurso está sem resultado" in lido
     assert lido.index("Recomendação: aguarde") < lido.index("Serão definidas (1)")
 

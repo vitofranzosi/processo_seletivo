@@ -28,7 +28,8 @@ pessoas, o que a confirmação produz e, no fim, um botão para todas.
 {% endif %}
 
 {% if a_praticar %}
-{% for espera in esperas %}<p class="aviso" role="note"><strong>Recomendação: aguarde{% if espera.listas %} em {{ espera.listas|join:", " }}{% endif %}.</strong> {{ espera.razao }}. Definir agora continua possível.</p>{% endfor %}
+{% include "interface/_resultado_preliminar.html" %}
+{% for espera in esperas %}<p class="aviso" role="note"><strong>Recomendação: aguarde{% if espera.listas %} em {{ espera.listas|join:", " }}{% endif %}.</strong> {{ espera.razao }}.</p>{% endfor %}
 {% if reingressos %}{% include "interface/_advertencias_do_corte.html" %}{% endif %}
 {% include "interface/_alertas_da_ordem.html" with alertas=alertas_das_listas %}
 <h2 id="praticar-titulo">{% if operacao == "publicar" %}Serão publicadas{% elif operacao == "cortar" or operacao == "apurar" %}Serão definidas{% else %}Serão classificadas{% endif %} ({{ a_praticar|length }})</h2>
@@ -114,8 +115,11 @@ está feito, e o que o domínio impede agora. Esta tela não grava nada.
   <input type="hidden" name="autoridade" value="{{ autoridade.pk }}">
   {% endif %}
   <p class="salvar">
-    <button type="submit" class="{% if operacao == "apurar" and conteudo.esperam %}acao{% else %}botao{% endif %}">{% if operacao == "apurar" and conteudo.esperam %}Definir mesmo assim em {{ a_praticar|length|contagem:"lista,listas" }}{% else %}{{ verbo }}{% endif %}</button>
-    <a href="{% url 'interface:marco' edital.id marco.id %}" class="acao">Cancelar e voltar</a>
+    {% comment %} Recomendado aguardar em todas as listas, o botão principal é o de não fazer (290, FR-19608); nas vagas com resultado pendente, é o da Etapa, no alto. {% endcomment %}
+    {% if recomenda_aguardar %}<a href="{% url 'interface:marco' edital.id marco.id %}" class="{% if operacao == "apurar" and conteudo.esperam %}acao{% else %}botao{% endif %}">Voltar sem definir</a>
+    <button type="submit" class="acao">Definir mesmo assim em {{ a_praticar|length|contagem:"lista,listas" }}</button>
+    {% else %}<button type="submit" class="botao">{{ verbo }}</button>
+    <a href="{% url 'interface:marco' edital.id marco.id %}" class="acao">Cancelar e voltar</a>{% endif %}
   </p>
 </form>
 {% else %}

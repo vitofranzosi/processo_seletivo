@@ -179,6 +179,8 @@ class PassoDoRoteiro:
     #: A semente vale para o marco inteiro, e a Etapa para o Perfil: o passo é um só.
     unico: bool
     tem_acao: bool = False
+    #: A Etapa de quem avançou: espera a definição, e não a avaliação de antes (290).
+    governada: bool = False
     #: Por que o passo ainda não começou — a razão que a derivação já dá à célula *Depois*.
     razao: str = ""
     #: A quem a Etapa restrita se aplica, pelos nomes das Modalidades (163), ou "" quando ela vale
@@ -384,8 +386,13 @@ class Macrofase:
 
     @property
     def parada(self):
-        """Em curso, mas sem nada que alguém possa fazer agora: depende de outra fase."""
-        return self.em_curso and not self.em_aberto
+        """Em curso, mas sem nada que alguém possa fazer agora: depende de outra fase.
+
+        A Etapa de quem avançou conta para a Avaliação e se pratica em Vagas (290): com ato nela,
+        "nada a fazer agora" seria falso, ainda que a providência esteja na outra fase.
+        """
+        ha_ato = any(passo.tem_acao for perfil in self.perfis for passo in perfil.roteiro)
+        return self.em_curso and not self.em_aberto and not ha_ato
 
 
 def a_que_manda_olhar(celulas):
@@ -496,6 +503,13 @@ class AcaoDaPessoa:
         return self.primeira.titulo
 
     @property
+    def avisos(self):
+        """Os do resultado preliminar, de todas as ações que a linha reúne (291)."""
+        from processo_seletivo.interface import resultado_preliminar
+
+        return resultado_preliminar.juntar(par for item in self.itens for par in item.p.ressalvas)
+
+    @property
     def verbo(self):
         """O do botão de Minhas atividades: a frase do ato começa por ele."""
         from processo_seletivo.interface.atividades import verbo_do_ato
@@ -533,6 +547,11 @@ class MesmoAto:
     @property
     def quantas(self):
         return sum(linha.quantas for linha in self.linhas)
+
+    @property
+    def quantas_com_aviso(self):
+        """As linhas com o aviso do resultado preliminar, que só se lê inteiro aberto (291)."""
+        return sum(1 for linha in self.linhas if linha.avisos)
 
 
 def _juntar_o_mesmo_ato(linhas):
@@ -648,9 +667,21 @@ class Centro:
 
     @property
     def demais_suas(self):
-        """As suas, sem a destacada — o "Também sua"."""
+        """As que pedem o ato dela, sem a destacada — o "Também sua"."""
         destacada = self.destaque.item if self.destaque else None
-        return [i for i in self.suas if i is not destacada]
+        return [i for i in self.suas if i is not destacada and not i.p.condicional]
+
+    @property
+    def se_preciso(self):
+        """As que o estado permite, e não exige, no grupo que Minhas atividades já tinha
+        (290, FR-19601)."""
+        destacada = self.destaque.item if self.destaque else None
+        return [i for i in self.suas if i is not destacada and i.p.condicional]
+
+    @property
+    def quantas_necessarias(self):
+        """O número de "Suas ações": a conta do topo, sem as condicionais, que têm o próprio."""
+        return self.quantas_suas - len(self.se_preciso)
 
     @property
     def quantas_suas(self):
@@ -663,8 +694,12 @@ class Centro:
         return acoes_por_fase(self.demais_suas)
 
     @property
+    def acoes_se_preciso(self):
+        return acoes_por_fase(self.se_preciso)
+
+    @property
     def explicacoes(self):
-        return explicacoes(self.demais_suas)
+        return explicacoes([*self.demais_suas, *self.se_preciso])
 
     @property
     def de_outros(self):
@@ -792,6 +827,7 @@ def _roteiro(pontos, listas, perfil=None):
                 total=len(validas),
                 unico=ponto.tipo in (a.SEMENTE, a.ETAPA),
                 tem_acao=any(x.situacao in a.A_PRATICAR for x in validas),
+                governada=ponto.tipo == a.ETAPA and ponto.grupo == a.GRUPO_DA_GOVERNADA,
                 razao=next((x.razao for x in validas if x.situacao == a.DEPOIS and x.razao), ""),
                 alcance=(
                     alcance_da_etapa.nomes_do_alcance({"profiles": [perfil or {}]}, ponto.etapa)
@@ -886,6 +922,33 @@ def _fase_conclusao(edital, perfis_no_centro, *, com_aptas=False):
     return Macrofase(c.CONCLUSAO, c.NAO_INICIADA, c.CONCLUSAO_DEPOIS, nota)
 
 
+def _governadas_por_fazer(perfis):
+    """`(nomes, se ainda esperam a definição)` das Etapas que faltam **só** por virem depois do
+    corte, ou `None`: com outra avaliação também aberta, o resumo não nomeia uma e cala a outra."""
+    nomes, outras, comecou = [], False, False
+    for perfil in perfis:
+        for ponto in perfil.pontos:
+            if ponto.tipo != a.ETAPA:
+                continue
+            aberta = any(
+                celula is not None and celula.situacao not in (a.FEITO, a.NAO_SE_APLICA)
+                for lista_id, _ in perfil.listas
+                for celula in [ponto.celula(lista_id)]
+            )
+            comecou = comecou or (
+                ponto.grupo == a.GRUPO_DA_GOVERNADA
+                and any(
+                    celula is not None and celula.situacao not in (a.DEPOIS, a.NAO_SE_APLICA)
+                    for celula in ponto.celulas.values()
+                )
+            )
+            if aberta and ponto.grupo != a.GRUPO_DA_GOVERNADA:
+                outras = True
+            elif aberta and ponto.titulo not in nomes:
+                nomes.append(ponto.titulo)
+    return None if outras or not nomes else (nomes, not comecou)
+
+
 def _resumo_da_fase(chave, detalhe, por_lista, andamento_perfis):
     if not detalhe:
         return "Não há neste Edital"
@@ -897,6 +960,10 @@ def _resumo_da_fase(chave, detalhe, por_lista, andamento_perfis):
         palavras = a._resultado_em_palavras(andamento_perfis[0])
         if palavras:
             return palavras[:1].upper() + palavras[1:]
+    if chave == c.AVALIACAO and (falta := _governadas_por_fazer(andamento_perfis)):
+        nomes, espera = falta
+        quando = "depois de definir quem avança" if espera else "de quem avançou"
+        return f"Falta {_lista_de(nomes)}, {quando}"
     if len(aplicaveis) > 1 and 0 < feitas < len(aplicaveis):
         return f"{feitas} de {len(aplicaveis)} listas concluídas"
     return ""
@@ -911,6 +978,11 @@ def compor(edital, andamento, *, documentos=(), em_curso=(), alcance=None):
         pontos = {chave: [] for chave in c.POR_LISTA}
         for ponto in perfil.pontos:
             pontos[fase_do_ponto(ponto)].append(ponto)
+            if ponto.tipo == a.ETAPA and fase_do_ponto(ponto) == c.VAGAS:
+                # **A Etapa de quem avançou também conta para a Avaliação** (290, FR-19605): os atos
+                # dela continuam em Vagas, que é onde ela acontece, e a fase Avaliação dizia
+                # "Concluída" com ela inteira por fazer.
+                pontos[c.AVALIACAO].append(ponto)
         por_fase_e_lista = {chave: [] for chave in c.POR_LISTA}
         listas = []
         # O rótulo curto é o do nível 1 (D-020 da `127`): "Ampla concorrência" e o código de cada
@@ -1131,6 +1203,9 @@ def destaque(suas, por_chave, *, retificacoes=0):
        que depende de outro ato é *Depois*, e nem vira providência —, e o GPS não tem como saber
        qual importa mais.
 
+    **A condicional não concorre com a necessária** (290, FR-19601): havendo um ato que o certame
+    pede, o critério olha só para eles; a condicional só se destaca quando é a única coisa a fazer.
+
     `retificacoes` são os atos da pessoa em Retificações em curso (104, FR-2819). Contam como ações
     suas, e nenhuma é paralela: uma Retificação pode mudar datas, vagas ou regras de qualquer fase,
     e o "corre em paralelo e não segura nada" da regra 2 seria falso. Elas mesmas não se destacam —
@@ -1140,12 +1215,19 @@ def destaque(suas, por_chave, *, retificacoes=0):
     geral. A regra 1 só fica segura com a `135`: no C08 ela destaca a ordem de uma lista sem
     inscritos, e é a providência que precisa dizê-lo.
     """
-    if not suas:
+    suas, todas = [i for i in suas if not i.p.condicional], suas
+    if not todas:
         return None, ""
     quantas = len(suas) + retificacoes
+    if quantas == 0:
+        unica = todas[0] if len(todas) == 1 else None
+        return (Destaque(unica, c.PORQUE_UNICA) if unica else None), ""
+    if not suas:
+        return None, ""
     if quantas == 1:
         item = suas[0]
-        return Destaque(item, c.PORQUE_UNICA, destrava(item, por_chave)), ""
+        porque = c.PORQUE_UNICA if len(todas) == 1 else c.PORQUE_UNICA_NECESSARIA
+        return Destaque(item, porque, destrava(item, por_chave)), ""
     principais = [i for i in suas if not i.paralela]
     if not retificacoes and len(principais) == 1:
         item = principais[0]
@@ -1173,6 +1255,9 @@ def destrava(item, por_chave):
         for passo in fase_no_perfil.roteiro:
             if passo.tem_acao:
                 visto_o_atual = True
+                continue
+            if passo.governada and fase.chave == c.AVALIACAO:
+                # Ela conta para a fase, e não espera por esta avaliação: espera quem avança (290).
                 continue
             if visto_o_atual and passo.andamento == c.NAO_INICIADA and passo.simples not in nomes:
                 nomes.append(passo.simples)

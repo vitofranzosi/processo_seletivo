@@ -32,12 +32,12 @@ O que este parcial decide, e por quê:
   {% if recusa and not recusa.cartaoMudou %}
   <p class="erro" role="alert" tabindex="-1" autofocus id="recusa-da-correcao-{{ n }}"><strong>A correção não foi feita.</strong> {{ recusa.detalhe }}</p>
   {% if recusa.campos.motivo %}
-  <p>O motivo que você escreveu. Copie, se ainda quiser usá-lo depois de emitir a apuração seguinte:</p>
+  <p>O motivo que você escreveu. Copie, se ainda quiser usá-lo depois de {% if impedimento_da_correcao.codigo == "apuracao_ausente" %}definir{% else %}atualizar{% endif %} as vagas:</p>
   <blockquote class="nota">{{ recusa.campos.motivo }}</blockquote>
   {% endif %}
   {% endif %}
-  <p class="aviso"><strong>A correção está impedida.</strong> {% if impedimento_da_correcao.codigo == "apuracao_ausente" %}Este recorte não tem apuração de ocupação emitida.{% else %}A apuração vigente deste recorte ficou para trás: {% for causa in impedimento_da_correcao.causas %}{% include "interface/_causa_de_obsolescencia.html" %}{% if not forloop.last %}; {% endif %}{% endfor %}.{% endif %} Nenhuma convocação nasce sobre ela, e corrigir é praticar uma convocação nova. Emita a apuração seguinte e volte a este cartão.</p>
-  <p class="acoes"><a class="acao" href="{% url 'interface:ocupacao' edital.id marco_id %}">Emitir a apuração seguinte</a></p>
+  <p class="aviso"><strong>A correção está impedida.</strong> {% if impedimento_da_correcao.codigo == "apuracao_ausente" %}As vagas desta lista ainda não foram definidas.{% else %}A definição das vagas desta lista precisa ser atualizada: {% for causa in impedimento_da_correcao.causas %}{% include "interface/_causa_de_obsolescencia.html" %}{% if not forloop.last %}; {% endif %}{% endfor %}.{% endif %} Corrigir é praticar uma convocação nova, e o GPS não aceita nenhuma por esta lista até as vagas serem {% if impedimento_da_correcao.codigo == "apuracao_ausente" %}definidas{% else %}atualizadas{% endif %}. Depois, volte a este cartão.</p>
+  <p class="acoes"><a class="acao" href="{% url 'interface:ocupacao' edital.id marco_id %}">{% if impedimento_da_correcao.codigo == "apuracao_ausente" %}Definir{% else %}Atualizar{% endif %} quem ocupa cada vaga</a></p>
   {% elif previa %}
   <form method="post" action="{% url 'interface:convocar' edital.id marco_id %}" class="confirmar" data-correcao data-vencimento-atual="{{ previa.vencimentoAtual }}">
     {% csrf_token %}

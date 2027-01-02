@@ -27,7 +27,10 @@ para os titulares.
 {% if texto_mudou %}<p class="aviso" role="alert" tabindex="-1" autofocus>{{ texto_mudou }}</p>{% endif %}
 {% if recusa_do_campo %}<p class="erro" role="alert"><strong>Nada foi convocado nem publicado.</strong> {{ recusa_do_campo.detalhe }}</p>{% endif %}
 {% if conferencia.prazo.curto %}<p class="aviso" role="status"><strong>Prazo de {{ conferencia.prazo.tempo }}.</strong> Confira se é isso que o Edital manda. Para mudar, use «Alterar o prazo».</p>{% endif %}
+{% comment %} Convocar sem data é permitido (050, FR-866): a tela diz o que o GPS deixa de fazer, e não impede (290, FR-19610). {% endcomment %}
+{% if not conferencia.prazo.informado %}<p class="aviso" role="status"><strong>Sem data de vencimento.</strong> O GPS não enviará lembrete nem dirá quando o prazo acabou. Para informar a data, use «Alterar o prazo».</p>{% endif %}
 
+{% include "interface/_resultado_preliminar.html" %}
 <form method="post" action="{% url acao edital.id marco_id %}" class="confirmar conferencia-da-convocacao">
   {% csrf_token %}
   {% include "interface/_enter_nao_pratica.html" %}
@@ -176,8 +179,10 @@ para os titulares.
       <p class="nota">Para mudar algo depois, use «Corrigir esta convocação», com motivo.</p>
     </div>
     <div class="gestos">
-      <button type="submit" name="etapa" value="confirmar" class="botao"{% if not lugar and not escolha_da_autoridade.opcoes %} disabled{% endif %}>Convocar {{ quem }}{% if lugar %}<span class="so-no-gps">&nbsp;e publicar</span><span class="so-fora">&nbsp;sem publicar</span>{% elif quantas == 1 %} e enviar a mensagem{% else %} e enviar {{ quantas }} mensagens{% endif %}</button>
-      <a href="{{ destino }}" class="acao">Cancelar</a>
+      {% comment %} Recomendado aguardar, o principal é voltar, e convocar continua possível (291, FR-19703). {% endcomment %}
+      {% if recomenda_aguardar %}<a href="{{ destino }}" class="botao">Voltar sem convocar</a>{% endif %}
+      <button type="submit" name="etapa" value="confirmar" class="{% if recomenda_aguardar %}acao{% else %}botao{% endif %}"{% if not lugar and not escolha_da_autoridade.opcoes %} disabled{% endif %}>Convocar {{ quem }}{% if lugar %}<span class="so-no-gps">&nbsp;e publicar</span><span class="so-fora">&nbsp;sem publicar</span>{% elif quantas == 1 %} e enviar a mensagem{% else %} e enviar {{ quantas }} mensagens{% endif %}{% if recomenda_aguardar %} mesmo assim{% endif %}</button>
+      {% if not recomenda_aguardar %}<a href="{{ destino }}" class="acao">Cancelar</a>{% endif %}
     </div>
   </section>
 </form>

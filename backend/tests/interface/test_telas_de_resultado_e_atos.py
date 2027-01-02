@@ -173,6 +173,8 @@ BOTOES = {
     # página, que desde a 273 é a conferência deles (FR-17723).
     "corte.html": [
         ("botao", "Conferir quem seria chamado"),
+        # Recomendado aguardar, o principal é "Voltar sem definir", que é link (290, FR-19608).
+        ("acao", "{% if geracao %}Refazer{% else %}Definir{% endif %} mesmo assim"),
         (
             "botao",
             '{% if geracao %}Refazer{% else %}{% nome_do_ato "corte" governa_etapa %}{% endif %}',
@@ -317,7 +319,8 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
         "{% if unica %}botao{% else %}acao{% endif %}": 1,
         _CONFORME_A_VEZ: 4,
         "botao perigoso": 2,
-        "acao": 5,
+        # O sexto é "Definir mesmo assim" (290): com a recomendação de aguardar, perde peso.
+        "acao": 6,
     }
 
 

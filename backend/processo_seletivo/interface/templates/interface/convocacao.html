@@ -17,27 +17,20 @@ de que Perfil e de que lista era a pessoa. A migalha continua; esta linha diz o 
 {% if nota_do_cadastro %}<p class="nota">{{ nota_do_cadastro }}</p>{% endif %}
 {% if marco_intermediario %}<p class="aviso" role="note">{{ marco_intermediario.frase }} <a href="{{ marco_intermediario.url }}">Abrir a convocação da {{ marco_intermediario.nome_do_marco_que_le }}</a>.</p>{% endif %}
 {% comment %}
-Os termos do domínio definidos no primeiro uso desta tela (030, FR-424, SC-141). Fora de qualquer
-ramo, porque uma definição que só aparece em um dos ramos não é "no primeiro uso" — é "às vezes".
-Nenhum termo novo: são os do domínio, e o que muda é onde eles se explicam (FR-425).
+**A ajuda no lugar do glossário** (290): "recorte" e "faixa" saíram do texto desta tela, e era só para eles
+que o glossário existia (030, FR-424). O que se explica agora é o que a tela diz: titular e suplente.
 {% endcomment %}
-{% comment %} Recolhido, no mesmo lugar e com o mesmo texto (057, FR-1051, D-009): serve ao primeiro contato e
-   ficava na frente da ação em todos os outros. O rótulo não usa os termos que o bloco define — senão
-   ele seria o primeiro uso, fora do `dfn`. {% endcomment %}
 <details class="como-preencher">
-  <summary>Termos desta tela</summary>
-  <p class="definicoes"><dfn>Recorte</dfn> é a lista em que a pessoa concorre — a ampla
-    concorrência, ou uma Modalidade de Concorrência declarada. <dfn>Faixa</dfn> é o trecho da ordem que um ato publicou — do primeiro
-    colocado ao último que o alvo alcançou.</p>
+  <summary>Ajuda desta tela</summary>
+  <p>Cada lista convoca as próprias pessoas, na ordem da classificação. Titular é quem ocupa uma das vagas definidas; suplente, quem vem depois e só é chamado se uma vaga sobrar.</p>
 {% passo_a_passo %}</details>
-
 {% if recortes %}
 {% comment %}
 A navegação entre os recortes do marco, a mesma do corte e da ordenação (034, FR-497), e pela mesma
 razão: sem ela, quem chega pela página do Edital cai na ampla concorrência e não tem como saber que
 há outros recortes, nem em qual está. A lista e os endereços vêm da view.
 {% endcomment %}
-<nav aria-label="Recortes deste marco" class="recortes">
+<nav aria-label="Listas desta classificação" class="recortes">
   <ul class="abas">
     {% for recorte in recortes %}
     <li>{% if recorte.atual %}<span aria-current="true">{{ recorte.rotulo }}</span>{% else %}<a href="{{ recorte.href }}">{{ recorte.rotulo }}</a>{% endif %}</li>
@@ -58,10 +51,12 @@ quadro das pessoas é o único que conta.
   <p class="cc-onde-frase">{{ agora.situacao.frase }}</p>
   {% if agora.situacao.complemento %}<p class="cc-onde-detalhe">{{ agora.situacao.complemento }}</p>{% endif %}
 </div>
+{% comment %} Nada a fazer nesta lista, ou só o que é condicional, não é nada a fazer: as outras podem ter titulares a chamar (290, FR-19607). Com um ato recém-praticado, o bloco do alto já o diz. {% endcomment %}
+{% if recortes and pode_emitir and agora.nada_necessario and not resultado %}{% with proximo=proximo_nesta_lista %}{% include "interface/_nas_outras_listas.html" with outras=proximo.outras_suas %}{% endwith %}{% endif %}
 {% comment %} **"0 a ocupar" não é "está tudo certo"** (212, FR-11613): a apuração para de contar no teto, e a chamada em aberto nem entra nela. {% endcomment %}
 {% if leitura.aMais %}<p class="aviso" role="status"><strong>Há {{ leitura.aMais|contagem:"pessoa a mais do que as vagas desta lista,pessoas a mais do que as vagas desta lista" }}</strong>, contando quem ocupa e quem tem convocação em aberto. Ninguém perde a vaga por isso. A comissão pode acrescentar uma vaga, <a href="{% url 'interface:ocupacao' edital.id marco_id %}">na ocupação</a>, se houver de onde, ou esperar a próxima que surgir.</p>{% endif %}
 {% if leitura.ocupacao.estado == "OBSOLETE" and not sem_inscrito %}
-<div class="aviso" role="status"><p><strong>O que mudou depois da apuração:</strong></p>
+<div class="aviso" role="status"><p><strong>O que mudou depois da definição das vagas:</strong></p>
   <ul>{% for causa in leitura.ocupacao.causasDeObsolescencia %}<li>{% include "interface/_causa_de_obsolescencia.html" %}</li>{% endfor %}</ul>
 </div>
 {% endif %}
@@ -81,6 +76,7 @@ pendentes, e a tela diz por quê: reenviar por conta própria entregaria a mesma
 <p class="aviso" role="status">{{ pendentes.indeterminadas }} {{ pendentes.indeterminadas|plural:"convocação tem,convocações têm" }} emissão em estado indeterminado — {{ leitura.canal.estado_indeterminado }}, pela chamada, uma a uma.</p>
 {% endif %}
 
+{% include "interface/_resultado_preliminar.html" %}
 {% comment %}
 **O trabalho no lugar principal, e as outras operações ao lado** (263, FR-16704, FR-16708), como no
 Centro. Com uma ação só, e o formulário dela nesta tela, o formulário é o conteúdo: uma lista de um
@@ -115,7 +111,7 @@ item levaria a ele mesmo, logo abaixo.
 {% endif %}
 {% if leitura.ocupacao.apuracao or leitura.convocadas %}
 <details class="cc-recolhido secao-da-convocacao" id="numeros"{% if numeros_abertos %} open{% endif %}>
-  <summary><h2>De onde vêm os números</h2> <span class="cc-fraco">as vagas, pela apuração; as pessoas, pelas convocações</span></summary>
+  <summary><h2>De onde vêm os números</h2> <span class="cc-fraco">as vagas, pela definição; as pessoas, pelas convocações</span></summary>
   {% include "interface/_numeros_da_convocacao.html" %}
 </details>
 {% endif %}

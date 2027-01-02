@@ -65,7 +65,7 @@ cada cartão, com as mesmas condições. Recebe `recorte`, da leitura da `016`, 
   {% if recorte.cederia %}<p class="aviso"><strong>{{ recorte.cederia|contagem:"vaga desta lista passará,vagas desta lista passarão" }} para a ampla concorrência.</strong> É a regra deste Edital para a quantidade que ficou sem preencher, e a passagem não se desfaz.</p>{% endif %}
   {% comment %} A conferência da lista, com os nomes (277, FR-18220): o botão gravava no clique. O motivo de
   definir de novo é pedido lá, junto do que se confirma (126, FR-4011). {% endcomment %}
-  <p class="acoes"><a class="botao" href="{% url 'interface:emitir-apuracao' edital.id marco_id %}{% if recorte.listaId %}?lista={{ recorte.listaId }}{% endif %}">{% if recorte.estado == "NOT_APPRAISED" %}Conferir e definir quem ocupa cada vaga desta lista{% elif linha.atualizar %}Conferir e atualizar a ocupação{% else %}Conferir e definir de novo{% endif %}</a> <span class="meta">no GPS: {% termo_do_ato "apuracao" %}</span></p>
+  <p class="acoes"><a class="botao" href="{% url 'interface:emitir-apuracao' edital.id marco_id %}{% if recorte.listaId %}?lista={{ recorte.listaId }}{% endif %}">{% if recorte.estado == "NOT_APPRAISED" %}Conferir e definir quem ocupa cada vaga desta lista{% elif linha.atualizar %}Conferir e atualizar quem ocupa cada vaga{% else %}Conferir e definir de novo{% endif %}</a> <span class="meta">no GPS: {% termo_do_ato "apuracao" %}</span></p>
   {% endif %}
   {% endif %}
 

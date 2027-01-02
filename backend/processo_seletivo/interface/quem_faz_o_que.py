@@ -220,6 +220,47 @@ def frase_da_falta(responsavel, bases):
     return vinculo
 
 
+#: Quantos nomes cabem numa frase; do terceiro em diante, "e mais N" (290, FR-19606).
+NOMES_NA_FRASE = 2
+
+
+def em_palavras(quem):
+    """ "Paula e João", ou "Paula, João e mais 3"."""
+    nomes = [q.nome for q in quem]
+    if len(nomes) <= NOMES_NA_FRASE:
+        return " e ".join(nomes)
+    return f"{', '.join(nomes[:NOMES_NA_FRASE])} e mais {len(nomes) - NOMES_NA_FRASE}"
+
+
+def leitor(edital, andamento):
+    """`com_quem(responsavel, …) -> (nomes, falta)`, para a frase de uma tela de ato (290).
+
+    As telas diziam "está com quem publica resultados", que não diz quem, e calavam que ninguém
+    tinha o papel. Aqui saem o nome e a falta do bloco "Quem faz o quê", **só para quem o vê no
+    Centro** (`ve_a_matriz`): para os demais devolve `("", "")`, e a tela diz o papel. As bases se
+    leem uma vez, e só quando há o que nomear.
+    """
+    lidas = []
+
+    def com_quem(responsavel, *, etapa_id=None, perfil_id=None):
+        if not andamento.ve_a_matriz:
+            return "", ""
+        if not lidas:
+            lidas.append(r.ler(edital))
+        quem = lidas[0].quem_pratica(responsavel, etapa_id=etapa_id, perfil_id=perfil_id)
+        if quem is None:
+            return "", ""
+        if quem:
+            return em_palavras(quem), ""
+        falta = frase_da_falta(responsavel, lidas[0])
+        # Sem presidência, a condução não fica parada: o Centro já diz quem responde (227).
+        if responsavel in (a.CONDUZ, a.CONFERE):
+            falta += "; por enquanto, os Gestores da unidade respondem pela condução"
+        return "", falta
+
+    return com_quem
+
+
 def _so_quem_deve(quem, etapa_id, bases, pendentes):
     """Os alocados que têm avaliação pendente na Etapa (248, FR-15102).
 

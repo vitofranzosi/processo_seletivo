@@ -31,6 +31,30 @@ aplicação. É a mesma direção que a `032` registrou ao colocar `emite_ordem_
 from processo_seletivo.shared.api.problems import DomainError
 
 ROTULO_DA_AMPLA = "Ampla concorrência (linha geral do quadro)"
+NOME_DA_AMPLA = "Ampla concorrência"
+
+
+def ha_homonima_da_ampla(rotulos):
+    """Se alguma lista que não é a ampla se chama como ela, sem distinguir maiúsculas (290)."""
+    nome = NOME_DA_AMPLA.casefold()
+    return any(
+        rotulo != ROTULO_DA_AMPLA and rotulo.casefold().startswith(nome) for rotulo in rotulos
+    )
+
+
+def com_o_nome_curto(recortes):
+    """`[(lista_id, rótulo)]` com a ampla dita "Ampla concorrência", para quem conduz (290).
+
+    "(linha geral do quadro)" é de quem monta o Edital. **Só fica quando desambigua**: no acervo há
+    Perfil com uma Modalidade de mesmo nome que não é a ampla, e duas abas iguais não se distinguem.
+    """
+    recortes = list(recortes)
+    repete = ha_homonima_da_ampla(rotulo for lista, rotulo in recortes if lista is not None)
+    return [
+        (lista, NOME_DA_AMPLA if rotulo == ROTULO_DA_AMPLA and not repete else rotulo)
+        for lista, rotulo in recortes
+    ]
+
 
 # **Os três papéis de um recorte numa versão** (122, `data-model.md`). Excedente é a Modalidade que
 # o Perfil aponta como a ampla — e só o apontamento decide (FR-3894): o nome e o código da

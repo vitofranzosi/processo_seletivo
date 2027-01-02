@@ -19,17 +19,17 @@ faixa é ato da `014`, e um controle aqui prometeria o que ela não pode cumprir
   ocupação pedi-la era mandar a uma recusa (achado 02 do estudo de 11/11/2026). A vaga fica a ocupar, e
   o que fazer com ela é norma do Edital, e não gesto desta tela.
   {% endcomment %}
-  <p class="aviso" role="status">Não há mais quem convocar dentro da faixa que o corte alcançou, e este Edital não publicou continuação além dela. A vaga que sobrar fica a ocupar; o que fazer com ela é o que o Edital disser.</p>
+  <p class="aviso" role="status">Não há mais quem convocar até o limite definido, e este Edital não prevê chamar além dele. A vaga que sobrar fica a ocupar; o que fazer com ela é o que o Edital disser.</p>
   {% elif leitura.corte %}
-  <p class="aviso" role="status">Não há mais quem convocar dentro da faixa que o corte alcançou.</p>
+  <p class="aviso" role="status">Não há mais quem convocar até o limite definido.</p>
   <details class="explicacao-do-termo">
-    <summary>O que é o corte?</summary>
-    <p>O corte diz até que posição da ordem se chama: é a faixa. Esgotada a faixa com vaga a ocupar, só a próxima faixa, solicitada na tela da ocupação, alcança mais gente.</p>
+    <summary>Que limite é esse?</summary>
+    <p>É o lugar até onde a comissão definiu que se pode chamar. Com vaga a ocupar e ninguém mais a convocar até ali, o caminho é chamar mais pessoas da lista, na tela das vagas{% if mostra_regularizar %}, ou convocar para regularizar quem foi indeferido{% endif %}.</p>
   </details>
   {% elif leitura.apuracao %}
   <p class="nota" role="status">Não há mais quem convocar na ordem desta lista.</p>
   {% else %}
-  <p class="nota" role="status">Ainda não há fila nesta lista: ela nasce da ordem e da apuração da ocupação dela.</p>
+  <p class="nota" role="status">Ainda não há fila nesta lista: ela nasce da classificação e da definição das vagas.</p>
   {% endif %}
   {% if leitura.alemDaFaixa %}<p class="nota">Quem foi reclassificado volta a esta fila depois de todos os que a ordem ainda pode trazer.</p>{% endif %}
   {% if sem_quadro_publicado %}
@@ -40,13 +40,13 @@ faixa é ato da `014`, e um controle aqui prometeria o que ela não pode cumprir
   quadro deste recorte. Dizê-lo aqui poupa a viagem, e nomeia o ato que resolve.
   {% endcomment %}
   <p class="nota">Este Edital não publica quadro de vagas para esta lista, de modo que não há
-    quantidade a apurar nem faixa a ampliar. A quantidade é declarada por Retificação do Perfil,
+    vaga a contar nem mais pessoas a chamar. A quantidade é declarada por Retificação do Perfil,
     acrescentando a linha desta lista ao quadro{% if pode_retificar %} — <a href="{% url 'interface:retificar' edital.id %}">abrir
     a Retificação deste Edital</a>{% else %}: quem elabora Retificações é quem pode declará-la{% endif %}.</p>
   {% endif %}
   {% else %}
   {% if pode_emitir and not titulares.impedimento and not titulares.pessoas %}
-  <p class="nota">{% if titulares.parada.motivo == "outra_lista" %}Nenhum titular a convocar num ato só.{% else %}Nenhum titular espera convocação nesta lista.{% endif %}{% if titulares.parada and titulares.parada.motivo != "outra_lista" %} {{ titulares.parada.nome }}, {{ titulares.parada.protocolo }}, {% if titulares.parada.motivo == "reabilitado" %}foi posta à frente por decisão de recurso, e não está entre as vagas da apuração.{% else %}é suplente, e a próxima da fila.{% endif %}{% endif %}</p>
+  <p class="nota">{% if titulares.parada.motivo == "outra_lista" %}Nenhum titular a convocar num ato só.{% else %}Nenhum titular espera convocação nesta lista.{% endif %}{% if titulares.parada and titulares.parada.motivo != "outra_lista" %} {{ titulares.parada.nome }}, {{ titulares.parada.protocolo }}, {% if titulares.parada.motivo == "reabilitado" %}foi posta à frente por decisão de recurso, e não está entre as vagas definidas.{% else %}é suplente, e a próxima da fila.{% endif %}{% endif %}</p>
   {% else %}
   <p class="nota">A fila, na ordem de convocação. A convocação individual é para suplentes e para exceções à ordem.</p>
   {% endif %}
@@ -79,7 +79,7 @@ faixa é ato da `014`, e um controle aqui prometeria o que ela não pode cumprir
         <option value="{{ inscricao.id }}">{{ inscricao.protocolo }} — {{ inscricao.nome }} · {% if inscricao.especie == "VAGA_INICIAL" %}para vaga inicial{% else %}para vaga disponível{% endif %}{% if forloop.first and not leitura.fila.0.noutra_lista %} (próxima da fila){% endif %}</option>
         {% endfor %}
       </select>
-      <span class="ajuda">Quem está entre as vagas da apuração é convocado para vaga inicial; os demais, para vaga disponível.</span>
+      <span class="ajuda">Quem ocupa uma das vagas definidas é convocado para vaga inicial; os demais, para vaga disponível.</span>
     </p>
     {% comment %}
     Só o fundamento das espécies que a fila tem (050, segunda rodada): o da vaga inicial, ao lado de

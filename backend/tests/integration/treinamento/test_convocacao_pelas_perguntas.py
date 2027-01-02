@@ -119,8 +119,8 @@ def test_c10(client, cenario):
     # A outra lista, noutro estado: a PPP ainda não tem apuração, e não há quem convocar nela.
     reservada = _abrir(client, edital, marco_id, lista=ppp).content.decode()
     assert "Lista <strong>Pessoas pretas, pardas e indígenas" in reservada
-    assert "As vagas ainda não foram apuradas." in reservada
-    assert "A convocação começa depois da apuração das vagas." in reservada
+    assert "Ainda não foi definido quem ocupa as vagas." in reservada
+    assert "A convocação começa depois de definir quem ocupa as vagas." in reservada
     assert "não quer dizer convocada" not in reservada
     assert 'id="fila"' not in reservada, "a fila nasce da apuração"
 

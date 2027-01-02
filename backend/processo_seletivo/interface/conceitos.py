@@ -378,6 +378,9 @@ def ato_simples(natureza, ato, avanca=False):
     """
     if ato in CONCEITOS_DE_ATO:
         return ato
+    if ato == a.SUCEDER_APURACAO:
+        # Era "Definir" no Centro, "Redefinir" na classificação e "Atualizar" nas vagas (290).
+        return "Atualizar quem ocupa cada vaga"
     if natureza in JARGAO:
         simples = nome_do_corte(avanca) if natureza == a.CORTE else CONCEITOS[natureza]["simples"]
         # A frase que já fala com o verbo do nome fica inteira (U2): "Congelar a relação sucessora"
@@ -393,6 +396,8 @@ def ato_simples(natureza, ato, avanca=False):
 
 #: O "Por que esta" de cada regra do destaque (D-005).
 PORQUE_UNICA = "É a única ação sua disponível agora."
+#: Há outras, e elas são condicionais: estão logo abaixo, em "Se for preciso" (290).
+PORQUE_UNICA_NECESSARIA = "É a única ação sua que o andamento pede agora."
 PORQUE_DESTRAVA_UMA = "É a que destrava os próximos passos. A outra ação sua corre em paralelo e "
 PORQUE_DESTRAVA_UMA += "não segura nada."
 PORQUE_DESTRAVA_VARIAS = "É a que destrava os próximos passos. As outras correm em paralelo e não "
