@@ -25,6 +25,9 @@ from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 #: As seções da tela que têm o formulário da ação: com uma ação só, a seção vem no lugar da lista.
 TITULARES, PENDENTES, FILA = "titulares", "pendentes", "fila"
 
+#: Sem ninguém que se possa escolher, a seção só explica.
+VER_A_FILA = "Ver a fila"
+
 #: O que o estado permite, e não exige: as que a derivação do Centro marca como condicionais.
 CONDICIONAIS = frozenset({"vaga_sem_chamada", "faixa"})
 
@@ -80,7 +83,9 @@ class Agora:
     @property
     def convoca(self):
         """Se alguma ação desta pessoa chama alguém: é onde cabe o aviso do resultado (291)."""
-        return any(acao.secao in (TITULARES, FILA) for acao in self.acoes)
+        return any(
+            acao.secao in (TITULARES, FILA) and acao.verbo != VER_A_FILA for acao in self.acoes
+        )
 
     @property
     def acao_unica(self):
@@ -288,7 +293,7 @@ def _da_vaga(leitura, pergunta):
         "vaga_sem_chamada",
         nome_da_proxima(leitura),
         # Sem ninguém que se possa escolher, a seção explica, e não tem formulário.
-        "Ver a fila" if all(x.get("noutra_lista") for x in fila) else "Abrir formulário",
+        VER_A_FILA if all(x.get("noutra_lista") for x in fila) else "Abrir formulário",
         sub=(
             f"{detalhe[:1].upper()}{detalhe[1:]}."
             if parada

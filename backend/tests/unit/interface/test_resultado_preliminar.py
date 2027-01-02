@@ -13,55 +13,65 @@ from processo_seletivo.interface import resultado_preliminar as rp
 from tests.unit.interface.test_centro_composicao import prov
 
 ATE = datetime(2027, 1, 7, 2, 59, tzinfo=UTC)
-ABERTO, PENDENTE = {"ate": ATE, "razao": ""}, {"ate": None, "razao": ""}
+ABERTO = rp.compor(natureza="PRELIMINAR", ate=ATE)
+ENCERRADO = rp.compor(natureza="PRELIMINAR")
 
 
 @pytest.mark.parametrize(
-    ("natureza", "espera", "admite", "titulo", "trecho", "aguardar"),
+    ("fatos", "frase", "aguardar"),
     [
         # A hora é a de Brasília, e não a do banco.
-        ("PRELIMINAR", ABERTO, True, rp.TITULO, "termina em 06/01/2027, às 23h59.", True),
-        ("PRELIMINAR", PENDENTE, True, rp.TITULO, "Há recurso sem conclusão.", True),
-        ("PRELIMINAR", None, True, rp.TITULO, "O prazo para recursos terminou", False),
-        ("PRELIMINAR", None, False, rp.TITULO, "O resultado definitivo ainda não", False),
-        (None, None, True, rp.NAO_DIVULGADO, "só começa com a divulgação", True),
+        ({"ate": ATE}, "O prazo para recursos termina em 06/01/2027, às 23h59.", True),
+        ({"pendente": True}, "Há recurso sem conclusão.", True),
+        # Os dois são verdade ao mesmo tempo, e é o caso comum: alguém recorre, e o prazo corre.
+        ({"ate": ATE, "pendente": True}, "às 23h59, e há recurso sem conclusão.", True),
+        ({}, "O prazo para recursos terminou, e o resultado definitivo ainda não", False),
+        ({"admite_recurso": False}, "O resultado definitivo ainda não foi publicado.", False),
+        ({"refeita": True}, "a nova ainda não foi divulgada.", False),
+        ({"refeita": True, "ate": ATE}, "termina em 06/01/2027", True),
     ],
 )
-def test_o_que_se_diz_em_cada_situacao(natureza, espera, admite, titulo, trecho, aguardar):
-    aviso = rp.compor(natureza=natureza, espera=espera, admite_recurso=admite)
-    assert aviso.titulo == titulo and trecho in aviso.frase and aviso.aguardar is aguardar
+def test_o_que_se_diz_com_o_preliminar_no_ar(fatos, frase, aguardar):
+    aviso = rp.compor(natureza="PRELIMINAR", **fatos)
+    assert aviso.titulo == rp.TITULO and frase in aviso.frase and aviso.aguardar is aguardar
 
 
-@pytest.mark.parametrize(("natureza", "admite"), [("DEFINITIVA", True), (None, False)])
-def test_com_o_definitivo_ou_sem_recurso_a_correr_nada_se_diz(natureza, admite):
-    assert rp.compor(natureza=natureza, espera=ABERTO, admite_recurso=admite) is None
+def test_sem_divulgacao_so_avisa_onde_ha_recurso_a_correr():
+    assert rp.compor(natureza=None).titulo == rp.NAO_DIVULGADO
+    assert rp.compor(natureza=None, admite_recurso=False) is None
 
 
-def test_o_mesmo_aviso_se_diz_uma_vez_e_o_que_difere_diz_de_que_lista_e(monkeypatch):
-    aberto = rp.compor(natureza="PRELIMINAR", espera=ABERTO, admite_recurso=True)
-    fechado = rp.compor(natureza="PRELIMINAR", espera=None, admite_recurso=True)
-    por_lista = {None: aberto, "ep": aberto, "ppp": fechado, "pcd": None}
-    monkeypatch.setattr(rp, "da_lista", lambda edital, marco, lista, at=None: por_lista[lista])
-    assert rp.das_listas(None, {}, [(None, "Ampla"), ("ep", "EP")]) == [(aberto, [])]
-    assert rp.das_listas(None, {}, [(None, "Ampla"), ("ppp", "PPP"), ("pcd", "PCD")]) == [
-        (aberto, ["Ampla"]),
-        (fechado, ["PPP"]),
+def test_com_o_definitivo_nada_se_diz():
+    assert rp.compor(natureza="DEFINITIVA", ate=ATE, pendente=True) is None
+
+
+def test_o_mesmo_aviso_se_diz_uma_vez_e_o_que_difere_diz_de_que_lista_e():
+    assert rp.juntar([(ABERTO, ["Ampla"]), (ABERTO, ["EP"])]) == [(ABERTO, [])]
+    assert rp.juntar([(ABERTO, ["Ampla"]), (ENCERRADO, ["PPP"]), (None, ["PCD"])]) == [
+        (ABERTO, ["Ampla"]),
+        (ENCERRADO, ["PPP"]),
     ]
+    # A que não tem aviso impede dizer que ele vale para todas.
+    assert rp.juntar([(ABERTO, ["Ampla"]), (None, ["PCD"])]) == [(ABERTO, ["Ampla"])]
+
+
+def com_aviso(aviso, lista):
+    uma = replace(prov(a.APURACAO), marco_id="m", listas=(lista,))
+    return replace(uma, ressalvas=((aviso, (lista,)),))
+
+
+def test_avisos_diferentes_nao_viram_acoes_diferentes():
+    """SC-12701: a linha, a contagem e a chave são as de antes; só o texto separa as listas."""
+    [junta] = p.agrupar([com_aviso(ABERTO, "Ampla"), com_aviso(None, "PPP")])
+    assert junta.listas == ("Ampla", "PPP")
+    assert junta.avisos == [(ABERTO, ["Ampla"])]
 
 
 def test_o_aviso_nao_tira_a_acao_de_lugar_nem_o_link():
     """FR-19701: recomendação não é espera."""
-    aviso = rp.compor(natureza="PRELIMINAR", espera=ABERTO, admite_recurso=True)
-    sem, com = prov(a.CONVOCACAO), replace(prov(a.CONVOCACAO), ressalva=aviso)
+    sem, com = prov(a.CONVOCACAO), replace(prov(a.CONVOCACAO), ressalvas=((ABERTO, ("x",)),))
     assert (com.grupo, com.url, com.situacao) == (sem.grupo, sem.url, sem.situacao)
     assert p.ordenar([com, sem]) == [com, sem]
-
-
-def test_o_aviso_de_uma_lista_nao_vira_o_de_todas():
-    aviso = rp.compor(natureza="PRELIMINAR", espera=ABERTO, admite_recurso=True)
-    uma = replace(prov(a.APURACAO), marco_id="m")
-    assert len(p.agrupar([uma, uma])) == 1
-    assert len(p.agrupar([uma, replace(uma, ressalva=aviso)])) == 2
 
 
 def test_nenhum_comando_le_o_aviso():

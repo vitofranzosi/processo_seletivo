@@ -9959,6 +9959,15 @@ def _esperas_das_listas(edital, marco_id, itens):
     ]
 
 
+def _ha_vagas_a_definir(recorte, agora):
+    """Se esta lista tem ato de vagas a praticar agora, pela derivação ou pela conta da tela: é a
+    quem decide que o aviso do resultado serve (291, FR-19700)."""
+    if agora is None or not agora.ativo or recorte["semInscrito"]:
+        return False
+    situacao, _ = agora.vagas.get(str(recorte["listaId"] or ""), ("", None))
+    return situacao in andamento.A_PRATICAR or bool(recorte["linha"]["atualizar"])
+
+
 def _alcanca_todas(grupos, quantas):
     """Se a recomendação de aguardar vale para todas as listas da página (290, FR-19608).
 
@@ -10028,19 +10037,20 @@ def _pagina_da_ocupacao(request, edital_id, marco_id):
             _com_o_que_a_apuracao_faria(edital, perfil_id, marco_id, recorte)
     versao = effective_version(edital_id=edital.id)
     conteudo, perfil, marco_publicado = conducao_do_marco.marco_publicado(edital, marco_id)
+    agora_nas_vagas = (
+        _agora_nas_vagas(
+            edital, ator, conteudo, perfil, marco_publicado, recortes, pode_emitir, momento
+        )
+        if intermediario is None
+        else None
+    )
     vagas = vagas_explicadas.ler(
         edital,
         versao,
         perfil,
         marco_publicado,
         recortes,
-        agora=(
-            _agora_nas_vagas(
-                edital, ator, conteudo, perfil, marco_publicado, recortes, pode_emitir, momento
-            )
-            if intermediario is None
-            else None
-        ),
+        agora=agora_nas_vagas,
         pode_emitir=pode_emitir,
         define_em=intermediario["nome_do_marco_que_le"] if intermediario else "",
         momento=momento,
@@ -10064,7 +10074,7 @@ def _pagina_da_ocupacao(request, edital_id, marco_id):
                         [
                             (recorte["listaId"], recorte["linha"]["rotulo"])
                             for recorte in recortes
-                            if not recorte["semInscrito"] and recorte["estado"] != "CURRENT"
+                            if _ha_vagas_a_definir(recorte, agora_nas_vagas)
                         ],
                         at=momento,
                     )
@@ -15645,10 +15655,11 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
                     # esperar e três prontas, desaconselhar o gesto inteiro desaconselharia as três.
                     "recomenda_aguardar": bool(
                         _alcanca_todas((espera["listas"] for espera in esperas), len(a_praticar))
-                        or reingressos
-                        or any(
-                            aviso.aguardar and not rotulos for aviso, rotulos in avisos_do_resultado
+                        or _alcanca_todas(
+                            (rotulos for aviso, rotulos in avisos_do_resultado if aviso.aguardar),
+                            len(a_praticar),
                         )
+                        or reingressos
                         or (
                             operacao == conducao_do_marco.APURAR
                             and (conteudo_da_lista or {}).get("esperam")

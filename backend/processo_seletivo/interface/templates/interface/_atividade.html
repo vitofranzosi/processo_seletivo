@@ -1,4 +1,4 @@
-{% comment %} Uma linha de "Minhas atividades" (196, UX-1506, contrato das telas): cinco colunas, na
+{% load interface_extras %}{% comment %} Uma linha de "Minhas atividades" (196, UX-1506, contrato das telas): cinco colunas, na
    ordem da pergunta de quem trabalha — em que pé está, o que é, por que é seu, quando, onde faço.
    O ato é a frase da derivação, e o link é o da célula do Centro (D-003): a página não escreve
    frase própria. A situação é palavra, e não só sinal. A base é texto, em pílula: neutra para o
@@ -10,12 +10,12 @@
     {% if secao != 'aguardando' and secao != 'impedidas' and grupo.unico and grupo.providencia.url %}<a class="ato-da-atividade" href="{{ grupo.providencia.url }}">{{ grupo.ato }}</a>{% else %}<strong class="ato-da-atividade">{{ grupo.ato }}</strong>{% endif %}
     <span class="contexto-da-atividade">{% if grupo.unico %}<strong>{{ grupo.primeira.contexto }}</strong>{% else %}<strong>{{ grupo.quantos_editais }} Editais</strong>{% endif %}{% if grupo.lugar %} · {{ grupo.lugar }}{% endif %} · {{ grupo.fase }}</span>
     {% if secao == 'aguardando' or secao == 'impedidas' %}{% if grupo.providencia.razao %}<span class="razao-da-atividade">{{ grupo.providencia.razao }}.</span>{% endif %}{% endif %}
-    {% if grupo.unico and grupo.providencia.ressalva %}<span class="razao-da-atividade"><strong>{{ grupo.providencia.ressalva.titulo }}.</strong> {{ grupo.providencia.ressalva.frase }}</span>{% endif %}
+    {% if grupo.unico %}{% for aviso, rotulos in grupo.providencia.avisos %}<span class="razao-da-atividade"><strong>{{ aviso.titulo }}{% if rotulos %}: {{ rotulos|join:", " }}{% endif %}.</strong> {{ aviso.frase }}</span>{% endfor %}{% endif %}
     {% if not grupo.unico %}
     <details class="editais-do-grupo">
       <summary>Ver os {{ grupo.quantos_editais }}</summary>
       <ul>{% for linha in grupo.linhas %}
-        <li>{% if linha.providencia.url and secao != 'aguardando' and secao != 'impedidas' %}<a href="{{ linha.providencia.url }}">{{ linha.contexto }}</a>{% else %}{{ linha.contexto }}{% endif %}{% if not grupo.lugar %} · {{ linha.providencia.onde_por_extenso }}{% endif %}</li>{% endfor %}
+        <li>{% if linha.providencia.url and secao != 'aguardando' and secao != 'impedidas' %}<a href="{{ linha.providencia.url }}">{{ linha.contexto }}</a>{% else %}{{ linha.contexto }}{% endif %}{% if not grupo.lugar %} · {{ linha.providencia.onde_por_extenso }}{% endif %}{% for aviso, _ in linha.providencia.avisos %} · {{ aviso.titulo|inicial_minuscula }}{% endfor %}</li>{% endfor %}
       </ul>
     </details>
     {% endif %}

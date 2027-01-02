@@ -4,9 +4,9 @@
 convocar, e a tela só diz o que se sabe. O aviso existia ao definir quem avança, sumia nas duas
 decisões seguintes e voltava depois de convocar, quando já não servia.
 
-**A regra é a do corte** (`andamento.espera_da_lista`): uma leitura só para "o prazo de recurso
-ainda corre", "há recurso sem decisão" e "falta divulgar". Uma segunda conta do prazo divergiria na
-primeira mudança dele.
+**O prazo e os recursos vêm de quem impede a publicação definitiva**
+(`publicabilidade.o_que_falta_ao_recurso`), e não de uma segunda conta. Só se diz que o prazo
+terminou quando é isso que a leitura responde.
 """
 
 from dataclasses import dataclass
@@ -25,10 +25,12 @@ class Aviso:
     aguardar: bool
 
 
-def compor(*, natureza, espera, admite_recurso):
+def compor(*, natureza, pendente=False, ate=None, admite_recurso=True, refeita=False):
     """O `Aviso`, ou `None` com o definitivo no ar. Pura.
 
-    `natureza` é a da publicação vigente, ou `None` sem nenhuma; `espera` é a do corte.
+    `natureza` é a da publicação vigente, ou `None` sem nenhuma; `pendente`, se há recurso sem
+    conclusão; `ate`, o fim do prazo que corre; `refeita`, se a classificação de hoje é posterior à
+    que foi publicada.
     """
     if natureza is None:
         # Sem prazo de recurso a correr, divulgar antes ou depois não muda quem ocupa.
@@ -41,50 +43,72 @@ def compor(*, natureza, espera, admite_recurso):
         )
     if natureza != "PRELIMINAR":
         return None
-    if espera is None:
-        depois = "O prazo para recursos terminou, e o " if admite_recurso else "O "
-        return Aviso(TITULO, f"{depois}resultado definitivo ainda não foi publicado.", False)
-    if espera["ate"]:
-        fim = timezone.localtime(espera["ate"])
-        quando = f"{fim:%d/%m/%Y}, às {fim:%H}h{fim:%M}"
-        frase = f"O prazo para recursos termina em {quando}. A classificação ainda pode mudar."
-    else:
-        frase = "Há recurso sem conclusão. A classificação ainda pode mudar."
-    return Aviso(TITULO, frase, True)
+    if ate or pendente:
+        partes = []
+        if ate:
+            fim = timezone.localtime(ate)
+            quando = f"{fim:%d/%m/%Y}, às {fim:%H}h{fim:%M}"
+            partes.append(f"o prazo para recursos termina em {quando}")
+        if pendente:
+            partes.append("há recurso sem conclusão")
+        frase = ", e ".join(partes)
+        return Aviso(
+            TITULO, f"{frase[:1].upper()}{frase[1:]}. A classificação ainda pode mudar.", True
+        )
+    if refeita:
+        # Publicá-la pode abrir prazo novo: dizer que o prazo terminou seria falar do outro.
+        return Aviso(
+            TITULO,
+            "A classificação foi refeita depois dele, e a nova ainda não foi divulgada.",
+            False,
+        )
+    depois = "O prazo para recursos terminou, e o " if admite_recurso else "O "
+    return Aviso(TITULO, f"{depois}resultado definitivo ainda não foi publicado.", False)
 
 
 def da_lista(edital, marco, lista_id, *, at=None):
     """O aviso de uma lista, lido do banco."""
+    from processo_seletivo.classificacao.application.selectors import ato_vigente
     from processo_seletivo.divulgacao.application.selectors import vigente_do_marco
-    from processo_seletivo.interface import andamento
+    from processo_seletivo.divulgacao.domain import publicabilidade
 
     if not marco:
         return None
-    publicada = vigente_do_marco(edital=edital, marco_id=str(marco["id"]), lista_id=lista_id)
-    espera = andamento.espera_da_lista(
-        edital=edital,
-        marco=marco,
-        lista_id=lista_id,
-        at=at or timezone.now(),
-        publicada=publicada,
+    marco_id = str(marco["id"])
+    admite = bool((marco.get("appealWindow") or {}).get("admits"))
+    publicada = vigente_do_marco(edital=edital, marco_id=marco_id, lista_id=lista_id)
+    if publicada is None or publicada.natureza != "PRELIMINAR":
+        return compor(natureza=publicada and publicada.natureza, admite_recurso=admite)
+    ato = ato_vigente(edital=edital, marco_id=marco_id, lista_id=lista_id)
+    pendente, ate = publicabilidade.o_que_falta_ao_recurso(
+        edital=edital, marco=marco, ato=ato or publicada.ato, lista_id=lista_id, at=at
     )
     return compor(
-        natureza=publicada.natureza if publicada is not None else None,
-        espera=espera if publicada is not None else None,
-        admite_recurso=bool((marco.get("appealWindow") or {}).get("admits")),
+        natureza=publicada.natureza,
+        pendente=pendente,
+        ate=ate,
+        admite_recurso=admite,
+        refeita=ato is not None and ato.id != publicada.ato_id,
     )
 
 
 def das_listas(edital, marco, listas, *, at=None):
-    """`[(Aviso, [rótulos])]` de várias listas, sem repetir o mesmo aviso; os rótulos ficam vazios
-    quando ele vale para todas. `listas` é `[(lista_id, rótulo)]`."""
-    listas = list(listas)
+    """`[(Aviso, [rótulos])]` de várias listas, sem repetir o mesmo aviso. `listas` é
+    `[(lista_id, rótulo)]`."""
+    return juntar(
+        [(da_lista(edital, marco, lista_id, at=at), [rotulo]) for lista_id, rotulo in listas]
+    )
+
+
+def juntar(pares):
+    """Os avisos iguais juntos, e os rótulos vazios quando um vale para todas as listas."""
+    pares = list(pares)
+    todas = {rotulo for _, rotulos in pares for rotulo in rotulos}
     por_aviso = {}
-    for lista_id, rotulo in listas:
-        aviso = da_lista(edital, marco, lista_id, at=at)
+    for aviso, rotulos in pares:
         if aviso is not None:
-            por_aviso.setdefault(aviso, []).append(rotulo)
+            lugar = por_aviso.setdefault(aviso, [])
+            lugar.extend(rotulo for rotulo in rotulos if rotulo not in lugar)
     return [
-        (aviso, [] if len(rotulos) == len(listas) else rotulos)
-        for aviso, rotulos in por_aviso.items()
+        (aviso, [] if set(rotulos) == todas else rotulos) for aviso, rotulos in por_aviso.items()
     ]

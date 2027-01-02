@@ -3931,22 +3931,30 @@ class _Leitor:
         )
 
     def _com_a_ressalva(self, celula, marco, lista, publicar, definitiva):
-        """A célula com o aviso do resultado preliminar desta lista, pela espera do corte (291,
-        FR-19701). Só o texto muda: a situação, o link e de quem é o ato ficam como estavam."""
+        """A célula com o aviso do resultado preliminar desta lista (291, FR-19701). Só o texto
+        muda: a situação, o link, a contagem e de quem é o ato ficam como estavam.
+
+        **A aferição já lida basta quando ela fala do recurso**; qualquer outra recusa dela não diz
+        nada do prazo, e então se pergunta de novo, pela leitura da tela.
+        """
+        from processo_seletivo.divulgacao.domain import publicabilidade as p
         from processo_seletivo.interface import resultado_preliminar
 
         if celula.situacao not in (PENDENTE, OBSOLETO):
             return celula
         divulgado = divulgado_da_celula(publicar)
-        aviso = resultado_preliminar.compor(
-            natureza={PRELIMINAR: "PRELIMINAR", DEFINITIVO: "DEFINITIVA"}.get(divulgado),
-            espera=(
-                self._espera_do_corte(marco, lista, publicar, definitiva)
-                if divulgado == PRELIMINAR
-                else None
-            ),
-            admite_recurso=bool((marco.get("appealWindow") or {}).get("admits")),
-        )
+        admite = bool((marco.get("appealWindow") or {}).get("admits"))
+        if divulgado != PRELIMINAR:
+            natureza = "DEFINITIVA" if divulgado == DEFINITIVO else None
+            aviso = resultado_preliminar.compor(natureza=natureza, admite_recurso=admite)
+        elif definitiva and definitiva.get("nivel") != p.IMPEDIMENTO:
+            aviso = resultado_preliminar.compor(natureza="PRELIMINAR", admite_recurso=admite)
+        elif definitiva and definitiva.get("codigo") == p.JANELA_ABERTA:
+            aviso = resultado_preliminar.compor(
+                natureza="PRELIMINAR", ate=definitiva["ate"], admite_recurso=admite
+            )
+        else:
+            aviso = resultado_preliminar.da_lista(self.edital, marco, lista, at=self.agora)
         return replace(celula, ressalva=aviso)
 
     # --- o resultado -----------------------------------------------------------------------

@@ -578,6 +578,27 @@ def _impedimento_da_definitiva(*, edital, marco_id, marco, ato, at=None, lista_i
     return None
 
 
+def o_que_falta_ao_recurso(*, edital, marco, ato, lista_id, at=None):
+    """`(há recurso sem conclusão, até quando se recorre)`, para a tela que só avisa (291).
+
+    **A mesma leitura que impede a definitiva**, sem o resto de `aferir`: o que vem antes dela —
+    corte para trás, reingresso, ato sucedido — também impede publicar, e não diz nada sobre o
+    prazo. Inferir "o prazo terminou" da falta de impedimento dava por encerrado o que corria.
+    """
+    marco_id = str(marco["id"])
+    impedimento = _impedimento_da_definitiva(
+        edital=edital, marco_id=marco_id, marco=marco, ato=ato, at=at, lista_id=lista_id
+    )
+    if impedimento is None:
+        return False, None
+    if impedimento[0] == JANELA_ABERTA:
+        return False, impedimento[2]
+    # O recurso pendente é perguntado antes do prazo, e os dois podem ser verdade.
+    return True, janela_aberta_ate(
+        edital=edital, marco_id=marco_id, marco=marco, at=at, lista_id=lista_id
+    )
+
+
 def _quando(momento):
     from processo_seletivo.shared.tempo import ZONA
 

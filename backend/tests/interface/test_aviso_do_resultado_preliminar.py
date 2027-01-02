@@ -8,7 +8,10 @@ from django.urls import reverse
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.interface import resultado_preliminar as rp
 from processo_seletivo.ocupacao.models import ApuracaoDeOcupacao
-from tests.fixtures.convocacao import montar_cenario_da_convocacao
+from tests.fixtures.convocacao import (
+    habilitar_na_etapa_governada,
+    montar_cenario_da_convocacao,
+)
 from tests.fixtures.corte import MARCO
 from tests.fixtures.ocupacao import montar_cenario_da_ocupacao
 from tests.fixtures.ocupacao_da_tela import campos_da_conferencia
@@ -98,13 +101,16 @@ def test_nas_vagas_avisa_antes_e_definir_continua_possivel(
     client, gestor, api_client, manager_headers, process_payload, seletor_ligado, com_aviso
 ):
     """FR-19700, FR-19702, FR-19703 e FR-19705, na conferência de uma lista e na de todas."""
-    edital = montar_cenario_da_ocupacao(
+    edital, _, inscricoes = montar_cenario_da_ocupacao(
         gestor, api_client, manager_headers, process_payload, prefixo="291-vagas"
-    )[0]
+    )
     com_aviso(ABERTO)
     identificar(client, "maria", [])
-    vagas = client.get(reverse("interface:ocupacao", args=[edital.id, MARCO])).content.decode()
-    assert ABERTO.frase in vagas
+    tela = reverse("interface:ocupacao", args=[edital.id, MARCO])
+    # Com a Etapa de quem avançou por fazer não há vaga a definir agora: nada a avisar.
+    assert ABERTO.frase not in client.get(tela).content.decode()
+    habilitar_na_etapa_governada(edital, inscricoes[:3])
+    assert ABERTO.frase in client.get(tela).content.decode()
     de_todas = client.post(
         reverse("interface:gesto-do-marco", args=[edital.id, MARCO, "apurar"])
     ).content.decode()
