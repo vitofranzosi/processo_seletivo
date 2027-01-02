@@ -3,7 +3,7 @@ O convite a ter um segundo e-mail (237, FR-13900), a quem enviou inscrição e e
 interromper. O texto é o mesmo para todos: o GPS não adivinha se a caixa é do trabalho.
 {% endcomment %}{% if convidar_segundo_email %}
 <aside class="nao-imprime convite-do-segundo-email" aria-label="Segundo e-mail">
-  <p><strong>Você entra por um e-mail só.</strong> O do trabalho ou da escola pode deixar de existir quando você sai de lá, e sem ele você não responde a uma convocação.</p>
-  <p><a href="{% url 'portal:conta' %}">Cadastrar um segundo e-mail</a>. É opcional: ele serve para entrar, e os avisos continuam indo ao principal.</p>
+  <p><strong>Você entra por um e-mail só.</strong> O do trabalho ou da escola pode deixar de existir, e sem ele você não responde a uma convocação.</p>
+  <p><a href="{% url 'portal:conta' %}">Cadastrar um segundo e-mail</a> (opcional). Serve para entrar; os avisos vão para o principal.</p>
 </aside>
 {% endif %}

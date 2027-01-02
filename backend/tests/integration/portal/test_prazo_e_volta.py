@@ -25,7 +25,7 @@ def pessoa(selecao, settings):
     return Pessoa(selecao).ate_abrir()
 
 
-CONVITES = {"As inscrições terminam em", "Você pode enviá-la até"}
+CONVITES = {"As inscrições terminam em", "Envie até"}
 
 
 def pagina(pessoa, rota):
@@ -47,9 +47,8 @@ def prazo(edital):
 def test_quem_preenche_le_ate_quando_pode_enviar(pessoa, selecao, rota):
     corpo = texto(pessoa.client.get(pagina(pessoa, rota)))
 
-    convite = {"inscricao": "As inscrições terminam em", "revisao": "Você pode enviá-la até"}[rota]
-    assert f"{convite} {prazo(selecao)}." in corpo
-    assert "A inscrição ainda não foi enviada." in corpo
+    assert f"Envie até {prazo(selecao)} ." in corpo
+    assert "Inscrição ainda não enviada" in corpo
 
 
 @pytest.mark.parametrize("rota", ["inscricao", "revisao"])
@@ -96,8 +95,8 @@ def test_no_limite_a_data_e_dita_e_a_revisao_nao_convida(pessoa, selecao, api_cl
     inscricao = texto(pessoa.client.get(pagina(pessoa, "inscricao")))
     revisao = texto(pessoa.client.get(pagina(pessoa, "revisao")))
 
-    assert f"As inscrições terminam em {prazo(selecao)}." in inscricao
-    assert "Você pode enviá-la até" not in revisao
+    assert f"As inscrições terminam em {prazo(selecao)} ." in inscricao
+    assert "Envie até" not in inscricao + revisao
     assert "Esta inscrição não pode ser enviada" in revisao
 
 

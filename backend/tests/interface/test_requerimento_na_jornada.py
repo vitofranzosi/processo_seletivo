@@ -211,11 +211,28 @@ class TestARevisao:
         """FR-9109, UX-054 da `029`: o bloqueio dito antes da tentativa, com o caminho."""
         pagina = corpo(client, reverse("portal:revisao", args=[na_inscricao.id]))
 
-        assert "Falta enviar: Requerimento de Matrícula." in pagina
-        assert (
-            f'href="{endereco(na_inscricao)}">Preencher o Requerimento de Matrícula</a>' in pagina
-        )
+        assert "Falta enviar o Requerimento de Matrícula." in pagina
+        destino = f'href="{endereco(na_inscricao)}">Preencher<'
+        assert f'{destino}span class="oculto"> o Requerimento de Matrícula</span>' in pagina
         assert "Enviar inscrição" not in pagina
+
+    def test_com_os_documentos_anexados_a_inscricao_nao_promete_o_envio(
+        self, client, na_inscricao, campos_declarados
+    ):
+        """288: "falta revisar e enviar" mentiria enquanto falta o Requerimento."""
+        promessas = ("Falta revisar e enviar.", "O envio é na próxima tela.")
+        inscricao = reverse("portal:inscricao", args=[na_inscricao.id])
+        pagina = corpo(client, inscricao)
+        assert "Documentos completos." in pagina
+        assert not [dito for dito in promessas if dito in pagina]
+
+        client.post(
+            endereco(na_inscricao),
+            {**campos_declarados, **declaracao(na_inscricao), "enviar": "1", "aceite": "1"},
+        )
+
+        pagina = corpo(client, inscricao)
+        assert all(dito in pagina for dito in promessas)
 
     def test_enviado_ele_aparece_entre_o_que_foi_entregue(
         self, client, na_inscricao, campos_declarados

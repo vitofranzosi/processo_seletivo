@@ -11,7 +11,7 @@ from django.core import mail
 from django.urls import reverse
 
 from processo_seletivo.inscricoes.models import Inscricao
-from tests.fixtures.candidato import PERFIL_DOCENTE, PERFIL_TECNICO
+from tests.fixtures.candidato import MODALIDADE_AC, PERFIL_DOCENTE, PERFIL_TECNICO
 
 pytestmark = [pytest.mark.django_db, pytest.mark.acceptance]
 
@@ -74,7 +74,10 @@ def test_continuar_retoma_o_que_ficou(client, canal, selecao):
     )
     client.post(vaga)
     inscricao = Inscricao.objects.get()
-    client.post(reverse("portal:inscricao", args=[inscricao.id]), {"telefone": "(27) 99999-0000"})
+    client.post(
+        reverse("portal:inscricao", args=[inscricao.id]),
+        {"telefone": "(27) 99999-0000", "modalidade": MODALIDADE_AC},
+    )
 
     # Sai, entra de novo, e continua de onde parou.
     client.post(reverse("portal:sair"))

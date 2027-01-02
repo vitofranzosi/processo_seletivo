@@ -13,7 +13,7 @@
 
   var botao = forma.querySelector("button");
   var texto = document.getElementById("espera-do-reenvio");
-  var modelo = texto.dataset.modelo || "Você poderá pedir outro código daqui a {n} segundos.";
+  var modelo = texto.dataset.modelo || "daqui a {n} segundos";
 
   botao.disabled = true;
   var passo = window.setInterval(function () {
@@ -24,6 +24,6 @@
     }
     window.clearInterval(passo);
     botao.disabled = false;
-    texto.textContent = "Não recebeu? Pode pedir outro código agora.";
+    texto.textContent = "Já pode pedir outro.";
   }, 1000);
 })();

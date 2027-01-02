@@ -12,7 +12,7 @@ continua na tela para quem escolheu uma das duas; quem o exige junto do estado �
 script põe e tira a exigência conforme a escolha.
 {% endcomment %}
 <div class="onde-mora" id="onde-mora" role="group" aria-label="Onde você mora">
-  <p class="ajuda" id="finalidade-onde-mora">Ajuda o Ifes a conhecer de onde vêm os inscritos. Não interfere na classificação.</p>
+  <p class="ajuda" id="finalidade-onde-mora">Para o Ifes conhecer de onde vêm os inscritos. Não muda a sua classificação.</p>
   <p class="campo">
     <label for="residencia-estado">Em qual estado você reside? <span class="obrigatorio" aria-hidden="true">*</span></label>
     <select id="residencia-estado" name="residencia-estado" required aria-required="true"
@@ -34,5 +34,5 @@ script põe e tira a exigência conforme a escolha.
            {% if onde_mora.recusa %}aria-invalid="true" aria-describedby="recusa-onde-mora"{% endif %}>
     {% if onde_mora.recusa %}<span class="recusa" id="recusa-onde-mora">{{ onde_mora.recusa }}</span>{% endif %}
   </p>
-  {% if onde_mora.preenchido %}<p class="ajuda" id="origem-onde-mora">Preenchemos com o que você informou antes. Mude se for o caso.</p>{% endif %}
+  {% if onde_mora.preenchido %}<p class="ajuda" id="origem-onde-mora">Do que você informou antes. Confira.</p>{% endif %}
 </div>

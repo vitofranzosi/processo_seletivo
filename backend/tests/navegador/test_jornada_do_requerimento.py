@@ -123,7 +123,7 @@ def entrar(pagina, email):
     pagina.get_by_role("button", name="Receber código de acesso").click()
     codigo = re.search(r"\b(\d{6})\b", mail.outbox[-1].body).group(1)
     pagina.get_by_label("Código de seis dígitos").fill(codigo)
-    pagina.get_by_role("button", name="Confirmar código e continuar a inscrição").click()
+    pagina.get_by_role("button", name="Continuar a inscrição").click()
 
 
 def anexar_os_documentos(pagina):
@@ -137,8 +137,8 @@ def anexar_os_documentos(pagina):
     # Tudo anexado, e a inscrição ainda por enviar (211, FR-11560, FR-11561): o verde de concluído
     # saiu daqui de propósito.
     resumo = pagina.locator("#resumo-documentos")
-    expect(resumo).to_contain_text("documentos obrigatórios estão anexados.")
-    expect(resumo).to_contain_text("A inscrição ainda não foi enviada.")
+    expect(resumo).to_contain_text("Documentos completos.")
+    expect(resumo).to_contain_text("Inscrição ainda não enviada")
 
 
 @pytest.mark.parametrize("largura", list(LARGURAS))
@@ -167,7 +167,7 @@ def test_da_vitrine_ao_comprovante_sem_o_voltar(
     modalidades = pagina.locator("#modalidade input[name=modalidade]")
     if modalidades.count() and not pagina.locator("#modalidade input:checked").count():
         modalidades.first.check()
-        expect(pagina.get_by_text("Escolha guardada.")).to_be_visible()
+        expect(pagina.get_by_text("A lista de documentos mudou.")).to_be_visible()
     anexar_os_documentos(pagina)
 
     # O telefone é exigido para seguir desde a `206`: sem ele o navegador segura a pessoa nesta
@@ -177,7 +177,7 @@ def test_da_vitrine_ao_comprovante_sem_o_voltar(
 
     # A revisão antes do Requerimento: diz o que falta e leva até ele (FR-9109).
     pagina.get_by_role("button", name="Revisar inscrição").click()
-    expect(pagina.get_by_text("Falta enviar: Requerimento de Matrícula.")).to_be_visible()
+    expect(pagina.get_by_text("Falta enviar o Requerimento de Matrícula.")).to_be_visible()
     expect(pagina.get_by_role("button", name="Enviar inscrição")).to_have_count(0)
     tela.capturar(pagina, "revisao-com-o-requerimento-pendente")
     pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").click()

@@ -13,13 +13,13 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from tests.fixtures.candidato import MARIA, identificar, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, identificar, pdf
 from tests.fixtures.publicacao import encerrar_inscricoes
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
-AINDA_NAO = "A inscrição ainda não foi enviada."
+AINDA_NAO = "Inscrição ainda não enviada"
 
 
 def _limpo(html):
@@ -59,18 +59,18 @@ def test_zero_alguns_e_todos_anexados_dizem_que_a_inscricao_nao_foi_enviada(
     for requisito, resumo, contagem in (
         (
             None,
-            "Faltam 2 de 2 documentos obrigatórios.",
-            "0 de 2 documentos obrigatórios anexados.",
+            "Faltam 2 documentos",
+            "0 de 2 obrigatórios anexados",
         ),
         (
             DOCUMENTO_DE_TODOS,
-            "Falta 1 de 2 documentos obrigatórios.",
-            "1 de 2 documentos obrigatórios anexados.",
+            "Falta 1 documento",
+            "1 de 2 obrigatórios anexados",
         ),
         (
             DOCUMENTO_DO_PERFIL,
-            "Todos os 2 documentos obrigatórios estão anexados.",
-            "2 de 2 documentos obrigatórios anexados.",
+            "Documentos completos.",
+            "2 de 2 obrigatórios anexados",
         ),
     ):
         corpos = [_anexar(client, inscricao_de_maria, requisito)] if requisito else []
@@ -82,8 +82,11 @@ def test_zero_alguns_e_todos_anexados_dizem_que_a_inscricao_nao_foi_enviada(
             _nenhum_arquivo_enviado(_resumo(corpo) + _documentos(corpo))
             assert ">Anexar</button>" in corpo and ">Enviar</button>" not in corpo
 
-    assert "anexado em" in _limpo(_documentos(corpo))
-    assert "confere tudo e envia a inscrição" in _limpo(corpo)
+    assert "Anexado em" in _limpo(_documentos(corpo))
+    assert "O envio é na próxima tela." not in _limpo(corpo), "falta escolher como concorrer"
+    type(inscricao_de_maria).objects.update(modality_id=MODALIDADE_AC)
+    corpo = _principal(client, "portal:inscricao", inscricao_de_maria)
+    assert "O envio é na próxima tela." in _limpo(corpo)
 
 
 def test_depois_do_prazo_nada_tem_marca_de_concluido(
@@ -102,7 +105,7 @@ def test_depois_do_prazo_nada_tem_marca_de_concluido(
         _nenhum_arquivo_enviado(corpo.replace("não foi enviada", ""))
     corpo = _principal(client, "portal:inscricao", inscricao_de_maria)
     assert "✓" not in _resumo(corpo) + _documentos(corpo)
-    assert "A inscrição não foi enviada." in _resumo(corpo)
+    assert "Inscrição não enviada" in _resumo(corpo)
     assert AINDA_NAO not in corpo, "ainda prometeria que dá tempo"
 
 

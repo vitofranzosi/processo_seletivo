@@ -63,7 +63,7 @@ def test_sem_script_o_campo_e_o_da_180(client, nova):
     assert 'type="text"' in campo
     assert 'inputmode="numeric"' in campo
     assert 'autocomplete="bday"' in campo
-    assert "Dia/mês/ano, por exemplo 07/03/1998." in corpo
+    assert "(dia/mês/ano)" in corpo
     # O botão e o diálogo são criados pelo script: sem ele, não há botão que não funcione.
     assert "Escolher no calendário" not in corpo
 

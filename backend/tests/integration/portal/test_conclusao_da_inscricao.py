@@ -93,7 +93,7 @@ def test_o_essencial_vem_antes_da_prova(client, enviada):
 def test_a_tela_nao_sugere_aprovacao(client, enviada):
     topo, _ = partes(abrir(client, enviada))
 
-    assert "Enviar a inscrição não garante a vaga." in topo
+    assert "Isso ainda não garante a vaga." in topo
     for promessa in ("aprovad", "selecionad", "classificad", "parabéns", "deferid", "garantida"):
         assert promessa not in topo.casefold(), promessa
 

@@ -38,7 +38,7 @@ def test_escolher_guarda_na_hora_e_traz_o_documento_da_modalidade(client, inscri
     corpo = guardar(client, inscricao_de_maria, MODALIDADE_PPP).content.decode()
 
     assert "Autodeclaração étnico-racial" in corpo, "o terceiro documento aparece agora"
-    assert "Faltam <strong>3</strong>\n  de 3 documento" in corpo.replace("\r\n", "\n")
+    assert "Faltam 3 documentos" in corpo
     inscricao_de_maria.refresh_from_db()
     assert str(inscricao_de_maria.modality_id) == MODALIDADE_PPP
 
@@ -65,8 +65,10 @@ def test_o_aviso_verde_deixa_de_mentir(client, inscricao_de_maria):
 
     corpo = guardar(client, inscricao_de_maria, MODALIDADE_PPP).content.decode()
 
-    assert "Falta <strong>1</strong>" in corpo
-    assert "Todos os" not in corpo, "o aviso verde dizia que estava tudo enviado — e não estava"
+    assert "Falta 1 documento" in corpo
+    assert "Documentos completos" not in corpo, (
+        "o aviso verde dizia que estava tudo enviado — e não estava"
+    )
 
 
 def test_guardar_volta_para_a_inscricao_e_avancar_vai_para_a_revisao(client, inscricao_de_maria):

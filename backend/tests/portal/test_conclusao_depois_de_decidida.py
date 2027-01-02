@@ -26,7 +26,7 @@ from tests.portal.test_degrau_do_passo import _montar, antes  # noqa: F401
 from tests.portal.test_renuncia_no_portal import cenario  # noqa: F401
 
 pytestmark = pytest.mark.django_db(transaction=True)
-GENERICA = "Enviar a inscrição não garante a vaga."
+GENERICA = "Isso ainda não garante a vaga."
 
 
 @pytest.fixture
@@ -103,7 +103,7 @@ def test_o_passo_que_falta_vem_com_o_nome_da_etapa(client, antes, seletor_ligado
     alcancada = antes["inscricoes"][0]
     entrar_como_titular(client, alcancada)
     topo = o_que_se_ve(client, alcancada.pk)
-    assert "Nada mais a fazer por enquanto. Mais adiante, você terá um passo a cumprir:" in topo
+    assert "Por enquanto, nada a fazer. Mais adiante, você terá de cumprir:" in topo
     assert "Ver quando e como" in topo and "Falta um passo seu" not in topo and ".." not in topo
 
     (so_na_ampla,) = inscrever(antes["edital"], 1, primeiro=90, perfil=antes["perfil"])

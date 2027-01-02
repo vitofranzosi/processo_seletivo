@@ -82,7 +82,7 @@
   function dizer(nome, texto) {
     if (lugares[nome].textContent === texto) return;
     lugares[nome].textContent = texto;
-    if (texto) ouvido.textContent = texto;
+    if (texto) ouvido.textContent = texto.replace("✓ ", "");
   }
 
   /* O que falta para guardar, ou vazio. Celular com um dígito a menos tem o tamanho de um fixo: não
@@ -92,24 +92,24 @@
     var dito = valores(nome);
     if (nome === "telefone") {
       var numero = dito[0].replace(/\D/g, "");
-      if (!numero) return "Ainda não guardado: o telefone está vazio.";
-      if (numero.length < 10) return "Ainda não guardado: o telefone está incompleto.";
+      if (!numero) return "Falta o telefone. Ainda não salvo.";
+      if (numero.length < 10) return "Telefone incompleto. Ainda não salvo.";
       if (numero.length === 10 && numero.charAt(2) >= "6") {
-        return "Ainda não guardado: confira se falta um número.";
+        return "Confira: parece faltar um número. Ainda não salvo.";
       }
     }
     if (nome === "residencia") {
-      if (!dito[0]) return "Ainda não guardado: falta dizer o estado.";
+      if (!dito[0]) return "Falta o estado. Ainda não salvo.";
       /* As respostas que não são estado ("Moro fora do Brasil") não pedem município. */
-      if (dito[0].length === 2 && !dito[1]) return "Ainda não guardado: falta dizer o município.";
+      if (dito[0].length === 2 && !dito[1]) return "Falta o município. Ainda não salvo.";
     }
     if (nome.indexOf("fato-") === 0) {
       var campo = formulario.elements[nome];
       if (!campo.validity.valid) {
         /* `badInput` antes do vazio: a data pela metade e o número com letras também chegam vazios. */
         return campo.validity.badInput || dito[0]
-          ? "Ainda não guardado: confira o que você escreveu."
-          : "Ainda não guardado: falta preencher.";
+          ? "Confira o que você escreveu. Ainda não salvo."
+          : "Falta preencher. Ainda não salvo.";
       }
     }
     return "";
@@ -155,7 +155,7 @@
       recusa.remove();
       formulario.elements[nome].removeAttribute("aria-invalid");
     }
-    if (!falta(nome)) dizer(nome, "Guardado.");
+    if (!falta(nome)) dizer(nome, "✓ Salvo");
   }
 
   function guardar(saindo) {
@@ -204,16 +204,16 @@
         }
         if (resposta.status === 409 || resposta.status === 422) {
           return resposta.json().then(function (dito) {
-            recusar("Não foi guardado. " + dito.motivo);
+            recusar("Não salvou. " + dito.motivo);
           });
         }
         if (resposta.status >= 500) {
-          return tentarDeNovo("Ainda não foi guardado. Vamos tentar de novo.");
+          return tentarDeNovo("Não salvou. Tentando de novo…");
         }
-        recusar("Não foi guardado: o seu acesso terminou. Recarregue a página e entre de novo.");
+        recusar("Não salvou: seu acesso terminou. Recarregue a página e entre de novo.");
       })
       .catch(function () {
-        tentarDeNovo("Ainda não foi guardado: sem internet. Guardaremos quando ela voltar.");
+        tentarDeNovo("Sem internet. Ainda não salvo: tentaremos quando ela voltar.");
       })
       .finally(function () {
         noAr -= 1;

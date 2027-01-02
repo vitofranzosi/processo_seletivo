@@ -15,7 +15,7 @@ Com `fica_no_campo`, confirmar a foto não a envia (287): o PDF fica escolhido, 
 <input type="file" id="foto-do-aparelho" accept="image/*" hidden>
 <dialog id="foto-do-documento" class="foto-do-documento" aria-labelledby="foto-titulo" data-limite="{% limite_de_arquivo_em_bytes %}"{% if fica_no_campo %} data-fica-no-campo{% endif %}>
   <h2 id="foto-titulo" data-foto-nome></h2>
-  <p class="pergunta-da-foto" data-foto-pergunta hidden>O documento está inteiro, e dá para ler até a letra pequena? Toque na página para ampliar.</p>
+  <p class="pergunta-da-foto" data-foto-pergunta hidden>Dá para ler tudo, até a letra pequena? Toque para ampliar.</p>
   <p class="recado-da-foto" role="status" data-foto-recado></p>
   <ol class="paginas-da-foto" data-foto-paginas></ol>
   <div class="botoes-da-foto">
@@ -23,5 +23,5 @@ Com `fica_no_campo`, confirmar a foto não a envia (287): o PDF fica escolhido, 
     <button type="button" class="secundario" data-foto-mais>Acrescentar o verso ou outra página</button>
     <button type="button" class="acao-da-foto" data-foto-cancelar>Cancelar</button>
   </div>
-  <p class="ajuda">Se o documento já é um PDF, ou tem assinatura digital, cancele e escolha o PDF original.</p>
+  <p class="ajuda">Tem assinatura digital? Cancele e escolha o PDF original.</p>
 </dialog>

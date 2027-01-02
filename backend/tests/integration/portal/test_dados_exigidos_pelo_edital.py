@@ -448,7 +448,7 @@ def test_sem_dado_exigido_a_conferencia_nao_fala_deles(client, selecao, candidat
 
 
 def test_o_dado_em_meses_ajuda_a_converter(tela, api_client):
-    assert "Dois anos e meio são 30 meses" in tela.ler("inscricao")
+    assert "Dois anos e meio são 30. Se não tiver, escreva 0." in tela.ler("inscricao")
 
 
 def test_o_apoio_ve_que_falta_e_nao_ve_o_valor(tela):

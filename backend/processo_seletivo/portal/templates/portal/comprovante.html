@@ -66,8 +66,7 @@ continua inteira, recolhida abaixo e no PDF. "Enviada", a palavra da área do ca
   </p>
   {% comment %} O que aconteceu com a mensagem (181, FR-8362). "Enviamos" é o que o sistema sabe, e não que
   ela chegou (FR-8359): por isso a lembrança da caixa de spam. {% endcomment %}
-  {% if confirmacao.enviada %}<p class="ajuda">Enviamos a confirmação{% if endereco_da_confirmacao %} para <strong>{{ endereco_da_confirmacao }}</strong>{% endif %} em
-    {{ confirmacao.em|date:"d/m/Y \à\s H\hi" }}. Se não a encontrar, procure na caixa de spam.</p>{% endif %}
+  {% if confirmacao.enviada %}<p class="ajuda">Confirmação enviada{% if endereco_da_confirmacao %} para <strong>{{ endereco_da_confirmacao }}</strong>{% endif %}.</p>{% endif %}
 </section>
 {% if confirmacao and not confirmacao.enviada %}
 <div class="nao-imprime aviso" role="status">
@@ -94,7 +93,7 @@ continua inteira, recolhida abaixo e no PDF. "Enviada", a palavra da área do ca
 comprovante inteiro. Com ele, `recolher.js` o reabre ao imprimir.
 {% endcomment %}
 <details class="comprovante-completo" open data-recolher>
-<summary class="nao-imprime">Ver dados, documentos e códigos de conferência</summary>
+<summary class="nao-imprime">Ver tudo o que você enviou</summary>
 <div class="timbre" aria-hidden="true">
   <p class="orgao">Instituto Federal do Espírito Santo</p>
   <p class="unidade">{{ unidade.sigla }} — {{ unidade.nome }}</p>

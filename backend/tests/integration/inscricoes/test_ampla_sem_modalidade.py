@@ -354,7 +354,8 @@ def test_a_revisao_nao_nomeia_a_ampla_onde_o_nulo_e_escolha_por_fazer(client, pu
     """Duas opções e nenhuma delas a ampla sem Modalidade: o nulo ainda não é escolha.
 
     Contar opções confundia os dois casos com o de cima, e a revisão afirmava *"Ampla
-    concorrência"* a quem não tinha escolhido nada — e o requerimento repetiria a afirmação.
+    concorrência"* a quem não tinha escolhido nada — e o requerimento repetiria a afirmação. Desde a
+    `288`, ela diz que a escolha falta.
     """
     edital = publicar(rascunho())
     inscricao = abrir_inscricao(identidade=JOAO, edital_id=edital.id, profile_id=PERFIL_DOCENTE)
@@ -363,7 +364,7 @@ def test_a_revisao_nao_nomeia_a_ampla_onde_o_nulo_e_escolha_por_fazer(client, pu
 
     corpo = client.get(reverse("portal:revisao", args=[inscricao.id])).content.decode()
 
-    assert "<dt>Concorrência</dt>" not in corpo
+    assert "<dt>Concorrência</dt><dd>Falta escolher.</dd>" in corpo
 
 
 def test_o_asterisco_so_acompanha_a_escolha_obrigatoria(client, publicar):

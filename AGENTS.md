@@ -325,6 +325,11 @@ enviou se conta pela inscrição**, nunca pela jornada, e a inscrição sem jorn
 passo novo entre o clique e a inscrição ganha uma chamada em `coleta.py`, fora de qualquer transação, e uma etapa em `models.py::Etapa`, cujos números são gravados; a fechada é **outra** linha, e o banco a recusa com
 pessoa, pedido ou instante; "não avançou" só se diz depois do fim das inscrições; e são jornadas, e não pessoas.
 
+**A tela da inscrição diz cada coisa uma vez (288), e frase nova ali precisa de motivo.** O inventário do que fica, com o dano de cada corte, está
+em `specs/288-inscricao-enxuta/research.md`. Três armadilhas: o bloco de documentos volta sozinho do servidor (`_bloco_de_documentos`) e leva a
+caixa da situação junto, de modo que o que ela mostrar precisa estar nos **dois** contextos; o texto do Edital não se encurta, só se recolhe depois
+de anexado; e teste que procura um dado na página não pode casar com o exemplo do campo — um deles passava lendo o telefone do `placeholder`.
+
 **O Requerimento de Matrícula é uma página por parte (246), e `GET` sem parte abre onde falta algo.** Teste que
 procura um campo ou a declaração na página abre a parte dela (`?parte=contato`, `renda`, `conferir`) e grava antes o que
 a conferência exige; no navegador, `percorrer` e `preencher` (`tests/navegador/test_jornada_do_requerimento.py`) fazem o

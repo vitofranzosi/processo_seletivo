@@ -78,7 +78,7 @@ def test_tocar_no_cartao_guarda_e_a_pessoa_continua_ali(tela, abrir, viewport):
     expect(grupo.get_by_role("radio")).to_have_count(3)
     expect(grupo.get_by_role("radio", checked=True)).to_have_count(0)
     expect(grupo).to_have_accessible_description(
-        "A escolha decide quais documentos serão pedidos a você. "
+        "Os documentos pedidos dependem desta escolha. "
         "Quem escolhe uma reserva também concorre à ampla concorrência."
     )
     # O cartão inteiro é o alvo, e não só a bolinha.
@@ -87,8 +87,8 @@ def test_tocar_no_cartao_guarda_e_a_pessoa_continua_ali(tela, abrir, viewport):
     escolhida = pagina.locator(f'[name=modalidade][value="{MODALIDADE_PPP}"]')
     expect(escolhida).to_be_checked()
     expect(escolhida).to_be_in_viewport()
-    expect(pagina.get_by_text("Escolha guardada.")).to_be_in_viewport()
-    expect(pagina.get_by_text("0 de 3 documentos obrigatórios anexados.")).to_be_visible()
+    expect(pagina.get_by_text("A lista de documentos mudou.")).to_be_in_viewport()
+    expect(pagina.get_by_text("0 de 3 obrigatórios anexados")).to_be_visible()
     assert pagina.evaluate(
         "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
     )
@@ -131,7 +131,7 @@ def test_corrigir_depressa_a_escolha_fica_com_a_ultima(abrir, monkeypatch):
         alvo = pagina.locator("#modalidade").get_by_text(nome).bounding_box()
         pagina.mouse.click(alvo["x"] + 20, alvo["y"] + 8)
         pagina.wait_for_timeout(250)
-    expect(pagina.get_by_text("Escolha guardada.")).to_be_visible()
+    expect(pagina.get_by_text("A lista de documentos mudou.")).to_be_visible()
     expect(pagina.locator(f'[name=modalidade][value="{PCD}"]')).to_be_checked()
     assert str(Inscricao.objects.get().modality_id) == PCD
 
@@ -143,9 +143,7 @@ def test_a_recusa_do_telefone_depois_de_escolher_fica_na_tela(abrir):
         pagina.locator("#modalidade").get_by_text("autodeclara").click()
     escolhida = pagina.locator(f'[name=modalidade][value="{MODALIDADE_PPP}"]')
     expect(escolhida).to_be_focused()
-    expect(escolhida).to_have_accessible_description(
-        "Escolha guardada. A lista de documentos foi atualizada."
-    )
+    expect(escolhida).to_have_accessible_description("Salvo. A lista de documentos mudou.")
     assert "#" not in pagina.url
     pagina.locator("#telefone").fill("(00) 99999-0000")
     pagina.get_by_role("button", name="Revisar inscrição").click()

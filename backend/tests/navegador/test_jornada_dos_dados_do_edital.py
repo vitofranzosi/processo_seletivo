@@ -65,7 +65,7 @@ def quando(pagina):
 def responder(pagina, campo, valor):
     campo.fill(valor)
     campo.blur()
-    expect(campo.locator("xpath=..").get_by_text("Guardado.")).to_be_visible()
+    expect(campo.locator("xpath=..").get_by_text("✓ Salvo")).to_be_visible()
 
 
 @pytest.mark.parametrize("viewport", [CELULAR, DESKTOP], ids=["375", "1280"])
@@ -106,11 +106,11 @@ def test_sem_internet_a_tela_diz_e_guarda_quando_ela_volta(abrir):
     pagina.context.set_offline(True)
     meses(pagina).fill("30")
     meses(pagina).blur()
-    expect(pagina.get_by_text("Ainda não foi guardado: sem internet.").first).to_be_visible()
+    expect(pagina.get_by_text("Sem internet.").first).to_be_visible()
 
     pagina.context.set_offline(False)
 
-    expect(meses(pagina).locator("xpath=..").get_by_text("Guardado.")).to_be_visible(timeout=15_000)
+    expect(meses(pagina).locator("xpath=..").get_by_text("✓ Salvo")).to_be_visible(timeout=15_000)
     assert Inscricao.objects.get().fatos_do_rascunho[MESES]["valor"] == "30"
 
 
@@ -120,7 +120,7 @@ def test_o_que_nao_serve_a_tela_diz_e_nao_guarda(abrir):
     for errado in ("-5", ""):
         meses(pagina).fill(errado)
         meses(pagina).blur()
-        expect(meses(pagina).locator("xpath=..").get_by_text("Ainda não guardado")).to_be_visible()
+        expect(meses(pagina).locator("xpath=..").get_by_text("Ainda não salvo.")).to_be_visible()
 
     pagina.reload()
 
@@ -140,7 +140,7 @@ def test_trocar_de_aplicativo_com_o_campo_aberto_guarda(abrir):
         }"""
     )
 
-    expect(meses(pagina).locator("xpath=..").get_by_text("Guardado.")).to_be_visible()
+    expect(meses(pagina).locator("xpath=..").get_by_text("✓ Salvo")).to_be_visible()
     assert Inscricao.objects.get().fatos_do_rascunho[MESES]["valor"] == "48"
 
 
@@ -209,5 +209,5 @@ def test_o_que_se_responde_antes_de_o_script_chegar_tambem_se_guarda(abrir):
 
     pagina.add_script_tag(url=pagina.locator('script[src*="/guardar.js"]').get_attribute("src"))
 
-    expect(meses(pagina).locator("xpath=..").get_by_text("Guardado.")).to_be_visible()
+    expect(meses(pagina).locator("xpath=..").get_by_text("✓ Salvo")).to_be_visible()
     assert Inscricao.objects.get().fatos_do_rascunho[MESES]["valor"] == "30"

@@ -26,11 +26,14 @@ Mande o link pelo WhatsApp dela e comece a contar.
 | Página da seleção | Quanto demorou para achar a vaga certa. Abriu a lista de documentos antes de começar? |
 | Código | Achou o e-mail? Voltou sozinha para a página? |
 | Reserva de vagas | Disse com as próprias palavras o que escolheu e por quê? |
-| Documentos | Como produziu o PDF. Quanto tempo, quantos aplicativos, se desistiu |
+| Seus dados | Trocou o nome civil pelo social, ou hesitou entre os dois? Tocou em "O que muda com o nome social"? |
+| Documentos | Usou "Tirar foto" ou escolheu um arquivo? Conferiu a foto antes de anexar? Quanto tempo, se desistiu |
+| Documento já anexado | Achou "O que o Edital pede" quando quis conferir a regra? Percebeu que dava para trocar? |
 | Interrupção | Achou o caminho de volta? O que digitou continuava lá? |
 | Dados do Edital | Converteu anos em meses? Entendeu de onde veio a data de nascimento? |
 | Um botão que não respondeu | Tocou duas vezes? Em qual tela, e com o teclado aberto? |
-| Revisão | Percebeu que ainda faltava enviar? Conferiu os dados ou passou direto? |
+| A caixa do alto | Leu "Inscrição ainda não enviada" e a data? Sem olhar a tela, sabe dizer até quando pode enviar? |
+| Revisão | Percebeu que ainda faltava enviar? Conferiu os dados ou passou direto? Leu "Depois de enviar, não dá para alterar" antes de tocar? |
 | Depois do envio | Parou por conta própria? Baixou o comprovante? Achou onde ele ficou no celular? |
 
 Para cada hesitação de mais de dez segundos, anote a tela e a frase que ela disse.
@@ -49,7 +52,8 @@ Para cada hesitação de mais de dez segundos, anote a tela e a frase que ela di
 | Alguém parou antes de "Enviar inscrição" achando que terminou | Corrigir antes de qualquer Edital |
 | Alguém precisou de ajuda para continuar | Corrigir a tela em que parou |
 | Alguém perdeu algo que digitou | Defeito: registrar e reproduzir |
-| Duas pessoas pararam no PDF | A foto do documento vira condição para o primeiro Edital com documentos |
+| Alguém parou na foto ou no arquivo | Anotar o aparelho e o passo: a foto ainda não foi provada num Android simples |
+| Duas pessoas perguntaram a mesma coisa na mesma tela | Ali o texto foi cortado demais (`288`): devolver a frase que responde, e não outra |
 | Alguém confundiu "enviada" com "aprovada" | Rever o texto da conclusão |
 
 Com cinco pessoas não se tira porcentagem. Conta o que aconteceu, e em qual tela.

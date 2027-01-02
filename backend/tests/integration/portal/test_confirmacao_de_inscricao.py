@@ -269,8 +269,7 @@ def test_o_comprovante_diz_inscricao_enviada_e_para_onde_foi_a_mensagem(client, 
 
     assert "Sua inscrição foi enviada" in corpo
     assert "Inscrição realizada" not in corpo
-    assert f"Enviamos a confirmação para <strong>{pronta.email}</strong>" in corpo
-    assert "caixa de spam" in corpo
+    assert f"Confirmação enviada para <strong>{pronta.email}</strong>" in corpo
     assert "Enviar a confirmação de novo" not in corpo
 
 
@@ -286,13 +285,13 @@ def test_falhou_a_tela_avisa_e_a_titular_tenta_de_novo(client, pronta, settings,
     assert pronta.status == Inscricao.Status.SUBMETIDA, "a inscrição foi enviada do mesmo jeito"
     assert f"Não conseguimos enviar a confirmação para {pronta.email}." in corpo
     assert "Enviar a confirmação de novo" in corpo
-    assert "Enviamos a confirmação" not in corpo
+    assert "Confirmação enviada" not in corpo
 
     resposta = client.post(reverse("portal:comprovante-confirmacao", args=[pronta.id]), follow=True)
 
     assert len(caixa) == 1
     corpo = resposta.content.decode()
-    assert f"Enviamos a confirmação para <strong>{pronta.email}</strong>" in corpo
+    assert f"Confirmação enviada para <strong>{pronta.email}</strong>" in corpo
     assert "Enviar a confirmação de novo" not in corpo
     assert [t.numero for t in confirmacao.tentativas(pronta)] == [1, 2]
 

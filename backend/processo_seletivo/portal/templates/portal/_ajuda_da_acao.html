@@ -10,11 +10,4 @@ um ato irreversível.
 
 Atualizado fora de banda, como o resumo do cabeçalho, e pela mesma razão.
 {% endcomment %}
-<p id="ajuda-da-acao" class="ajuda" {% if oob %}hx-swap-oob="true"{% endif %}>
-  {% if documentos.faltam %}
-  Você poderá enviar a inscrição depois de anexar
-  {% if documentos.faltam == 1 %}o documento que falta{% else %}os {{ documentos.faltam }} documentos que faltam{% endif %}.
-  {% else %}
-  Na próxima tela você confere tudo e envia a inscrição.
-  {% endif %}
-</p>
+<p id="ajuda-da-acao" class="ajuda" {% if oob %}hx-swap-oob="true"{% endif %}>{% if documentos.faltam %}Ainda falta{{ documentos.faltam|pluralize:"m" }} {{ documentos.faltam }} documento{{ documentos.faltam|pluralize:"s" }}.{% elif so_falta_enviar %}O envio é na próxima tela.{% endif %}</p>

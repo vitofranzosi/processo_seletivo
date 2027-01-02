@@ -137,7 +137,7 @@ def test_quarenta_candidatos_atras_do_mesmo_nat(caixa):
         assert "selecao@exemplo.test" in corpo, "o atendimento aparece para quem tem prazo"
     for corpo in telas[: servico.LIMITE_POR_ORIGEM]:
         assert "atingiu o limite" not in corpo, "quem recebeu não lê a recusa"
-        assert "Enviado para" in corpo
+        assert "Código enviado para" in corpo
     # Quem completou os trinta recebeu o código; o teto que passou a valer é do pedido seguinte.
     assert (
         "Outro pedido por esta conexão só será possível daqui a cerca de 60 minutos"
@@ -149,9 +149,9 @@ def test_a_tela_recusada_nao_mente_sobre_o_que_aconteceu(caixa):
     esgotar_a_origem()
     corpo = tela(candidato_no_polo("trigesimo-primeiro@exemplo.test"))
 
-    assert "Pode pedir outro código agora" not in corpo
+    assert "Já pode pedir outro." not in corpo
     assert "o pedido anterior foi há pouco" not in corpo, "ela nunca tinha pedido"
-    assert "Enviado para" not in corpo, "nada foi enviado"
+    assert "Código enviado para" not in corpo, "nada foi enviado"
     assert "E-mail informado" in corpo
     # Nada de contagem regressiva para um bloqueio de uma hora: ela é só da espera de reenvio.
     assert 'data-espera="0"' in corpo
@@ -311,7 +311,7 @@ def test_o_teto_do_endereco_diz_que_e_o_endereco_e_nao_a_rede(caixa):
     assert "Não é possível enviar outro código para este e-mail agora" in corpo
     assert "Use o código mais recente que chegou" in corpo
     assert "A rede de onde você está acessando" not in corpo
-    assert "Pode pedir outro código agora" not in corpo
+    assert "Já pode pedir outro." not in corpo
     assert len(caixa) == 0
 
 
@@ -473,5 +473,5 @@ def test_aberto_o_teto_depois_da_recusa_a_tela_nao_finge_que_enviou(caixa):
     corpo = tela(cliente)
 
     assert "Não enviamos código no último pedido" in corpo
-    assert "Enviado para" not in corpo
-    assert "Pode pedir outro código agora" in corpo
+    assert "Código enviado para" not in corpo
+    assert "Já pode pedir outro." in corpo

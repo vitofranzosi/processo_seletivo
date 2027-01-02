@@ -15,6 +15,24 @@
 # ---- janeiro de 2027 -----------------------------------------------------------------------------
 
 [[nota]]
+id = "inscricao-enxuta"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "A inscrição ficou mais curta de ler, sem um toque a mais"
+resumo = """
+O candidato lê cerca de 40% menos texto para se inscrever, e vê logo o que importa: se já enviou, até quando pode enviar
+e o que falta. A mesma informação não se repete mais de tela em tela.
+"""
+exemplo = """
+Uma candidata abre a inscrição pelo celular e lê, no alto: “Inscrição ainda não enviada. Envie até 10/02/2027 às 23h59.
+Faltam 9 documentos”. A cada documento anexado, a conta diminui.
+"""
+documentacao = "inscricao-enxuta"
+prs = [892]
+specs = ["288"]
+
+[[nota]]
 id = "foto-que-vira-pdf"
 data = 2027-01-01
 categoria = "novidade"
@@ -217,8 +235,8 @@ Ao confirmar o código enviado por e-mail, quem já tem cadastro vai direto para
 voltava à página da vaga e precisava tocar de novo em “Inscrever-se nesta vaga”.
 """
 exemplo = """
-Um candidato que já participou de outra seleção escolhe a vaga e informa o e-mail. Ele toca em “Confirmar código e
-continuar a inscrição”, e o formulário já está aberto.
+Um candidato que já participou de outra seleção escolhe a vaga e informa o e-mail. Ele toca em “Continuar a
+inscrição”, e o formulário já está aberto.
 """
 documentacao = "a-jornada-codigo-que-continua"
 prs = [859]
@@ -293,8 +311,8 @@ Quem se inscreve pela primeira vez preenche “Seus dados” e já cai na inscri
 página da vaga e precisava tocar de novo em “Inscrever-se nesta vaga”.
 """
 exemplo = """
-Uma candidata escolhe a vaga pelo celular, confirma o e-mail e preenche os dados. Ela toca em “Salvar dados e continuar
-a inscrição”, e o formulário da vaga já está aberto.
+Uma candidata escolhe a vaga pelo celular, confirma o e-mail e preenche os dados. Ela toca em “Salvar e continuar”,
+e o formulário da vaga já está aberto.
 """
 documentacao = "a-jornada-seus-dados"
 prs = [846]

@@ -343,6 +343,7 @@ de borda não entra na matriz de rastreabilidade, e nenhuma ferramenta a cobra:
 - **FR-1063**: No bloco de cada documento de "Sua inscrição", o seletor, o nome do arquivo e
   "Enviar" MUST ficar numa linha a 1280 px, com a dica de formato junto do seletor. O comportamento
   dos scripts de arquivo e de envio MUST NOT mudar.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: a regra do arquivo aparece uma vez, antes da lista, e descreve cada campo para quem ouve a tela.)*
 
 **Limites da feature**
 

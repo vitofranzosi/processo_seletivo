@@ -139,11 +139,11 @@ def test_trocar_a_modalidade_no_meio_do_municipio(tela, pronta, largura):
     pagina.locator(f'[name=modalidade][value="{MODALIDADE_PPP}"]').check()
 
     # Na tela, e não só na página: esta resposta não redireciona, e voltava ao alto.
-    expect(pagina.get_by_text("Escolha guardada.")).to_be_in_viewport()
+    expect(pagina.get_by_text("A lista de documentos mudou.")).to_be_in_viewport()
     expect(pagina.locator(f'[name=modalidade][value="{MODALIDADE_PPP}"]')).to_be_checked()
     expect(pagina.get_by_label("Em qual estado você reside?")).to_have_value("ES")
     expect(pagina.get_by_label("Em qual município?").locator("option")).to_have_count(79)
-    expect(pagina.get_by_text("2 de 3 documentos obrigatórios anexados.")).to_be_visible()
+    expect(pagina.get_by_text("2 de 3 obrigatórios anexados")).to_be_visible()
     tela.capturar(pagina, "modalidade-guardada")
     pronta.refresh_from_db()
     assert str(pronta.modality_id) == MODALIDADE_PPP
@@ -171,12 +171,14 @@ def test_onde_mora_se_guarda_ao_sair_e_nao_desfaz_o_telefone_de_outra_aba(tela, 
     outra = _abrir_a_inscricao(tela, pronta, largura)
     outra.locator("#telefone").fill("(27) 98888-1111")
     outra.locator("#telefone").blur()
-    expect(outra.locator(".campo:has(#telefone) .estado-do-campo")).to_have_text("Guardado.")
+    expect(outra.locator(".campo:has(#telefone) .estado-do-campo")).to_have_text("✓ Salvo")
 
     antiga.get_by_label("Em qual estado você reside?").select_option("ES")
-    expect(antiga.locator("#onde-mora .estado-do-campo")).to_contain_text("falta dizer o município")
+    expect(antiga.locator("#onde-mora .estado-do-campo")).to_contain_text(
+        "Falta o município. Ainda não salvo."
+    )
     antiga.get_by_label("Em qual município?").select_option("Vila Velha")
-    expect(antiga.locator("#onde-mora .estado-do-campo")).to_have_text("Guardado.")
+    expect(antiga.locator("#onde-mora .estado-do-campo")).to_have_text("✓ Salvo")
     pronta.refresh_from_db()
     assert {"ES", "Vila Velha"} <= set(lugar(pronta))
     assert pronta.telefone == "(27) 98888-1111"

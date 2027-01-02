@@ -7,7 +7,7 @@ O limite no campo é o do servidor, que confere de novo (278).
 {% endcomment %}
 <section class="painel" aria-labelledby="dados-do-edital">
   <h2 id="dados-do-edital">Dados que o Edital pede</h2>
-  <p class="ajuda">Eles contam para a classificação. Depois do envio, não mudam.</p>
+  <p class="ajuda">Contam para a classificação. Confira bem.</p>
   {% for fato in fatos %}
   <div class="campo">
     <label for="fato-{{ fato.id }}">{{ fato.label }} <span class="obrigatorio" aria-hidden="true">*</span></label>
@@ -18,7 +18,7 @@ O limite no campo é o do servidor, que confere de novo (278).
            {% if fato.recusa %}aria-invalid="true"{% if fato.foco and not erros and not telefone_recusado %} autofocus{% endif %}{% endif %}>
     <input type="hidden" name="antes-fato-{{ fato.id }}" value="{{ fato.guardado }}" autocomplete="off">
     {% if fato.recusa %}<span class="recusa" id="recusa-{{ fato.id }}" role="alert">{{ fato.recusa }}</span>{% endif %}
-    {% if fato.em_meses %}<span class="dica" id="ajuda-{{ fato.id }}">Dois anos e meio são 30 meses. Se não tiver nenhum, escreva 0.</span>{% endif %}
+    {% if fato.em_meses %}<span class="dica" id="ajuda-{{ fato.id }}">Dois anos e meio são 30. Se não tiver, escreva 0.</span>{% endif %}
   </div>
   {% endfor %}
   {% comment %}

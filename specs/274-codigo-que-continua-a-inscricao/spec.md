@@ -40,15 +40,19 @@ A proteção não muda: abrir inscrição continua a exigir um gesto que diga o 
 
 - **FR-17900**: A caminho de uma vaga que recebe inscrição, o botão do código MUST confirmar o acesso e continuar a inscrição: abri-la, para quem tem o cadastro completo, ou levar a "Seus dados".
 - **FR-17901**: A tela MUST nomear a vaga, e MUST dizer junto do botão que ela segue para a inscrição e que nada será enviado ainda.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: a tela nomeia a vaga no alto, e o botão diz “Continuar a inscrição”. Que nada foi enviado, quem diz é a tela seguinte.)*
 - **FR-17902**: A vaga MUST ser a que a tela nomeou, levada pelo formulário, e MUST NOT ser a que outra aba deixou na sessão. Vale também para a tela do e-mail e para o reenvio do código.
 - **FR-17903**: A tela MUST ser idêntica para quem tem e para quem não tem conta, e MUST NOT depender do e-mail informado.
 - **FR-17904**: Nada MUST ser aberto sem o código certo, conferido nesta sessão, e o toque no botão que o diz.
 - **FR-17905**: A vaga que o formulário traz MUST ser conferida como endereço deste site e como vaga do Edital vigente.
 - **FR-17906**: Quando a vaga não abre, a pessoa MUST ir à página dela com a explicação, e a recusa MUST ser registrada como a do clique na vaga (`235`).
 - **FR-17907**: A página da inscrição MUST dizer que ela está aberta, ou que já tinha sido enviada.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: aberta, a página diz “Inscrição ainda não enviada”. A que já tinha sido enviada continua anunciada.)*
 - **FR-17908**: A medição da jornada (`266`) MUST continuar certa, inclusive para quem chega sem clique gravado.
 - **UX-6400**: No celular, o campo, a consequência e o botão MUST caber na mesma tela.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: a vaga, o campo e o botão cabem na mesma tela.)*
 - **UX-6401**: O leitor de tela MUST ouvir a consequência como descrição do botão.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: não há mais frase a ouvir: o botão diz tudo.)*
 
 ## Success Criteria
 

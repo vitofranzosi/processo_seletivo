@@ -88,27 +88,27 @@ def sem_rede(pagina):
 @pytest.mark.parametrize("viewport", [CELULAR, DESKTOP], ids=["375", "1280"])
 def test_escolher_ja_anexa_e_da_para_trocar_e_remover(tela, abrir, viewport):
     pagina = abrir(viewport)
-    expect(pagina.get_by_text("O PDF é anexado assim que você o escolhe.")).to_be_visible()
+    expect(pagina.locator("#regra-dos-arquivos")).to_be_visible()
     expect(pagina.get_by_role("button", name="Anexar")).to_have_count(0)
     tela.capturar(pagina, "pendentes")
     escolher(pagina, 0, "identidade.pdf")
     expect(pagina.locator(PENDENTES)).to_have_count(1)
-    expect(pagina.get_by_text("1 de 2 documentos obrigatórios anexados.")).to_be_visible()
+    expect(pagina.get_by_text("1 de 2 obrigatórios anexados")).to_be_visible()
     expect(pagina.get_by_role("link", name="identidade.pdf")).to_be_visible()
     escolher(pagina, 0, "diploma.pdf")
-    expect(pagina.get_by_text("2 de 2 documentos obrigatórios anexados.")).to_be_visible()
-    expect(pagina.locator("#resumo-documentos")).to_contain_text("estão anexados")
+    expect(pagina.get_by_text("2 de 2 obrigatórios anexados")).to_be_visible()
+    expect(pagina.locator("#resumo-documentos")).to_contain_text("Documentos completos.")
     tela.capturar(pagina, "anexados")
 
     primeiro = pagina.locator("li.requisito").first
-    primeiro.get_by_text("Substituir ou remover").click()
+    primeiro.get_by_text("Trocar ou remover").click()
     primeiro.locator("input[type=file]").set_input_files(
         {"name": "identidade-nova.pdf", "mimeType": "application/pdf", "buffer": pdf().read()}
     )
     expect(pagina.get_by_role("link", name="identidade-nova.pdf")).to_be_visible()
-    primeiro.get_by_text("Substituir ou remover").click()
+    primeiro.get_by_text("Trocar ou remover").click()
     primeiro.get_by_role("button", name="Remover").click()
-    expect(pagina.get_by_text("1 de 2 documentos obrigatórios anexados.")).to_be_visible()
+    expect(pagina.get_by_text("1 de 2 obrigatórios anexados")).to_be_visible()
     assert DocumentoSubmetido.objects.get().nome_original == "diploma.pdf"
     assert pagina.evaluate(
         "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
@@ -120,7 +120,7 @@ def nomes_guardados():
 
 
 def contagem(pagina, feitos, de=2):
-    expect(pagina.get_by_text(f"{feitos} de {de} documentos obrigatórios anexados.")).to_be_visible(
+    expect(pagina.get_by_text(f"{feitos} de {de} obrigatórios anexados")).to_be_visible(
         timeout=10_000
     )
 
@@ -164,7 +164,7 @@ def test_remover_e_escolher_outro_em_seguida_fica_com_o_outro(abrir, devagar):
     contagem(pagina, 1)
     devagar(0.8)
     primeiro = pagina.locator("li.requisito").first
-    primeiro.get_by_text("Substituir ou remover").click()
+    primeiro.get_by_text("Trocar ou remover").click()
     primeiro.get_by_role("button", name="Remover").click()
     primeiro.locator("input[type=file]").set_input_files(
         {"name": "novo.pdf", "mimeType": "application/pdf", "buffer": pdf().read()}
@@ -179,7 +179,7 @@ def test_durante_um_envio_nao_se_remove(abrir, devagar):
     escolher(pagina, 0, "identidade.pdf")
     contagem(pagina, 1)
     primeiro = pagina.locator("li.requisito").first
-    primeiro.get_by_text("Substituir ou remover").click()
+    primeiro.get_by_text("Trocar ou remover").click()
     devagar()
     escolher(pagina, 0, "diploma.pdf")
     expect(primeiro.get_by_role("button", name="Remover")).to_be_disabled()
@@ -283,7 +283,7 @@ def test_trocar_a_modalidade_com_algo_por_anexar_pergunta(abrir, continuar):
     pagina.on("dialog", responder)
     pagina.get_by_label("Pessoas pretas, pardas e indígenas").click()
     if continuar:
-        expect(pagina.get_by_text("Escolha guardada.")).to_be_visible()
+        expect(pagina.get_by_text("A lista de documentos mudou.")).to_be_visible()
     else:
         expect(pagina.get_by_label("Ampla concorrência")).to_be_checked()
         expect(pagina.get_by_role("button", name="Tentar de novo")).to_be_visible()
@@ -374,11 +374,13 @@ def test_quem_abriu_outro_documento_continua_nele(abrir, devagar):
     contagem(pagina, 1)
     devagar(0.8)
     escolher(pagina, 0)
-    resumo = pagina.locator("li.requisito").first.locator("summary")
+    resumo = pagina.locator("li.requisito").first.locator(".envio-de-novo summary")
     resumo.click()
     contagem(pagina, 2)
-    expect(pagina.locator("li.requisito").first.locator("details")).to_have_attribute("open", "")
-    expect(pagina.locator("li.requisito").first.locator("summary")).to_be_focused()
+    expect(pagina.locator("li.requisito").first.locator(".envio-de-novo")).to_have_attribute(
+        "open", ""
+    )
+    expect(pagina.locator("li.requisito").first.locator(".envio-de-novo summary")).to_be_focused()
 
 
 def test_recarregar_no_meio_pergunta_e_nao_deixa_meio_arquivo(abrir, devagar):
@@ -424,7 +426,7 @@ def test_o_telefone_sobrevive_a_recarga(tela, abrir):
     telefone.press_sequentially("27999990000")
     escolher(pagina, 0)
     telefone.blur()
-    expect(pagina.locator(".estado-do-campo")).to_have_text("Guardado.")
+    expect(pagina.locator(".estado-do-campo")).to_have_text("✓ Salvo")
     tela.capturar(pagina, "guardado")
     pagina.reload()
     expect(pagina.locator("#telefone")).to_have_value(TELEFONE)
@@ -448,9 +450,9 @@ def test_trocar_de_aplicativo_com_o_campo_aberto_guarda(abrir):
 @pytest.mark.parametrize(
     "digitado,dito",
     [
-        ("27999", "o telefone está incompleto"),
+        ("27999", "Telefone incompleto. Ainda não salvo."),
         # Celular com um dígito a menos tem o tamanho de um fixo.
-        ("2799999000", "confira se falta um número"),
+        ("2799999000", "Confira: parece faltar um número. Ainda não salvo."),
         # DDD que não existe: o tamanho está certo, e quem recusa é o servidor.
         ("00999990000", "Confira o telefone, com o DDD."),
     ],
@@ -535,7 +537,7 @@ def test_o_aviso_nao_empurra_o_botao_de_quem_ja_vai_toca_lo(abrir):
     antes = botao.evaluate(lugar)
     pagina.locator("#telefone").press_sequentially("27999990000")
     pagina.locator("#telefone").blur()
-    expect(pagina.locator(".estado-do-campo")).to_have_text("Guardado.")
+    expect(pagina.locator(".estado-do-campo")).to_have_text("✓ Salvo")
     assert botao.evaluate(lugar) == antes
 
 
@@ -545,9 +547,9 @@ def test_com_sinal_ruim_se_tenta_de_novo_sozinho(abrir):
     pagina.route(re.compile("/campos$"), lambda rota: rota.abort())
     pagina.locator("#telefone").press_sequentially("27999990000")
     pagina.locator("#telefone").blur()
-    expect(pagina.locator(".estado-do-campo")).to_contain_text("sem internet")
+    expect(pagina.locator(".estado-do-campo")).to_contain_text("Sem internet")
     pagina.unroute_all()
-    expect(pagina.locator(".estado-do-campo")).to_have_text("Guardado.", timeout=9_000)
+    expect(pagina.locator(".estado-do-campo")).to_have_text("✓ Salvo", timeout=9_000)
     assert Inscricao.objects.get().telefone == TELEFONE
 
 
@@ -582,9 +584,9 @@ def test_sem_internet_o_telefone_espera_ela_voltar(abrir):
     pagina.context.set_offline(True)
     pagina.locator("#telefone").press_sequentially("27999990000")
     pagina.locator("#telefone").blur()
-    expect(pagina.locator(".estado-do-campo")).to_contain_text("sem internet")
+    expect(pagina.locator(".estado-do-campo")).to_contain_text("Sem internet")
     pagina.context.set_offline(False)
-    expect(pagina.locator(".estado-do-campo")).to_have_text("Guardado.")
+    expect(pagina.locator(".estado-do-campo")).to_have_text("✓ Salvo")
     assert Inscricao.objects.get().telefone == TELEFONE
 
 
@@ -592,12 +594,12 @@ def test_duas_abas_uma_nao_desfaz_a_outra(abrir):
     uma, outra = abrir(), abrir()
     uma.locator("#telefone").press_sequentially("27999990000")
     uma.locator("#telefone").blur()
-    expect(uma.locator(".estado-do-campo")).to_have_text("Guardado.")
+    expect(uma.locator(".estado-do-campo")).to_have_text("✓ Salvo")
     escolher(uma, 0, "identidade.pdf")
     expect(uma.locator(PENDENTES)).to_have_count(1)
     # A outra foi aberta antes: não sabe do telefone nem do documento.
     escolher(outra, 1, "diploma.pdf")
-    expect(outra.get_by_text("2 de 2 documentos obrigatórios anexados.")).to_be_visible()
+    expect(outra.get_by_text("2 de 2 obrigatórios anexados")).to_be_visible()
     assert Inscricao.objects.get().telefone == TELEFONE
     assert DocumentoSubmetido.objects.count() == 2
 
@@ -628,7 +630,7 @@ def test_o_telefone_digitado_antes_de_o_script_chegar_tambem_se_guarda(abrir):
     pagina.locator("#telefone").press_sequentially("27999990000")
     pagina.locator("#telefone").blur()
     chegar()
-    expect(pagina.locator(".estado-do-campo")).to_have_text("Guardado.")
+    expect(pagina.locator(".estado-do-campo")).to_have_text("✓ Salvo")
     assert Inscricao.objects.get().telefone == TELEFONE
 
 
