@@ -487,7 +487,7 @@ class TestAsRecusas:
         assert "um desfecho de convocação mudou quem ocupa vaga nesta lista depois dela" in pagina
         ocupacao = reverse("interface:ocupacao", args=[edital.id, MARCO])
         tela = client.get(reverse("interface:convocacao", args=[edital.id, MARCO]))
-        assert f'href="{ocupacao}">Emitir a apuração seguinte' in pagina
+        assert f'href="{ocupacao}">Atualizar quem ocupa cada vaga' in pagina
         [acao] = [x for x in tela.context["agora"].acoes if x.chave == "obsoleta"]
         assert (acao.titulo, acao.url) == ("Atualizar quem ocupa cada vaga", ocupacao)
 

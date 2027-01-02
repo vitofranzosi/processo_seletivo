@@ -584,7 +584,7 @@ class _Leitura:
             conducao.ORDENAR: f"{self.a_ordem} precisa ser "
             + ("refeito" if self.sorteia else "refeita"),
             conducao.CORTAR: f"{self.o_corte} precisa ser redefinido",
-            conducao.APURAR: "quem ocupa cada vaga precisa ser redefinido",
+            conducao.APURAR: "a definição das vagas precisa ser atualizada",
             conducao.PUBLICAR: "o resultado precisa ser publicado de novo",
         }[operacao]
 
@@ -670,7 +670,9 @@ class _Leitura:
                 }
                 espera = _por_que_esperar(esperas.pop()) if len(esperas) == 1 else ""
                 if any(x.indicador[operacao]["estado"] == conducao.OBSOLETO for x in abertas):
-                    falta = falta.replace("Falta definir", "Falta redefinir")
+                    # O verbo é o do ato que a pessoa vai ler no botão (290, FR-19611).
+                    de_novo = "atualizar" if operacao == conducao.APURAR else "redefinir"
+                    falta = falta.replace("Falta definir", f"Falta {de_novo}")
                 return f"{pronta} {falta}", espera or self._do_resultado()
             if self._celulas(operacao):
                 pronta = feito
@@ -758,7 +760,7 @@ class _Leitura:
         return {
             conducao.ORDENAR: "Precisa ser refeito" if self.sorteia else "Precisa ser refeita",
             conducao.CORTAR: "Precisa ser redefinido",
-            conducao.APURAR: "Precisam ser redefinidas",
+            conducao.APURAR: "Precisam ser atualizadas",
             conducao.PUBLICAR: "O público lê o anterior",
         }[operacao]
 

@@ -692,7 +692,7 @@ def _acao(edital, marco, linhas, esperam, etapa, agora):
             # Direto à conferência da lista, que mostra quem ocuparia e pede o motivo.
             conferencia = reverse("interface:emitir-apuracao", args=[edital.id, marco["id"]])
             return Acao(
-                f"Atualizar a ocupação{_onde(linha, linhas)}",
+                f"Atualizar quem ocupa cada vaga{_onde(linha, linhas)}",
                 conferencia + (f"?lista={linha['lista_id']}" if linha["lista_id"] else ""),
             )
     if esperam:

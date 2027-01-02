@@ -16,7 +16,7 @@ from processo_seletivo.convocacao.application.desfechar import alcancadas_no_per
 from processo_seletivo.convocacao.application.registro_da_renuncia import convocacao_do_registro
 from processo_seletivo.convocacao.application.selectors import contexto_do_recorte, identidades_de
 from processo_seletivo.convocacao.models import Convocacao
-from processo_seletivo.editais.domain.recortes import recortes_do_perfil
+from processo_seletivo.editais.domain.recortes import com_o_nome_curto, recortes_do_perfil
 from processo_seletivo.formalizacao.application.saida_da_pessoa import ultima_saida
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.ocupacao.domain.nomes import ALCANCE_PERFIL
@@ -100,7 +100,7 @@ def _rotulos(edital, perfil_id):
     conteudo = effective_version(edital_id=edital.id).content
     return {
         str(lista or ""): rotulo
-        for lista, rotulo in recortes_do_perfil(conteudo, perfil_id=perfil_id)
+        for lista, rotulo in com_o_nome_curto(recortes_do_perfil(conteudo, perfil_id=perfil_id))
     }
 
 

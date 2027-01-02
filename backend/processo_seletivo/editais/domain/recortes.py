@@ -34,6 +34,14 @@ ROTULO_DA_AMPLA = "Ampla concorrência (linha geral do quadro)"
 NOME_DA_AMPLA = "Ampla concorrência"
 
 
+def ha_homonima_da_ampla(rotulos):
+    """Se alguma lista que não é a ampla se chama como ela, sem distinguir maiúsculas (290)."""
+    nome = NOME_DA_AMPLA.casefold()
+    return any(
+        rotulo != ROTULO_DA_AMPLA and rotulo.casefold().startswith(nome) for rotulo in rotulos
+    )
+
+
 def com_o_nome_curto(recortes):
     """`[(lista_id, rótulo)]` com a ampla dita "Ampla concorrência", para quem conduz (290).
 
@@ -41,9 +49,7 @@ def com_o_nome_curto(recortes):
     Perfil com uma Modalidade de mesmo nome que não é a ampla, e duas abas iguais não se distinguem.
     """
     recortes = list(recortes)
-    repete = any(
-        lista is not None and rotulo.startswith(NOME_DA_AMPLA) for lista, rotulo in recortes
-    )
+    repete = ha_homonima_da_ampla(rotulo for lista, rotulo in recortes if lista is not None)
     return [
         (lista, NOME_DA_AMPLA if rotulo == ROTULO_DA_AMPLA and not repete else rotulo)
         for lista, rotulo in recortes
