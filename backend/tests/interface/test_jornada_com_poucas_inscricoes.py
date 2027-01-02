@@ -101,7 +101,9 @@ def cancelado(edital):
 
 def ler(client, edital, rota, metodo, adiante=None):
     """A resposta, pedida sempre no mesmo instante; a entrada também, ou a sessão teria vencido."""
-    instante = timezone.localtime().replace(hour=23, minute=59, second=0, microsecond=0)
+    # O fim do último segundo: às 23h59 em ponto, quem rodasse a suíte naquele minuto leria a página
+    # de antes de o Edital ser publicado.
+    instante = timezone.localtime().replace(hour=23, minute=59, second=59, microsecond=999999)
     instante += adiante or timedelta()
     with mock.patch("django.utils.timezone.now", return_value=instante):
         identificar(client, "gustavo.gestor", ["gestor"])
