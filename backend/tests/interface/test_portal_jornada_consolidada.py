@@ -345,7 +345,10 @@ def test_f_cada_botao_diz_o_nome_do_documento(fx, client):
     assert "Enviar: Comprovante de residência" in enviar
     assert len(enviar) == len(set(enviar)) and len(escolher) == len(set(escolher))
     assert all(":" in rotulo or " para " in rotulo for rotulo in escolher)
-    for campo in re.findall(r'<input type="file"[^>]*>', pagina):
+    # Os campos dos documentos; os da câmera (284, 287) nascem escondidos, e ninguém os toca.
+    campos = re.findall(r'<input type="file"[^>]* data-arquivo>', pagina)
+    assert len(campos) == len(escolher)
+    for campo in campos:
         descrito = re.search(r'aria-describedby="([^"]*)"', campo).group(1).split()
         # A situação, o limite e o aviso do arquivo repetido (150, UX-504); na substituição, também
         # a frase do efeito (FR-3739, revista).

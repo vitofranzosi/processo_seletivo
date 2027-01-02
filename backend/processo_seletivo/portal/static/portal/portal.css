@@ -2264,6 +2264,8 @@ html:has(.foto-do-documento[open]){overflow:hidden}
 .botoes-da-foto{position:sticky;bottom:-1rem;display:flex;flex-direction:column;gap:.5rem;
   margin:0 -1rem;padding:.75rem 1rem;background:var(--branco);border-top:1px solid var(--borda)}
 .botoes-da-foto .principal{max-width:none}
+.falta-enviar{margin:0 0 .75rem;font-weight:600}
+.falta-enviar:empty{margin:0}
 .botoes-da-foto button:disabled,.acoes-da-foto button:disabled{opacity:.5;cursor:default}
 /* Alto contraste do sistema (225, FR-12765). Ele tira os fundos: o botão que só tem fundo vira texto, e
    o selo se confunde com o parágrafo. A marca é imagem e não troca de cor. */
