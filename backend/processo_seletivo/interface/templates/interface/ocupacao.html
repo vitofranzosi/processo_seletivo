@@ -40,6 +40,7 @@ número nenhum, e a espera diz por quem.
   <p class="frase-da-situacao">{{ vagas.frase }}</p>
   {% for frase in vagas.complemento %}<p>{{ frase }}</p>{% endfor %}
   {% if vagas.uma_so %}{% with linha=vagas.linhas.0 %}{% if linha.espera %}<p><span class="selo-de-espera">Espera</span> {{ linha.espera }}.</p>{% endif %}{% for motivo in linha.motivos %}<p>{{ motivo }}</p>{% endfor %}{% endwith %}{% endif %}
+  {% include "interface/_resultado_preliminar.html" %}
   {% if vagas.acao.gesto %}
   {% comment %} A conferência de todas as listas, que já existe (049): nada é gravado neste clique. {% endcomment %}
   <form method="post" action="{% url 'interface:gesto-do-marco' edital.id marco_id 'apurar' %}" class="acoes">{% csrf_token %}<button type="submit" class="botao">{{ vagas.acao.rotulo }}</button></form>

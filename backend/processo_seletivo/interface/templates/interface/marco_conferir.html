@@ -28,6 +28,7 @@ pessoas, o que a confirmação produz e, no fim, um botão para todas.
 {% endif %}
 
 {% if a_praticar %}
+{% include "interface/_resultado_preliminar.html" %}
 {% for espera in esperas %}<p class="aviso" role="note"><strong>Recomendação: aguarde{% if espera.listas %} em {{ espera.listas|join:", " }}{% endif %}.</strong> {{ espera.razao }}.</p>{% endfor %}
 {% if reingressos %}{% include "interface/_advertencias_do_corte.html" %}{% endif %}
 {% include "interface/_alertas_da_ordem.html" with alertas=alertas_das_listas %}

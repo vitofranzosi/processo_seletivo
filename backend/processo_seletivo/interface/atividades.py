@@ -366,6 +366,11 @@ class Grupo:
     def unico(self):
         return len(self.linhas) == 1
 
+    @property
+    def quantos_com_aviso(self):
+        """Os Editais com o aviso do resultado preliminar, inteiro na linha de cada um (291)."""
+        return len({linha.edital.id for linha in self.linhas if linha.providencia.avisos})
+
     @cached_property
     def lugar(self):
         """O lugar comum a todas as linhas, ou vazio quando cada Edital tem o seu."""

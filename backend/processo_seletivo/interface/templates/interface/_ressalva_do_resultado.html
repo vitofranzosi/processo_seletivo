@@ -1,0 +1,1 @@
+{% comment %} O aviso do resultado preliminar junto da ação que depende dele, com as listas quando não vale para todas (291, FR-19701). {% endcomment %}{% for aviso, rotulos in avisos %}<p class="ressalva-do-resultado"><strong>{{ aviso.titulo }}{% if rotulos %}: {{ rotulos|join:", " }}{% endif %}.</strong> {{ aviso.frase }}</p>{% endfor %}

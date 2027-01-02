@@ -370,6 +370,12 @@
   font-size: .9rem;
 }
 
+.ressalva-do-resultado {
+  margin: .4rem 0;
+  padding-left: .6rem;
+  border-left: 3px solid var(--amarelo);
+}
+
 .cc-curta {
   display: block;
   font-size: .9rem;

@@ -62,6 +62,9 @@ class Providencia:
     #: Os nomes de cada ato de uma espera juntada (U2): `ato` vira "ato; ato", e só a natureza da
     #: primeira fica. Sem eles, `nome` trocaria a linha inteira pelo nome do primeiro ato.
     nomes: tuple = ()
+    #: `((aviso do resultado preliminar, (lista,)), …)`, quando o ato depende dele (291). **Só
+    #: texto**: não entra na chave de nada, para que avisos diferentes não virem ações diferentes.
+    ressalvas: tuple = ()
 
     @classmethod
     def da_celula(
@@ -113,6 +116,7 @@ class Providencia:
             advertencia=celula.advertencia,
             lista_vazia=celula.lista_vazia,
             avanca=celula.avanca,
+            ressalvas=((celula.ressalva, (rotulo or lugar,)),),
         )
 
     @classmethod
@@ -130,6 +134,13 @@ class Providencia:
             desde=objeto.desde,
             lugar=objeto.titulo,
         )
+
+    @property
+    def avisos(self):
+        """`[(aviso, [listas])]`, com as listas só quando o aviso não vale para todas (291)."""
+        from processo_seletivo.interface import resultado_preliminar
+
+        return resultado_preliminar.juntar(self.ressalvas)
 
     @property
     def grupo(self):
@@ -288,6 +299,7 @@ def _juntar(primeira, outra):
         )
     lugares = _unicos([*primeira.lugar.split("; "), outra.lugar])
     listas = tuple(_unicos([*primeira.listas, *outra.listas]))
+    ressalvas = (*primeira.ressalvas, *outra.ressalvas)
     ato = primeira.ato
     if primeira.lista_vazia and len(listas) > 1:
         ato = _PLURAL_DA_LISTA_VAZIA.get(ato, ato)
@@ -296,6 +308,7 @@ def _juntar(primeira, outra):
         url=url,
         ato=ato,
         listas=listas,
+        ressalvas=ressalvas,
         lugar="; ".join(lugares),
         onde=primeira.onde if len(lugares) == 1 else "; ".join(lugares),
     )

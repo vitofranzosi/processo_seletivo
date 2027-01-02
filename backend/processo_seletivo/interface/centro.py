@@ -503,6 +503,13 @@ class AcaoDaPessoa:
         return self.primeira.titulo
 
     @property
+    def avisos(self):
+        """Os do resultado preliminar, de todas as ações que a linha reúne (291)."""
+        from processo_seletivo.interface import resultado_preliminar
+
+        return resultado_preliminar.juntar(par for item in self.itens for par in item.p.ressalvas)
+
+    @property
     def verbo(self):
         """O do botão de Minhas atividades: a frase do ato começa por ele."""
         from processo_seletivo.interface.atividades import verbo_do_ato
@@ -540,6 +547,11 @@ class MesmoAto:
     @property
     def quantas(self):
         return sum(linha.quantas for linha in self.linhas)
+
+    @property
+    def quantas_com_aviso(self):
+        """As linhas com o aviso do resultado preliminar, que só se lê inteiro aberto (291)."""
+        return sum(1 for linha in self.linhas if linha.avisos)
 
 
 def _juntar_o_mesmo_ato(linhas):
