@@ -1555,8 +1555,8 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <p class="onde"><span class="rotulo-ui">Equipe</span> · <code>/gestao/processos/&lt;id&gt;/equipe</code> · depois <em>Distribuir</em> · <code>/gestao/editais/&lt;id&gt;/distribuicao/&lt;etapa&gt;</code></p>
       <p><strong>Alocar</strong> exige Edital publicado e presidente ativo: marque na tabela pessoas × Etapas
       (há <span class="rotulo-ui">Marcar</span> a Etapa inteira) e salve. <strong>Distribuir</strong>
-      exige o período de inscrições encerrado. Em “Distribuir o que falta”, escolha entre quem distribuir →
-      <span class="rotulo-ui">Propor distribuição</span>: o sistema propõe um rodízio pela menor carga, mostra
+      exige o período de inscrições encerrado. Os avaliadores já vêm marcados: desmarque quem não deve receber →
+      <span class="rotulo-ui">Conferir a distribuição das N</span>: o sistema propõe um rodízio pela menor carga, mostra
       “tem hoje / recebe / fica com” e diz que nada foi gravado → <span class="rotulo-ui">Confirmar esta distribuição</span>.
       Ou selecione inscrições uma a uma.</p>
       <div class="decisao">
@@ -1584,7 +1584,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
 
     <div class="passo-tutorial" id="t-15"><span class="num">15</span>
       <h3>Consolidar</h3>
-      <p class="onde">Tela de distribuição da Etapa › <span class="rotulo-ui">Consolidar as N prontas</span> › conferência › <span class="rotulo-ui">Consolidar N inscrições</span></p>
+      <p class="onde">Tela de distribuição da Etapa › <span class="rotulo-ui">Conferir e consolidar as N</span> › conferência › <span class="rotulo-ui">Consolidar N inscrições</span></p>
       <p>A tela lista o que será consolidado, com a contagem por consequência, e o que fica de fora e por quê.
       Não há campo de nota nem de consequência. Quem faltou ou não cumpriu pré-requisito entra por
       <span class="rotulo-ui">Registrar ocorrência</span> (sempre elimina, com motivo escrito). Consolidada a
@@ -4039,7 +4039,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>Montar a comissão</td><td><span class="m m-sim">✓</span></td><td><span class="rotulo-ui">Adicionar pessoas</span>: várias pela busca, ou uma lista colada, com a presidência e as Etapas no mesmo ato; ou reaproveitar a equipe de outro Processo</td><td><a href="#equipe-do-processo">Equipe</a></td></tr>
           <tr><td>Alocar a banca</td><td><span class="m m-sim">✓</span></td><td>Tabela pessoas × Etapas, com a Etapa inteira num clique e um botão só para salvar</td><td><a href="#equipe-do-processo">Equipe</a></td></tr>
           <tr><td>Distribuir inscrições</td><td><span class="m m-sim">✓</span></td><td>Rodízio por menor carga, proposto inteiro e confirmado; ou seleção uniforme (cada inscrição selecionada a cada avaliador selecionado)</td><td><a href="#distribuicao">Distribuição</a></td></tr>
-          <tr><td>Consolidar</td><td><span class="m m-sim">✓</span></td><td><span class="rotulo-ui">Consolidar as N prontas</span> numa decisão, depois de conferir a consequência de cada uma</td><td><a href="#consolidacao">Consolidação</a></td></tr>
+          <tr><td>Consolidar</td><td><span class="m m-sim">✓</span></td><td><span class="rotulo-ui">Conferir e consolidar as N</span> numa decisão, depois de conferir a consequência de cada uma</td><td><a href="#consolidacao">Consolidação</a></td></tr>
           <tr><td>Registrar ausências</td><td><span class="m m-sim">✓</span></td><td>Várias inscrições, um motivo, uma confirmação</td><td><a href="#ocorrencia">Ocorrência</a></td></tr>
           <tr><td>Ordenar, cortar, apurar e publicar um marco</td><td><span class="m m-sim">✓</span></td><td>Na tela do marco, <span class="rotulo-ui">Conduzir o marco inteiro</span>: o estado de cada recorte em cada operação, e um gesto que pratica o mesmo ato em <strong>todos os recortes do marco</strong> daquele Perfil (<em>“Classificar 3 listas”</em>, <em>“Definir quem ocupa cada vaga em 3 listas”</em>, <em>“Publicar 3 resultados”</em>), depois de <span class="rotulo-ui">Confira antes de confirmar</span> com <em>Serão praticados · Ficam de fora · Impedidos</em>. Sucessão continua um recorte por vez, com motivo</td><td><a href="#operar-por-marco">Operar por marco</a></td></tr>
           <tr><td>Avisar os candidatos de um marco</td><td><span class="m m-sim">✓</span></td><td>Um gesto alcança todos os participantes, deduplicados por inscrição; o envio sai fora da requisição, a 60 por minuto, sem prender a tela (066)</td><td><a href="#resultados">Resultados</a></td></tr>
@@ -8522,23 +8522,32 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       </dl>
     </div>
 
-    <h3>O que a tela de distribuição mostra</h3>
+    <h3 id="distribuicao-que-orienta">A tela diz o que falta e o que fazer (293)</h3>
+    <p>
+      Até 01/01/2027, a tela era quase a mesma com ninguém designado, com tudo distribuído e com tudo consolidado, e o botão
+      principal podia levar a uma recusa. Desde a 293, ela começa pela situação da Etapa e pela próxima ação, as mesmas do
+      <a href="#centro-de-controle">Centro de Controle</a>.
+    </p>
     <div class="rolagem">
       <table>
-        <thead><tr><th>Bloco</th><th>Rótulos</th></tr></thead>
+        <thead><tr><th>Bloco</th><th>O que mostra</th></tr></thead>
         <tbody>
-          <tr><td>Lugares da Etapa, logo abaixo do título</td><td><span class="rotulo-ui">Impedimentos</span> · <span class="rotulo-ui">Registrar ocorrência</span> · <span class="rotulo-ui">Resultados</span> · <span class="rotulo-ui">Trilha</span></td></tr>
-          <tr><td>Ficha</td><td><span class="rotulo-ui">Avaliações por inscrição</span> · <span class="rotulo-ui">Participantes desta Etapa</span></td></tr>
-          <tr><td>Cobertura (links com contagem)</td><td><span class="rotulo-ui">todas</span> · <span class="rotulo-ui">sem nenhum avaliador</span> · <span class="rotulo-ui">sem avaliador suficiente</span> · <span class="rotulo-ui">com avaliação pendente</span></td></tr>
-          <tr><td>Prontidão (links com contagem)</td><td><span class="rotulo-ui">prontas para consolidar</span> · <span class="rotulo-ui">ainda não consolidáveis</span> · <span class="rotulo-ui">já consolidadas</span> e, quando há, <span class="rotulo-ui">aguardando a Etapa anterior</span> · <span class="rotulo-ui">eliminadas antes</span> · <span class="rotulo-ui">fora do corte</span>; com prontas, <span class="rotulo-ui">Consolidar as N prontas</span>, contornado e seguido da marca <em>irreversível</em></td></tr>
-          <tr><td>Avisos</td><td><em>“Esta Etapa não pode ser consolidada: …”</em> · <em>“Ainda não é possível distribuir esta Etapa. …”</em></td></tr>
-          <tr><td>Carga</td><td><span class="rotulo-ui">Quem está alocado</span>: Avaliador · Atribuídas · Concluídas</td></tr>
-          <tr><td>Reabertura</td><td>A frase <em>“Para reabrir uma avaliação concluída…”</em>, com o link <em>conclusões preservadas</em></td></tr>
-          <tr><td>Rodízio</td><td><span class="rotulo-ui">Distribuir o que falta</span> → <span class="rotulo-ui">Entre quem distribuir</span> → <span class="rotulo-ui">Propor distribuição</span> → <span class="rotulo-ui">Confirmar esta distribuição</span></td></tr>
-          <tr><td>Uma a uma</td><td><span class="rotulo-ui">Inscrições, uma a uma</span>: filtros <span class="rotulo-ui">Cobertura</span> e <span class="rotulo-ui">Avaliador</span> (identificador exato); tabela Inscrição · Participante · Atribuídas · Concluídas · Prontidão · Quem avalia; <span class="rotulo-ui">Para quem</span>; <span class="rotulo-ui">Distribuir as selecionadas</span> (o único botão cheio), <span class="rotulo-ui">Consolidar as selecionadas</span> (contornado, com a marca <em>irreversível</em>), <span class="rotulo-ui">Retirar as selecionadas</span>; 25 por página</td></tr>
+          <tr><td>Situação</td><td>Uma frase — <em>“Falta distribuir as N inscrições.”</em>, <em>“N inscrições em avaliação. Nada depende de você agora.”</em>, <em>“N inscrições já podem ser consolidadas.”</em> —, a ação da vez e, em <span class="rotulo-ui">Também já pode ser feito</span>, as outras. Nenhum botão leva a uma recusa certa</td></tr>
+          <tr><td>Números</td><td><span class="rotulo-ui">Inscrições</span> · <span class="rotulo-ui">Avaliadas</span> · <span class="rotulo-ui">Pendentes</span>, e a parte das avaliações já concluída</td></tr>
+          <tr><td><span class="rotulo-ui">Quem avalia</span></td><td>Recebidas, concluídas e pendentes de cada avaliador, com uma barra, na ordem do que falta. <span class="rotulo-ui">Ver as N</span> abre as pendentes daquela pessoa. É acompanhamento, e não avaliação de desempenho</td></tr>
+          <tr><td><span class="rotulo-ui">Ver as inscrições, uma a uma</span></td><td>Recolhido. Busca por nome ou protocolo, sem acento nem maiúscula; filtros <span class="rotulo-ui">Mostrar</span>, <span class="rotulo-ui">Avaliador</span>, pelo nome, e <span class="rotulo-ui">Só com avaliação pendente</span>; com agenda, dia e banca. 25 por página</td></tr>
+          <tr><td>A seleção</td><td>Uma só para <span class="rotulo-ui">Distribuir</span>, <span class="rotulo-ui">Retirar</span> e <span class="rotulo-ui">Consolidar as selecionadas</span>. Atravessa páginas e filtros, e diz quantas não estão à vista: <em>“38 inscrições selecionadas · 13 fora desta página”</em>, com <span class="rotulo-ui">Ver selecionadas</span> e <span class="rotulo-ui">Limpar seleção</span>. <span class="rotulo-ui">Selecionar as primeiras</span> N diz a ordem usada</td></tr>
+          <tr><td><span class="rotulo-ui">Precisa fazer outra coisa?</span></td><td>Ocorrência, mudar quem avalia, agenda, impedimentos, resultados, conclusões preservadas, com a reabertura, e trilha</td></tr>
         </tbody>
       </table>
     </div>
+    <h4 id="passar-parte-do-trabalho">Passar parte do trabalho a outra pessoa</h4>
+    <ol>
+      <li>Em <span class="rotulo-ui">Quem avalia</span>, abra as pendentes da pessoa, selecione as que vão sair e toque em <span class="rotulo-ui">Retirar as selecionadas</span>. Com mais de um avaliador por inscrição, a tela pergunta de quem retirar.</li>
+      <li>Confira. A tela diz quantas avaliações já foram começadas: elas <strong>recomeçam</strong> com quem as receber.</li>
+      <li>De volta à Etapa, distribua de novo. Quem perdeu as inscrições <strong>vem sem marca</strong> quando todas as que faltam eram dessa pessoa e os outros dão conta. Com inscrições novas no meio, vem marcado, e a tela avisa que elas podem voltar: desmarcar alguém o exclui também das novas.</li>
+    </ol>
+    <p class="miudo">Para passar tudo de uma pessoa a outra, use a <a href="#equipe-do-processo">Equipe do Processo</a>. O impedimento começa na linha da inscrição, com a pessoa já preenchida.</p>
 
     <h3>A proposta que não grava nada</h3>
     <div class="aviso aviso-nota">
@@ -8554,7 +8563,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       </p>
       <p class="miudo">
         A tela mostra <em>Tem hoje / Recebe / Fica com</em> por avaliador, o que fica de fora e por
-        quê, e a frase <em>“Confira antes de confirmar — nada foi gravado ainda.”</em>
+        quê, quantas voltariam a quem as perdeu, e <em>“Nada foi gravado ainda.”</em>, tudo antes do botão.
       </p>
     </div>
 
@@ -8958,9 +8967,10 @@ Se já houver Resultado
         <dt>Quando</dt><dd>Quando há inscrições <span class="rotulo-ui">prontas para consolidar</span>;
           pode ser em lotes, ao longo do trabalho.</dd>
         <dt>O que posso fazer</dt><dd>Consolidar todas as prontas numa decisão
-          (<span class="rotulo-ui">Consolidar as N prontas</span>) ou as selecionadas; conferir antes,
+          (<span class="rotulo-ui">Conferir e consolidar as N</span>) ou as selecionadas; conferir antes,
           na tela <span class="rotulo-ui">Confira antes de consolidar</span>, quantas viram Resultado,
-          com que consequência, e o que fica de fora e por quê.</dd>
+          com que consequência, e o que fica de fora e por quê. Quem é eliminado, sai da reserva ou é
+          reavaliado vem primeiro; as outras pessoas ficam a um clique, na mesma página (293).</dd>
         <dt>O que não posso</dt><dd>Digitar nota, consequência ou justificativa; consolidar inscrição
           sem conclusão, com conclusões demais ou sob norma que mudou; desfazer — só um Resultado
           sucessor, por recurso ou regularização, o supera.</dd>
@@ -8968,9 +8978,9 @@ Se já houver Resultado
           <a href="#ocorrencia">Ocorrência</a> · <a href="#avaliacao-prontidao">Prontidão</a> ·
           <a href="#progressao">Progressão</a> · <a href="#classificacao">Classificação</a> ·
           <a href="#recursos">Recursos</a></dd>
-        <dt>Na interface</dt><dd>Distribuição da Etapa › <span class="rotulo-ui">Consolidar as N
-          prontas</span> ou <span class="rotulo-ui">Consolidar as selecionadas</span> — os dois contornados e
-          seguidos da marca <em>irreversível</em> — → <em>“Confira antes de consolidar”</em> →
+        <dt>Na interface</dt><dd>Distribuição da Etapa › <span class="rotulo-ui">Conferir e consolidar
+          as N</span> ou <span class="rotulo-ui">Consolidar as selecionadas</span> — os dois seguidos da marca
+          <em>irreversível</em>; o primeiro é a ação principal quando é a vez dele — → <em>“Confira antes de consolidar”</em> →
           <span class="rotulo-ui">Consolidar N inscrições</span>. Consulta em
           <span class="rotulo-ui">Resultados</span> (<code>/gestao/editais/&lt;id&gt;/distribuicao/&lt;etapa&gt;/resultados</code>),
           com a origem e o histórico de cada par — aberta à gestão e à auditoria.</dd>
@@ -18605,7 +18615,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="mais"><a href="#anexos">Saiba mais →</a></dd>
   <dt id="g-consolidacao" data-letra="C">Consolidação</dt>
   <dd class="def">O ato de quem gere a comissão (a presidência ou o Gestor) que transforma as avaliações prontas de uma Etapa em Resultado, aplicando a regra publicada. Confirma um cálculo; não se digita nota.</dd>
-  <dd class="ex">“Consolidar as 120 prontas” → 98 habilitadas, 22 eliminadas.</dd>
+  <dd class="ex">“Conferir e consolidar as 120” → 98 habilitadas, 22 eliminadas.</dd>
   <dd class="rel"><a href="#g-resultado-etapa">Resultado da Etapa</a> · <a href="#g-avaliacao">Avaliação</a></dd>
   <dd class="mais"><a href="#consolidacao">Saiba mais →</a></dd>
   <dt id="g-contato-do-edital" data-letra="C">Contato do Edital</dt>
@@ -18655,7 +18665,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="mais"><a href="#auditoria">Saiba mais →</a></dd>
   <dt id="g-distribuicao" data-letra="D">Distribuição</dt>
   <dd class="def">O ato de atribuir inscrições aos avaliadores alocados — à mão ou confirmando uma proposta de rodízio que o sistema calcula e não grava sozinho.</dd>
-  <dd class="ex">“Propor distribuição” → “Confirmar esta distribuição”.</dd>
+  <dd class="ex">“Conferir a distribuição das 300” → “Confirmar esta distribuição”.</dd>
   <dd class="rel"><a href="#g-atribuicao">Atribuição</a> · <a href="#g-rodizio">Rodízio</a></dd>
   <dd class="mais"><a href="#distribuicao">Saiba mais →</a></dd>
   <dt id="g-documento-exigido" data-letra="D">Documento exigido</dt>
@@ -20249,6 +20259,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
           <tr><td>02/01/2027</td><td>A continuidade entre as telas da gestão (290; #888, #889, #898) e o aviso do resultado preliminar (291, #890)</td><td><a href="#passagens-da-gestao">De uma tela à seguinte</a> e <a href="#resultado-preliminar-antes-de-decidir">o resultado que ainda pode mudar</a>, trechos novos no Centro de Controle. Também os rótulos da convocação, da ocupação, de Minhas atividades e do quadro do atendimento. Registro em <code>CHANGELOG-2027-01-02-continuidade-da-gestao.md</code>.</td></tr>
+          <tr><td>02/01/2027</td><td>A distribuição de avaliações que orienta (293, #894 e #897)</td><td><a href="#distribuicao-que-orienta">A tela da distribuição</a>, <a href="#passar-parte-do-trabalho">passar parte do trabalho</a> e a conferência da <a href="#c-consolidacao">consolidação</a>. Nenhuma regra mudou: a divisão continua pela menor carga. Fica para a instituição decidir se, ao redistribuir, a divisão deve igualar o total de cada avaliador ou o que ainda falta a cada um</td></tr>
           <tr><td>01/01/2027</td><td>A inscrição que diz cada coisa uma vez (288, #892)</td><td>Na jornada do candidato, <a href="#inscricao-enxuta">a inscrição enxuta</a>, trecho novo, e os rótulos que mudaram no acesso, em <em>Seus dados</em>, no preenchimento e na conclusão. Também a 180 e a 211. Registro em <code>CHANGELOG-2027-01-01-inscricao-enxuta.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>A foto que vira PDF na convocação e na identificação (287, #887)</td><td><a href="#foto-nas-outras-telas">A foto nas duas telas</a>, seção nova; e, por isso, o envio de vários documentos, a apresentação pelo portal, a tela da identificação e a lacuna da 284. Registro em <code>CHANGELOG-2027-01-01-foto-na-convocacao.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>A foto que vira PDF no celular (284, #879) e a recusa do PDF que não abre (285, #880)</td><td>Na jornada do candidato, <a href="#foto-que-vira-pdf">a foto</a> e <a href="#pdf-que-nao-abre">o PDF que não abre</a>. Registro em <code>CHANGELOG-2027-01-01-documentos-da-inscricao.md</code>.</td></tr>
