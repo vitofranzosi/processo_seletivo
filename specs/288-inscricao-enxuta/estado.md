@@ -1,12 +1,13 @@
 # Estado da 288
 
-**Implementada em 01/01/2027, em PR próprio, sem merge.** Vale em todo ambiente, sem migration nem configuração.
+**Na `main` desde 01/01/2027 (#892).** Vale em todo ambiente, sem migration nem configuração.
+
+Novidades e Visão do Sistema escritas.
 
 ## O que falta
 
 1. Mostrar as telas a pessoas de fora do projeto, pelo roteiro de `doc/auditoria-excelencia-da-inscricao-2027-01-01/roteiro-de-teste-com-pessoas.md`, já atualizado. As duas leituras críticas foram feitas por agentes.
 2. A resposta do encarregado sobre a frase curta da finalidade dos dados. O texto e a pergunta estão em `specs/072-jornada-publica-do-portal/validacao-humana.md`. **Ninguém a aprovou ainda.**
-3. Novidades e Visão do Sistema, depois do merge.
 
 ## Achados que já existiam, fora desta entrega
 
