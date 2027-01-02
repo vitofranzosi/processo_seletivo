@@ -8328,7 +8328,6 @@ def distribuicao(request, edital_id, etapa_id):
                 # A seção "Agenda" da Etapa (167, UX-765): a participação é a que o resumo acima
                 # já contou, e não uma segunda leitura.
                 "agenda_da_etapa": _resumo_da_agenda(edital, etapa_id, resumo),
-                "bloqueio_da_etapa": panorama["bloqueio_da_etapa"],
                 # Quem voltou ao certame por recurso aparece **nomeada** na Mesa: sem isso, ela
                 # entraria na lista como mais uma pendente, e a presidência não saberia por que
                 # alguém que estava eliminada reapareceu (FR-077).
