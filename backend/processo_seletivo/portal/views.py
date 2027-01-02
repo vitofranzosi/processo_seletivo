@@ -3969,7 +3969,7 @@ def identificacao_da_inscricao(request, inscricao_id):
             _avisar(request, "Documento recebido. Guarde o resumo SHA-256 mostrado nesta página.")
             return redirect(reverse("portal:identificacao", args=[inscricao_id]))
     elif request.method == "POST":
-        erro = "Confira o tipo e escolha um arquivo em PDF."
+        erro = "Confira o tipo e escolha um arquivo."
     agora = timezone.now()
     pode_enviar = (
         contexto.solicitacao is not None and not contexto.dissolvido and contexto.envio_aberto

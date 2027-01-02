@@ -37,7 +37,7 @@ O motivo da pendencia e o de quem conferiu, sem o nome de quem conferiu (FR-3584
   {% if item.lido.e_a_assinatura and not obrigacoes.decidida %}{% include "portal/_o_que_se_assina.html" with lido=item.lido %}{% endif %}
   {% if item.lido.instrucao and not obrigacoes.decidida %}<p class="instrucao">{{ item.lido.instrucao }}</p>{% endif %}
   {% if item.lido.modelo and not obrigacoes.decidida %}
-  <p class="instrucao"><a class="documento secundaria" href="{% url 'public-anexo' item.lido.modelo.artefato_id %}">Baixar o modelo: {{ item.lido.modelo.rotulo }}</a></p>
+  <p class="instrucao"><a class="documento secundaria" href="{% url 'public-anexo' item.lido.modelo.artefato_id %}" data-baixar>Baixar o modelo: {{ item.lido.modelo.rotulo }}</a></p>
   {% endif %}
 
   {% comment %}
@@ -68,7 +68,7 @@ O motivo da pendencia e o de quem conferiu, sem o nome de quem conferiu (FR-3584
 
   {% if item.pode_enviar and not item.lido.pede_o_requerimento_antes %}
   {% if item.envio_recolhido %}<details class="envio-de-novo" {% if item.com_motivo %}open{% endif %}><summary>Substituir o arquivo enviado<span class="oculto">: {{ item.nome }}</span></summary>
-  <p class="efeito-do-reenvio" id="efeito-{{ item.id }}">Envie um PDF completo. Ele substituirá o arquivo atual na conferência. O anterior continuará registrado.</p>{% endif %}
+  <p class="efeito-do-reenvio" id="efeito-{{ item.id }}" data-com-foto="Envie o documento completo, em PDF ou foto. Ele substituirá o arquivo atual na conferência. O anterior continuará registrado.">Envie um PDF completo. Ele substituirá o arquivo atual na conferência. O anterior continuará registrado.</p>{% endif %}
   <div class="envio">
     <form method="post" enctype="multipart/form-data"
           action="{% url 'portal:apresentar-documento-da-convocacao' inscricao.id item.id %}" data-envio
@@ -84,7 +84,9 @@ O motivo da pendencia e o de quem conferiu, sem o nome de quem conferiu (FR-3584
       <div class="escolher">
         <input type="file" id="arquivo-{{ item.id }}" name="arquivo" accept="application/pdf"
                aria-describedby="situacao-{{ item.id }}{% if item.envio_recolhido %} efeito-{{ item.id }}{% endif %} ajuda-envio-{{ item.id }} repetido-{{ item.id }}" data-arquivo>
-        <label class="botao-arquivo" for="arquivo-{{ item.id }}"><span data-rotulo-escolher>Escolher arquivo PDF</span><span data-rotulo-trocar hidden>Trocar arquivo</span><span class="oculto"> para {{ item.nome }}</span></label>
+        {% comment %} Aparece com `foto.js`, em tela de toque: a foto vira PDF no aparelho (284, 287). {% endcomment %}
+        <button type="button" class="botao-arquivo" data-tirar-foto="arquivo-{{ item.id }}" hidden>Tirar foto<span class="oculto"> de {{ item.nome }}</span></button>
+        <label class="botao-arquivo" for="arquivo-{{ item.id }}"><span data-rotulo-escolher data-com-foto="Escolher arquivo">Escolher arquivo PDF</span><span data-rotulo-trocar hidden>Trocar arquivo</span><span class="oculto"> para {{ item.nome }}</span></label>
         <span class="escolha">
           <span class="nome-do-arquivo" data-nome-do-arquivo>Nenhum arquivo escolhido</span>
           <span class="estado-da-escolha" data-estado-da-escolha hidden>Selecionado — ainda não enviado.{% if link_ao_envio %} <a class="ir-ao-envio" href="#envio-dos-documentos">Ir ao botão de envio</a>{% endif %}</span>
@@ -94,7 +96,7 @@ O motivo da pendencia e o de quem conferiu, sem o nome de quem conferiu (FR-3584
         <button type="button" class="remover-a-escolha" data-remover-escolha hidden>Remover a escolha<span class="oculto">: {{ item.nome }}</span></button>
         <button type="submit" class="acao" data-envio-do-cartao>{% if item.envio_recolhido %}Enviar novo arquivo{% else %}Enviar{% endif %}<span class="oculto">: {{ item.nome }}</span></button>
       </div>
-      <span class="ajuda limite" id="ajuda-envio-{{ item.id }}" data-limite-do-cartao>Somente PDF, até {% limite_de_arquivo %}.</span>
+      <span class="ajuda limite" id="ajuda-envio-{{ item.id }}" data-limite-do-cartao data-com-foto="PDF de até {% limite_de_arquivo %}, ou foto.">Somente PDF, até {% limite_de_arquivo %}.</span>
       <p class="progresso" hidden>
         <progress max="100" value="0" aria-label="Progresso do envio"></progress>
         <span class="ajuda">Enviando… não feche esta página.</span>

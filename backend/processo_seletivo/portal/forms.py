@@ -10,5 +10,12 @@ class EvidenciaDeIdentificacaoForm(forms.Form):
     )
     arquivo = forms.FileField(
         label="Arquivo em PDF",
-        widget=forms.ClearableFileInput(attrs={"accept": "application/pdf,.pdf"}),
+        # As duas marcas são de `foto.js`: o campo que aceita foto, e o nome do PDF montado (287).
+        widget=forms.ClearableFileInput(
+            attrs={
+                "accept": "application/pdf,.pdf",
+                "data-arquivo": True,
+                "data-documento": "Documento de identificação",
+            }
+        ),
     )
