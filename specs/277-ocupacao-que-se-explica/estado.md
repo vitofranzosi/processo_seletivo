@@ -1,5 +1,5 @@
 # Estado da 277
 
-Implementada e revisada por quem não participou do código. Espera o merge, e depois as Novidades e a Visão do Sistema. As medidas estão em [verificacao.md](verificacao.md).
+Entregue em dois PRs: a leitura (#866) e a conferência com os nomes antes de definir (#870), os dois revisados por quem não participou do código. As Novidades e a Visão do Sistema foram atualizadas depois do merge. As medidas estão em [verificacao.md](verificacao.md).
 
-A conferência com os nomes antes de definir vem no segundo PR.
+Falta o uso por pessoas do Cefor. Quando a vaga reservada passa à ampla é decisão da 268, à espera da instituição.

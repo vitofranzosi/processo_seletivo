@@ -118,6 +118,58 @@ prs = [876, 885]
 specs = ["276", "283"]
 
 [[nota]]
+id = "conferir-quem-ocupa-cada-vaga"
+data = 2027-01-01
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Veja quem ocupa cada vaga antes de confirmar"
+resumo = """
+Antes de definir as vagas, você lê os nomes de quem fica com cada uma, quem ficou de fora e por quê. E o GPS só confirma
+o que você leu: se alguém mudar no meio do caminho, ele para e mostra quem entrou e quem saiu.
+"""
+exemplo = """
+Você confere 20 nomes. Antes de confirmar, uma pessoa desiste e outra assume o lugar dela. Continuam 20, mas o GPS não
+deixa passar: “Passa a ocupar: Ana. Deixa de ocupar: Bruno.” Você confere de novo e confirma.
+"""
+onde = "Na tela Ocupação de vagas."
+documentacao = "conferir-as-vagas"
+prs = [870]
+specs = ["277"]
+
+[[nota]]
+id = "ocupacao-que-se-explica"
+data = 2027-01-01
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Saiba por que cada vaga ainda está aberta"
+resumo = """
+A tela das vagas agora mostra, lista a lista, quantas têm ocupante, quantas faltam e o motivo de cada vaga aberta. No alto,
+ela diz em que pé você está e o que fazer agora.
+"""
+exemplo = """
+Faltam duas vagas na ampla. Você lê ao lado: “1 pessoa desistiu. 1 pessoa não foi habilitada. Há 3 suplentes habilitados
+na fila.” Não precisa abrir outra tela para entender.
+"""
+onde = "Na tela Ocupação de vagas."
+documentacao = "ocupacao-que-se-explica"
+prs = [866]
+specs = ["277"]
+
+[[nota]]
+id = "centro-leva-a-lista-que-falta"
+data = 2027-01-01
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: a página do Edital leva à lista que falta"
+resumo = """
+Com a ampla concorrência pronta e as cotas por fazer, o botão da página do Edital voltava sempre à ampla. Agora ele leva
+você às listas que ainda faltam.
+"""
+documentacao = "centro-de-controle"
+prs = [875]
+specs = ["139"]
+
+[[nota]]
 id = "modalidades-explicadas"
 data = 2027-01-01
 categoria = "novidade"

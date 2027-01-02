@@ -2459,7 +2459,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <li><strong>Até cinco</strong> à vista; as demais em <span class="rotulo-ui">Mais N</span>, na própria página.
         O mesmo ato, na mesma situação e do mesmo responsável, em várias listas do mesmo marco é <strong>uma</strong>
         providência, com as listas nomeadas — quando o ato não leva número: “Enviar 1 mensagem de convocação” em duas listas
-        continua sendo duas.</li>
+        continua sendo duas. Ao classificar e ao definir quem avança, ela leva à tela de todas as listas; na convocação, à primeira que falta. Até 01/01/2027, abria sempre a ampla, mesmo já pronta (#875).</li>
       <li><strong>Quem lê</strong>: todo papel que abre o detalhe do Edital. O nível 1 não mostra candidato, nota nem
         convocado — só atos, contagens e papéis.</li>
       <li><strong>“Sua”</strong> só quando a pessoa pratica o ato pela mesma porta da tela dele: a gestão da comissão
@@ -10643,27 +10643,57 @@ FILA        = chamáveis
       </p>
     </div>
 
-    <h3>A tela</h3>
+    <h3 id="ocupacao-que-se-explica">A tela: por que os números são estes, e o que fazer (277) <span class="selo selo-impl">Implementado</span></h3>
     <p>
-      <span class="rotulo-ui">Ocupação de vagas</span> (<code>/gestao/editais/&lt;edital&gt;/marcos/&lt;marco&gt;/ocupacao</code>):
-      <em>“Abrir esta tela <strong>não apura nada</strong>. Os números abaixo vêm de atos já emitidos, e
-      onde não há ato não há número.”</em> A <a href="#sequencia-de-convocacao">sequência de convocação</a> abre a tela
-      quando já registrada; sem registro, o convite para transcrevê-la vem depois das listas. Por recorte, um destes estados:
+      <span class="rotulo-ui">Ocupação de vagas</span> (<code>/gestao/editais/&lt;edital&gt;/marcos/&lt;marco&gt;/ocupacao</code>).
+      Abrir não grava nada. Até 01/01/2027, a tela repetia quatro números por lista sem dizer a causa de nenhum, e era igual com a análise em curso e com ela concluída. Agora começa pela situação e por uma ação, e mostra uma tabela:
     </p>
+<pre class="arte">A ocupação da ampla concorrência precisa ser atualizada.
+A ampla concorrência recebeu 3 vagas das listas reservadas depois da definição.
+[Atualizar a ocupação da ampla concorrência]
+
+Lista   Vagas  Com ocupante  A ocupar  Aguardando     Por quê, e o que falta
+                                       atualização
+Ampla   13     8             2         3              Recebeu 3 vagas das listas reservadas…
+        10 do Edital, mais 3 recebidas
+EP      5      5             0         0              Completa.
+PCD     0      0             0         0              Não há vaga nesta lista.
+        2 do Edital, menos 2 passadas à ampla concorrência</pre>
     <ul>
-      <li><em>“Este Edital não publicou quadro de vagas para este recorte…”</em>, com o caminho da Retificação;</li>
-      <li><em>“Ocupação ainda não apurada.”</em>, só com as publicadas, e o botão <span class="rotulo-ui">Definir quem ocupa cada vaga desta lista</span>;</li>
-      <li><em>“Esta apuração está obsoleta.”</em>, com as causas (ordem sucedida, corte obsoleto, quadro retificado, movimento de vaga, efeito de convocação, resultado registrado depois, vaga acrescida ou desfeita — e, na lista reservada, o efeito ou a vaga acrescida na ampla, desde a 184) e <span class="rotulo-ui">Motivo da nova apuração</span> + <span class="rotulo-ui">Definir quem ocupa cada vaga de novo</span>;</li>
-      <li>os quatro números, com <span class="rotulo-ui">Ver o histórico deste recorte</span> e <span class="rotulo-ui">Abrir a convocação deste recorte</span>;</li>
-      <li>com mais pessoas do que vagas, também <em>“Esta lista tem N pessoas além das vagas dela.”</em> e as duas saídas: a <a href="#vaga-acrescida">vaga acrescida</a> ou a próxima que se abrir. A tela da convocação dá o mesmo aviso, contando quem tem chamada em aberto;</li>
-      <li><span class="rotulo-ui">Não se aplica</span>, para a lista que nenhuma inscrição enviada declarou, sem ação (126);</li>
-      <li>no marco intermediário, o aviso com a frase da recusa e o caminho para a ocupação do marco que lê a Etapa, sem formulário (133, <a href="#marco-intermediario">ver</a>).</li>
+      <li><strong>A conta fecha.</strong> <span class="rotulo-ui">Vagas</span> são as de hoje, e a linha diz a conta quando diferem das publicadas. As colunas <span class="rotulo-ui">Aguardando atualização</span>, <span class="rotulo-ui">Não preenchidas</span> e, no total, <span class="rotulo-ui">Sem definição</span> só aparecem quando existem. Vaga que uma Retificação tirou depois da definição aparece como <em>“1 a menos”</em>.</li>
+      <li><strong>Cada vaga aberta diz por quê</strong>, pelo que está registrado: quem não foi habilitado, quem desistiu ou foi indeferido, quem já ocupa pela ampla, quantos suplentes há na fila e quantos já foram chamados.</li>
+      <li><strong>Zero, sem definição e espera não se parecem.</strong> Sem definição não há número nenhum; a espera diz por quantas pessoas, e em que Etapa. Quem está na reserva e na ampla é contado uma vez no total de pessoas.</li>
+      <li><strong>A ação</strong> é, nesta ordem: atualizar a lista desatualizada, ir à Etapa com resultado pendente, conferir e definir, ou o próximo passo do <a href="#centro-de-controle">Centro</a>. <span class="rotulo-ui">Definir mesmo assim</span> fica em <span class="rotulo-ui">Precisa fazer outra coisa?</span>, só onde o comando aceita.</li>
+      <li><strong>As ações e o registro de cada lista</strong> ficam recolhidos embaixo, com as mesmas condições de antes, e abrem sozinhos quando há o que fazer ali.</li>
+      <li><strong>Quando atualizar passaria vaga à ampla sem volta</strong>, a tela diz isso junto da ação. Se a definição continua em dia e só a conta mudaria, ela informa e não recomenda: quando a vaga deve passar é assunto da 268, à espera da instituição.</li>
+      <li>Com mais pessoas do que vagas, <em>“Esta lista tem N pessoas além das vagas dela.”</em> e as duas saídas: a <a href="#vaga-acrescida">vaga acrescida</a> ou a próxima que se abrir. A lista sem inscrito, o Edital sem quadro e a <a href="#marco-intermediario">classificação intermediária</a> dizem a razão, sem ação.</li>
     </ul>
+    <p class="miudo">
+      Causas de desatualização: a lista foi classificada de novo, mudou quem avança, o quadro foi retificado, vagas passaram de uma lista a outra, alguém entrou na vaga ou saiu dela, um resultado mudou, uma vaga foi acrescida ou retirada, uma declaração de não preenchida foi feita ou desfeita.
+      A tela passou a ler a orientação do Centro e a fila: com 900 inscrições e nove listas, abre em 2,1 s, contra 1,5 s antes.
+    </p>
+
+    <h3 id="conferir-as-vagas">Conferir antes de definir, com os nomes (277) <span class="selo selo-impl">Implementado</span></h3>
     <p>
-      Com vagas faltando, aparece <span class="rotulo-ui">Pedir a faixa seguinte com este déficit</span>:
-      um ato humano, que emite a continuação do corte com o déficit como quantidade e motivo. Não é
-      automático. Depois de pedida, a tela ainda mostra o número e o botão da apuração anterior, até a próxima
-      apuração. Usá-lo de novo não chama ninguém a mais: <a href="#nenhuma-chamada-alem-das-vagas">a convocação confere a vaga na hora</a>.
+      Definir, atualizar e definir de novo passam por uma conferência, numa lista ou em todas. Antes, o botão de cada lista gravava no clique, e a conferência de todas dizia só <em>“10 vagas publicadas no quadro”</em>.
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>Nesta ordem</th><th>O que diz</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A soma</strong></td><td><em>“16 das 21 vagas terão ocupante, 2 ficarão a ocupar e 3 passam à ampla concorrência.”</em> E que definir não convoca ninguém nem confirma matrícula</td></tr>
+        <tr><td><strong>O que não se desfaz</strong></td><td>Quantas vagas passam à ampla, e de que listas</td></tr>
+        <tr><td><strong>A recomendação</strong></td><td>Com alguém que teria vaga ainda sem resultado, o botão principal leva à Etapa pendente, e <span class="rotulo-ui">Definir mesmo assim</span> fica em segundo plano</td></tr>
+        <tr><td><strong>As pessoas, por lista</strong></td><td>Quem ocupa, com lugar e nota; quem teria a vaga e não a ocupa, com a causa; quem é contado na ampla; os suplentes, pela fila da convocação</td></tr>
+        <tr><td><strong>O motivo</strong></td><td>Só ao definir de novo</td></tr>
+      </tbody>
+    </table></div>
+    <div class="aviso aviso-chave"><span class="titulo">O que se grava é o que se leu, pessoa por pessoa</span>
+      <p>A assinatura é feita do próprio conteúdo da página e conferida sob a trava do Processo. Até 01/01/2027, ela cobria as quantidades, e não quem ocupa: se uma pessoa saísse e outra entrasse, a definição saía com alguém que ninguém leu. Agora a lista que mudou não é gravada, e a tela diz <em>“Passa a ocupar: …”</em> e <em>“Deixa de ocupar: …”</em>. Em todas as listas, a definição de uma pode mudar a conta da seguinte; quando muda, a seguinte volta para conferir. A ordem de gravação é a de antes.</p>
+    </div>
+    <p>
+      Com vagas a ocupar e sem suplente, aparece <span class="rotulo-ui">Pedir mais pessoas da lista para estas vagas</span>, que no GPS é a faixa seguinte:
+      um ato humano, que emite a continuação do corte com a quantidade a ocupar como motivo. Não é
+      automático. Usá-lo de novo não chama ninguém a mais: <a href="#nenhuma-chamada-alem-das-vagas">a convocação confere a vaga na hora</a>.
     </p>
     <h3 id="vaga-sem-ocupante">A vaga reservada sem ocupante: destinar à ampla ou declarar não preenchida (155) <span class="selo selo-parc">Parcial</span></h3>
     <p>
@@ -10688,7 +10718,7 @@ FILA        = chamáveis
       </table>
     </div>
     <p class="miudo">
-      Grava a declaração numa tabela append-only (<code>VagaNaoPreenchida</code>) e a destinação no movimento de vaga que já existia (<code>ocupacao/0008</code>), sem tabela nova. O botão <span class="rotulo-ui">Pedir a faixa seguinte com este déficit</span> some quando a tela já diz a situação da vaga.
+      Grava a declaração numa tabela append-only (<code>VagaNaoPreenchida</code>) e a destinação no movimento de vaga que já existia (<code>ocupacao/0008</code>), sem tabela nova. O botão <span class="rotulo-ui">Pedir mais pessoas da lista para estas vagas</span> some quando a tela já diz a situação da vaga.
     </p>
     <div class="aviso aviso-lacuna"><span class="titulo">O que a 155 deixou de fora</span>
       <p>A <strong>reversão pelo saldo</strong> por ato próprio espera a D-015, do usuário. Por isso, sob ela, a vaga da lista de sorteio em que ninguém concorreu continua sem ato, e a tela diz que o limite é do GPS.
@@ -11166,11 +11196,11 @@ FILA        = chamáveis
       <li><span class="passo">1 · Escolher</span><span class="titulo">Conduzir o marco inteiro</span>
         <p>O botão da ação da vez, ou o de uma das <span class="rotulo-ui">Outras ações disponíveis</span>: classificar, definir quem avança (ou até quem pode ser convocado), definir quem ocupa cada vaga ou publicar o resultado — este com <span class="rotulo-ui">Natureza do resultado</span> e <span class="rotulo-ui">Autoridade signatária</span>, “a mesma para todas as publicações deste gesto”.</p></li>
       <li><span class="passo">2 · Conferir</span><span class="titulo">Confira antes de confirmar — nada é gravado</span>
-        <p>Ao classificar, ao definir quem avança e ao publicar, <a href="#conferencia-com-conteudo">as pessoas de cada lista</a> (270, 273). Ao definir quem ocupa as vagas, três grupos: <span class="rotulo-ui">Serão praticados (N)</span>, <span class="rotulo-ui">Ficam de fora (N)</span> e <span class="rotulo-ui">Impedidos (N)</span>, cada recorte com a razão. Ao classificar, vêm também os <a href="#explicar-a-ordem">alertas de cada lista</a> (228). Desde a 209, a definitiva não pede declaração de encerramento do prazo de recurso: o campo saiu.</p></li>
+        <p>Ao classificar, ao definir quem avança e ao publicar, <a href="#conferencia-com-conteudo">as pessoas de cada lista</a> (270, 273); ao definir as vagas, <a href="#conferir-as-vagas">quem ocupará cada uma</a> (277). A lista que ainda não dá para praticar e a que já está feita vêm à parte, com a razão. Ao classificar, vêm também os <a href="#explicar-a-ordem">alertas de cada lista</a> (228). Desde a 209, a definitiva não pede declaração de encerramento do prazo de recurso: o campo saiu.</p></li>
       <li><span class="passo">3 · Confirmar</span><span class="titulo">O botão diz o que faz</span>
         <p><span class="rotulo-ui">Classificar 3 listas</span>, <span class="rotulo-ui">Definir quem avança em 3 listas</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga em 3 listas</span>, <span class="rotulo-ui">Publicar 3 resultados</span>.</p></li>
-      <li><span class="passo">4 · Desfecho</span><span class="titulo">A contagem primeiro, os recusados antes</span>
-        <p>“Classificar as listas: 2 feitos, 1 recusado”, com a razão da recusa e <span class="rotulo-ui">Abrir esta lista</span>. A situação e a ação da vez, logo abaixo, são o próximo passo.</p></li>
+      <li><span class="passo">4 · Desfecho</span><span class="titulo">Quantas foram feitas, e o que ficou pendente</span>
+        <p><em>“3 de 4 listas foram definidas.”</em> Cada pendente diz a razão e leva à conferência dela; as já feitas vêm depois (277). A situação e a ação da vez, logo abaixo, são o próximo passo.</p></li>
     </ol>
 
     <div class="aviso aviso-chave"><span class="titulo">O que o gesto garante</span>
@@ -11232,7 +11262,7 @@ FILA        = chamáveis
       ato vigente, a sucessão passa a um bloco recolhido, de teclado e toque, sem script:
       <span class="rotulo-ui">Suceder este corte (exige motivo)</span>,
       <span class="rotulo-ui">Suceder esta ordem (exige motivo)</span>,
-      <span class="rotulo-ui">Suceder esta apuração (exige motivo)</span> e
+      <span class="rotulo-ui">Suceder esta apuração (exige motivo)</span> (até a <a href="#conferir-as-vagas">277</a>, que pede o motivo na conferência) e
       <span class="rotulo-ui">Suceder esta relação (exige motivo)</span>, que desde a <a href="#sorteio-que-orienta">264</a> se chama <span class="rotulo-ui">Corrigir a relação (exige motivo)</span>. Dentro dele o formulário é o de
       sempre: o mesmo motivo obrigatório, o mesmo comando, a mesma trilha. O bloco <strong>abre
       sozinho</strong> quando suceder é o passo esperado: corte obsoleto; ordem obsoleta, ou com decisão de
@@ -12900,7 +12930,7 @@ Em paralelo, se o Edital pede:
         <dt>O que posso fazer</dt><dd>Convocar os titulares num gesto; chamar um a um (suplente e exceções); convocar à frente com justificativa; convocar para regularizar.</dd>
         <dt>O que não posso</dt><dd>Convocar fora da faixa, com a lista esgotada, sem apuração ou com apuração obsoleta; convocar alguém que já tem chamada em aberto; chamar alguém para vaga que <a href="#nenhuma-chamada-alem-das-vagas">já tem uma pessoa</a>; chamar pela vaga reservada quem ainda não passou pela verificação dela; passar à frente de um reabilitado por recurso ou chamar um <a href="#reclassificado-por-ultimo">reclassificado antes dos demais</a>. Num recorte com zero vagas no quadro (o Edital “só de cadastro de reserva”), não há quem convocar enquanto nenhuma vaga for acrescida: não há titular nem vaga faltante apurada. Com o <a href="#cadastro-de-reserva">cadastro de reserva</a> publicado, a <a href="#vaga-acrescida">vaga acrescida</a> na ocupação cria a vaga que falta (097). Com a <a href="#validade">validade do processo seletivo</a> estruturada, chamada nova depois do término, ou num recorte com resultado definitivo antes do registro do início (187).</dd>
         <dt>Relaciona-se com</dt><dd><a href="#classificacao">Classificação</a> · <a href="#corte">Corte</a> · <a href="#ocupacao">Ocupação</a> · <a href="#reservas">Reservas</a> · <a href="#recursos">Recursos</a> · <a href="#matricula">Requerimento de Matrícula</a></dd>
-        <dt>Na interface</dt><dd>Página do Edital › destino <span class="rotulo-ui">convocação</span> de cada marco, ou Ocupação › <span class="rotulo-ui">Abrir a convocação deste recorte</span> (<code>/gestao/editais/&lt;edital&gt;/marcos/&lt;marco&gt;/convocacao?lista=…</code>)</dd>
+        <dt>Na interface</dt><dd>Página do Edital › destino <span class="rotulo-ui">convocação</span> de cada marco, ou Ocupação › <span class="rotulo-ui">Abrir a convocação desta lista</span> (<code>/gestao/editais/&lt;edital&gt;/marcos/&lt;marco&gt;/convocacao?lista=…</code>)</dd>
         <dt>Evidência técnica</dt><dd><code>convocacao/models.py</code> (<code>Convocacao</code>) · <code>convocacao/domain/especie.py</code> · <code>convocacao/domain/fundamento.py</code></dd>
       </dl>
     </div>
@@ -17403,7 +17433,7 @@ sorteio: não realizado ──realizar──▶ realizado ──anular (relaçã
 
     <h4 id="estados-apuracao">Apuração de ocupação</h4>
     <pre class="arte">NO_VACANCY_TABLE   (sem quadro publicado para o recorte — não há o que apurar)
-NOT_APPRAISED ──"Definir quem ocupa cada vaga desta lista"──▶ CURRENT ──(causa)──▶ OBSOLETE ──"Definir quem ocupa cada vaga de novo" (motivo)──▶ CURRENT</pre>
+NOT_APPRAISED ──"Definir quem ocupa cada vaga"──▶ CURRENT ──(causa)──▶ OBSOLETE ──"Atualizar a ocupação" (motivo)──▶ CURRENT</pre>
     <p class="miudo">
       Cinco causas de obsolescência: ordem sucedida, corte obsoleto, quadro retificado, movimento
       posterior (reversão de cota) e efeito posterior (desfecho de convocação). Retificar a
@@ -19816,7 +19846,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>A configuração do Edital que o GPS aceita</strong> (achado de 17/12, no Edital 101/2026)</td><td>O silêncio acabou: desde 26/12 a <a href="#composicao-validacao">Revisão avisa</a>, sem impedir, a verificação sem efeito na reserva, a Etapa de que nada depende e a eliminatória com mínima 0; o portal deixou de cobrar a Etapa sem efeito e de dar por feita a publicação própria que não saiu. Continua sem conserto a classificação esquecida na elaboração, porque a Retificação não acrescenta marco</td><td><code>doc/achado-configuracao-aceita-em-silencio.md</code> (#636)</td></tr>
         <tr><td><strong>A apuração da ocupação não fica obsoleta com a Retificação da reversão</strong></td><td>Ela continua <em>vigente</em>, com um número calculado sob outra norma, num ato que decide vaga. Raro: exige retificar a reversão depois de apurar, e só pesa na reversão pelo saldo, porque ao esgotar o ato de destinar lê a regra vigente</td><td><code>ocupacao/application/selectors.py</code> (<code>causas_de_obsolescencia</code>: <strong>sete</strong> causas — ordem sucedida, corte, quadro retificado, movimento, efeito, acréscimo e declaração —, nenhuma de reversão; <code>_quadro_retificado</code> compara só a linha do quadro)</td></tr>
         <tr><td><strong>O desfecho da convocação não tem sucessão pela tela</strong></td><td>A convocação já se corrige com motivo (120). O desfecho não: <span class="rotulo-ui">Registrar desfecho</span> só aparece enquanto não há desfecho, e a inércia de quem já aceitou, ou outro registro no lugar de um desfecho errado, não se faz pela interface. A exceção é o não atendimento, que se <a href="#revisao-do-nao-atendimento">torna sem efeito</a> (212)</td><td><code>convocacao/models.py</code> (a sucessão existe no modelo); <code>convocacao.html</code></td></tr>
-        <tr><td><strong>Atos que não se desfazem sem conferência</strong></td><td>Seguem num clique só: <span class="rotulo-ui">Realizar o sorteio desta lista</span>, <span class="rotulo-ui">Congelar a relação desta lista, com N participantes</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga desta lista</span> e <span class="rotulo-ui">Pedir a faixa seguinte</span>. A cor não os distingue, de propósito: o <a href="#vermelho-da-confirmacao">vermelho</a> é só do ato que retira, cancela ou encerra</td><td><code>sorteio.html</code>, <code>ocupacao.html</code>. Rever isso é decisão de governança (084)</td></tr>
+        <tr><td><strong>Atos que não se desfazem sem conferência</strong></td><td>Seguem num clique só: <span class="rotulo-ui">Realizar o sorteio desta lista</span>, <span class="rotulo-ui">Congelar a relação desta lista, com N participantes</span> e <span class="rotulo-ui">Pedir mais pessoas da lista para estas vagas</span>. Definir quem ocupa cada vaga saiu desta linha na <a href="#conferir-as-vagas">277</a>. A cor não os distingue, de propósito: o <a href="#vermelho-da-confirmacao">vermelho</a> é só do ato que retira, cancela ou encerra</td><td><code>sorteio.html</code>, <code>ocupacao.html</code>. Rever isso é decisão de governança (084)</td></tr>
         <tr><td><strong>A cota de sorteio em que ninguém concorreu, sob a reversão pelo saldo</strong></td><td>A vaga não tem ato que a leve à ampla: a apuração, que cederia o saldo, não existe nessa lista, e a <a href="#vaga-sem-ocupante">destinação</a> só cabe quando o Edital reverte ao esgotar. A tela diz o limite</td><td><code>ocupacao/application/destinacao.py</code>; <code>doc/achado-reservada-vazia-nao-reverte.md</code></td></tr>
         <tr><td><strong>Alocação de avaliação e distribuição sem Perfil nem polo</strong></td><td>A conferência documental ganhou o Perfil (115). A alocação à Etapa e a distribuição não: com 7 polos, a comissão inteira alcança os sete, e nenhuma comissão local recebe só o que é dela (DP-11)</td><td><code>comissoes/models.py</code>; <code>distribuicao.html</code> sem <em>“Perfil”</em></td></tr>
         <tr><td><strong>Resultado próprio da Etapa: o que a 185 deixou pendente</strong></td><td>A preliminar corrigida que não publica resultado novo ainda grava e anuncia um prazo de recurso que não vale para ninguém, e a definitiva espera por ele (pendência da D-008). Nenhum aviso por e-mail sai da preliminar, da definitiva nem da decisão do recurso da Etapa</td><td><code>divulgacao/application/etapas.py</code> (<code>publicar</code>); <code>specs/185-publicacao-do-resultado-da-etapa/research.md</code> (D-008). Ver <a href="#resultado-proprio-decisoes">as decisões da 185</a></td></tr>
@@ -20163,6 +20193,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tbody>
           <tr><td>01/01/2027</td><td>A foto que vira PDF no celular (284, #879) e a recusa do PDF que não abre (285, #880)</td><td>Na jornada do candidato, <a href="#foto-que-vira-pdf">a foto</a> e <a href="#pdf-que-nao-abre">o PDF que não abre</a>. Registro em <code>CHANGELOG-2027-01-01-documentos-da-inscricao.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>Os dados do Edital guardados (278, 280; #867, #872), o prazo e a volta (279, #868), a data de nascimento do cadastro (281, #873), a conclusão da inscrição (282, #874) e a inscrição no iPhone (283, #876)</td><td><a href="#nascimento-do-cadastro">A data de nascimento que vem do cadastro</a>, seção nova; e, na jornada do candidato, <a href="#dados-do-edital-no-rascunho">os dados que o Edital pede</a>, <a href="#prazo-e-volta">o prazo e a volta</a> e <a href="#conclusao-da-inscricao">a conclusão</a>. Também a 180 e o verbete do fato declarado. Registro em <code>CHANGELOG-2027-01-01-inscricao-que-se-conclui.md</code>.</td></tr>
+          <tr><td>01/01/2027</td><td>A ocupação de vagas que se explica (277, #866), a conferência de quem ocupa cada vaga (277, #870) e o Centro que leva à lista que falta (#875)</td><td><a href="#ocupacao-que-se-explica">A tela da ocupação</a> e <a href="#conferir-as-vagas">a conferência com os nomes</a>, seções novas. Também a mensagem depois de praticar em várias listas. Registro em <code>CHANGELOG-2027-01-01-ocupacao-de-vagas.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>O código que continua a inscrição (274, #859), o que se responde e se anexa fica guardado (275, #861) e as modalidades explicadas (276, #862)</td><td><a href="#modalidade-explicada">A explicação que o candidato lê ao escolher</a>, seção nova; e, na jornada do candidato, <a href="#a-jornada-codigo-que-continua">o código</a> e <a href="#inscricao-que-guarda">o que fica guardado</a>. Também a ficha da Modalidade e as lacunas dela. Registro em <code>CHANGELOG-2027-01-01-inscricao-sem-perdas.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>A jornada de inscrição no relatório (266, 271, 272; #844, #850, #852, #854), a conferência com as pessoas (270, #853) e “Seus dados” que abre a inscrição (269, #846)</td><td><a href="#jornada-de-inscricao">A jornada de inscrição</a> e <a href="#conferencia-com-conteudo">a conferência mostra as pessoas</a>, seções novas; e o passo 3 da <a href="#a-jornada-seus-dados">jornada do candidato</a>. Registro em <code>CHANGELOG-2027-01-01-inscricao-e-conferencia.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>A condução da classificação que orienta (267, #848), a vaga reservada e a lista vazia que esperam quem falta (265, #841), o texto do sorteio que cita outro concurso (#840) e o ano do protocolo (#842)</td><td><a href="#conducao-que-orienta">A situação, a ação da vez e o que vem depois</a> e <a href="#vaga-e-lista-que-esperam">a vaga reservada e a lista vazia esperam quem falta</a>, seções novas. Também o nome do corte que alimenta uma Etapa, a lacuna da 128, o aviso sobre a ordem das apurações e o tutorial. Registro em <code>CHANGELOG-2027-01-01-classificacao-e-vagas.md</code>.</td></tr>
