@@ -3,7 +3,7 @@
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ voltar }}">Ocupação de vagas</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/conferencia-do-marco.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/corte.css' %}">{% endblock %}
 {% block conteudo %}
-<h1>Confira antes de {% if vigente %}atualizar{% else %}definir{% endif %} quem ocupa cada vaga</h1>
+<h1>Confira antes de confirmar quem ocupa cada vaga</h1>
 {% comment %}
 **O que se confirma é o que se lê aqui, pessoa por pessoa** (277, FR-18222). O botão de cada lista gravava no
 clique, sem mostrar quem ocuparia. Abrir não grava nada; o envio leva a assinatura do que esta página mostrou,

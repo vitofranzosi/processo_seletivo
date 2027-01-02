@@ -38,3 +38,7 @@ Mudam as telas do percurso. Ficam como estão: o "no GPS: …" do Centro, que é
 ## D-009 — O que a revisão das palavras achou
 
 O PR das palavras não tinha passado por revisão independente. Ela achou uma frase falsa: com indeferidos na lista, "todos até o limite definido já foram chamados". A fila vazia não prova isso, e a tela diz agora que não há mais quem convocar. Achou também nomes desencontrados: a tela das vagas ainda dizia "Atualizar a ocupação", e "quem avança" aparecia onde o limite só vale para convocar. E uma perda anterior à iniciativa: o mesmo ato, à espera por razões diferentes em duas listas, virava uma linha em Minhas atividades.
+
+Uma segunda leitura, do próprio conserto, acertou mais quatro frases: a regularização passa a ser citada ao lado de "chamar mais pessoas da lista"; o limite só é citado quando existe; a correção impedida diz o que espera; e o limite definido pela primeira vez não é dito como mudança.
+
+**Registrado, e não feito:** com Etapa a alimentar, quem ainda não tem resultado entra na contagem de "inscrições indeferidas" da convocação. É da leitura da fila, anterior a esta iniciativa, e não é texto.
