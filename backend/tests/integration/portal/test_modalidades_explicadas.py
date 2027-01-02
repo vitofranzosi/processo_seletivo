@@ -67,7 +67,7 @@ def test_cada_modalidade_diz_para_quem_e_e_nada_vem_marcado(titular, publicar):
     assert "Como você deseja concorrer?" in texto
     assert "Ampla concorrência Para todos os candidatos." in texto
     assert "indígenas Para quem se autodeclara preto, pardo ou indígena. Há entrevista" in texto
-    assert TAMBEM in texto and "Vale o que está no Edital (PDF)" in texto
+    assert TAMBEM in texto and "são um resumo. Vale o Edital (PDF)" in texto
     assert marcadas == []
 
 
@@ -120,7 +120,7 @@ def test_guardar_a_escolha_volta_ao_mesmo_ponto_e_diz_ali(titular, publicar):
     assert resposta.url.endswith("#concorrencia")
     texto, marcadas = escolha(tela(titular, inscricao))
     assert marcadas == [MODALIDADE_PPP]
-    assert "Escolha guardada. A lista de documentos foi atualizada." in texto
+    assert "Salvo. A lista de documentos mudou." in texto
     assert "Escolha guardada" not in tela(titular, inscricao), "uma vez só"
 
 

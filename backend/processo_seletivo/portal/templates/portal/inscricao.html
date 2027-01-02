@@ -13,13 +13,8 @@ voltar à página anterior para lembrar.
 {% include "portal/_resumo_documentos.html" %}
 {% include "portal/_mensagens.html" %}
 
-{% if guardado %}<p class="situacao aberto" role="status">Seus dados estão guardados. Você pode
-  fechar esta página e continuar depois.</p>{% endif %}
-{% comment %} A data, e não só "enquanto estiverem abertas" (279): é ela que diz até quando se pode voltar.
-Fato, e não "envie até": quem já atingiu o limite de inscrições do Edital não vai poder enviar. {% endcomment %}
-{% if not fechada %}<p class="ajuda">Seus dados e arquivos ficam guardados enquanto as inscrições estiverem abertas.
-  Você pode sair e voltar quantas vezes precisar.{% if selecao.periodo.fim %} <strong>As inscrições
-  terminam em {{ selecao.periodo.fim|date:"d/m/Y" }} às {{ selecao.periodo.fim|date:"H\hi" }}.</strong>{% endif %}</p>{% endif %}
+{% comment %} Situação e prazo ficam juntos, no resumo acima (288). Aqui, só o que tira o medo de sair da página. {% endcomment %}
+{% if not fechada %}<p class="ajuda">O que você preenche fica salvo. Pode sair e voltar.</p>{% endif %}
 {% comment %}
 Recebe o foco depois de uma recusa (L2 da auditoria): quem acionou o botão estava no fim da página,
 e `role=alert` sozinho não anuncia o que já veio no HTML da resposta.
@@ -53,22 +48,20 @@ o foco vai para ele. Quem esqueceu o telefone precisa cair onde ele se digita.
     Rótulo pequeno em cima do valor, e não par lado a lado: o olho encontra o valor sem atravessar
     o rótulo, e em 375px nada precisa de duas colunas para caber.
     {% endcomment %}
-    <dl class="identificacao">
+    <dl class="identificacao em-linha">
       <div><dt>Nome</dt><dd>{{ identidade.nome }}</dd></div>
       <div><dt>CPF</dt><dd>{{ cpf_do_candidato }}</dd></div>
       <div><dt>E-mail</dt><dd>{{ identidade.email }}</dd></div>
     </dl>
-    <p class="ajuda">Estes dados vêm da sua identificação e não precisam ser digitados de novo.</p>
     <div class="campo">
-      <label for="telefone">Telefone <span class="obrigatorio" aria-hidden="true">*</span></label>
+      <label for="telefone">Telefone <span class="ajuda">com DDD</span> <span class="obrigatorio" aria-hidden="true">*</span></label>
       <input type="tel" id="telefone" name="telefone" value="{{ telefone_no_campo }}"
              autocomplete="tel-national" inputmode="tel" maxlength="20"
-             placeholder="(27) 99999-0000" required aria-required="true"
+             required aria-required="true"
              aria-describedby="telefone-finalidade{% if telefone_recusado %} telefone-recusa{% endif %}"
              {% if telefone_recusado %}aria-invalid="true"{% if not erros %} autofocus{% endif %}{% endif %}>
       {% if telefone_recusado %}<span class="recusa" id="telefone-recusa" role="alert">{{ telefone_recusado }}</span>{% endif %}
-      <span class="dica" id="telefone-finalidade">A comissão usa este número para falar com você
-        sobre esta seleção.</span>
+      <span class="dica" id="telefone-finalidade">Para a comissão falar com você sobre a seleção.</span>
     </div>
     {% if onde_mora %}{% include "portal/_onde_mora.html" %}{% endif %}
   </section>
@@ -82,10 +75,10 @@ o foco vai para ele. Quem esqueceu o telefone precisa cair onde ele se digita.
   Edital com reserva de vagas, a pessoa escolhe os dois, e um não responde pelo outro (FR-10810).
   {% endcomment %}
   <section class="painel" aria-labelledby="grupo">
-    <h2 id="grupo">Grupo</h2>
+    <h2 id="grupo" class="oculto">Grupo</h2>
     <fieldset class="escolha-do-grupo" role="radiogroup" aria-required="true"{% if falta_o_grupo %} aria-invalid="true" aria-describedby="grupo-recusa"{% endif %}>
       <legend>Em qual grupo você concorre? <span class="obrigatorio" aria-hidden="true">*</span></legend>
-      <p class="ajuda">Escolha um só. Depois de enviar a inscrição, você não pode trocar de grupo.</p>
+      <p class="ajuda">Depois de enviar, não dá para trocar.</p>
       {% if falta_o_grupo %}<p class="recusa" id="grupo-recusa" role="alert">{{ falta_o_grupo }}</p>{% endif %}
       {% for item in grupos %}
       <label class="opcao-grande opcao-com-definicao"><input type="radio" name="grupo" value="{{ item.id }}" required{% if item.marcado %} checked{% endif %}{% if falta_o_grupo and forloop.first and not erros and not telefone_recusado %} autofocus{% endif %}>
@@ -109,7 +102,7 @@ o foco vai para ele. Quem esqueceu o telefone precisa cair onde ele se digita.
   </section>
   {% elif modalidades %}
   <section class="painel" aria-labelledby="concorrencia">
-    <h2 id="concorrencia">Concorrência</h2>
+    <h2 id="concorrencia" class="oculto">Concorrência</h2>
     {% comment %}
     **Cartões, e não um seletor** (276). O seletor mostrava só os nomes, e quem podia concorrer a uma
     reserva precisava conhecer a sigla. A explicação é a que o Edital cadastrou em cada Modalidade.
@@ -126,14 +119,13 @@ o foco vai para ele. Quem esqueceu o telefone precisa cair onde ele se digita.
     <fieldset class="escolha-do-grupo" role="radiogroup"{% if escolha_obrigatoria %} aria-required="true"{% endif %} id="modalidade" tabindex="-1"
               aria-describedby="sobre-a-modalidade"{% if not fechada %} data-guardar{% endif %}>
       <legend>Como você deseja concorrer?{% if escolha_obrigatoria %} <span class="obrigatorio" aria-hidden="true">*</span>{% endif %}</legend>
-      <p class="ajuda" id="sobre-a-modalidade">A escolha decide quais documentos serão pedidos a você.{% if concorre_tambem_a_ampla %}
-        Quem escolhe uma reserva também concorre à ampla concorrência.{% endif %}</p>
+      <p class="ajuda" id="sobre-a-modalidade">Os documentos pedidos dependem desta escolha.{% if concorre_tambem_a_ampla %} Quem escolhe uma reserva também concorre à ampla concorrência.{% endif %}</p>
       {% for modalidade in modalidades %}
       <label class="opcao-grande opcao-com-definicao"><input type="radio" name="modalidade" value="{{ modalidade.id }}"{% if escolha_obrigatoria %} required{% endif %}{% if modalidade.selecionada %} checked{% if escolha_guardada %} aria-describedby="escolha-guardada"{% endif %}{% endif %}{% if fechada %} disabled{% endif %}>
         <span><strong>{{ modalidade.nome }}</strong>{% if modalidade.explicacao %} <span class="definicao-do-grupo">{{ modalidade.explicacao|linebreaksbr }}</span>{% endif %}</span></label>
       {% endfor %}
-      {% if alguma_explicada %}<p class="ajuda">As explicações são um resumo. Vale o que está no <a href="{% url 'public-document' selecao.publicacao_id %}" target="_blank" rel="noopener">Edital (PDF)</a>.</p>{% endif %}
-      <p class="dica" id="escolha-guardada">{% if escolha_guardada %}Escolha guardada. A lista de documentos foi atualizada.{% endif %}</p>
+      {% if alguma_explicada %}<p class="ajuda">Os textos acima são um resumo. Vale o <a href="{% url 'public-document' selecao.publicacao_id %}" target="_blank" rel="noopener">Edital (PDF)</a>.</p>{% endif %}
+      <p class="dica" id="escolha-guardada">{% if escolha_guardada %}<span aria-hidden="true">✓</span> Salvo. A lista de documentos mudou.{% endif %}</p>
     </fieldset>
   </section>
   {% endif %}

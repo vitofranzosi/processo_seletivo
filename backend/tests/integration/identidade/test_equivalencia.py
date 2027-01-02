@@ -59,7 +59,7 @@ def test_o_estado_da_resposta_e_o_mesmo(client, identidade_conhecida):
 def test_o_texto_da_tela_e_o_mesmo(client, identidade_conhecida):
     com = ler(client, CONHECIDO)
     sem = ler(client, DESCONHECIDO)
-    assert "Se este endereço puder ser utilizado" in com
+    assert "Código enviado para" in com
     assert com.replace(CONHECIDO, "X") == sem.replace(DESCONHECIDO, "X")
 
 
@@ -117,6 +117,4 @@ def test_a_falha_de_envio_nao_aparece(client, settings, monkeypatch):
     monkeypatch.setattr(mensagem, "entregar", explodir)
     resposta = pedir(client, DESCONHECIDO)
     assert resposta.status_code == 302
-    assert "Se este endereço puder ser utilizado" in (
-        client.get(reverse("portal:acesso-codigo")).content.decode()
-    )
+    assert "Código enviado para" in (client.get(reverse("portal:acesso-codigo")).content.decode())

@@ -352,6 +352,7 @@ faixas que terminam antes de 1.530 e de 570; o intervalo deixa folga para elas.
   inscrição", e a confirmação do e-mail para se inscrever vai na frase logo abaixo dele; sem destino,
   o título é "Acesse sua área do candidato", sem supor inscrição anterior. O contexto da vaga e a
   FR-1620 não mudam.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: saiu a frase de confirmar o e-mail. O título, a vaga e o campo dizem.)*
 - **FR-1620**: O contexto da FR-1619 MUST derivar só do destino da identificação, e MUST ser idêntico
   exista ou não identidade para o e-mail informado — a equivalência de resposta da `010` (FR-020,
   FR-021) continua inteira.

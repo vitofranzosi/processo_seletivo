@@ -429,7 +429,7 @@
       var nome = document.getElementById(id).form.querySelector("[data-nome-do-arquivo]");
       setTimeout(function () {
         if (nome.textContent !== arquivo.name) return;
-        nome.textContent = "Nenhum arquivo escolhido";
+        nome.textContent = "";
         nome.classList.remove("escolhido");
       }, 0);
       if (aberto && (aberto.paginas.length || aberto.preparando)) proximas.push({ id: id, arquivo: arquivo });

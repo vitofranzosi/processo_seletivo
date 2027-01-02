@@ -17,8 +17,7 @@ inscrever passou do título para a descrição. A caminho da convocação, diz p
   {% comment %} O sobretítulo nomeia a área, e por isso sai quando o título já a nomeia. {% endcomment %}
   {% if vaga or destino_e_convocacao %}<p class="sobretitulo">Área do candidato</p>{% endif %}
   <h1 id="titulo-do-acesso">{% if vaga %}Continue para sua inscrição{% elif destino_e_convocacao %}Entre para ver a sua convocação{% else %}Acesse sua área do candidato{% endif %}</h1>
-  {% if vaga %}<p class="sub">Confirme seu e-mail para se inscrever e continuar no processo seletivo.</p>
-  {% elif destino_e_convocacao %}<p class="sub">Informe seu e-mail para continuar.</p>
+  {% if vaga %}{% elif destino_e_convocacao %}<p class="sub">Informe seu e-mail para continuar.</p>
   {% else %}<p class="sub">Acompanhe suas inscrições, resultados e convocações em um só lugar.</p>{% endif %}
   {% include "portal/_vaga_do_destino.html" %}
 
@@ -44,7 +43,7 @@ inscrever passou do título para a descrição. A caminho da convocação, diz p
       tinha clicado quando chegava à explicação. "Este e-mail" porque o rótulo acima já diz "Seu
       e-mail", e "um código" porque o botão abaixo já diz "código de acesso".
       {% endcomment %}
-      <span class="dica" id="dica-email">Enviaremos um código para este e-mail. Não precisa de senha nem de cadastro.</span>
+      <span class="dica" id="dica-email">Você recebe um código. Não precisa de senha.</span>
     </div>
     <button type="submit" class="principal">Receber código de acesso</button>
   </form>

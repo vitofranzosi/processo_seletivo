@@ -21,7 +21,7 @@ from tests.fixtures.jornada_de_inscricao import DOC, TEC, Pessoa, cpf, relogio_q
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
-BOTAO = "Salvar dados e continuar a inscrição"
+BOTAO = ">Salvar e continuar</button>"
 
 
 @pytest.fixture
@@ -77,8 +77,7 @@ def a_caminho(edital):
 def test_um_toque_guarda_os_dados_e_abre_a_inscricao(a_caminho, edital):
     corpo = tela(a_caminho)
     assert BOTAO in corpo
-    assert "Você está se inscrevendo para <strong>Professor de Informática</strong>" in corpo
-    assert "Ela ainda não será enviada." in corpo
+    assert "<strong>Professor de Informática</strong>" in corpo
     assert levada_pelo_formulario(corpo) == vaga(edital)
     assert not Inscricao.objects.exists(), "abrir a tela não abre a inscrição"
 
@@ -89,8 +88,7 @@ def test_um_toque_guarda_os_dados_e_abre_a_inscricao(a_caminho, edital):
     assert inscricao.status == Inscricao.Status.RASCUNHO
     assert inscricao.cpf_normalizado == cpf(a_caminho.n)
     chegada = a_caminho.client.get(resposta.url).content.decode()
-    assert "Seus dados foram salvos, e a sua inscrição está aberta." in chegada
-    assert "A inscrição ainda não foi enviada." in chegada
+    assert "Inscrição ainda não enviada" in chegada
 
 
 def test_o_toque_repetido_leva_a_mesma_inscricao(a_caminho, edital):
@@ -208,7 +206,7 @@ def test_com_a_inscricao_ja_enviada_o_botao_nao_promete_abrir(edital):
     assert BOTAO not in tela(pessoa)
     chegada = salvar(pessoa, vaga(edital), cpf=cpf(pessoa.n))
     pagina = pessoa.client.get(chegada.url).content.decode()
-    assert "Seus dados foram salvos." in pagina and "a sua inscrição está aberta" not in pagina
+    assert "Seus dados foram salvos." in pagina
 
 
 def test_a_vaga_retirada_com_a_tela_aberta_diz_que_os_dados_ficaram(a_caminho, monkeypatch, edital):
@@ -233,7 +231,7 @@ def test_o_erro_depois_do_prazo_nao_troca_a_vaga_da_tela(a_caminho, edital, relo
     relogio.andar(days=10, hours=1)
     corpo = salvar(a_caminho, vaga(edital), cpf="111.111.111-11").content.decode()
     assert levada_pelo_formulario(corpo) == vaga(edital)
-    assert "Inscrição em <strong>Professor de Informática</strong>" in corpo
+    assert "<strong>Professor de Informática</strong>" in corpo
     assert BOTAO not in corpo
 
 

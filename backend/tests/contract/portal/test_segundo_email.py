@@ -31,7 +31,7 @@ def test_o_convite_a_quem_enviou_e_entra_por_um_so(client, selecao):
         corpo = re.sub(r"\s+", " ", client.get(pagina).content.decode())
         assert CONVITE in corpo and reverse("portal:conta") in corpo
         assert "do trabalho ou da escola pode deixar de existir" in corpo
-        assert "É opcional" in corpo and "os avisos continuam indo ao principal" in corpo
+        assert "(opcional)" in corpo and "os avisos vão para o principal" in corpo
 
     associacao.associar_credencial(conta, "segundo@exemplo.test", "segundo@exemplo.test")
     for pagina in (LISTA, reverse("portal:comprovante", args=[inscricao.pk])):

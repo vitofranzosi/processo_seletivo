@@ -64,7 +64,7 @@ def inscrever(client, selecao, perfil=PERFIL_DOCENTE, **extra):
 def test_identidade_nova_vai_da_vaga_ao_rascunho_pelos_formularios(client, selecao, canal):
     # 1. Na página da vaga, sem sessão, toca "Inscrever-se nesta vaga".
     resposta = inscrever(client, selecao, follow=True)
-    assert "Confirme seu e-mail para se inscrever" in texto(main(resposta))
+    assert "Continue para sua inscrição" in texto(main(resposta))
 
     # 2. Informa o e-mail; 3. digita o código que chegou.
     client.post(reverse("portal:acesso"), {"email": NOVA})

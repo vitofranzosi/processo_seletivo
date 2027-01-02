@@ -59,9 +59,6 @@
   /* --- A tela, a partir do que se sabe aqui ---------------------------------------------------- */
 
   function desenhar() {
-    document.querySelectorAll("#documentos [data-com-script]").forEach(function (p) {
-      p.hidden = false;
-    });
     document.querySelectorAll("#documentos form[data-envio]").forEach(function (formulario) {
       var c = formulario.querySelector("[data-arquivo]");
       /* No próprio campo, e não na página: com a janela de escolher aberta, o bloco pode ser trocado,

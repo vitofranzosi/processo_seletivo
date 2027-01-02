@@ -46,13 +46,13 @@ def ate_o_codigo(tela, edital, viewport):
 @pytest.mark.parametrize("viewport", [CELULAR, DESKTOP], ids=["375", "1280"])
 def test_do_codigo_a_inscricao_sem_voltar_a_vaga(tela, selecao, viewport):
     pagina, codigo = ate_o_codigo(tela, selecao, viewport)
-    botao = pagina.get_by_role("button", name="Confirmar código e continuar a inscrição")
-    expect(botao).to_have_accessible_description(re.compile("Ela ainda não será enviada"))
+    botao = pagina.get_by_role("button", name="Continuar a inscrição")
     # Procurou o código noutro aplicativo, e o celular recarregou a página.
     pagina.reload()
     pagina.get_by_label("Código de seis dígitos").fill(codigo)
     botao.scroll_into_view_if_needed()
-    expect(pagina.locator("#o-que-abre")).to_be_in_viewport()
+    # A vaga, o campo e o botão, juntos na tela (288).
+    expect(pagina.locator(".vaga-do-destino")).to_be_in_viewport()
     expect(pagina.get_by_label("Código de seis dígitos")).to_be_in_viewport()
     assert pagina.evaluate(
         "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
@@ -63,8 +63,7 @@ def test_do_codigo_a_inscricao_sem_voltar_a_vaga(tela, selecao, viewport):
     botao.click()
 
     expect(pagina.get_by_role("heading", name="Sua inscrição", level=1)).to_be_visible()
-    expect(pagina.get_by_text("Sua inscrição está aberta.")).to_be_visible()
-    expect(pagina.get_by_text("A inscrição ainda não foi enviada.")).to_be_visible()
+    expect(pagina.get_by_text("Inscrição ainda não enviada")).to_be_visible()
     tela.capturar(pagina, "inscricao-aberta")
     assert Inscricao.objects.count() == 1
 
@@ -73,7 +72,7 @@ def test_o_toque_duplo_na_conexao_lenta_manda_um_pedido_so(tela, selecao):
     """Dois pedidos trocavam a sessão no meio, e a pessoa terminava fora da conta."""
     pagina, codigo = ate_o_codigo(tela, selecao, CELULAR)
     pagina.get_by_label("Código de seis dígitos").fill(codigo)
-    botao = pagina.get_by_role("button", name="Confirmar código e continuar a inscrição")
+    botao = pagina.get_by_role("button", name="Continuar a inscrição")
     botao.scroll_into_view_if_needed()
     caixa = botao.bounding_box()
     onde = caixa["x"] + caixa["width"] / 2, caixa["y"] + caixa["height"] / 2

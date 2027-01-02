@@ -23,7 +23,7 @@ from tests.fixtures.tela_do_navegador import CELULAR, DESKTOP, Tela  # noqa: E40
 pytestmark = pytest.mark.django_db(transaction=True)
 PENDENTES = "#documentos form[data-envio]:not(details form)"
 TOQUE = {"has_touch": True, "is_mobile": True}
-PERGUNTA = "O documento está inteiro"
+PERGUNTA = "Dá para ler tudo, até a letra pequena?"
 # A marca da câmera: o lugar da foto (GPS) e, na deitada, "gire 90 graus" (orientação 6).
 EXIF = bytes.fromhex("ffe100224578696600004d4d002a00000008000101120003000000010006000000000000")
 
@@ -117,9 +117,7 @@ def folhas(corpo):
 
 
 def anexados(pagina, n):
-    expect(pagina.get_by_text(f"{n} de 2 documentos obrigatórios anexados.")).to_be_visible(
-        timeout=10_000
-    )
+    expect(pagina.get_by_text(f"{n} de 2 obrigatórios anexados")).to_be_visible(timeout=10_000)
 
 
 @pytest.fixture
@@ -145,7 +143,7 @@ def test_fotografar_conferir_e_anexar(tela, abrir):
     enviados = []
     pagina.on("request", lambda p: enviados.append(p.url) if p.method == "POST" else None)
     campo = pagina.locator(PENDENTES).first
-    expect(campo.get_by_text("ou foto.")).to_be_visible()
+    expect(pagina.locator("#regra-dos-arquivos")).to_contain_text("ou foto.")
     tela.capturar(pagina, "pendentes")
     nome = campo.locator("[data-arquivo]").get_attribute("data-documento")
 
@@ -300,7 +298,7 @@ def test_o_que_passa_do_limite_nao_se_anexa(abrir, settings):
 
 def test_sem_script_continua_so_pdf(abrir):
     pagina = abrir(java_script_enabled=False)
-    expect(pagina.get_by_text("Somente PDF").first).to_be_visible()
+    expect(pagina.get_by_text("Só PDF").first).to_be_visible()
     expect(pagina.get_by_role("button", name="Tirar foto")).to_have_count(0)
     assert pagina.locator("[data-arquivo]").first.get_attribute("accept") == "application/pdf"
 
@@ -421,9 +419,7 @@ def test_cancelada_a_foto_do_campo_nada_parece_escolhido(abrir):
     pagina.locator(PENDENTES).first.locator("[data-arquivo]").set_input_files(foto(pagina))
     expect(paginas(pagina)).to_have_count(1)
     pagina.get_by_role("button", name="Cancelar").click()
-    expect(pagina.locator(PENDENTES).locator("[data-nome-do-arquivo]")).to_have_text(
-        "Nenhum arquivo escolhido"
-    )
+    expect(pagina.locator(PENDENTES).locator("[data-nome-do-arquivo]")).to_have_text("")
 
 
 def test_duas_fotos_escolhidas_antes_de_o_script_chegar_se_conferem_uma_a_uma(abrir):
@@ -462,7 +458,7 @@ def test_navegador_sem_os_recursos_continua_so_pdf(tela, abrir):
     pagina = abrir()
     pagina.context.add_init_script("delete window.createImageBitmap")
     pagina.reload()
-    expect(pagina.get_by_text("Somente PDF").first).to_be_visible()
+    expect(pagina.get_by_text("Só PDF").first).to_be_visible()
     expect(pagina.get_by_role("button", name="Tirar foto")).to_have_count(0)
 
 

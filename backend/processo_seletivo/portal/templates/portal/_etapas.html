@@ -18,7 +18,7 @@ tela sem depender da cor (SC-UX-005).
     <li class="{{ etapa.estado }}"{% if etapa.estado == "atual" %} aria-current="step"{% endif %}>
       <span class="numero" aria-hidden="true">{% if etapa.estado == "concluida" %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
       <span class="rotulo">{{ etapa.nome }}</span>
-      {% if etapa.estado == "atual" %}<span class="posicao">Etapa {{ forloop.counter }} de {{ etapas|length }}</span>{% endif %}
+      {% if etapa.estado == "atual" %}<span class="posicao oculto">Etapa {{ forloop.counter }} de {{ etapas|length }}</span>{% endif %}
     </li>
     {% endfor %}
   </ol>

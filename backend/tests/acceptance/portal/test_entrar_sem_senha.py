@@ -44,7 +44,7 @@ def test_percurso_completo_sem_senha_e_sem_cpf(client, canal):
     # 1. Informa o e-mail.
     resposta = client.post(reverse("portal:acesso"), {"email": ENDERECO}, follow=True)
     corpo = sem_token_csrf(resposta.content.decode())
-    assert "Se este endereço puder ser utilizado" in corpo
+    assert "Código enviado para" in corpo
     assert "CPF" not in corpo, "candidato novo não informa CPF em momento algum"
 
     # 2. Recebe e digita o código, colado como veio.

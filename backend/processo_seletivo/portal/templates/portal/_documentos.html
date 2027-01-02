@@ -25,12 +25,10 @@ exige.
       <div class="feito largura-{% widthratio documentos.recebidos documentos.total 100 %}"></div>
     </div>
     <p class="contagem" role="status">
-      {{ documentos.recebidos }} de {{ documentos.total }}
-      documento{{ documentos.total|pluralize:"s" }} obrigatório{{ documentos.total|pluralize:"s" }}
-      {{ documentos.total|pluralize:"anexado,anexados" }}.
+      {{ documentos.recebidos }} de {{ documentos.total }} obrigatório{{ documentos.total|pluralize:"s" }} anexado{{ documentos.total|pluralize:"s" }}
     </p>
   </div>
-  {% if not fechada %}<p class="ajuda" data-com-script hidden data-com-foto="O PDF é anexado assim que você o escolhe. A foto, depois que você a confere.">O arquivo é anexado assim que você o escolhe.</p>{% endif %}
+  {% if not fechada %}<p class="ajuda" id="regra-dos-arquivos" data-com-foto="PDF de até {% limite_de_arquivo %} cada, ou foto.">Só PDF, até {% limite_de_arquivo %} cada.</p>{% endif %}
   <ul class="requisitos-lista">
     {% for linha in documentos.linhas %}
     {% comment %} Com o envio da inscrição fechado, arquivo anexado não é etapa concluída (211, FR-11562). {% endcomment %}
@@ -42,25 +40,13 @@ exige.
         <span class="marca" aria-hidden="true">{% if linha.enviado and not fechada %}✓{% else %}○{% endif %}</span>
         <span>{{ linha.nome }}{% if not linha.obrigatorio %} <span class="ajuda">(facultativo)</span>{% endif %}</span>
       </p>
-      {% if linha.instrucao %}<p class="instrucao">{{ linha.instrucao }}</p>{% endif %}
-      {% comment %} O que o documento comprova no barema da Etapa, e até quanto vale cada critério
-         (146, FR-5224): é com isso que o candidato decide o que juntar no arquivo. {% endcomment %}
-      {% if linha.comprova %}<p class="instrucao">Comprova: {{ linha.comprova|join:"; " }}.</p>{% endif %}
-      {% comment %}
-      O modelo vem **antes** do campo de envio, e não depois: quem chega aqui sem o documento
-      pronto precisa primeiro baixar o formulário, preencher, assinar e digitalizar. Pôr o link
-      depois do campo o ofereceria a quem já não precisa dele (020, FR-044).
-      {% endcomment %}
-      {% if linha.modelo %}
-      <p class="instrucao"><a class="documento secundaria" href="{% url 'public-anexo' linha.modelo.artefato_id %}">Baixar o modelo: {{ linha.modelo.rotulo }}</a></p>
-      {% endif %}
-
+      {% if not linha.enviado or fechada %}{% include "portal/_o_que_o_edital_pede.html" %}{% endif %}
       {% if linha.enviado %}
       <p class="arquivo">
-        {% if not fechada %}<span class="marca" aria-hidden="true">✓</span>{% endif %}
+        <span class="oculto">Anexado:</span>
         <a href="{% url 'portal:documento-do-candidato' inscricao.id linha.id %}" target="_blank"
            rel="noopener">{{ linha.enviado.nome_original }}</a>
-        <span class="quando">anexado em {{ linha.enviado.uploaded_at|date:"d/m/Y H\hi" }}</span>
+        {% if fechada %}<span class="quando">anexado em {{ linha.enviado.uploaded_at|date:"d/m/Y H\hi" }}</span>{% endif %}
       </p>
       {% if not fechada %}{% url 'portal:documento-do-candidato' inscricao.id linha.id as endereco %}{% aviso_do_arquivo linha.enviado endereco %}{% endif %}
       {% endif %}
@@ -98,7 +84,11 @@ exige.
       "Anexar" que o domínio recusa seria convite a um ato que não existe mais.
       {% endcomment %}
       {% if not fechada %}
-      {% if linha.enviado %}<details class="envio-de-novo" {% if requisito_recusado == linha.id and erro_do_envio %}open{% endif %}><summary>Substituir ou remover</summary>{% endif %}
+      {% if linha.enviado %}
+      <details class="envio-de-novo" {% if requisito_recusado == linha.id and erro_do_envio %}open{% endif %}>
+      <summary>Trocar ou remover<span class="oculto"> {{ linha.nome }}</span></summary>
+      <p class="ajuda">Anexado em {{ linha.enviado.uploaded_at|date:"d/m/Y H\hi" }}.</p>
+      {% endif %}
       <div class="envio">
         <form hx-post="{% url 'portal:enviar-documento' inscricao.id linha.id %}"
               hx-target="#documentos" hx-swap="outerHTML"
@@ -114,13 +104,13 @@ exige.
           {% endcomment %}
           <div class="escolher">
             <input type="file" id="arquivo-{{ linha.id }}" name="arquivo" accept="application/pdf"
-                   aria-describedby="ajuda-envio-{{ linha.id }}" data-arquivo data-documento="{{ linha.nome }}">
+                   aria-describedby="regra-dos-arquivos" data-arquivo data-documento="{{ linha.nome }}">
             {% comment %} Aparece com `foto.js`, em tela de toque: a foto vira PDF no aparelho (284). {% endcomment %}
             <button type="button" class="botao-arquivo" data-tirar-foto="arquivo-{{ linha.id }}" hidden>Tirar foto<span class="oculto"> de {{ linha.nome }}</span></button>
             <label class="botao-arquivo" for="arquivo-{{ linha.id }}" data-com-foto="{% if linha.enviado %}Escolher outro arquivo{% else %}Escolher arquivo{% endif %}">
               {% if linha.enviado %}Escolher outro PDF{% else %}Escolher arquivo PDF{% endif %}
             </label>
-            <span class="nome-do-arquivo" data-nome-do-arquivo>Nenhum arquivo escolhido</span>
+            <span class="nome-do-arquivo" data-nome-do-arquivo></span>
             {% comment %}
             **"Anexar", e não "Enviar"** (211, D-010): o clique em "Enviar" era o que convencia a
             pessoa de que já tinha se inscrito. "Enviar" fica para a inscrição.
@@ -131,7 +121,6 @@ exige.
             {% endcomment %}
             <button type="submit" class="acao">Anexar</button>
           </div>
-          <span class="ajuda limite" id="ajuda-envio-{{ linha.id }}" data-com-foto="PDF de até {% limite_de_arquivo %}, ou foto.">Somente PDF, até {% limite_de_arquivo %}.</span>
           {% comment %}
           O progresso e o aviso de não fechar a página aparecem enquanto o envio corre (FR-048):
           dez megabytes em rede móvel levam dezenas de segundos, e é nesse silêncio que a pessoa
@@ -151,7 +140,14 @@ exige.
         </form>
         {% endif %}
       </div>
-      {% if linha.enviado %}</details>{% endif %}
+      {% if linha.enviado %}</details>
+      {% if linha.instrucao or linha.comprova or linha.modelo %}
+      <details class="o-que-o-edital-pede">
+        <summary>O que o Edital pede<span class="oculto"> em {{ linha.nome }}</span></summary>
+        {% include "portal/_o_que_o_edital_pede.html" %}
+      </details>
+      {% endif %}
+      {% endif %}
       {% endif %}
     </li>
     {% endfor %}

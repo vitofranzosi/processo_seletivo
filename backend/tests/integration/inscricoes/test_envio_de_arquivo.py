@@ -268,7 +268,7 @@ def test_o_requisito_enviado_recolhe_o_formulario_de_substituicao(client, inscri
 
     corpo = client.get(reverse("portal:inscricao", args=[inscricao_de_maria.id])).content.decode()
     assert '<details class="envio-de-novo"' in corpo
-    assert "Substituir ou remover" in corpo
+    assert "Trocar ou remover" in corpo
     assert '<details class="envio-de-novo" open>' not in corpo, "recolhido quando está tudo bem"
 
     recusado = _enviar(
@@ -331,5 +331,5 @@ def test_o_progresso_dos_documentos_e_barra_e_nao_segunda_frase(client, inscrica
     assert 'class="progresso-documentos' in corpo
     assert 'class="feito largura-50"' in corpo, "metade da barra, sem modalidade escolhida"
     texto = " ".join(corpo.split())
-    assert "1 de 2 documentos obrigatórios anexados." in texto
-    assert texto.count("documentos obrigatórios anexados.") == 1, "uma contagem, não duas"
+    assert "1 de 2 obrigatórios anexados" in texto
+    assert texto.count("obrigatórios anexados") == 1, "uma contagem, não duas"

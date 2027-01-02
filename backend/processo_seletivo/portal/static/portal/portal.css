@@ -414,7 +414,8 @@ h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}
 /* O Requerimento pedido na inscrição, antes da primeira vaga (072, FR-1626). */
 .requerimento-na-inscricao{margin:.25rem 0 .75rem;max-width:var(--leitura);font-weight:600}
 /* A vaga a caminho da qual a pessoa se identifica, nas telas de acesso (072, FR-1619). */
-.vaga-do-destino{margin:0 0 1rem;padding:.6rem .8rem;border-left:4px solid var(--verde);
+.vaga-do-destino{display:flex;justify-content:space-between;align-items:baseline;gap:.25rem .75rem;flex-wrap:wrap;
+  margin:0 0 1rem;padding:.5rem .8rem;border-left:4px solid var(--verde);
   background:var(--branco);border-radius:0 4px 4px 0;max-width:var(--leitura)}
 
 /* O resultado ganha peso quando as inscrições não estão mais abertas: é o que a pessoa veio
@@ -484,26 +485,33 @@ details.como-converter li{margin-bottom:.4rem}
 /* O resumo dos documentos junto ao cabeçalho (SC-UX-003). Discreto: informa estado, não
    compete com a ação principal. A marca ✓/○ acompanha a cor porque cor sozinha não distingue
    estado para quem não a enxerga (SC-UX-005). */
-.resumo-documentos{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;
-  margin:.75rem 0;padding:.6rem .75rem;border-radius:4px;font-size:.9375rem;
+.resumo-documentos{display:grid;gap:.15rem;
+  margin:.75rem 0 .5rem;padding:.6rem .75rem;border-radius:4px;font-size:.9375rem;
   background:var(--branco);border:1px solid var(--borda);border-left:4px solid var(--borda)}
-.resumo-documentos .marca{font-weight:700}
-/* A frase ao lado da marca, e não abaixo dela, quando não cabe numa linha. */
-.resumo-documentos .frase{flex:1;min-width:0}
-/* A inscrição que ainda não foi enviada, numa linha própria (211, UX-3104): em 375 px, a situação dos
-   documentos e ela cabem juntas acima da dobra. Sem o verde de concluído, que dizia o contrário. */
-.resumo-documentos .ainda-nao-enviada{flex-basis:100%;}
+/* A situação, o prazo e o que falta, uma linha cada (288). Em 375 px, os três cabem acima da dobra (211,
+   UX-3104). Sem o verde de concluído, que dizia o contrário. */
 .progresso{display:flex;align-items:center;gap:.5rem;width:100%;margin:.5rem 0 0}
 /* `display` de classe vence o `[hidden]` da folha do navegador, e sem esta linha o aviso de
    não fechar a página fica visível em repouso, sob cada requisito — o oposto do que FR-048
    pede: em vez de tranquilizar durante o envio, alarma quem ainda nem escolheu o arquivo. */
 .progresso[hidden]{display:none}
 /* Escolher já anexa (275): o botão só aparece sem script, ou para tentar de novo. */
-.envio button[hidden],#documentos [data-com-script][hidden]{display:none}
+.envio button[hidden]{display:none}
 .estado-do-campo{display:block;min-height:1.35rem}
 .progresso progress{width:100%;max-width:16rem}
 .campo{display:grid;gap:.35rem;margin:0 0 1rem;max-width:32rem}
 .campo label{font-weight:600}
+/* O complemento curto no próprio rótulo — "(como no documento)", "com DDD" —, em vez de uma frase à parte (288). */
+.campo label .ajuda{font-size:.875rem;font-weight:400}
+@media (min-width:20rem){
+  .campo.curto label{white-space:nowrap}
+}
+/* Sobe o primeiro campo: no celular, a vaga, os quatro campos e o botão cabem numa tela (288). */
+.finalidade-dos-dados{margin:0 0 .75rem}
+/* O nome social em destaque entre os campos, como pede o Decreto 8.727/2016, art. 3º (243, 288). */
+.campo.nome-social{padding:.75rem .85rem;border:1px solid var(--verde);border-radius:6px;background:var(--verde-claro)}
+.campo.nome-social .trecho-do-edital{margin:0;padding:0;border:0}
+.campo.nome-social summary{padding:.25rem 0 0;font-size:.9375rem;font-weight:400}
 .campo input,.campo select{width:100%;padding:.6rem;border:1px solid var(--borda);border-radius:4px;
   font-size:1rem;font-family:inherit;background:var(--branco)}
 /* A altura da consulta da Vitrine, e pela mesma razão que ela registra (055, FR-1012): com o mesmo
@@ -539,6 +547,15 @@ details.como-converter li{margin-bottom:.4rem}
 .dados{display:grid;grid-template-columns:1fr;gap:.15rem .75rem;margin:0 0 1rem}
 .dados dt{color:var(--texto-fraco)}
 .dados dd{margin:0 0 .5rem;overflow-wrap:anywhere}
+/* A revisão (288): rótulo e valor na mesma linha, e "Editar" ao lado do título do que ele edita. */
+.dados.lado-a-lado{grid-template-columns:minmax(0,35%) minmax(0,1fr);gap:.35rem .75rem}
+.dados.lado-a-lado :is(dt,dd){margin:0;overflow-wrap:anywhere}
+.titulo-com-editar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 1rem;margin:1.5rem 0 .5rem}
+.titulo-com-editar h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.consequencia-do-envio{margin:.75rem 0;font-weight:600}
+@media (max-width:17rem){
+  .dados.lado-a-lado{grid-template-columns:minmax(0,1fr)}
+}
 
 /* --------------------------------------------------------------------------------------------
    A tela da inscrição, redesenhada.
@@ -832,8 +849,12 @@ fieldset.campo{border:0;padding:0;min-width:0}
 .identificacao dt,.identificacao .rotulo{font-size:.8125rem;color:var(--texto-fraco);
   text-transform:uppercase;letter-spacing:.03em}
 .identificacao dd,.identificacao .valor{margin:0;font-weight:600;overflow-wrap:anywhere}
+/* O que já se sabe da pessoa, só para conferir: uma linha cada (288). */
+.identificacao.em-linha{gap:.3rem}
+.identificacao.em-linha>div{grid-template-columns:3.75rem minmax(0,1fr);align-items:baseline;gap:.5rem}
+.identificacao.em-linha dt{font-size:.9375rem;letter-spacing:0;text-transform:none}
 @media (min-width:520px){
-  .identificacao{grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1.25rem}
+  .identificacao:not(.em-linha){grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1.25rem}
 }
 
 /* O progresso dos documentos como barra, e não como segunda frase: o resumo do cabeçalho já diz
@@ -887,6 +908,31 @@ fieldset.campo{border:0;padding:0;min-width:0}
 /* A situação do documento pedido na convocação (115, FR-3612): palavra, e não só a marca. */
 .requisito .situacao-do-documento{margin:.35rem 0 0;font-size:.9375rem;overflow-wrap:anywhere}
 
+/* A lista da inscrição e a da revisão (288): uma linha entre os documentos, e não um cartão dentro do
+   outro. O pendente fica sem a marca vazia, que se confundia com um botão de opção; os dois botões e a
+   contagem dizem que ele falta. Anexado, o documento encolhe para o nome, o arquivo e as duas gavetas. */
+:is(#documentos,.conferencia) .requisito{border:0;border-top:1px solid var(--borda);border-radius:0;padding:.8rem 0}
+#documentos .requisitos-lista,.requisitos-lista.conferencia{gap:0}
+#documentos .progresso-documentos{margin-bottom:.35rem}
+#documentos .requisito:focus{position:relative;z-index:1;outline-offset:4px;background:var(--branco)}
+#documentos .requisito:not(.completo) .marca{display:none}
+#documentos .requisito:not(.completo) .envio{margin-top:.5rem}
+:is(#documentos,.conferencia) .requisito .arquivo{margin:0;padding:0 0 0 1.85rem;background:none}
+#documentos .requisito.completo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1rem}
+#documentos .requisito.completo>*{flex:0 0 100%;}
+/* Nome comprido ocupa a linha inteira, e a troca desce. */
+#documentos .requisito.completo>.arquivo{flex:1 1 auto}
+#documentos .requisito.completo>.envio-de-novo:not([open]){flex:0 0 auto}
+#documentos .requisito.completo>details[open],#documentos .requisito.completo>.o-que-o-edital-pede{padding-left:1.85rem}
+#documentos .requisito.completo summary{cursor:pointer;font-size:.9375rem;font-weight:400;color:var(--verde-texto)}
+#documentos .requisito.completo .envio-de-novo{margin-top:0}
+#documentos .requisito.completo .nome{margin:0}
+.conferencia .requisito{padding:.5rem 0;background:none}
+.conferencia .requisito .nome{margin:0;font-weight:400}
+.conferencia .requisito>:is(.recusa,.ajuda){margin:0 0 0 1.85rem}
+.o-que-comprova{margin:.15rem 0 .4rem;padding-left:1.1rem}
+#ajuda-da-acao:empty{display:none}
+
 /* O campo de arquivo do navegador é o elemento mais feio de qualquer formulário: texto do sistema
    operacional, altura própria, e "Nenhum arquivo selecionado" em cinza no meio da página. Aqui o
    `input` continua existindo e continua sendo o que envia — ele é só tirado de vista, mantendo
@@ -907,6 +953,7 @@ fieldset.campo{border:0;padding:0;min-width:0}
   outline-offset:2px}
 .escolher .nome-do-arquivo{color:var(--texto-fraco);font-size:.9375rem;overflow-wrap:anywhere;
   flex:1 1 8rem;min-width:0}
+.escolher .nome-do-arquivo:empty{display:none}
 .escolher .nome-do-arquivo.escolhido{color:var(--texto);font-weight:600}
 /* `Enviar` nasce secundário: quem manda na tela é o botão que leva à revisão, e dois botões
    sólidos em verde disputariam a mesma decisão (SC-UX-008). Escolhido o arquivo, ele vira sólido —
@@ -1703,11 +1750,11 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
    principal. O botão e a contagem empilham, para a frase da espera não se partir ao lado dele. */
 .reenvio-do-codigo{margin:1.5rem 0 0;padding:1.25rem 0 0;border-top:1px solid var(--borda);}
 .reenvio-do-codigo .sub{margin:0 0 .75rem;font-size:.9375rem;}
-.reenvio-do-codigo form.convite{display:grid;gap:.5rem;justify-items:start;}
+.reenvio-do-codigo form.convite{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;}
 .reenvio-do-codigo #espera-do-reenvio{margin:0;font-size:.875rem;}
 /* Quem não abre mais a caixa (237): outra pergunta, separada da de quem só espera o código. */
-.perdeu-o-email{margin:1.25rem 0 0;padding:1.25rem 0 0;border-top:1px solid var(--borda);font-size:.9375rem;}
-.perdeu-o-email p{margin:0 0 .5rem;}
+.perdeu-o-email{margin:1.25rem 0 0;padding:.5rem 0 0;border-top:1px solid var(--borda);font-size:.9375rem;}
+.perdeu-o-email summary{cursor:pointer;min-height:44px;padding:.6rem 0;font-weight:600;color:var(--verde-texto);}
 .perdeu-o-email ul{margin:0;padding-left:1.15rem;}
 .perdeu-o-email li{margin:.35rem 0;overflow-wrap:anywhere;}
 /* A confirmação do CPF tem dois formulários, um por botão, e eles saíam colados. */

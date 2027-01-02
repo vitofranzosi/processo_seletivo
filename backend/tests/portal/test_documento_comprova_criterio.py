@@ -51,5 +51,5 @@ def test_a_linha_do_documento_lista_os_criterios_e_as_maximas(cenario):
     html = render_to_string(
         "portal/_documentos.html", {"documentos": documentos, "inscricao": inscricao}
     )
-    assert "Comprova: Exercício de docência em EaD (até 40)." in html
+    assert "<li>Exercício de docência em EaD (até 40)</li>" in html
     assert "Comprova: Diploma de Doutorado (até 20); Diploma de Mestrado (até 15);" in html

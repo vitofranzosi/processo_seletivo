@@ -112,13 +112,13 @@ def test_a_conclusao_cabe_na_primeira_tela_e_a_impressao_leva_a_prova(tela, revi
     expect(prova).to_be_visible()
     expect(revisao.get_by_role("heading", name="Comprovante de inscrição")).to_be_visible()
     expect(titulo).to_be_hidden()
-    expect(revisao.get_by_text("Ver dados, documentos e códigos")).to_be_hidden()
+    expect(revisao.get_by_text("Ver tudo o que você enviou")).to_be_hidden()
     tela.capturar(revisao, f"impressao-{viewport['width']}")
     revisao.emulate_media(media="screen")
     revisao.evaluate("window.dispatchEvent(new Event('afterprint'))")
     expect(prova).to_be_hidden()
 
-    revisao.get_by_text("Ver dados, documentos e códigos de conferência").click()
+    revisao.get_by_text("Ver tudo o que você enviou").click()
     expect(prova).to_be_visible()
     with revisao.expect_download() as baixado:
         revisao.get_by_role("link", name="Baixar comprovante em PDF").click()

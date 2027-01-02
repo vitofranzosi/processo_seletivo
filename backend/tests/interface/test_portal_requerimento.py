@@ -288,7 +288,7 @@ class TestOCartaoNaTelaDaInscricao:
         # **A frase é longa de propósito.** `"sem ele"` casava com um comentário da folha de
         # estilo da base — a armadilha que este repositório já registrou: a varredura lê o
         # comentário, e a asserção passa por onde ninguém escreveu a regra.
-        assert "não consegue enviar a inscrição sem ele" in corpo
+        assert "<strong>Obrigatório</strong> para enviar a inscrição." in corpo
         assert endereco(inscricao) in corpo, "e o cartão leva para onde se preenche"
 
     def test_enviado_o_cartao_passa_a_oferecer_a_conferencia(

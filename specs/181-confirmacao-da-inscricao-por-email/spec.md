@@ -246,6 +246,7 @@ enviada, sem endereço, nome nem protocolo.
   registrada: enviada, com o endereço e o dia e a hora; ou não enviada, com a garantia de que a
   inscrição foi enviada do mesmo jeito e de que o comprovante da tela vale como prova. Sem tentativa
   registrada, NÃO PODE dizer nada sobre a confirmação.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: sai a hora da confirmação enviada, que repetia a do envio. O endereço e a falha continuam ditos.)*
 - **FR-8363**: Quando a última tentativa não foi enviada, a tela DEVE oferecer à titular enviar a
   confirmação de novo. A nova tentativa obedece à FR-8351, à FR-8358 e à FR-8360, e vai ao e-mail
   principal da conta *(`237`, FR-13912; até 28/12/2026, ao gravado na inscrição, que podia já ter saído dela)*. Entre duas tentativas da mesma inscrição DEVE haver ao menos um minuto: o

@@ -5,17 +5,16 @@
    arquivo escolhido, e escondê-lo tirava a única confirmação de que a escolha aconteceu — a pessoa
    escolheria o arquivo e não veria nada mudar.
 
-   Este script devolve essa confirmação. Sem ele, o texto padrão diz o que fazer em vez de
-   descrever um estado que ninguém conseguiria ver: o envio continua funcionando, e o pior que
+   Este script devolve essa confirmação. Desfeita a escolha, volta o texto com que a tela veio, que na
+   inscrição é nenhum (288): o envio continua funcionando, e o pior que
    acontece é a pessoa não ler o nome do que escolheu antes de enviar. */
 (function () {
-  var padrao = "Nenhum arquivo escolhido";
-
   function ligar(campo) {
     var alvo = campo.closest(".escolher").querySelector("[data-nome-do-arquivo]");
     if (!alvo) {
       return;
     }
+    var padrao = alvo.textContent;
     var enviar = campo.form ? campo.form.querySelector("button[type=submit]") : null;
     campo.addEventListener("change", function () {
       var escolhido = campo.files && campo.files.length ? campo.files[0].name : "";

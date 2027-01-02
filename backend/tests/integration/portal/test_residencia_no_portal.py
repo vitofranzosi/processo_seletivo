@@ -20,8 +20,8 @@ from tests.fixtures.selecao import DOCUMENTO_DA_MODALIDADE
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
-FINALIDADE = "Ajuda o Ifes a conhecer de onde vêm os inscritos. Não interfere na classificação."
-ORIGEM = "Preenchemos com o que você informou antes. Mude se for o caso."
+FINALIDADE = "Para o Ifes conhecer de onde vêm os inscritos. Não muda a sua classificação."
+ORIGEM = "Do que você informou antes. Confira."
 
 
 @pytest.fixture
@@ -127,7 +127,7 @@ def test_guardar_a_modalidade_nao_espera_o_municipio(titular, inscricao, municip
     inscricao.refresh_from_db()
 
     assert str(inscricao.modality_id) == MODALIDADE_PPP
-    assert "Escolha guardada." in corpo
+    assert "Salvo. A lista de documentos mudou." in corpo
     assert reverse("portal:enviar-documento", args=[inscricao.id, DOCUMENTO_DA_MODALIDADE]) in corpo
     assert _selecionada(corpo, "residencia-estado") == ["ES"], "o que ela escrevia continua lá"
     assert _municipio(corpo) == municipio

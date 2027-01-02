@@ -1126,10 +1126,6 @@ CHAVE_DO_SUCESSO = "portal_sucesso"
 CHAVE_DA_TENTATIVA = "portal_tentativa_do_requerimento"
 # Quando esta sessão gravou o Requerimento pela última vez, para a página dizer "Salvo às 17h35".
 CHAVE_DO_SALVO = "portal_requerimento_salvo"
-# A mesma frase nos casos que poderiam revelar existência: endereço com identidade, sem identidade e
-# falha de envio (FR-020, FR-021, FR-083). O limite esgotado tem frase própria desde a FR-031c — a
-# mesma para quem existe e para quem não existe, porque nenhum contador depende disso.
-AVISO_NEUTRO = "Se este endereço puder ser utilizado, enviaremos um código de acesso."
 
 
 def _avisar(request, texto: str) -> None:
@@ -1319,7 +1315,6 @@ def acesso_codigo(request):
         "recusado_pelo_teto": recusado,
         "teto": _explicar_o_teto(teto) if teto and recusado else "",
         "proximo_pedido": _proximo_pedido(teto) if teto else "",
-        "aviso": AVISO_NEUTRO,
         "noticia": request.session.pop(CHAVE_DO_ENVIO, ""),
         "vaga": _vaga_do_destino(destino),
         "destino_e_convocacao": _destino_e_convocacao(destino),
@@ -2646,6 +2641,28 @@ def _no_limite(registro, edital_id) -> bool:
     )
 
 
+def _o_que_segue(conteudo, inscricao, *, falta_o_requerimento) -> dict:
+    """O que a caixa da situação e o pé da página dizem do envio (288).
+
+    Com os documentos anexados, a próxima tela só envia se a concorrência foi escolhida e se o
+    Requerimento de Matrícula não falta. Quem já enviou todas as que o Edital admite não envia esta.
+    """
+    no_limite = _no_limite_do_edital(conteudo, inscricao)
+    return {
+        "no_limite": no_limite,
+        "so_falta_enviar": not (
+            no_limite or falta_o_requerimento or _falta_a_concorrencia(conteudo, inscricao)
+        ),
+    }
+
+
+def _no_limite_do_edital(conteudo, inscricao) -> bool:
+    """O rascunho de quem já enviou todas as que o Edital admite: a ele não se diz "envie até"."""
+    return teto_de_inscricoes(conteudo) is not None and teto_atingido(
+        conteudo, enviadas=outras_enviadas_no_edital(inscricao)
+    )
+
+
 def _abrir_a_prometida(request, registro, pedida, *, dados_guardados=False):
     """Abre a inscrição que o botão prometeu: o de "Seus dados" (269) ou o do código (274).
 
@@ -2664,14 +2681,11 @@ def _abrir_a_prometida(request, registro, pedida, *, dados_guardados=False):
     # O rascunho que já existia se devolve mesmo com o prazo encerrado, e aí ele não está aberto: a
     # página dele é quem explica.
     aberta = not enviada and _versao_que_recebe(edital_id, profile_id) is not None
-    if dados_guardados:
-        dito = "Seus dados foram salvos" + (", e a sua inscrição está aberta." if aberta else ".")
+    # Aberta, a própria página diz: o nome e o CPF estão lá, com "ainda não enviada" (288).
+    if dados_guardados and not aberta:
+        _confirmar_o_ato(request, "Seus dados foram salvos.")
     elif enviada:
-        dito = "Você já enviou a inscrição nesta vaga."
-    else:
-        dito = "Sua inscrição está aberta." if aberta else ""
-    if dito:
-        _confirmar_o_ato(request, dito)
+        _confirmar_o_ato(request, "Você já enviou a inscrição nesta vaga.")
     return redirect(reverse("portal:inscricao", args=[inscricao.id]))
 
 
@@ -2777,7 +2791,6 @@ def inscricao(request, inscricao_id):
         return _conferencia(request, registro, versao)
     conteudo = versao.content
     perfil = _perfil_do_conteudo(conteudo, registro.profile_id)
-    guardado = False
     erros = []
     # O grupo de prioridade, só no Edital que os declara (204, FR-10807). Como o telefone, a falta é
     # dita junto ao campo, e só quando a pessoa segue para a revisão.
@@ -2927,6 +2940,8 @@ def inscricao(request, inscricao_id):
         escolhida = request.POST["modalidade"].strip()
         modalidades = [{**item, "selecionada": item["id"] == escolhida} for item in modalidades]
     agora = timezone.now()
+    exigido = disponibilidade_do_requerimento.exigido_na_inscricao(conteudo)
+    cartao_do_requerimento = _cartao_do_requerimento(request, registro, conteudo)
     return render(
         request,
         "portal/inscricao.html",
@@ -2934,6 +2949,11 @@ def inscricao(request, inscricao_id):
             "inscricao": registro,
             "selecao": _selecao(versao, agora),
             **_fechamento_para_a_tela(registro, conteudo, agora),
+            **_o_que_segue(
+                conteudo,
+                registro,
+                falta_o_requerimento=exigido and not cartao_do_requerimento["requerimento_enviado"],
+            ),
             "perfil": _perfil_legivel(perfil),
             "telefone_no_campo": telefone_no_campo,
             "telefone_recusado": telefone_recusado,
@@ -2954,14 +2974,13 @@ def inscricao(request, inscricao_id):
             "escolha_obrigatoria": all(modalidade["id"] for modalidade in modalidades),
             "modalidade_unica": _modalidade_unica(conteudo, perfil),
             "identidade": identidade,
-            "guardado": guardado,
             "erros": erros,
             "documentos": _documentos(conteudo, registro),
             # **O cartão do requerimento anuncia o bloqueio antes da tentativa** (`UX-054`, 029).
             # As duas perguntas vêm da política do domínio: a tela não decide nem uma nem outra, e
             # o comando recusa por si quem chegar sem passar por aqui (Princípio IV).
-            "requerimento_exigido": disponibilidade_do_requerimento.exigido_na_inscricao(conteudo),
-            **_cartao_do_requerimento(request, registro, conteudo),
+            "requerimento_exigido": exigido,
+            **cartao_do_requerimento,
             "descartes": descartes,
             "etapas": etapas_ate(0),
             **_mensagens(request),
@@ -4953,6 +4972,15 @@ def _bloco_de_documentos(request, inscricao, versao, *, erro="", requisito="", c
         "portal/_documentos.html",
         {
             "inscricao": inscricao,
+            "selecao": _selecao(versao),
+            **_o_que_segue(
+                versao.content,
+                inscricao,
+                falta_o_requerimento=(
+                    disponibilidade_do_requerimento.exigido_na_inscricao(versao.content)
+                    and exigencia_do_requerimento.falta_requerimento(inscricao)
+                ),
+            ),
             "documentos": _documentos(versao.content, inscricao),
             "erro_do_envio": erro,
             "requisito_recusado": str(requisito) if erro else "",
@@ -5055,6 +5083,7 @@ def revisao(request, inscricao_id):
             ),
             "grupo": grupos_de_prioridade.nome(conteudo, registro.grupo_id),
             "falta_o_grupo": not grupos_de_prioridade.escolha_valida(conteudo, registro.grupo_id),
+            "falta_a_concorrencia": _falta_a_concorrencia(conteudo, registro),
             "identidade": identidade,
             "documentos": _documentos(conteudo, registro),
             "onde_mora": residencia.em_palavras(registro),
@@ -5464,6 +5493,21 @@ def _fatos_informados(conteudo, inscricao):
         for fato in exigidos
         if str(fato["id"]) in valores
     ]
+
+
+def _falta_a_concorrencia(conteudo, inscricao) -> bool:
+    """Todas as opções têm Modalidade, e nenhuma foi escolhida: o envio recusa, e a revisão já diz.
+
+    Com uma só, não há o que escolher: ela é informada, e não perguntada (FR-038).
+    """
+    ofertadas = _modalidades_ofertadas(
+        conteudo, _perfil_do_conteudo(conteudo, inscricao.profile_id), inscricao
+    )
+    return (
+        len(ofertadas) > 1
+        and all(item["id"] for item in ofertadas)
+        and not any(item["selecionada"] for item in ofertadas)
+    )
 
 
 def _modalidade_da_inscricao(conteudo, inscricao):

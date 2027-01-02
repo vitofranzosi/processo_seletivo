@@ -52,7 +52,6 @@ def test_a_caminho_de_uma_vaga_o_acesso_e_o_codigo_nomeiam_a_vaga(client, seleca
     acesso = texto(resposta)
 
     assert titulo(resposta) == "Continue para sua inscrição"
-    assert "Confirme seu e-mail para se inscrever" in acesso
     assert CONTEXTO in acesso
     assert "Edital 01/2026" in acesso and "Primeiro Edital" in acesso
 
@@ -79,7 +78,7 @@ def test_sem_destino_de_vaga_o_acesso_e_neutro(client, selecao, canal):
 
     assert titulo(resposta) == "Acesse sua área do candidato"
     assert "inscrição" not in titulo(resposta)
-    assert "Não precisa de senha nem de cadastro" in acesso, "quem chega não procura cadastro"
+    assert "Não precisa de senha." in acesso, "quem chega não procura uma"
     assert CONTEXTO not in acesso
 
 
@@ -182,7 +181,7 @@ def test_seus_dados_nomeia_a_vaga_e_diz_para_que_servem_nome_e_cpf(client, selec
     dados = texto(resposta)
     assert CONTEXTO in dados
     assert "identificam você nas inscrições e nos resultados" in dados
-    assert "uma única vez" in dados
+    assert "Só pedimos uma vez." in dados
 
 
 def test_o_numero_nao_se_repete_quando_o_titulo_do_edital_ja_o_traz(

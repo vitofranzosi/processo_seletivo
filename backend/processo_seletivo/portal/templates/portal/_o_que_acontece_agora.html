@@ -11,7 +11,7 @@ sobre ela também não se resume aqui: o acompanhamento diz o quê, por quê e o
   <p><strong>Há uma convocação aberta para você.</strong> <a href="{% url 'portal:convocacao' inscricao.id %}">Ver a convocação{% if not agora.convocacao_vencida %} e o prazo{% endif %}</a>.</p>
   {% elif agora.passo and not agora.passo.comecou %}
   {% comment %} Quem acabou de enviar leria "falta um passo" como "a inscrição não terminou". {% endcomment %}
-  <p>Nada mais a fazer por enquanto. <strong>Mais adiante, você terá um passo a cumprir:</strong> {{ agora.passo.etapa }}.
+  <p>Por enquanto, nada a fazer. <strong>Mais adiante, você terá de cumprir:</strong> {{ agora.passo.etapa }}.
     <a href="{% url 'portal:acompanhamento' inscricao.id %}">Ver quando e como</a>.</p>
   {% elif agora.passo %}
   <p><strong>Falta um passo seu:</strong> {{ agora.passo.etapa }}{% if agora.prazo_do_passo %}, {{ agora.prazo_do_passo }}{% endif %}.
@@ -19,9 +19,9 @@ sobre ela também não se resume aqui: o acompanhamento diz o quê, por quê e o
   {% elif agora.terminou %}
   <p>{% if agora.cancelado %}Este Edital foi cancelado.{% else %}Este Edital já terminou.{% endif %} <a href="{% url 'portal:acompanhamento' inscricao.id %}">Ver a situação da sua inscrição</a>.</p>
   {% elif agora.so_enviada %}
-  <p>Enviar a inscrição não garante a vaga. As próximas etapas seguem o Edital.</p>
-  {% include "portal/_proxima_data.html" with evento=agora.proxima %}
-  <p>Acompanhe as etapas pelo portal: é lá que aparece qualquer passo que o Edital pedir a você.</p>
+  <p>Isso ainda não garante a vaga.</p>
+    {% include "portal/_proxima_data.html" with evento=agora.proxima %}
+  <p>Volte ao portal para acompanhar: é nele que aparece o que você precisar fazer.</p>
   {% else %}
   <p>A seleção já andou depois do seu envio. <a href="{% url 'portal:acompanhamento' inscricao.id %}">Ver a situação da sua inscrição</a>.</p>
   {% include "portal/_proxima_data.html" with evento=agora.proxima %}
