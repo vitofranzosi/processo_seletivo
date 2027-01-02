@@ -232,11 +232,11 @@ def test_sem_corte_a_convocacao_nao_fala_em_faixa(client, cotas_com_pcd_vazia):
         client.get(reverse("interface:convocacao", args=[certame["edital"].id, certame["marco"]]))
     )
 
-    assert "As vagas ainda não foram apuradas." in pagina
+    assert "Ainda não foi definido quem ocupa as vagas." in pagina
     assert "Fila e convocação individual" not in pagina, "a fila nasce da apuração"
     assert "faixa que o corte alcançou" not in pagina
     assert "pedir a faixa seguinte" not in pagina
-    assert "A convocação começa depois da apuração das vagas." in pagina
+    assert "A convocação começa depois de definir quem ocupa as vagas." in pagina
     assert "Abrir ocupação" in pagina, "a ampla continua precisando da apuração"
 
 

@@ -273,3 +273,22 @@ def test_a_recomendacao_vale_para_todas_tambem_quando_as_razoes_diferem():
 
     assert _alcanca_todas([[]], 2) and _alcanca_todas([["Ampla"], ["PPP"]], 2)
     assert not _alcanca_todas([["PPP"]], 2) and not _alcanca_todas([], 2)
+
+
+# --- as palavras (FR-19611) ----------------------------------------------------------------------
+
+
+def test_a_ampla_perde_o_complemento_e_o_guarda_quando_desambigua():
+    from processo_seletivo.editais.domain import recortes
+
+    ampla = (None, recortes.ROTULO_DA_AMPLA)
+    assert recortes.com_o_nome_curto([ampla, ("p", "PPP")]) == [
+        (None, "Ampla concorrência"),
+        ("p", "PPP"),
+    ]
+    homonima = ("a", "Ampla concorrência (AC)")
+    assert recortes.com_o_nome_curto([ampla, homonima]) == [ampla, homonima]
+
+
+def test_refazer_as_vagas_tem_um_nome_so():
+    assert c.ato_simples(a.APURACAO, a.SUCEDER_APURACAO) == "Atualizar quem ocupa cada vaga"

@@ -324,7 +324,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
       </div>
     </details>
     {% if perfil.andamento.destinos %}
-    <p class="cc-telas"><span class="cc-fraco">Telas do marco:</span>
+    <p class="cc-telas"><span class="cc-fraco">Telas desta classificação:</span>
       {% for item in perfil.andamento.destinos %}{% for destino in item.destinos %}<a href="{{ destino.url }}">{{ destino.rotulo }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
     {% endif %}
     {% if perfil.matricula_fora %}<p class="cc-nota">Todas as convocações têm desfecho. A matrícula acontece fora do GPS.</p>{% endif %}
@@ -340,7 +340,7 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
 {% endcomment %}
 {% if perfis_com_destinos %}
 <section class="cartao cc-listas" aria-labelledby="telas-dos-marcos-titulo">
-  <h2 id="telas-dos-marcos-titulo">Telas dos marcos</h2>
+  <h2 id="telas-dos-marcos-titulo">Telas da classificação</h2>
   {% for perfil in perfis_com_destinos %}
   <p class="cc-telas"><strong>{{ perfil.nome }}</strong> <span class="cc-fraco">· {{ perfil.forma }}</span> —
     {% for item in perfil.destinos %}{% for destino in item.destinos %}<a href="{{ destino.url }}">{{ destino.rotulo }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>

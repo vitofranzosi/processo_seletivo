@@ -21,7 +21,7 @@ As três âncoras são as que a `139` e a `143` garantem (FR-12152).
   {% comment %}O que o sistema vai fazer sozinho, dito antes (213, UX-3303).{% endcomment %}
   {% for lembrete in lembretes_previstos %}<p class="nota">Lembrete automático por e-mail em {{ lembrete.quando }}: hoje, {{ lembrete.pessoas }} {{ lembrete.pessoas|plural:"pessoa receberia,pessoas receberiam" }}. Quem entregar até lá não recebe.</p>{% endfor %}
   {% for aviso in quadro.avisos %}<p class="aviso" role="status">{{ aviso }}</p>{% endfor %}
-  <h3 class="titulo-da-relacao">{{ quadro.titulo }}{% if not quadro.consulta.grupo %}, no recorte inteiro{% endif %}</h3>
+  <h3 class="titulo-da-relacao">{{ quadro.titulo }}{% if not quadro.consulta.grupo %}, na lista inteira{% endif %}</h3>
   {% if quadro.passos %}
   <ul class="passos-do-quadro" aria-label="Próximo passo">
     <li><a href="{{ quadro.urls.todos_os_passos }}"{% if not quadro.consulta.passos %} aria-current="true"{% endif %}>Todos os passos</a></li>

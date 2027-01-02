@@ -194,6 +194,9 @@ from processo_seletivo.editais.domain.perfis import listas_reservadas
 from processo_seletivo.editais.domain.reaproveitamento import ReferenciaNaoMapeada
 from processo_seletivo.editais.domain.recortes import (
     FRASE_DA_MODALIDADE_APONTADA,
+    NOME_DA_AMPLA,
+    ROTULO_DA_AMPLA,
+    com_o_nome_curto,
     recortes_do_perfil,
 )
 from processo_seletivo.editais.domain.regras_usuais_do_sorteio import REGRAS_USUAIS
@@ -5087,10 +5090,10 @@ def _destinos_do_marco(edital, marco, *, sorteia, pode_classificar, pode_divulga
         # garantia da `033` de que a tela não oferece destino que quem olha não abre. As duas
         # condições moram a dez linhas uma da outra, e confundi-las produz becos opostos.
         destinos.append(
-            {"rotulo": "corte", "url": reverse("interface:corte", args=[edital.id, marco_id])}
+            {"rotulo": "quem avança", "url": reverse("interface:corte", args=[edital.id, marco_id])}
         )
         destinos.append(
-            {"rotulo": "ocupação", "url": reverse("interface:ocupacao", args=[edital.id, marco_id])}
+            {"rotulo": "vagas", "url": reverse("interface:ocupacao", args=[edital.id, marco_id])}
         )
         # **A convocação não tinha porta** (033, `FR-473`): só se chegava a ela digitando o
         # endereço. A porta é a mesma da ocupação — `_edital_para_classificar` na consulta —, de
@@ -5179,7 +5182,7 @@ def _marcos_publicados(edital, ator=None):
             destinos.insert(
                 1 if destinos[0].get("principal") else 0,
                 {
-                    "rotulo": "conduzir o marco",
+                    "rotulo": "todas as listas",
                     "url": reverse("interface:marco", args=[edital.id, marco.get("id")]),
                 },
             )
@@ -9118,7 +9121,7 @@ def _recortes_navegaveis(edital, marco_id, *, rota, atual):
             "href": destino if lista is None else f"{destino}?lista={lista}",
             "atual": lista == atual,
         }
-        for lista, rotulo in recortes
+        for lista, rotulo in com_o_nome_curto(recortes)
     ]
 
 
@@ -12283,7 +12286,10 @@ def _o_proximo(atual, edital, marco_id, lista_id, todas_as_listas, depois_de=Non
             "com_quem": "" if sua else de_quem(celula),
         }
 
-    das_outras = [(rotulo, item(celula)) for rotulo, celula in outras]
+    das_outras = [
+        (NOME_DA_AMPLA if rotulo == ROTULO_DA_AMPLA else rotulo, item(celula))
+        for rotulo, celula in outras
+    ]
     # A condicional por último, como no Centro (290, FR-19600).
     das_outras.sort(key=lambda par: par[1]["condicional"])
     return {

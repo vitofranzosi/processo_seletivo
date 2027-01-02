@@ -430,7 +430,7 @@ class _Leitura:
             conducao.ORDENAR: "Refazer a classificação",
             conducao.CORTAR: "Redefinir "
             + conceitos.nome_do_corte(self.avanca).removeprefix("Definir "),
-            conducao.APURAR: "Redefinir quem ocupa cada vaga",
+            conducao.APURAR: "Atualizar quem ocupa cada vaga",
             conducao.PUBLICAR: "Publicar o resultado de novo",
         }[operacao]
         return f"{o_que}: {_juntos(rotulos)}"

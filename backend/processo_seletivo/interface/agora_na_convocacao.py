@@ -194,7 +194,7 @@ def situacao(
     if sem_inscrito:
         return Situacao(
             "Não se aplica.",
-            "Ninguém concorre por esta lista: não há ocupação a apurar nem quem convocar.",
+            "Ninguém concorre por esta lista: não há vaga a ocupar nem quem convocar.",
         )
     # Quem está de pé: em aberto ou com a vaga confirmada. Quem encerrou sem ocupar fica no quadro.
     de_pe = [x for x in linhas if x["desfecho"] is None or x.get("apto")]
@@ -206,9 +206,9 @@ def situacao(
     if estado == SEM_QUADRO:
         return Situacao("Este Edital não publicou quadro de vagas para esta lista.", complemento)
     if estado == NAO_APURADA:
-        return Situacao("As vagas ainda não foram apuradas.", complemento)
+        return Situacao("Ainda não foi definido quem ocupa as vagas.", complemento)
     if estado == OBSOLETA:
-        return Situacao("A apuração das vagas está desatualizada.", complemento)
+        return Situacao("A definição das vagas precisa ser atualizada.", complemento)
     if not vagas:
         return Situacao("Nenhuma vaga a ocupar nesta lista.", complemento)
     if not linhas:
@@ -255,7 +255,7 @@ def _quem_vem(leitura):
     fila = leitura.get("fila") or []
     if leitura.get("esgotou") or not fila:
         if leitura.get("corte"):
-            return "Nenhum candidato a convocar na faixa atual."
+            return "Não há mais quem convocar até o limite definido."
         return "Nenhum candidato a convocar nesta lista."
     if all(pessoa.get("noutra_lista") for pessoa in fila):
         return "Quem está na fila foi convocado por outra lista do curso."
@@ -389,10 +389,10 @@ def ler(
         todas.append(
             Acao(
                 "obsoleta",
-                conceitos.CONCEITOS[a.APURACAO]["simples"],
+                conceitos.ato_simples(a.APURACAO, a.SUCEDER_APURACAO),
                 "Abrir ocupação",
                 fatos.enderecos["ocupacao"],
-                "A apuração está desatualizada, e convocar sobre ela é recusado.",
+                "Enquanto isso, o GPS não aceita convocar por esta lista.",
             )
         )
     for pergunta in perguntas:
@@ -517,11 +517,11 @@ def _sem_ninguem_a_chamar(leitura, vaga, fatos):
         return [], "Não há mais quem convocar nesta lista."
     if not fatos.continuacao_admitida:
         return [], (
-            "Este Edital não publicou continuação além da faixa. A vaga fica a ocupar; o que fazer "
-            "com ela é o que o Edital disser."
+            "Este Edital não prevê chamar além do limite definido. A vaga fica a ocupar; o que "
+            "fazer com ela é o que o Edital disser."
         )
     if espera := fatos.espera():
         # O beco `J-06`: a faixa já trouxe gente, e a Etapa que a habilita ainda não terminou.
         return [], f"{espera[:1].upper()}{espera[1:]}."
-    sub = "Há vaga a ocupar, e a faixa atual não tem mais candidatos."
+    sub = "Há vaga a ocupar, e todos até o limite definido já foram chamados."
     return [Acao("faixa", a.PROXIMA_FAIXA, "Abrir ocupação", fatos.enderecos["ocupacao"], sub)], ""

@@ -106,11 +106,15 @@ def situacao(lida, **opcoes):
             {"vagas": 2},
             "As 2 vagas estão confirmadas.",
         ),
-        (leitura(estado="NOT_APPRAISED"), {"vagas": 0}, "As vagas ainda não foram apuradas."),
+        (
+            leitura(estado="NOT_APPRAISED"),
+            {"vagas": 0},
+            "Ainda não foi definido quem ocupa as vagas.",
+        ),
         (
             leitura([chamada()], estado="OBSOLETE"),
             {},
-            "A apuração das vagas está desatualizada. "
+            "A definição das vagas precisa ser atualizada. "
             "1 pessoa convocada aguarda resposta, sem data de vencimento.",
         ),
         (
@@ -138,7 +142,7 @@ def situacao(lida, **opcoes):
         (
             leitura(),
             {"sem_inscrito": True},
-            "Não se aplica. Ninguém concorre por esta lista: não há ocupação a apurar nem quem "
+            "Não se aplica. Ninguém concorre por esta lista: não há vaga a ocupar nem quem "
             "convocar.",
         ),
     ],
@@ -169,7 +173,7 @@ def test_a_vaga_disponivel_diz_a_causa_so_quando_ela_esta_comprovada():
 def test_sem_ninguem_a_convocar_a_frase_nao_promete_fila():
     vazia = [chamada(fim=SAIU)]
     assert situacao(leitura(vazia, faltando=1), sem_chamada=1).endswith(
-        "Nenhum candidato a convocar na faixa atual."
+        "Não há mais quem convocar até o limite definido."
     )
     assert situacao(leitura(vazia, faltando=1, corte=None), sem_chamada=1).endswith(
         "Nenhum candidato a convocar nesta lista."
@@ -336,7 +340,7 @@ def test_quem_nao_pratica_le_com_quem_esta_o_ato():
     ]
     assert chaves(ler(pedidas, papeis={**SO_LE, "confere": True})) == ["a_conferir"]
     obsoleta = ler([], leitura([chamada()], estado="OBSOLETE"), papeis=SO_LE)
-    assert obsoleta.com_outros == [(agora.CONDUZ, ["definir quem ocupa cada vaga"])]
+    assert obsoleta.com_outros == [(agora.CONDUZ, ["atualizar quem ocupa cada vaga"])]
 
 
 SEM_ATO = {"trabalho": False, "ato": False, "url": ""}
@@ -357,7 +361,7 @@ def vaga(**mais):
     ("da_vaga", "opcoes", "titulos", "porque"),
     [
         (None, {}, [a.PROXIMA_FAIXA], ""),
-        (None, {"continuacao_admitida": False}, [], "não publicou continuação"),
+        (None, {"continuacao_admitida": False}, [], "não prevê chamar além"),
         (None, {"com_quadro": False}, [], "Não há mais quem convocar"),
         (None, {"espera": lambda: "a Etapa ainda não está feita"}, [], "A Etapa ainda não"),
         (vaga(), {}, [], "Não há mais quem convocar"),

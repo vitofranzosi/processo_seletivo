@@ -4,7 +4,7 @@ fila de chamada porque não ocupam nem podem ocupar vaga enquanto o indeferiment
 lhes dá a chance de corrigir o que faltou, na ordem de classificação. O item 8.2 do 77/2026 é o
 fundamento dela, e chamar o terceiro antes do primeiro é a mesma quebra de ordem.
 {% endcomment %}
-  <p class="nota">Inscrições que a faixa alcançou e cujo Resultado está indeferido. Convocar para regularizar não ocupa vaga: o que ocupa é a regularização, quando ela acontece.</p>
+  <p class="nota">Inscrições que podiam ser chamadas e cujo Resultado está indeferido. Convocar para regularizar não ocupa vaga: o que ocupa é a regularização, quando ela acontece.</p>
   <ol class="consequencias">
     {% for inscricao in leitura.regularizaveis %}
     <li>{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if inscricao.noutra_lista %} · <strong>{{ inscricao.noutra_lista.situacao }}</strong>{% elif forloop.first %} · próxima na ordem{% endif %}</li>

@@ -30,3 +30,7 @@ A `127` o mostrava só depois do ato, para abrir a tela não pagar a derivação
 ## D-007 — O que a revisão independente mudou
 
 Quem não participou do código achou 17 pontos, com a suíte verde. Os de maior peso: "nenhum membro alocado a esta Etapa" com gente alocada; "A enviar" para quem já renunciou; próximo passo em Processo encerrado; e quem preside e também publica continuava sem ver as outras convocações. Todos corrigidos, e os que dependem de estado, presos por teste.
+
+## D-008 — Até onde vão as palavras
+
+Mudam as telas do percurso. Ficam como estão: o "no GPS: …" do Centro, que é decisão anterior e liga o nome simples ao do registro; as recusas dos comandos de convocar e de ocupar, que são do domínio; o histórico e os relatórios, que descrevem atos; e a conta recolhida em "De onde vêm os números".

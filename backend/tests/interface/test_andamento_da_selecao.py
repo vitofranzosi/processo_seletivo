@@ -123,7 +123,7 @@ def test_os_destinos_do_cartao_classificacao_continuam(client, s1):
     identificar(client, "carlos", ["gestor"])
     bloco = secao(detalhe(client, s1["edital"]))
     destinos = bloco.split('<ul class="destinos-do-perfil">', 1)[1]
-    for rotulo in ("sorteio público", "conduzir o marco", "corte", "ocupação", "convocação"):
+    for rotulo in ("sorteio público", "todas as listas", "vagas", "convocação"):
         assert f">{rotulo}</a>" in destinos, rotulo
 
 
