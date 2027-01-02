@@ -171,7 +171,7 @@ def test_o_comprovante_nao_atribui_a_mensagem_ao_endereco_antigo(selecao, client
     sessao[CHAVE_DA_PROVA] = timezone.now().isoformat()
     sessao.save()
     corpo = client.get(pagina).content.decode()
-    assert "Enviamos a confirmação em" in corpo
+    assert "Confirmação enviada." in corpo
     # O endereço da época continua no comprovante (FR-13913).
     assert f"<dt>E-mail</dt><dd>{PERDIDO}</dd>" in corpo
 

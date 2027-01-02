@@ -17,7 +17,7 @@ from tests.fixtures.jornada_de_inscricao import DOC, TEC, Pessoa, relogio_que_an
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 CODIGO = "portal:acesso-codigo"
-CONTINUAR = "Confirmar código e continuar a inscrição"
+CONTINUAR = ">Continuar a inscrição</button>"
 
 
 @pytest.fixture
@@ -68,7 +68,7 @@ def na_pagina_da_vaga(resposta, edital, perfil=DOC):
 def test_um_toque_confirma_o_codigo_e_abre_a_inscricao(antiga, edital):
     antiga.clicar().pedir_codigo()
     html = tela(antiga)
-    assert CONTINUAR in html and "Ela ainda não será enviada." in html
+    assert CONTINUAR in html
     assert not Inscricao.objects.exists(), "abrir a tela não abre a inscrição"
 
     resposta = continuar(antiga, edital)
@@ -77,8 +77,7 @@ def test_um_toque_confirma_o_codigo_e_abre_a_inscricao(antiga, edital):
     assert str(inscricao.profile_id) == DOC
     assert resposta.url == reverse("portal:inscricao", args=[inscricao.pk])
     pagina = antiga.client.get(resposta.url).content.decode()
-    assert "Sua inscrição está aberta." in pagina
-    assert "A inscrição ainda não foi enviada." in pagina
+    assert "Inscrição ainda não enviada" in pagina
 
 
 def test_quem_nao_tem_cadastro_segue_para_os_dados(edital):
@@ -87,7 +86,7 @@ def test_quem_nao_tem_cadastro_segue_para_os_dados(edital):
     assert continuar(nova, edital).url == reverse("portal:meus-dados")
     assert not Inscricao.objects.exists()
     html = nova.client.get(reverse("portal:meus-dados")).content.decode()
-    assert "Salvar dados e continuar a inscrição" in html
+    assert ">Salvar e continuar</button>" in html
 
 
 def test_a_tela_e_a_mesma_para_quem_tem_e_para_quem_nao_tem_conta(antiga, edital):
@@ -270,7 +269,7 @@ def test_o_rascunho_de_prazo_encerrado_nao_se_diz_aberto(antiga, edital, relogio
     relogio.andar(minutes=9)
     resposta = continuar(antiga, edital)
     pagina = antiga.client.get(resposta.url).content.decode()
-    assert "Sua inscrição está aberta." not in pagina
+    assert "Inscrição ainda não enviada" not in pagina
     assert "terminou" in pagina
 
 

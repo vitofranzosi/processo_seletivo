@@ -78,6 +78,23 @@ Na tela "Seus dados" (`backend/processo_seletivo/portal/templates/portal/meus_da
 Quando a pessoa está a caminho de uma vaga, a tela diz antes: *"Inscrição em **Professor de
 Informática** · Edital 01/2026 — <título do Edital>"*.
 
+> **Atualização de 01/01/2027 (`288`): o texto em vigor ficou mais curto.** A tela agora pede também o nome
+> social e a data de nascimento, e diz:
+>
+> > Seus dados identificam você nas inscrições e nos resultados. Só pedimos uma vez.
+>
+> Saiu a explicação própria da data ("permite à instituição confirmar sua identidade em caso de dúvida", da
+> `180`). O usuário autorizou a redação e quer a conferência do encarregado. **A validação continua
+> pendente: ninguém respondeu, nem sobre este texto nem sobre o anterior.** As três perguntas abaixo valem
+> para ele, com mais uma:
+>
+> 4. **A razão da data de nascimento precisa voltar à tela**, ou basta a frase que a inclui entre os dados
+>    que identificam a pessoa?
+>
+> No mesmo pedido, duas frases curtas de outras telas: o telefone, "Para a comissão falar com você sobre a
+> seleção."; e onde a pessoa mora, "Para o Ifes conhecer de onde vêm os inscritos. Não muda a sua
+> classificação." O município informado também preenche o Requerimento de Matrícula.
+
 ### O que se pede a quem responde pela proteção de dados
 
 1. **A finalidade está correta e completa?** O texto diz para que nome e CPF servem no sistema —

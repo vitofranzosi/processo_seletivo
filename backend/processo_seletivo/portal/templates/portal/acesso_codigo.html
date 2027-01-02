@@ -20,8 +20,11 @@
   {% else %}<p class="sub aviso-do-envio">Não enviamos código no último pedido, porque o limite de pedidos tinha sido atingido. Veja abaixo quando é possível pedir de novo.</p>{% endif %}
   <p class="destinatario">E-mail informado: <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}{% if destino_da_tela %}?destino={{ destino_da_tela|urlencode }}{% endif %}">Usar outro e-mail</a></p>
   {% else %}
-  <p class="sub">{{ aviso }}</p>
-  <p class="destinatario">Enviado para <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}{% if destino_da_tela %}?destino={{ destino_da_tela|urlencode }}{% endif %}">Usar outro e-mail</a></p>
+  {% comment %}
+  A mesma frase para endereço com conta, sem conta e com falha de envio: o que mudasse aqui revelaria quem
+  tem cadastro (010, FR-020, FR-021). O limite esgotado tem frase própria, também igual para todos (FR-031c).
+  {% endcomment %}
+  <p class="destinatario">Código enviado para <strong>{{ email }}</strong> <a href="{% url 'portal:acesso' %}{% if destino_da_tela %}?destino={{ destino_da_tela|urlencode }}{% endif %}">Usar outro e-mail</a></p>
   {% comment %}
   O que aconteceu com o último pedido — inclusive quando não aconteceu nada. Clicar em "Reenviar"
   dentro da janela de espera recarregava a página idêntica, sem enviar e sem avisar, e o clique
@@ -49,10 +52,7 @@
     {% endcomment %}
     {% if continua %}
     <input type="hidden" name="abrir" value="1">
-    <p class="ajuda" id="o-que-abre">Ao continuar, você segue para a inscrição em <strong>{{ vaga.perfil }}</strong>.
-      Ela ainda não será enviada.</p>
-    <button type="submit" class="principal" aria-describedby="o-que-abre">Confirmar código e continuar a inscrição</button>
-    <p class="ajuda">Não é esta a vaga? <a href="{{ outra_vaga }}">Ver as vagas do Edital</a>.</p>
+    <button type="submit" class="principal">Continuar a inscrição</button>
     {% else %}
     <button type="submit" class="principal">Entrar</button>
     {% endif %}
@@ -63,7 +63,7 @@
   Onde procurar antes de pedir outro (072, FR-1621): o código que não chega é o ponto em que mais se
   desiste (auditoria de 02/09, E2E-020), e o lugar mais comum dele é a caixa de spam.
   {% endcomment %}
-  <p class="sub">Não chegou? Confira a caixa de spam ou de promoções.</p>
+  <p class="sub">Não chegou? Confira o e-mail acima, o spam e as promoções.</p>
   <form method="post" action="{% url 'portal:acesso' %}" class="convite"
         id="reenvio" data-espera="{{ espera }}">
     {% csrf_token %}
@@ -80,25 +80,25 @@
     segundos — o oposto do que a espera significa.
     {% endcomment %}
     <button type="submit" class="secundario" aria-describedby="espera-do-reenvio">Reenviar código</button>
-    <span class="sub" id="espera-do-reenvio" role="status" data-modelo="Você poderá pedir outro código daqui a {n} segundos.">
+    <span class="sub" id="espera-do-reenvio" role="status" data-modelo="daqui a {n} segundos">
       {% if teto %}Ainda não é possível pedir outro código — veja acima por quê e quando.
       {% elif proximo_pedido %}{{ proximo_pedido }}
-      {% elif espera %}Você poderá pedir outro código daqui a {{ espera }} segundos.
-      {% else %}Não recebeu? Pode pedir outro código agora.{% endif %}
+      {% elif espera %}daqui a {{ espera }} segundos
+      {% else %}Já pode pedir outro.{% endif %}
     </span>
   </form>
   {% comment %}
   Quem não abre mais a caixa (237, FR-13901). Igual para todo endereço, com conta ou sem: dita só a quem
   tem, contaria quem é candidato. O aparelho em que o portal está aberto é a saída que não depende de ninguém.
   {% endcomment %}
-  <div class="perdeu-o-email">
-    <p><strong>Não abre mais este e-mail?</strong></p>
+  <details class="perdeu-o-email">
+    <summary>Não abre mais este e-mail?</summary>
     <ul>
       <li>Entre por outro e-mail da sua conta, se tiver.</li>
       <li>Se o portal estiver aberto em outro aparelho, cadastre outro e-mail por lá, em “Acesso à conta”, e remova este.</li>
       <li>Se já enviou inscrição e nada disso serve, fale com {% include "portal/_atendimento.html" %}.</li>
     </ul>
-  </div>
+  </details>
   </div>
 </section>
 </div>

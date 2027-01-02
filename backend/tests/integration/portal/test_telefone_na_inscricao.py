@@ -43,7 +43,7 @@ from tests.fixtures.selecao import (
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
 OUTRO = "(27) 98888-7766"
-FINALIDADE = "A comissão usa este número para falar com você sobre esta seleção."
+FINALIDADE = "Para a comissão falar com você sobre a seleção."
 
 
 def _tela(inscricao):
@@ -74,7 +74,7 @@ def test_o_campo_e_obrigatorio_e_diz_para_que_serve(client, inscricao_de_maria):
 
     assert "Telefone (opcional)" not in corpo
     assert "opcional" not in corpo.lower()
-    assert '<label for="telefone">Telefone <span class="obrigatorio"' in corpo
+    assert '<span class="ajuda">com DDD</span> <span class="obrigatorio"' in corpo
     assert 'required aria-required="true"' in corpo.split('id="telefone"')[1].split(">")[0]
     assert FINALIDADE in " ".join(corpo.split())
     assert 'aria-describedby="telefone-finalidade"' in corpo

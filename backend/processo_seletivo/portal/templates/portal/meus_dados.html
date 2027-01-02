@@ -8,41 +8,37 @@ Pedidos uma vez na vida da identidade, e reusados em todas as inscrições segui
 `009` nunca vê esta tela: a reconciliação já trouxe nome e CPF.
 {% endcomment %}
 {% include "portal/_vaga_do_destino.html" %}
+{% if outra_vaga %}<noscript><p class="ajuda">Se trocar de vaga, o que você digitou aqui não será salvo.</p></noscript>{% endif %}
 {% comment %}
-**Para que nome e CPF servem, dito no ponto da coleta** (072, FR-1627). A tela dizia só que pedia uma
-vez. O texto abaixo é a proposta que aguarda validação de quem responde pela proteção de dados
+**Para que os dados servem, dito no ponto da coleta** (072, FR-1627), em uma linha (288). O texto abaixo é a proposta que aguarda validação de quem responde pela proteção de dados
 (`specs/072-jornada-publica-do-portal/validacao-humana.md`); sem ela, a feature não se publica.
 {% endcomment %}
 {% comment %}
 **A data de nascimento, desde a `180`** (FR-8300, FR-8314): a finalidade é dita aqui, no ponto da
 coleta, como a `072` pede para nome e CPF.
 {% endcomment %}
-<p class="sub">Seu nome e seu CPF identificam você nas inscrições e nos resultados. A data de
-  nascimento, junto do CPF, permite à instituição confirmar sua identidade em caso de dúvida. Pedimos
-  uma única vez: nas próximas inscrições, não perguntamos de novo.</p>
+<p class="sub finalidade-dos-dados">Seus dados identificam você nas inscrições e nos resultados. Só pedimos uma vez.</p>
 
-<form method="post" action="{% url 'portal:meus-dados' %}" novalidate>
+<form method="post" action="{% url 'portal:meus-dados' %}" novalidate class="dados-da-pessoa" data-por-salvar="{% if erros %}sim{% endif %}">
   {% csrf_token %}
   <div class="campo">
-    <label for="nome">Nome civil completo</label>
-    <span class="sub" id="dica-nome">Como está no seu documento.</span>
+    <label for="nome">Nome civil completo <span class="ajuda">(como no documento)</span></label>
     <input type="text" id="nome" name="nome" value="{{ dados.nome }}" autocomplete="name"
            {% if not foco_na_data and not foco_no_nome_social %}autofocus{% endif %} required
-           {% if erros.nome %}aria-invalid="true" aria-describedby="dica-nome erro-nome"{% else %}aria-describedby="dica-nome"{% endif %}>
+           {% if erros.nome %}aria-invalid="true" aria-describedby="erro-nome"{% endif %}>
     {% if erros.nome %}<span class="recusa" id="erro-nome">{{ erros.nome }}</span>{% endif %}
   </div>
   {% comment %}
-  **O nome social, com o mesmo destaque do civil** (243, FR-14500; Decreto 8.727/2016, art. 3º). A
-  referência basta: listar para quem é faria a pessoa se enquadrar para usar um direito. Não pede prova, motivo
+  **O nome social, com o mesmo destaque do civil** (243, FR-14500; Decreto 8.727/2016, art. 3º). O Decreto
+  pede o destaque, e não que o formulário o cite: a referência fica na explicação, a um toque (288). Listar para quem é faria a pessoa se enquadrar para usar um direito. Não pede prova, motivo
   nem identidade de gênero, e quem repete o nome civil é avisado ao guardar.
   {% endcomment %}
-  <div class="campo">
+  <div class="campo nome-social">
     <label for="nome_social">Nome social <span class="ajuda">(opcional)</span></label>
-    <span class="sub" id="dica-nome_social">Garantido pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8727.htm" target="_blank" rel="noopener">Decreto nº 8.727/2016</a>.</span>
     <input type="text" id="nome_social" name="nome_social" value="{{ dados.nome_social }}" autocomplete="off"
            data-exibido="{{ dados.nome_social_exibido }}"
            {% if erros.nome_social and foco_no_nome_social %}autofocus{% endif %}
-           {% if erros.nome_social %}aria-invalid="true" aria-describedby="dica-nome_social erro-nome_social"{% else %}aria-describedby="dica-nome_social"{% endif %}>
+           {% if erros.nome_social %}aria-invalid="true" aria-describedby="erro-nome_social"{% endif %}>
     <input type="hidden" name="nome_social_exibido" value="{{ dados.nome_social_exibido }}">
     {% if erros.nome_social %}<span class="recusa" id="erro-nome_social">{{ erros.nome_social }}</span>{% endif %}
     <details class="trecho-do-edital"><summary>O que muda com o nome social</summary>
@@ -50,6 +46,7 @@ coleta, como a `072` pede para nome e CPF.
         muda. O nome civil aparece só para você e para quem confere seus documentos ou faz sua matrícula.</p>
       <p class="instrucao">Você pode mudar ou retirar quando quiser. Para usá-lo nos registros do Ifes, peça ao Registro
         Acadêmico na matrícula.</p>
+      <p class="instrucao"><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8727.htm" target="_blank" rel="noopener">Decreto nº 8.727/2016</a></p>
     </details>
   </div>
   <div class="campo curto">
@@ -77,15 +74,14 @@ coleta, como a `072` pede para nome e CPF.
     servidor. Somente leitura, nada disso: a data congelada não se escolhe. Sem script, o campo é
     este, com a dica.
     {% endcomment %}
-    <label for="data_nascimento">Data de nascimento</label>
-    <span class="sub" id="dica-data_nascimento">Dia/mês/ano, por exemplo 07/03/1998.</span>
+    <label for="data_nascimento">Data de nascimento <span class="ajuda">(dia/mês/ano)</span></label>
     <input type="text" id="data_nascimento" name="data_nascimento"
            value="{{ dados.data_nascimento }}" inputmode="numeric" autocomplete="bday"
            maxlength="10" required
            {% if data_editavel %}data-data data-calendario data-minima="{{ limites_da_data.0|date:'Y-m-d' }}" data-maxima="{{ limites_da_data.1|date:'Y-m-d' }}"{% endif %}
            {% if foco_na_data %}autofocus{% endif %}
            {% if not data_editavel %}readonly{% endif %}
-           {% if erros.data_nascimento %}aria-invalid="true" aria-describedby="dica-data_nascimento erro-data_nascimento"{% else %}aria-describedby="dica-data_nascimento"{% endif %}>
+           {% if erros.data_nascimento %}aria-invalid="true" aria-describedby="erro-data_nascimento"{% endif %}>
     {% if erros.data_nascimento %}<span class="recusa" id="erro-data_nascimento">{{ erros.data_nascimento }}</span>{% endif %}
     {% if not data_editavel %}
     {% comment %}
@@ -127,15 +123,13 @@ coleta, como a `072` pede para nome e CPF.
   {% if vaga_da_tela %}<input type="hidden" name="vaga" value="{{ vaga_da_tela }}">{% endif %}
   {% if promete %}
   <input type="hidden" name="abrir" value="1">
-  <p class="vaga-do-destino" id="o-que-abre">Você está se inscrevendo para <strong>{{ vaga.perfil }}</strong>.
-    Ao continuar, você abre sua inscrição para preencher as informações restantes. Ela ainda não será enviada.</p>
-  <button type="submit" class="principal" aria-describedby="o-que-abre">Salvar dados e continuar a inscrição</button>
-  <p class="ajuda">Não é esta a vaga? <a href="{{ outra_vaga }}">Ver as vagas do Edital</a>. O que você digitou aqui não será salvo.</p>
+  <button type="submit" class="principal">Salvar e continuar</button>
   {% else %}
   <button type="submit" class="principal">Continuar</button>
   {% endif %}
 </form>
 {% load static %}<script src="{% static 'portal/nome-social.js' %}" defer></script>
+{% if outra_vaga %}<script src="{% static 'portal/trocar-vaga.js' %}" defer></script>{% endif %}
 {% if cpf_editavel %}<script src="{% static 'portal/cpf.js' %}" defer></script>{% endif %}
 {% if data_editavel %}<script src="{% static 'portal/data.js' %}" defer></script>{% endif %}
 {% endblock %}

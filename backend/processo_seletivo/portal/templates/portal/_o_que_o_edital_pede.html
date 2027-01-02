@@ -1,0 +1,16 @@
+{% comment %}
+O que o Edital diz de um documento: a instrução, o que ele comprova e o modelo. À vista enquanto o
+documento falta, e recolhido depois de anexado, com esse nome (288, FR-19403): quem volta para conferir
+precisa achar a regra. O que vale pontos não se recolhe nunca: com o ✓ à vista e a regra escondida, a
+pessoa enviaria a ficha sem os comprovantes, sem volta. O texto é do Edital, e nenhuma tela o encurta.
+Recebe `linha`.
+{% endcomment %}
+{% if linha.instrucao %}<p class="instrucao">{{ linha.instrucao }}</p>{% endif %}
+{% comment %} O que o documento comprova no barema da Etapa, e até quanto vale cada critério
+   (146, FR-5224): é com isso que o candidato decide o que juntar no arquivo. {% endcomment %}
+{% if linha.comprova %}<div class="instrucao">Comprova:<ul class="o-que-comprova">{% for item in linha.comprova %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
+{% comment %}
+O modelo vem **antes** do campo de envio, e não depois: quem chega aqui sem o documento pronto precisa
+primeiro baixar o formulário, preencher, assinar e digitalizar (020, FR-044).
+{% endcomment %}
+{% if linha.modelo %}<p class="instrucao"><a class="documento secundaria" href="{% url 'public-anexo' linha.modelo.artefato_id %}">Baixar o modelo: {{ linha.modelo.rotulo }}</a></p>{% endif %}

@@ -41,6 +41,7 @@ O segundo clique existia por uma boa razão: abrir inscrição é ato registrado
 
 - **FR-17300**: O botão de "Seus dados" MUST guardar o cadastro e abrir a inscrição, quando a pessoa está a caminho de uma vaga que a recebe e ainda não tinha o cadastro completo.
 - **FR-17301**: A tela MUST dizer, junto do botão, a vaga, que a inscrição será aberta e que ela não será enviada. O botão MUST dizer que salva e que continua a inscrição.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: a tela nomeia a vaga no alto, e o botão diz “Salvar e continuar”. Que nada foi enviado, quem diz é a tela seguinte.)*
 - **FR-17302**: A vaga aberta MUST ser a que a tela nomeou, levada pelo formulário, e MUST NOT ser a que outra aba deixou na sessão.
 - **FR-17303**: Abrir a tela MUST NOT abrir a inscrição. Só o envio do formulário, na sessão da pessoa, o faz.
 - **FR-17304**: O envio repetido MUST levar à mesma inscrição.
@@ -52,8 +53,11 @@ O segundo clique existia por uma boa razão: abrir inscrição é ato registrado
 - **FR-17308**: A recusa MUST ser registrada como a de quem clica na página da vaga (`235`), e a medição da jornada (`266`) MUST continuar certa, inclusive para quem chega sem clique gravado.
 
 - **UX-5800**: No celular, a vaga e a consequência MUST caber na mesma tela que o botão.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: a vaga, os campos e o botão cabem na mesma tela.)*
 - **UX-5801**: O leitor de tela MUST ouvir a consequência como descrição do botão.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: não há mais frase a ouvir: o botão diz tudo.)*
 - **UX-5802**: A página da inscrição MUST dizer que os dados foram salvos e que a inscrição está aberta, e MUST continuar dizendo que não foi enviada.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: os dados na própria página mostram que foram salvos. Continua dizendo que não foi enviada.)*
 
 ## Success Criteria
 

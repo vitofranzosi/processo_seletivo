@@ -15,18 +15,7 @@ contagem do próprio bloco, onde a ação aconteceu — anunciar nos dois lugare
 coisa duas vezes a quem usa leitor de tela.
 {% endcomment %}
 <p id="resumo-documentos" class="resumo-documentos"{% if oob %} hx-swap-oob="true"{% endif %}>
-  {% if documentos.total %}
-  {% if not fechada %}<span class="marca" aria-hidden="true">{% if documentos.faltam %}○{% else %}✓{% endif %}</span>{% endif %}
-  <span class="frase">{% if documentos.faltam %}
-  Falta{{ documentos.faltam|pluralize:"m" }} <strong>{{ documentos.faltam }}</strong>
-  de {{ documentos.total }} documento{{ documentos.total|pluralize:"s" }}
-  obrigatório{{ documentos.total|pluralize:"s" }}.
-  <a href="#documentos">Ver quais</a>
-  {% elif documentos.total == 1 %}
-  O documento obrigatório está anexado.
-  {% else %}
-  Todos os {{ documentos.total }} documentos obrigatórios estão anexados.
-  {% endif %}</span>
-  {% endif %}
-  <strong class="ainda-nao-enviada">{% if fechada %}A inscrição não foi enviada.{% else %}A inscrição ainda não foi enviada.{% endif %}</strong>
+  {% include "portal/_situacao_do_envio.html" %}
+  {% if documentos.total and not fechada %}<span>{% if documentos.faltam %}<a href="#documentos">Falta{{ documentos.faltam|pluralize:"m" }} {{ documentos.faltam }} documento{{ documentos.faltam|pluralize:"s" }}</a>{% else %}<span aria-hidden="true">✓</span> Documentos completos.{% if so_falta_enviar %} <strong>Falta revisar e enviar.</strong>{% endif %}{% endif %}</span>
+  {% elif documentos.faltam %}<span>{{ documentos.faltam }} documento{{ documentos.faltam|pluralize:"s" }} não anexado{{ documentos.faltam|pluralize:"s" }}.</span>{% endif %}
 </p>

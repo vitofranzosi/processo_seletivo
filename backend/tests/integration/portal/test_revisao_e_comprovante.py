@@ -54,7 +54,9 @@ def test_faltando_documento_a_revisao_nao_oferece_enviar(client, inscricao_de_ma
 
     corpo = client.get(reverse("portal:revisao", args=[incompleta.id])).content.decode()
 
-    assert "Falta enviar: Diploma de graduação" in corpo
+    assert "Falta 1 documento." in corpo and "#documentos" in corpo
+    diploma = corpo.split("Diploma de graduação")[1].split("</li>")[0]
+    assert "Ainda não anexado." in diploma
     assert "Enviar inscrição" not in corpo
     assert "Declarações" not in corpo, "não se pede aceite do que não se pode enviar"
 

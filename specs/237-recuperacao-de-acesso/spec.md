@@ -114,6 +114,7 @@ Alguém se passa por Carla. O aviso chega ao e-mail dela no pedido, ela fala com
 - **FR-13900**: Quem tem inscrição enviada e um e-mail só MUST ver, no comprovante e em "Minhas inscrições", um convite facultativo a cadastrar outro. O convite MUST dizer que o e-mail do trabalho ou da escola pode deixar de existir e que os avisos vão ao
   principal, com texto igual para todos.
 - **FR-13901**: A tela do código MUST orientar quem não abre mais aquele e-mail: entrar por outro da conta; usar um aparelho com o portal aberto; ou, se já enviou inscrição, falar com o atendimento. MUST ser igual para todo endereço (`FR-021` da `010`).
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: a pergunta fica à vista, e as três orientações abrem com um toque.)*
 - **FR-13902**: A lista vazia MUST perguntar se a pessoa já se inscreveu com outro e-mail e dizer com quem falar. O contato MUST ser o do atendimento que o portal já usa.
 
 ### B. O e-mail que saiu da conta

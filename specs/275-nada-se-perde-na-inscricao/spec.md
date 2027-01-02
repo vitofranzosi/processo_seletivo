@@ -68,6 +68,7 @@ E cada documento pedia um toque a mais, em "Anexar".
 - **FR-18010**: A tela MUST dizer que guardou, ou por que não guardou. Nada MUST ser guardado no navegador.
 - **UX-6500**: Depois de anexar, o foco MUST ficar no documento, e MUST NOT ser tirado de quem já foi a outro campo.
 - **UX-6501**: A tela MUST avisar, antes da escolha, que o arquivo é anexado na hora.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: o aviso saiu. A pessoa vê o arquivo anexado e pode trocá-lo ou removê-lo.)*
 
 ## Success Criteria
 

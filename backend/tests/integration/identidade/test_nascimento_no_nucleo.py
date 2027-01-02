@@ -73,7 +73,7 @@ def test_a_tela_pede_nome_cpf_e_data(client, nova):
 def test_a_tela_diz_para_que_serve_a_data(client, nova):
     """A finalidade, no ponto da coleta (FR-8314)."""
     corpo = client.get(reverse("portal:meus-dados")).content.decode()
-    assert "confirmar sua identidade em caso de dúvida" in corpo
+    assert "Seus dados identificam você nas inscrições e nos resultados." in corpo
 
 
 def test_sem_data_a_identidade_falta_o_nucleo(nova):

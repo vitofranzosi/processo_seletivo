@@ -1,0 +1,6 @@
+{% comment %}
+A situação e o prazo, com as mesmas palavras em "Sua inscrição" e na revisão (288, FR-19401). Quem já
+atingiu o limite de inscrições do Edital não vai poder enviar: a ele se diz o prazo como fato (279).
+{% endcomment %}
+<strong>{% if fechada %}Inscrição não enviada{% else %}Inscrição ainda não enviada{% endif %}</strong>
+{% if not fechada and selecao.periodo.fim %}<span>{% if no_limite %}As inscrições terminam em{% else %}Envie até{% endif %} <strong>{{ selecao.periodo.fim|date:"d/m/Y" }} às {{ selecao.periodo.fim|date:"H\hi" }}</strong>.</span>{% endif %}

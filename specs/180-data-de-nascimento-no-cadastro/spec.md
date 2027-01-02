@@ -208,6 +208,7 @@ Entrar com outro papel e não encontrar a ação.
   cadastro: ele continua pedido na inscrição, onde o Edital o configurou (D-003).
 - **FR-8314**: A tela "Seus dados" DEVE dizer em uma frase por que a data é pedida (para a instituição
   poder confirmar a identidade em caso de dúvida), como pede a avaliação de finalidade da LGPD.
+  *(Emendada pela `288` em 01/01/2027, por decisão do usuário: a razão da data cabe na mesma frase do nome e do CPF, “Seus dados identificam você nas inscrições e nos resultados”.)*
 
 ### Requisitos de experiência
 

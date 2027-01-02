@@ -4,7 +4,7 @@ vaga" caía em telas que não diziam vaga nenhuma. O contexto vem do destino da 
 nunca do e-mail: a tela é a mesma para quem existe e para quem não existe (010, FR-020, FR-021).
 {% endcomment %}
 {% if vaga %}
-<p class="vaga-do-destino">Inscrição em <strong>{{ vaga.perfil }}</strong> · {% if vaga.numero_no_titulo %}{{ vaga.titulo }}{% else %}Edital {{ vaga.numero }}{% if vaga.titulo %} — {{ vaga.titulo }}{% endif %}{% endif %}</p>
+<p class="vaga-do-destino"><span><strong>{{ vaga.perfil }}</strong><br>{% if vaga.numero_no_titulo %}{{ vaga.titulo }}{% else %}Edital {{ vaga.numero }}{% if vaga.titulo %} — {{ vaga.titulo }}{% endif %}{% endif %}</span>{% if outra_vaga %} <a href="{{ outra_vaga }}">Trocar vaga</a>{% endif %}</p>
 {% endif %}
 {% comment %}
 O destino da convocação (121, FR-3880), nas duas telas de acesso: a mesma frase para identificador

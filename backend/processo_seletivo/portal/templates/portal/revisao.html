@@ -5,8 +5,7 @@
 <h1>Revisar e enviar</h1>
 <p class="sub">{{ selecao.processo_titulo }} · Edital {{ selecao.numero }}/{{ selecao.ano }}</p>
 {% include "portal/_rascunho_fechado.html" %}
-{% if not fechada and not teto_atingido %}<p><strong>A inscrição ainda não foi enviada.</strong>{% if selecao.periodo.fim %} Você pode enviá-la até
-  {{ selecao.periodo.fim|date:"d/m/Y" }} às {{ selecao.periodo.fim|date:"H\hi" }}.{% endif %}</p>{% endif %}
+{% if not fechada and not teto_atingido %}<p class="resumo-documentos">{% include "portal/_situacao_do_envio.html" %}</p>{% endif %}
 
 {% if erros %}
 {% comment %}
@@ -34,8 +33,7 @@ declarações porque concordar com o Edital é parte do ato — pedir a concord�
 pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde estavam.
 {% endcomment %}
 <div class="aviso" role="alert">
-  <p><strong>O Edital foi atualizado.</strong> Houve alteração desde que você começou. Revise as
-    regras antes de enviar sua inscrição — seus dados e documentos continuam guardados.</p>
+  <p><strong>O Edital foi atualizado.</strong> Releia as regras antes de enviar. Seus dados e documentos continuam salvos.</p>
   <p><a href="{% url 'public-document' selecao.publicacao_id %}" target="_blank" rel="noopener">Ler
     o Edital vigente (PDF)</a></p>
   {% comment %}
@@ -71,18 +69,17 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
 {% endif %}
 
 <section aria-labelledby="oportunidade">
-  <h2 id="oportunidade">Oportunidade</h2>
-  <dl class="dados">
-    <dt>Perfil</dt><dd>{{ perfil.nome }}</dd>
+  <div class="titulo-com-editar"><h2 id="oportunidade">Vaga e concorrência</h2>{% if not fechada %}<a class="editar" href="{% url 'portal:inscricao' inscricao.id %}">Editar<span class="oculto"> a concorrência</span></a>{% endif %}</div>
+  <dl class="dados lado-a-lado">
+    <dt>Vaga</dt><dd>{{ perfil.nome }}</dd>
     {% if grupo %}<dt>Grupo</dt><dd>{{ grupo }}</dd>{% endif %}
-    {% if modalidade %}<dt>Concorrência</dt><dd><strong>{{ modalidade }}</strong>{% if consequencia %}<br>{{ consequencia }}{% endif %}</dd>{% endif %}
+    {% if falta_a_concorrencia and not fechada %}<dt>Concorrência</dt><dd>Falta escolher.</dd>{% elif modalidade %}<dt>Concorrência</dt><dd><strong>{{ modalidade }}</strong>{% if consequencia %}<br>{{ consequencia }}{% endif %}</dd>{% endif %}
   </dl>
-  <p><a href="{% url 'portal:inscricao' inscricao.id %}">Editar</a></p>
 </section>
 
 <section aria-labelledby="dados">
-  <h2 id="dados">Seus dados</h2>
-  <dl class="dados">
+  <div class="titulo-com-editar"><h2 id="dados">Seus dados</h2>{% if not fechada %}<a class="editar" href="{% url 'portal:inscricao' inscricao.id %}">Editar<span class="oculto"> seus dados</span></a>{% endif %}</div>
+  <dl class="dados lado-a-lado">
     {% for rotulo, valor in inscricao.os_dois_nomes %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}
     <dt>CPF</dt><dd>{{ inscricao.cpf }}</dd>
     {% comment %}
@@ -90,7 +87,7 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
     ela o envio é recusado, e esta linha leva até onde informá-la — e de volta para cá (FR-8303).
     {% endcomment %}
     <dt>Data de nascimento</dt>
-    <dd>{% if identidade.data_nascimento %}{{ identidade.data_nascimento|date:"d/m/Y" }}{% else %}Falta
+    <dd>{% if identidade.data_nascimento %}{{ identidade.data_nascimento|date:"d/m/Y" }}{% elif fechada %}Não informada.{% else %}Falta
       informar. <a href="{% url 'portal:meus-dados' %}?destino={% url 'portal:revisao' inscricao.id %}">Informar
       em Seus dados</a>{% endif %}</dd>
     <dt>E-mail</dt><dd>{{ inscricao.email }}</dd>
@@ -100,14 +97,13 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
     caminho até o campo.
     {% endcomment %}
     <dt>Telefone</dt>
-    <dd>{% if telefone_pendente %}{% if inscricao.telefone %}{{ inscricao.telefone }} — confira o
+    <dd>{% if fechada %}{{ inscricao.telefone|default:"Não informado." }}{% elif telefone_pendente %}{% if inscricao.telefone %}{{ inscricao.telefone }} — confira o
       número.{% else %}Falta informar.{% endif %} <a href="{% url 'portal:inscricao' inscricao.id %}#telefone">Informar
       em Sua inscrição</a>{% else %}{{ inscricao.telefone }}{% endif %}</dd>
     {% if onde_mora %}<dt>Onde mora</dt><dd>{{ onde_mora }}</dd>
-    {% elif falta_dizer_onde_mora %}<dt>Onde mora</dt><dd>Falta informar. <a href="{% url 'portal:inscricao' inscricao.id %}#onde-mora">Informar
+    {% elif falta_dizer_onde_mora and not fechada %}<dt>Onde mora</dt><dd>Falta informar. <a href="{% url 'portal:inscricao' inscricao.id %}#onde-mora">Informar
       onde você mora</a></dd>{% endif %}
   </dl>
-  <p><a href="{% url 'portal:inscricao' inscricao.id %}">Editar</a></p>
 </section>
 
 {% if fatos %}
@@ -117,19 +113,17 @@ pessoa saía da página. Agora se preenchem com os outros dados. Congelam no env
 vigorar: a classificação precisa do valor do momento da inscrição (015, D-2).
 {% endcomment %}
 <section aria-labelledby="fatos-exigidos">
-  <h2 id="fatos-exigidos">Dados que o Edital pede</h2>
-  <dl class="dados">
+  <div class="titulo-com-editar"><h2 id="fatos-exigidos">Dados que o Edital pede</h2>{% if not fechada %}<a class="editar" href="{% url 'portal:inscricao' inscricao.id %}#dados-do-edital">Editar<span class="oculto"> os dados que o Edital pede</span></a>{% endif %}</div>
+  <dl class="dados lado-a-lado">
     {% for fato in fatos %}<dt>{{ fato.nome }}</dt>
     <dd>{% if fato.falta %}{{ fato.falta }}{% else %}{{ fato.valor }}{% endif %}</dd>{% endfor %}
   </dl>
-  <p class="ajuda">Confira bem: depois do envio, eles não mudam.</p>
-  <p><a href="{% url 'portal:inscricao' inscricao.id %}#dados-do-edital">Editar</a></p>
 </section>
 {% endif %}
 
 <section aria-labelledby="documentos-revisao">
-  <h2 id="documentos-revisao">Documentos</h2>
-  <ul class="requisitos-lista">
+  <div class="titulo-com-editar"><h2 id="documentos-revisao">Documentos</h2>{% if not fechada %}<a class="editar" href="{% url 'portal:inscricao' inscricao.id %}#documentos">Editar<span class="oculto"> os documentos</span></a>{% endif %}</div>
+  <ul class="requisitos-lista conferencia">
     {% for linha in documentos.linhas %}
     <li class="requisito {% if linha.enviado and not fechada %}completo{% endif %}">
       <p class="nome">
@@ -154,7 +148,6 @@ vigorar: a classificação precisa do valor do momento da inscrição (015, D-2)
     </li>
     {% endfor %}
   </ul>
-  <p><a href="{% url 'portal:inscricao' inscricao.id %}">Editar</a></p>
 </section>
 
 {% comment %}
@@ -188,7 +181,7 @@ aviso apenas a antecipa, como o do prazo encerrado. O rascunho não muda de esta
   <p><strong>Esta inscrição não pode ser enviada.</strong> {{ teto }} Você já enviou
     {{ enviadas }}. O rascunho continua guardado.</p>
 </div>
-{% elif pendencias or not identidade.data_nascimento or telefone_pendente or falta_dizer_onde_mora or falta_o_grupo or falta_dado_do_edital %}
+{% elif pendencias or falta_a_concorrencia or not identidade.data_nascimento or telefone_pendente or falta_dizer_onde_mora or falta_o_grupo or falta_dado_do_edital %}
 {% comment %}
 O telefone entra aqui com frase própria (206, FR-11004): ele se informa, e não se "envia". Sem ele a
 revisão não oferece o envio, como não oferece com documento pendente — a recusa é do comando, e a
@@ -201,8 +194,9 @@ tela a antecipa.
   {% if falta_o_grupo %}<p>Falta escolher em qual grupo você concorre. <a href="{% url 'portal:inscricao' inscricao.id %}#grupo">Escolher o grupo</a></p>{% endif %}
   {% if falta_dizer_onde_mora %}<p>Falta dizer em qual estado você reside. Se preferir, escolha “Prefiro não informar”.
     <a href="{% url 'portal:inscricao' inscricao.id %}#onde-mora">Informar onde você mora</a></p>{% endif %}
-  {% if pendencias %}<p>Falta enviar: {{ pendencias|join:", " }}.</p>{% endif %}
-  {% if requerimento_pendente %}<p><a href="{% url 'portal:requerimento' inscricao.id %}">Preencher o Requerimento de Matrícula</a></p>{% endif %}
+  {% if falta_a_concorrencia %}<p>Falta escolher como você deseja concorrer. <a href="{% url 'portal:inscricao' inscricao.id %}#modalidade">Escolher<span class="oculto"> como concorrer</span></a></p>{% endif %}
+  {% if documentos.faltam %}<p>Falta{{ documentos.faltam|pluralize:"m" }} {{ documentos.faltam }} documento{{ documentos.faltam|pluralize:"s" }}. <a href="{% url 'portal:inscricao' inscricao.id %}#documentos">Anexar<span class="oculto"> os documentos</span></a></p>{% endif %}
+  {% if requerimento_pendente %}<p>Falta enviar o Requerimento de Matrícula. <a href="{% url 'portal:requerimento' inscricao.id %}">Preencher<span class="oculto"> o Requerimento de Matrícula</span></a></p>{% endif %}
 </div>
 {% elif retificado %}
 {% comment %}
@@ -233,10 +227,10 @@ governar o envio, e a pessoa precisa ter lido essa versão antes de declarar.
       <label for="ciencia">Declaro ter lido e estar de acordo com o Edital e os atos vigentes.</label>
     </p>
   </section>
+  <p class="consequencia-do-envio">Depois de enviar, não dá para alterar.{% if teto %} {{ teto }}{% endif %}</p>
   <button type="submit" class="principal">Enviar inscrição</button>
   {% comment %} Na conexão lenta, nada mudava depois do toque, e a pessoa tocava de novo (279). {% endcomment %}
   <p class="situacao" role="status" data-enquanto-envia="Enviando sua inscrição… Não feche esta página."></p>
-  <p class="ajuda">Depois de enviada, a inscrição não pode ser alterada.{% if teto %} {{ teto }}{% endif %}</p>
 </form>
 {% endif %}
 {% load static %}<script src="{% static 'portal/recusa.js' %}" defer></script>
