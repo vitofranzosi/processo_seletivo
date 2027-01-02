@@ -2524,6 +2524,34 @@ class Alcance:
         return self.pratica(responsavel)
 
 
+def da_etapa(edital, ator, etapa_id, *, conteudo, panorama, resumo, agora=None):
+    """`(a célula, as providências, sem_efeito)` de uma Etapa, para a tela da distribuição (293).
+
+    **O leitor do Centro restrito, e não uma segunda regra**: a tela diz a situação e as ações com
+    os nomes que o Centro usa. `panorama` e `resumo` são os que a tela já leu, e por isso perguntar
+    aqui não custa a derivação do Edital inteiro (FR-20012). A avaliação da própria pessoa fica de
+    fora: é da carga dela, que a tela também já tem.
+
+    **A Etapa de que nenhum ato depende é lida como as outras**: o Centro não a cobra, e por isso
+    não a deriva, mas quem abriu a tela dela veio distribuir ou consolidar. `sem_efeito` é o que a
+    tela diz a mais.
+    """
+    from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
+
+    leitor = _Leitor(edital, ator, conteudo, agora or timezone.now())
+    eid = str(etapa_id)
+    leitor.periodo = periodo_de_inscricoes(
+        leitor.conteudo, leitor.agora, suspensao=leitor.suspensao_das_inscricoes
+    )
+    leitor.trabalho = []
+    leitor.inscritos_por_perfil = {"": len(panorama["estados"])} if panorama["estados"] else {}
+    leitor.etapas = [leitor.etapas_por_id[eid]] if eid in leitor.etapas_por_id else []
+    leitor.lidos = {eid: (panorama, resumo)}
+    sem_efeito = expectativa_das_etapas(leitor.conteudo).get(eid, SEM_EFEITO) == SEM_EFEITO
+    lida = leitor._etapas_no_edital({eid: ESPERADA}).get(eid) or {}
+    return lida.get("resumo"), leitor.providencias, sem_efeito
+
+
 def _presidencias(processo):
     """`[(subject, acesso suspenso)]` das presidências do Processo, numa consulta (Q-MA-1; 227)."""
     from processo_seletivo.comissoes.domain import funcoes
@@ -2562,34 +2590,6 @@ def do_edital(edital, ator, *, agora=None, em_curso=None, perfis=None, trabalho=
         # log, com o Edital, para ser corrigido.
         logger.exception("andamento_indisponivel", extra={"edital": str(edital.id)})
         return None
-
-
-def da_etapa(edital, ator, etapa_id, *, conteudo, panorama, resumo, agora=None):
-    """`(a célula, as providências, sem_efeito)` de uma Etapa, para a tela da distribuição (293).
-
-    **O leitor do Centro restrito, e não uma segunda regra**: a tela diz a situação e as ações com
-    os nomes que o Centro usa. `panorama` e `resumo` são os que a tela já leu, e por isso perguntar
-    aqui não custa a derivação do Edital inteiro (FR-20012). A avaliação da própria pessoa fica de
-    fora: é da carga dela, que a tela também já tem.
-
-    **A Etapa de que nenhum ato depende é lida como as outras**: o Centro não a cobra, e por isso
-    não a deriva, mas quem abriu a tela dela veio distribuir ou consolidar. `sem_efeito` é o que a
-    tela diz a mais.
-    """
-    from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
-
-    leitor = _Leitor(edital, ator, conteudo, agora or timezone.now())
-    eid = str(etapa_id)
-    leitor.periodo = periodo_de_inscricoes(
-        leitor.conteudo, leitor.agora, suspensao=leitor.suspensao_das_inscricoes
-    )
-    leitor.trabalho = []
-    leitor.inscritos_por_perfil = {"": len(panorama["estados"])} if panorama["estados"] else {}
-    leitor.etapas = [leitor.etapas_por_id[eid]] if eid in leitor.etapas_por_id else []
-    leitor.lidos = {eid: (panorama, resumo)}
-    sem_efeito = expectativa_das_etapas(leitor.conteudo).get(eid, SEM_EFEITO) == SEM_EFEITO
-    lida = leitor._etapas_no_edital({eid: ESPERADA}).get(eid) or {}
-    return lida.get("resumo"), leitor.providencias, sem_efeito
 
 
 def da_lista(andamento, marco_id, lista_id, preferir=None, todas_as_listas=False):

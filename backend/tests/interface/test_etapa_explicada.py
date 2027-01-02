@@ -1,7 +1,7 @@
 """A tela da distribuição diz em que pé a Etapa está, e o mesmo que o Centro diz (293).
 
 **O que se prova primeiro é a igualdade**: a situação e as ações da tela saem da derivação do
-Centro, e a cada momento da Etapa as duas listas são a mesma (FR-20000, SC-12300). Depois, o que a
+Centro, e a cada momento da Etapa as duas listas são a mesma (FR-20000, SC-12900). Depois, o que a
 tela não oferece — o que o comando recusaria — e o que ela não pode perder.
 """
 
@@ -403,7 +403,7 @@ def test_os_outros_lugares_da_etapa_continuam_ao_alcance(client, p1):
 
 
 def test_propor_e_confirmar_pela_tela_grava_o_que_o_comando_grava(client, gestor, vazio):
-    """Os campos que a tela envia, e o resultado do comando com as mesmas escolhas (SC-12305)."""
+    """Os campos que a tela envia, e o resultado do comando com as mesmas escolhas (SC-12905)."""
     from processo_seletivo.avaliacoes.application.distribuicao import propor_rodizio
 
     maria = vazio["membros"]["maria"]

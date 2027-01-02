@@ -6,7 +6,7 @@
 
 **Status**: autorizada pelo usuário em 01/01/2027, numa spec só para dois diagnósticos, com implementação em dois PRs: a situação e o acompanhamento, e depois as operações e as conferências.
 
-> **Faixa de identificadores.** Abre em **FR-20000**, **SC-12300** e **UX-7700**. Em 01/01/2027, com as branches abertas, os maiores em uso eram os da `292`.
+> **Faixa de identificadores.** Abre em **FR-20000**, **SC-12900** e **UX-8300**. Em 01/01/2027, com as branches abertas, os maiores em uso eram os da `292`.
 
 ## As decisões do usuário
 
@@ -125,18 +125,18 @@ Marta preside a comissão. Abre a Etapa e lê a situação e a próxima ação, 
 
 ## Interface
 
-- **UX-7700**: A situação, a ação, os números e a tabela usam as peças da `277`.
-- **UX-7701**: No celular, cada avaliador e cada inscrição viram um cartão, com o nome da coluna antes do valor, sem rolagem lateral.
-- **UX-7702**: O foco vai ao título ou à mensagem quando a tela muda.
+- **UX-8300**: A situação, a ação, os números e a tabela usam as peças da `277`.
+- **UX-8301**: No celular, cada avaliador e cada inscrição viram um cartão, com o nome da coluna antes do valor, sem rolagem lateral.
+- **UX-8302**: O foco vai ao título ou à mensagem quando a tela muda.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-12300**: Em cada situação da User Story 1, a ação destacada é a primeira que o Centro mostra para a Etapa.
-- **SC-12301**: Com 600 inscrições e 12 avaliadores, a tela em andamento cabe em 1.600 px e 250 palavras, com a lista recolhida.
-- **SC-12302**: Distribuir 600 entre 12 ou entre 30 avaliadores pede até 3 gestos a partir da tela.
-- **SC-12303**: Passar 20 inscrições de um avaliador a outro pede até 12 gestos.
-- **SC-12304**: A conferência para consolidar 380 mostra o botão em até 1.200 px.
-- **SC-12305**: As atribuições criadas pela tela nova são iguais às da tela anterior, para os mesmos dados e escolhas.
+- **SC-12900**: Em cada situação da User Story 1, a ação destacada é a primeira que o Centro mostra para a Etapa.
+- **SC-12901**: Com 600 inscrições e 12 avaliadores, a tela em andamento cabe em 1.600 px e 250 palavras, com a lista recolhida.
+- **SC-12902**: Distribuir 600 entre 12 ou entre 30 avaliadores pede até 3 gestos a partir da tela.
+- **SC-12903**: Passar 20 inscrições de um avaliador a outro pede até 12 gestos.
+- **SC-12904**: A conferência para consolidar 380 mostra o botão em até 1.200 px.
+- **SC-12905**: As atribuições criadas pela tela nova são iguais às da tela anterior, para os mesmos dados e escolhas.
 
 ## Fora do escopo
 

@@ -19,6 +19,9 @@
 .outros-lugares li{margin:.35rem 0}
 .outros-lugares .ajuda{display:inline;margin-left:.25rem}
 @media(max-width:700px){
+  .distribuicao-da-etapa .resumo{grid-template-columns:repeat(auto-fit,minmax(5.5rem,1fr));gap:.5rem}
+  .distribuicao-da-etapa .resumo li{padding:.5rem .7rem}
+  .quem-avalia .progresso-de-quem{grid-column:1/-1}
   .inscricoes-da-etapa,.inscricoes-da-etapa :is(tbody,tr,td){display:block;width:auto}
   .inscricoes-da-etapa thead tr{display:block;border:0}
   .inscricoes-da-etapa thead th:not(:first-child){display:none}
