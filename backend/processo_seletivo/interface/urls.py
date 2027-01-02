@@ -821,6 +821,11 @@ urlpatterns = [
         name="distribuicao-remover",
     ),
     path(
+        "editais/<uuid:edital_id>/distribuicao/<uuid:etapa_id>/selecao",
+        views.selecao_da_distribuicao,
+        name="distribuicao-selecao",
+    ),
+    path(
         "editais/<uuid:edital_id>/distribuicao/<uuid:etapa_id>/impedimentos",
         views.impedimentos,
         name="impedimentos",

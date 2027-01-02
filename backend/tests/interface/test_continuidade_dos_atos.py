@@ -42,6 +42,7 @@ FORA_ASSISTENTE = "conversa com o assistente, que não é ato do certame"
 FORA_RASCUNHO = "grava rascunho, e não ato publicado"
 FORA_ACOMPANHAMENTO = "quem acompanha as inscrições (233): não é ato do certame, e volta à lista"
 FORA_CONVIDADO = "a porta de quem foi convidado (233), que não tem conta nem Centro"
+FORA_LEITURA = "só lê o que a pessoa selecionou (293): nada se grava, e a tela continua a mesma"
 FORA_APOIO = "consulta de quem responde ao candidato (236): não é ato do certame, e volta à pessoa"
 
 #: A tela da convocação e a página da pessoa (216): cada ato volta para onde foi praticado.
@@ -122,6 +123,7 @@ INVENTARIO = {
     # O ato deixa trabalho na mesma tela: a frase, o "Em seguida" e a volta (FR-10002, FR-10013).
     "distribuicao": (BLOCO, ("interface/distribuicao.html",)),
     "distribuicao-remover": (BLOCO, ("interface/distribuicao.html",)),
+    "distribuicao-selecao": (FORA, FORA_LEITURA),
     "consolidar-resultados": (BLOCO, ("interface/distribuicao.html",)),
     "encaminhar-ao-vivo": (BLOCO, ("interface/distribuicao.html",)),
     "impedimentos": (BLOCO, ("interface/impedimentos.html",)),

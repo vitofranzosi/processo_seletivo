@@ -13,7 +13,7 @@
 <p class="sucesso" role="status" tabindex="-1">{{ resultado.feitas }} ocorrênci{{ resultado.feitas|pluralize:"a,as" }} {{ resultado.verbo }}{{ resultado.feitas|pluralize:",s" }}{% if resultado.recusadas %}, e {{ resultado.recusadas }} inscriç{{ resultado.recusadas|pluralize:"ão,ões" }} recusada{{ resultado.recusadas|pluralize:"s" }}{% endif %}.
   Os Resultados estão em <a href="{% url 'interface:resultados-da-etapa' edital.id etapa.id %}">Resultados da Etapa</a>.</p>
 {% for grupo in resultado.agrupados %}
-<p class="aviso">{{ grupo.motivo }} — {{ grupo.inscricoes|join:", " }}{% if grupo.restantes %} e mais {{ grupo.restantes }}{% endif %}.</p>
+<p class="aviso">{{ grupo.motivo }} — {{ grupo.exemplos }}.</p>
 {% endfor %}
 {% include "interface/_em_seguida.html" %}
 {% endif %}

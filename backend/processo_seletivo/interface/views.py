@@ -21,7 +21,7 @@ from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
-from django.http import Http404, HttpResponse, QueryDict
+from django.http import Http404, HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -219,6 +219,7 @@ from processo_seletivo.inscricoes.application.consulta import (
 )
 from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.interface import (
+    a_distribuir,
     acoes,
     agenda_na_distribuicao,
     agora_na_classificacao,
@@ -7659,7 +7660,13 @@ def impedimentos(request, edital_id, etapa_id):
     ator, edital, etapa = _etapa_para_distribuir(request, edital_id, etapa_id)
     if ator is None:
         return identidade.pedir_identificacao(request)
-    erro, confirmacao, digitado = None, None, {}
+    erro, confirmacao = None, None
+    # Da linha da inscrição, na distribuição, vêm a inscrição e quem a avalia (293, FR-20026). O
+    # motivo e a conferência do alcance continuam os mesmos.
+    digitado = {
+        "inscricao_id": _protocolo_no_edital(edital, request.GET.get("inscricao")),
+        "identity_subject": request.GET.get("avaliador") or "",
+    }
     if request.method == "POST":
         dados = forms.ler_impedimento(request.POST)
         digitado = dados
@@ -7750,6 +7757,18 @@ def impedimentos(request, edital_id, etapa_id):
     )
 
 
+def _protocolo_no_edital(edital, identificador):
+    """O protocolo da inscrição que veio no link: é o que a pessoa reconhece no campo."""
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    if not identificador or not _e_identificador(identificador):
+        return ""
+    achada = Inscricao.objects.filter(
+        pk=identificador, edital=edital, status=Inscricao.Status.SUBMETIDA
+    ).first()
+    return (achada.protocolo or str(achada.id)) if achada else ""
+
+
 @require_http_methods(["POST"])
 def reabrir_avaliacao(request, edital_id, etapa_id):
     """Reabertura: ato da presidência, com motivo, registrado (FR-036).
@@ -7827,6 +7846,10 @@ def consolidar_resultados(request, edital_id, etapa_id):
                 correlation_id=getattr(request, "correlation_id", ""),
                 grupos=grupos,
             )
+            lote = request.session["resultado_da_consolidacao"]
+            request.session["selecao_feita"] = request.POST.get("da_selecao") == "1" and bool(
+                lote.get("feitas") or lote.get("mantidas")
+            )
         except DomainError as recusa:
             if recusa.status == 404:
                 raise Http404 from recusa
@@ -7876,12 +7899,21 @@ def consolidar_resultados(request, edital_id, etapa_id):
                     "processo": edital.processo,
                     "etapa": etapa,
                     "consolidaveis": consolidaveis,
+                    "quadros": a_distribuir.quadros_da_consolidacao(
+                        consolidaveis,
+                        tudo_a_vista=any(item.comprovacao is not None for item in consolidaveis),
+                    ),
                     "recusas": recusas,
+                    "a_vista": a_distribuir.A_VISTA,
                     # O vídeo que não confirmou (166, FR-7138): a ação de encaminhar, na mesma tela.
                     "encaminhar_ao_vivo": any(
                         recusa.motivo == ENCAMINHAR_AO_VIVO for recusa in recusas
                     ),
                     "todas_as_prontas": todas_as_prontas,
+                    # Volta preenchido quando o grupo comprovado foi recusado, e a conferência se
+                    # refaz: o campo é o da própria confirmação.
+                    "da_selecao": bool(request.POST.getlist("inscricao_id"))
+                    or request.POST.get("da_selecao") == "1",
                     # Centenas de linhas não se conferem uma a uma: o total por consequência é
                     # o que a presidência compara com o que esperava da Etapa, antes de descer
                     # à tabela. Sai do mesmo plano que o ato relê, e não de uma contagem à parte.
@@ -8044,12 +8076,24 @@ def remover_atribuicao(request, edital_id, etapa_id):
     if ator is None:
         return identidade.pedir_identificacao(request)
     destino = reverse("interface:distribuicao", args=[edital_id, etapa_id])
-    marcadas = request.POST.getlist("atribuicao_id")
+    marcadas = [i for i in request.POST.getlist("atribuicao_id") if _e_identificador(i)]
     chave = request.POST.get("chave_idempotencia") or uuid4().hex
     if request.POST.get("confirmar") != "1":
+        # Da lista vêm as inscrições, e de quem retirar: a seleção é uma só, a mesma de distribuir e
+        # de consolidar (293, FR-20024). As paradas continuam vindo pela própria atribuição.
+        inscricoes = {i for i in request.POST.getlist("inscricao_id") if _e_identificador(i)}
+        sem_ela = 0
+        if inscricoes and not marcadas:
+            achadas = a_distribuir.atribuicoes_das(
+                edital, etapa_id, inscricoes, request.POST.get("retirar_de") or ""
+            )
+            marcadas = [atribuicao for atribuicao, _ in achadas]
+            sem_ela = len(inscricoes) - len({inscricao for _, inscricao in achadas})
         if not marcadas:
             request.session["erro_da_distribuicao"] = (
-                "Selecione ao menos uma atribuição para remover."
+                "Nenhuma das inscrições selecionadas está distribuída a quem você escolheu."
+                if inscricoes
+                else "Selecione ao menos uma inscrição para retirar."
             )
             return redirect(destino)
         return marcar_como_privada(
@@ -8061,7 +8105,10 @@ def remover_atribuicao(request, edital_id, etapa_id):
                     "processo": edital.processo,
                     "etapa": etapa,
                     "etapa_id": etapa_id,
-                    **_alcance_da_remocao(edital, etapa_id, marcadas),
+                    **a_distribuir.alcance_da_retirada(edital, etapa_id, marcadas),
+                    "sem_ela": sem_ela,
+                    "de_alguem": bool(request.POST.get("retirar_de")),
+                    "da_selecao": bool(inscricoes),
                     "chave_idempotencia": chave,
                 },
             )
@@ -8074,42 +8121,16 @@ def remover_atribuicao(request, edital_id, etapa_id):
             idempotency_key=chave,
             correlation_id=getattr(request, "correlation_id", ""),
         )
+        # Só o ato praticado sobre a seleção a encerra: retirar as paradas não mexe nela (293).
+        request.session["selecao_feita"] = (
+            request.POST.get("da_selecao") == "1"
+            and request.session["resultado_da_distribuicao"]["feitas"] > 0
+        )
     except DomainError as recusa:
         if recusa.status == 404:
             raise Http404 from recusa
         request.session["erro_da_distribuicao"] = recusa.detail
     return redirect(destino)
-
-
-def _alcance_da_remocao(edital, etapa_id, atribuicao_ids):
-    """O que a remoção alcança e o que ela não alcança, lido sem trava e sem inativar nada.
-
-    **A palavra final continua sendo do comando**, que relê sob `select_for_update`: entre esta
-    tela e a confirmação alguém pode concluir uma avaliação, e é a trava que impede a via comum de
-    alcançar trabalho concluído (FR-092). O que se lê aqui é o alcance provável, e a recusa
-    declarada na volta continua respondendo pelo que de fato aconteceu.
-    """
-    from processo_seletivo.avaliacoes.models import Atribuicao, Avaliacao
-
-    atribuicoes = list(
-        Atribuicao.objects.filter(
-            pk__in=[item for item in atribuicao_ids if _e_identificador(item)],
-            edital=edital,
-            etapa_id=etapa_id,
-            ativo=True,
-        )
-        .select_related("membro", "inscricao")
-        .order_by("inscricao__protocolo", "membro__identity_subject")
-    )
-    concluidas = set(
-        Avaliacao.objects.filter(
-            atribuicao__in=atribuicoes, estado=Avaliacao.Estado.CONCLUIDA
-        ).values_list("atribuicao_id", flat=True)
-    )
-    return {
-        "removiveis": [item for item in atribuicoes if item.id not in concluidas],
-        "intocaveis": [item for item in atribuicoes if item.id in concluidas],
-    }
 
 
 def _e_identificador(valor):
@@ -8174,6 +8195,7 @@ def distribuicao(request, edital_id, etapa_id):
                     correlation_id=getattr(request, "correlation_id", ""),
                 )
                 request.session["resultado_da_distribuicao"] = resultado
+                request.session["selecao_feita"] = bool(resultado["feitas"])
                 return redirect(request.get_full_path())
         except DomainError as recusa:
             if recusa.status == 404:
@@ -8206,30 +8228,14 @@ def distribuicao(request, edital_id, etapa_id):
     agenda_aqui = agenda_na_distribuicao.contexto(
         edital, etapa_id, previstas=avaliacoes_previstas(etapa)
     )
-    dia = request.GET.get("dia") or ""
-    banca = request.GET.get("banca") or ""
-    # Um filtro só para as contagens da `012` e da `013` (293, FR-20007). Os endereços com
-    # `cobertura` e `prontidao` continuam valendo: outras telas os usam.
-    mostrar = request.GET.get("mostrar") or ""
-    campo, _, valor = mostrar.partition(":")
-    cobertura = valor if campo == "cobertura" else request.GET.get("cobertura") or ""
-    prontidao = valor if campo == "prontidao" else request.GET.get("prontidao") or ""
-    avaliador = request.GET.get("avaliador") or ""
-    busca = (request.GET.get("q") or "").strip()
-    so_pendentes = request.GET.get("pendentes") == "1"
+    pedido = _filtros_da_distribuicao(request.GET)
     linhas, pagina = avaliacao_selectors.inscricoes_da_etapa(
         edital=edital,
         etapa=etapa,
         pagina=request.GET.get("pagina") or 1,
-        cobertura=cobertura or None,
-        avaliador=avaliador or None,
         panorama=panorama,
-        prontidao=prontidao or None,
         horarios=agenda_aqui.horarios,
-        dia=dia or None,
-        banca=banca or None,
-        busca=busca or None,
-        pendentes=so_pendentes,
+        **pedido,
     )
     resumo = avaliacao_selectors.resumo_da_etapa(edital=edital, etapa=etapa, panorama=panorama)
     carga = avaliacao_selectors.carga_por_avaliador(
@@ -8267,6 +8273,26 @@ def distribuicao(request, edital_id, etapa_id):
         em_curso=bool(em_curso),
         minhas=minhas,
     )
+    # Quem vem marcado para receber, e quem perdeu as que faltam (FR-20020, FR-20021).
+    receber, avisos_de_volta = avaliadores, []
+    if situacao.distribui:
+        falta = a_distribuir.faltantes(
+            edital,
+            etapa,
+            etapa_id,
+            panorama=panorama,
+            pessoas=[linha["membro"].identity_subject for linha in carga],
+        )
+        receber, avisos_de_volta = a_distribuir.marcar(avaliadores, falta)
+        if proposta:
+            proposta["voltam"] = a_distribuir.voltariam(proposta["pares"], falta.origem)
+    if proposta:
+        proposta["por_motivo"] = a_distribuir.agrupar_os_de_fora(proposta["fora"])
+        # O comando distribui também a que já tem resultado sem avaliação, como a ausência (012): a
+        # conferência diz quantas, ou o número dela não bateria com o do botão que a abriu.
+        proposta["com_resultado"] = len(
+            {i for i, _ in proposta["pares"]} & set(panorama["resultados"] or ())
+        )
     resultado = request.session.pop("resultado_da_distribuicao", None)
     consolidacao = request.session.pop("resultado_da_consolidacao", None)
     gravou = (resultado or {}).get("feitas") or (consolidacao or {}).get("feitas")
@@ -8284,6 +8310,10 @@ def distribuicao(request, edital_id, etapa_id):
         and not panorama["bloqueio_da_etapa"]
         and bool(situacao.consolida or resumo.get("reavaliacoes"))
     )
+    # Há o que retirar: alguma avaliação ainda não concluída, inclusive a de quem saiu da Etapa.
+    retira_selecao = not situacao.so_consulta and bool(
+        resumo["paradas"] or any(linha["ativas"] > linha["concluidas"] for linha in carga)
+    )
     # A página seguinte leva a pergunta inteira, menos a própria página (FR-049).
     filtros = request.GET.copy()
     filtros.pop("pagina", None)
@@ -8299,23 +8329,30 @@ def distribuicao(request, edital_id, etapa_id):
                 "pagina": pagina,
                 "carga": avaliadores,
                 # Quem escolhe alguém procura pelo nome; a tabela é que segue o que falta.
-                "por_nome": sorted(avaliadores, key=lambda linha: linha["nome"].casefold()),
+                "por_nome": sorted(receber, key=lambda linha: linha["nome"].casefold()),
+                "avisos_de_volta": avisos_de_volta,
                 "resumo": resumo,
                 "situacao": situacao,
                 "numeros": etapa_explicada.numeros(resumo),
                 # Antes da primeira distribuição, os números e a tabela seriam uma coluna de zeros.
                 "comecou": bool(resumo["atribuicoes"] or resumo.get("consolidadas")),
                 "grupos": etapa_explicada.grupos(
-                    resumo, cobertura=cobertura, prontidao_=prontidao, mostrar=mostrar
+                    resumo,
+                    cobertura=pedido["cobertura"] or "",
+                    prontidao_=pedido["prontidao"] or "",
                 ),
-                "busca": busca,
-                "so_pendentes": so_pendentes,
+                "busca": pedido["busca"] or "",
+                "so_pendentes": pedido["pendentes"],
                 "filtros": filtros.urlencode(),
                 # A lista vem recolhida, e aberta a quem perguntou algo a ela (FR-20008).
                 "lista_aberta": bool(request.GET),
                 "escolhe_quem": escolhe_quem,
                 "consolida_selecao": consolida_selecao,
-                "seleciona": escolhe_quem or consolida_selecao,
+                "retira_selecao": retira_selecao,
+                "selecao_feita": request.session.pop("selecao_feita", False),
+                "escolhe_de_quem": resumo["previstas"] > 1
+                or any(len(linha["atribuicoes"]) > 1 for linha in linhas),
+                "seleciona": escolhe_quem or consolida_selecao or retira_selecao,
                 # O próximo passo do Edital custa a derivação inteira: só a Etapa concluída o lê, e
                 # depois de um ato o "Em seguida" já o diz.
                 "proximo_passo": (
@@ -8338,10 +8375,10 @@ def distribuicao(request, edital_id, etapa_id):
                 "quem_filtra": etapa_explicada.quem_filtra(
                     avaliadores,
                     avaliacao_selectors.avaliaram_e_sairam(edital=edital, etapa_id=etapa_id),
-                    avaliador,
+                    pedido["avaliador"],
                 ),
-                "dia": dia,
-                "banca": banca,
+                "dia": pedido["dia"] or "",
+                "banca": pedido["banca"] or "",
                 "agenda_aqui": agenda_aqui,
                 "conflitos_da_pessoa": agenda_na_distribuicao.conflitos_da_pessoa(
                     agenda_aqui.coerencia
@@ -8361,11 +8398,87 @@ def distribuicao(request, edital_id, etapa_id):
                 "chave_idempotencia": uuid4().hex,
                 "chave_remocao": uuid4().hex,
                 "chave_rodizio": uuid4().hex,
-                "tem_atribuicoes": any(linha["atribuicoes"] for linha in linhas),
                 "paradas": avaliacao_selectors.avaliacoes_paradas(
                     edital=edital, etapa_id=etapa_id, resolvidas=panorama["resultados"]
                 ),
             },
+        )
+    )
+
+
+def _filtros_da_distribuicao(dados):
+    """Os filtros da lista, como a consulta os recebe: a tela e a seleção leem os mesmos.
+
+    Um filtro só para as contagens da `012` e da `013` (293, FR-20007). Os endereços com `cobertura`
+    e `prontidao` continuam valendo: outras telas os usam.
+    """
+    campo, _, valor = (dados.get("mostrar") or "").partition(":")
+    return {
+        "cobertura": (valor if campo == "cobertura" else dados.get("cobertura")) or None,
+        "prontidao": (valor if campo == "prontidao" else dados.get("prontidao")) or None,
+        "avaliador": dados.get("avaliador") or None,
+        "dia": dados.get("dia") or None,
+        "banca": dados.get("banca") or None,
+        "busca": (dados.get("q") or "").strip() or None,
+        "pendentes": dados.get("pendentes") == "1",
+    }
+
+
+@require_http_methods(["GET", "POST"])
+def selecao_da_distribuicao(request, edital_id, etapa_id):
+    """O que a seleção entre páginas pergunta ao servidor. **Não grava nada** (293, FR-20024).
+
+    `GET` devolve as primeiras inscrições do filtro, na ordem da lista (FR-20025); `POST`, os nomes
+    das que a pessoa selecionou. A aba guarda só os identificadores: nome de candidato não fica no
+    navegador, e os identificadores não vão no endereço.
+    """
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    ator, edital, etapa = _etapa_para_distribuir(request, edital_id, etapa_id)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    conteudo = conteudo_vigente(edital)
+    panorama = prontidao_013.panorama_da_etapa(
+        edital=edital, etapa=etapa, conteudo=conteudo, exigir_periodo=False
+    )
+    if request.method == "GET":
+        pedidas = request.GET.get("primeiras") or ""
+        agenda_aqui = agenda_na_distribuicao.contexto(
+            edital, etapa_id, previstas=avaliacoes_previstas(etapa)
+        )
+        linhas = []
+        # `isdecimal` e o teto: um número absurdo no endereço não vira consulta.
+        if pedidas.isdecimal() and 0 < int(pedidas[:6]):
+            linhas, _ = avaliacao_selectors.inscricoes_da_etapa(
+                edital=edital,
+                etapa=etapa,
+                panorama=panorama,
+                horarios=agenda_aqui.horarios,
+                primeiras=int(pedidas[:6]),
+                **_filtros_da_distribuicao(request.GET),
+            )
+        return marcar_como_privada(
+            JsonResponse({"inscricoes": [str(linha["inscricao"].id) for linha in linhas]})
+        )
+    pedidas = [i for i in request.POST.getlist("inscricao_id") if _e_identificador(i)]
+    participantes = panorama["participantes"]
+    return marcar_como_privada(
+        JsonResponse(
+            {
+                "inscricoes": [
+                    {
+                        "id": str(inscricao.id),
+                        "protocolo": inscricao.protocolo or str(inscricao.id),
+                        "nome": inscricao.nome or "—",
+                        # A que deixou de participar, ou foi cancelada, faz o envio inteiro ser
+                        # recusado: a relação diz qual é, para a pessoa tirá-la.
+                        "fora": inscricao.id not in participantes,
+                    }
+                    for inscricao in Inscricao.objects.filter(edital=edital, pk__in=pedidas)
+                    .exclude(status=Inscricao.Status.RASCUNHO)
+                    .order_by("protocolo", "id")
+                ]
+            }
         )
     )
 

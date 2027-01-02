@@ -7,16 +7,17 @@ Os dois gestos da Etapa que são formulários desta tela (293): pedir a proposta
   {% csrf_token %}
   <input type="hidden" name="acao" value="propor">
   {% comment %} Em colunas: são tantas caixas quanto há gente alocada, com o que falta a cada um ao lado do nome. {% endcomment %}
-  <fieldset class="em-colunas">
+  <fieldset class="em-colunas" data-todos>
     <legend>Entre quem distribuir</legend>
     {% for linha in por_nome %}
     <label for="rodizio-{{ linha.membro.id }}">
-      <input type="checkbox" id="rodizio-{{ linha.membro.id }}" name="membro_id" value="{{ linha.membro.id }}">
+      <input type="checkbox" id="rodizio-{{ linha.membro.id }}" name="membro_id" value="{{ linha.membro.id }}"{% if linha.marcado %} checked{% endif %}>
       {{ linha.nome }}
       <span class="ajuda">{% if linha.ativas %}{{ linha.ativas|contagem:"recebida,recebidas" }}, {{ linha.pendentes|contagem:"pendente,pendentes" }}{% else %}nenhuma recebida{% endif %}</span>
     </label>
     {% endfor %}
   </fieldset>
+  {% for frase in avisos_de_volta %}<p class="aviso">{{ frase }}</p>{% endfor %}
   {% if not agenda_da_etapa.existe and not resumo.atribuicoes %}<p>Cada pessoa tem dia e horário para comparecer? <a href="{% url 'interface:agenda-configurar' edital.id etapa.id %}">Configure a agenda</a> antes de distribuir.</p>{% endif %}
   <p class="acoes"><button type="submit" class="botao{% if not principal %} secundario{% endif %}">{{ acao.rotulo }}</button></p>
   <p class="ajuda">A próxima tela mostra quanto cada pessoa recebe. Nada é gravado antes da sua confirmação.</p>

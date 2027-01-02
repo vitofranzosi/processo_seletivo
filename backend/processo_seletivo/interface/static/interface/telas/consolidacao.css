@@ -7,3 +7,4 @@
 /* O motivo só existe para quem não comprovou o declarado. Sem `:has`, ele aparece sempre, e o ato
    continua exigindo-o só quando o grupo muda. */
 .grupo-comprovado:has(option[value=""]:checked) .motivo-do-grupo { display: none; }
+.protocolo-da-linha { white-space: nowrap; }

@@ -1,4 +1,4 @@
-{% extends "interface/base.html" %}{% load interface_extras %}
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}Conferir retirada — {{ etapa.name }}{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:distribuicao' edital.id etapa_id %}">{{ etapa.name }}</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
 {% block conteudo %}
@@ -13,30 +13,40 @@ avaliador a inscrição que ele já estava lendo, sem que nada perguntasse.
 A tela declara o alcance como a inclusão na comissão declara o dela: quem perde qual inscrição, e
 o que a via comum **não** alcança. Esta última era a recusa que só se lia depois de tentar.
 {% endcomment %}
-<p class="ajuda">A atribuição retirada permanece registrada como inativa: o histórico não é
-  apagado, e redistribuir a mesma inscrição à mesma pessoa cria uma atribuição nova.</p>
-
 {% if removiveis %}
 <section aria-labelledby="alcance" class="consequencias">
-  <h2 id="alcance">O que será retirado — {{ removiveis|length }} atribuiç{{ removiveis|length|pluralize:"ão,ões" }}</h2>
+  <h2 id="alcance">O que será retirado — {{ removiveis|length|contagem:"avaliação,avaliações" }}</h2>
+  {% comment %} Por pessoa, e com todas as inscrições na página: as primeiras à vista, as outras a um clique. {% endcomment %}
+  {% for grupo in de_quem %}
+  <h3>{% rotulo_ou_nome grupo.membro.display_label grupo.membro.identity_subject %} deixa de avaliar {{ grupo.atribuicoes|length|contagem:"inscrição,inscrições" }}</h3>
   <ul>
-    {% for atribuicao in removiveis %}
-    <li><strong>{% rotulo_ou_nome atribuicao.membro.display_label atribuicao.membro.identity_subject %}</strong>
-      deixa de avaliar a inscrição {{ atribuicao.inscricao.protocolo|default:atribuicao.inscricao.id }}{% if atribuicao.inscricao.nome %} — {{ atribuicao.inscricao.nome }}{% endif %}.</li>
+    {% for atribuicao in grupo.a_vista %}
+    <li>{{ atribuicao.inscricao.protocolo|default:atribuicao.inscricao.id }}{% if atribuicao.inscricao.nome %} — {{ atribuicao.inscricao.nome }}{% endif %}</li>
     {% endfor %}
   </ul>
+  {% if grupo.outras %}
+  <details><summary>Ver {{ grupo.outras|length|plural:"a outra,as outras" }}{% if grupo.outras|length > 1 %} {{ grupo.outras|length }}{% endif %}</summary>
+  <ul>
+    {% for atribuicao in grupo.outras %}
+    <li>{{ atribuicao.inscricao.protocolo|default:atribuicao.inscricao.id }}{% if atribuicao.inscricao.nome %} — {{ atribuicao.inscricao.nome }}{% endif %}</li>
+    {% endfor %}
+  </ul></details>
+  {% endif %}
+  {% endfor %}
 </section>
 {% endif %}
 
 {% if intocaveis %}
 <section aria-labelledby="fora" class="consequencias">
-  <h2 id="fora">O que não será retirado — {{ intocaveis|length }} atribuiç{{ intocaveis|length|pluralize:"ão,ões" }}</h2>
+  <h2 id="fora">O que não será retirado — {{ intocaveis|length|contagem:"avaliação,avaliações" }}</h2>
+  <details{% if intocaveis|length <= a_vista %} open{% endif %}><summary>Ver quais</summary>
   <ul>
     {% for atribuicao in intocaveis %}
     <li><strong>{% rotulo_ou_nome atribuicao.membro.display_label atribuicao.membro.identity_subject %}</strong>
       — inscrição {{ atribuicao.inscricao.protocolo|default:atribuicao.inscricao.id }}: a avaliação já foi concluída.</li>
     {% endfor %}
   </ul>
+  </details>
   {% comment %}
   A via comum não alcança trabalho concluído, e não por cautela de tela: retirá-lo mudaria o
   conjunto que a consolidação consome. Desfazer uma avaliação concluída é ato de outra espécie —
@@ -48,9 +58,22 @@ o que a via comum **não** alcança. Esta última era a recusa que só se lia de
 </section>
 {% endif %}
 
+{% if removiveis or sem_ela %}
+<section aria-labelledby="depois" class="consequencias">
+  <h2 id="depois">O que acontece depois</h2>
+  <ul>
+    {% if comecadas %}<li><strong>{{ comecadas|contagem:"avaliação já foi começada,avaliações já foram começadas" }}, e recomeça{{ comecadas|pluralize:"m" }}</strong> com quem a{{ comecadas|pluralize:"s" }} receber. O que foi escrito não passa a outra pessoa.</li>{% endif %}
+    {% if sem_ela %}<li>{{ sem_ela|contagem:"inscrição selecionada não está,inscrições selecionadas não estão" }} {% if de_alguem %}com a pessoa que você escolheu{% else %}com nenhum avaliador{% endif %}, e nada muda nela{{ sem_ela|pluralize:"s" }}.</li>{% endif %}
+    {% if removiveis %}<li>Falta distribuir de novo: a tela da Etapa volta com essa ação.</li>
+    <li>A retirada fica no histórico.</li>{% endif %}
+  </ul>
+</section>
+{% endif %}
+
 <form method="post" action="{% url 'interface:distribuicao-remover' edital.id etapa_id %}" class="confirmar">
   {% csrf_token %}
   <input type="hidden" name="confirmar" value="1">
+  {% if da_selecao %}<input type="hidden" name="da_selecao" value="1">{% endif %}
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   {% for atribuicao in removiveis %}
   <input type="hidden" name="atribuicao_id" value="{{ atribuicao.id }}">
@@ -60,7 +83,7 @@ o que a via comum **não** alcança. Esta última era a recusa que só se lia de
   {% endfor %}
   <p class="salvar">
     {% if removiveis %}
-    <button type="submit" class="botao perigoso">Retirar {{ removiveis|length }} atribuiç{{ removiveis|length|pluralize:"ão,ões" }}</button>
+    <button type="submit" class="botao perigoso">Retirar {{ removiveis|length|contagem:"avaliação,avaliações" }}</button>
     {% else %}
     <span class="ajuda">Nenhuma das atribuições selecionadas pode ser retirada por aqui.</span>
     {% endif %}

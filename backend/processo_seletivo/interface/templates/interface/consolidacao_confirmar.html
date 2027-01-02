@@ -25,10 +25,6 @@ O alcance é a leitura de agora, e o ato relê: entre esta tela e a confirmaçã
 uma avaliação. É por isso que a tela de destino continua declarando o que de fato aconteceu — esta
 promete o que se pretende, e aquela responde pelo que foi feito.
 {% endcomment %}
-<p class="ajuda">O Resultado nasce do cálculo que o Edital publica: a pontuação é cópia da
-  avaliação e a consequência sai da regra. <strong>Não há desfazer</strong> — corrigir um Resultado
-  consolidado é ato de outra espécie.</p>
-
 {% if recusa_do_grupo %}<p class="erro" role="alert" tabindex="-1" autofocus>{{ recusa_do_grupo.detail }}</p>{% endif %}
 {% if consolidaveis %}
 <section aria-labelledby="alcance" class="consequencias">
@@ -46,74 +42,27 @@ promete o que se pretende, e aquela responde pelo que foi feito.
     neste conjunto: é consolidada pela seleção, uma a uma.</p>
   {% endif %}
   <p><strong>{% for frase in por_consequencia %}{{ frase }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong>.</p>
-  <div class="tabela-rolavel">
-    <table class="tabela">
-      <caption class="oculto">Inscrições que virarão Resultado</caption>
-      <thead>
-        <tr>
-          <th scope="col">Inscrição</th>
-          <th scope="col">Participante</th>
-          <th scope="col">Consequência</th>
-          <th scope="col">Por quê</th>
-          {% if comprova_o_grupo %}<th scope="col">Grupo comprovado</th>{% endif %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in consolidaveis %}
-        <tr>
-          <td>{{ item.inscricao.protocolo|default:item.inscricao.id }}</td>
-          <td>{{ item.inscricao.nome|default:"—" }}</td>
-          {% comment %}
-          A consequência vem calculada, e não escolhida: não há campo para informá-la aqui pela
-          mesma razão que não há na Mesa — a presidência confirma um cálculo, não o informa
-          (FR-016). E ao lado dela a causa que o domínio já escreve — "pontuação inferior à nota
-          mínima da Etapa (45 < 60)" —, que é o que o Resultado vai guardar e o que responderá a
-          um recurso. A nota sozinha não diria por que o desfecho foi aquele, e a forma decisória
-          não tem nota nenhuma.
-
-          O cumprimento de decisão é dito, porque ele é a única porta pela qual consolidar sucede
-          um Resultado protegido (FR-068).
-          {% endcomment %}
-          <td>{% if item.efeito == "RETIRADA_DA_RESERVA" %}Retirada da reserva{% else %}{{ item.efeito|title }}{% endif %}{% if item.mantido %} <span class="situacao s-EM_REVISAO">como já estava</span>{% elif item.cumprindo %} <span class="situacao s-EM_REVISAO">em cumprimento de decisão</span>{% endif %}{% if item.linha_da_deliberacao %} <span class="ajuda">{{ item.linha_da_deliberacao }}</span>{% endif %}</td>
-          <td>{{ item.causa }}</td>
-          {% if comprova_o_grupo %}
-          {% comment %}
-          O grupo de prioridade que a documentação comprova (204, UX-2503): o declarado vem escolhido,
-          e a alternativa é só um grupo de prioridade menor, com o motivo. Os campos ficam aqui, ao
-          lado da pessoa, e pertencem ao formulário do ato por `form`.
-          {% endcomment %}
-          <td>{% if item.comprovacao.opcoes %}
-            <div class="grupo-comprovado">
-              <label class="oculto" for="grupo-{{ item.inscricao.id }}">Grupo comprovado por {{ item.inscricao.nome|default:item.inscricao.protocolo }}</label>
-              <select form="consolidar" id="grupo-{{ item.inscricao.id }}" name="grupo-{{ item.inscricao.id }}">
-                <option value="">{{ item.comprovacao.declarado }} (comprovou o declarado)</option>
-                {% for grupo in item.comprovacao.opcoes %}
-                <option value="{{ grupo.id }}"{% if grupo.id == item.grupo_escolhido %} selected{% endif %}>{{ grupo.name }}</option>
-                {% endfor %}
-              </select>
-              <div class="motivo-do-grupo">
-                <label for="motivo-do-grupo-{{ item.inscricao.id }}">Por que não comprova o declarado</label>
-                <textarea form="consolidar" id="motivo-do-grupo-{{ item.inscricao.id }}" name="motivo-do-grupo-{{ item.inscricao.id }}" rows="2">{{ item.motivo_digitado }}</textarea>
-              </div>
-            </div>
-          {% else %}{{ item.comprovacao.declarado|default:"—" }}{% endif %}</td>
-          {% endif %}
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  {% for quadro in quadros %}
+  {% if quadro.titulo %}<h3>{{ quadro.titulo }}</h3>{% endif %}
+  {% if quadro.a_vista %}{% include "interface/_linhas_da_consolidacao.html" with itens=quadro.a_vista %}{% endif %}
+  {% if quadro.outras %}
+  <details><summary>{% if quadro.a_vista %}Ver {{ quadro.outras|length|plural:"a outra,as outras" }}{% if quadro.outras|length > 1 %} {{ quadro.outras|length }}{% endif %}{% else %}Ver {% if quadro.outras|length == 1 %}a inscrição{% else %}as {{ quadro.outras|length }} inscrições{% endif %}{% endif %}</summary>
+  {% include "interface/_linhas_da_consolidacao.html" with itens=quadro.outras %}</details>
+  {% endif %}
+  {% endfor %}
 </section>
 {% endif %}
 
 {% if recusas %}
 <section aria-labelledby="fora" class="consequencias">
   <h2 id="fora">O que ficará de fora — {{ recusas|length }} inscriç{{ recusas|length|pluralize:"ão,ões" }}</h2>
+  <details{% if recusas|length <= a_vista %} open{% endif %}><summary>Ver quais, e por quê</summary>
   <ul>
     {% for recusa in recusas %}
     <li><strong>{{ recusa.inscricao.protocolo|default:recusa.inscricao.id }}</strong> — {{ recusa.motivo }}</li>
     {% endfor %}
   </ul>
+  </details>
   <p class="ajuda">Estas não impedem as demais: o lote segue com o que estiver pronto.</p>
   {% comment %} O vídeo só confirma (166, R-11): quem o vídeo não confirmou não vira Resultado, e vai à
   entrevista ao vivo por ato próprio, sem a contagem dos sentidos (FR-7138, FR-7140). {% endcomment %}
@@ -121,9 +70,14 @@ promete o que se pretende, e aquela responde pelo que foi feito.
 </section>
 {% endif %}
 
+{% if consolidaveis %}<p class="ajuda">O Resultado nasce do cálculo que o Edital publica: a pontuação é cópia da
+  avaliação e a consequência sai da regra. <strong>Não há desfazer</strong> — corrigir um Resultado
+  consolidado é ato de outra espécie.</p>{% endif %}
+
 <form method="post" action="{% url 'interface:consolidar-resultados' edital.id etapa.id %}" class="confirmar" id="consolidar">
   {% csrf_token %}
   <input type="hidden" name="confirmar" value="1">
+  {% if da_selecao %}<input type="hidden" name="da_selecao" value="1">{% endif %}
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   {% comment %}
   **Um campo só para todas as identidades.** Um por inscrição passava do limite de mil campos por

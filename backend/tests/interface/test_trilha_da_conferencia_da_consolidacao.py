@@ -83,8 +83,8 @@ def test_a_trilha_e_a_da_distribuicao_com_conferir(client, seletor_ligado, etapa
 
 @pytest.mark.parametrize("abrir", [_pela_selecao, _por_todas_as_prontas])
 def test_o_alcance_e_o_ato_continuam_os_mesmos(client, seletor_ligado, etapa, abrir):
-    """`FR-1844`, emendada pela `225` (FR-12766): o botão na cor comum, depois da explicação e do
-    alcance, e "Cancelar e voltar" à Etapa; conferir não consolida nada."""
+    """`FR-1844`, emendada pela `225` (FR-12766): o botão na cor comum, depois do alcance e da
+    consequência (293, D-006), e "Cancelar e voltar" à Etapa; conferir não consolida nada."""
     identificar(client, "maria", [])
     pagina = conteudo(abrir(client, etapa))
 
@@ -94,8 +94,8 @@ def test_o_alcance_e_o_ato_continuam_os_mesmos(client, seletor_ligado, etapa, ab
         pagina,
         [
             '<p class="sub">',
-            "<strong>Não há desfazer</strong>",
             f'<h2 id="alcance">O que será consolidado — {PRONTAS} inscrições</h2>',
+            "<strong>Não há desfazer</strong>",
             botao,
             "Cancelar e voltar",
         ],

@@ -1,5 +1,5 @@
 # Estado da 293
 
-Dois PRs. O primeiro, com a situação, a orientação e o acompanhamento, está implementado, revisado e medido ([verificacao.md](verificacao.md)). O segundo, com as operações e as conferências, está em andamento.
+Dois PRs: a situação, a orientação e o acompanhamento; e as operações e as conferências. Os dois estão implementados e medidos ([verificacao.md](verificacao.md)).
 
-Falta o uso por pessoas do Cefor.
+Faltam as Novidades e a Visão do Sistema, depois do merge, e o uso por pessoas do Cefor.

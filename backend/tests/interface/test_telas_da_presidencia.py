@@ -156,11 +156,12 @@ def test_a_ordem_da_distribuicao():
         '<h2 id="avaliacoes-paradas">',
         '<h2 id="carga">',
         '<section id="inscricoes"',
-        "<dfn>Consolidar</dfn> é transformar",
-        # Os botões, e não o rótulo solto: um comentário do template cita o segundo deles.
+        # Depois da lista, o que fazer com as selecionadas: o que se desfaz antes do que não se
+        # desfaz. Os botões, e não o rótulo solto: um comentário do template cita o terceiro.
         '<button type="submit" class="botao">Distribuir as selecionadas</button>',
+        "Retirar as selecionadas</button>",
+        "<dfn>Consolidar</dfn> é transformar",
         "formaction=\"{% url 'interface:consolidar-resultados' edital.id etapa.id %}\"",
-        '<button type="submit" class="acao perigoso">Retirar as selecionadas</button>',
         '<ul class="outros-lugares">',
     ]
     niveis_em_ordem(corpo, marcos)
