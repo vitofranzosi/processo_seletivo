@@ -1,6 +1,6 @@
 """O documento diz ao candidato o que comprova no barema (146, T025, FR-5224).
 
-"Títulos acadêmicos — Comprova: Diploma de Doutorado (até 20); …": é com isso que o candidato
+"Títulos acadêmicos — Comprova:" e um critério por linha: é com isso que o candidato
 decide o que juntar no arquivo único. Lido do barema publicado na versão que a inscrição vê; o
 documento que não comprova critério nenhum continua como era.
 """
@@ -52,4 +52,4 @@ def test_a_linha_do_documento_lista_os_criterios_e_as_maximas(cenario):
         "portal/_documentos.html", {"documentos": documentos, "inscricao": inscricao}
     )
     assert "<li>Exercício de docência em EaD (até 40)</li>" in html
-    assert "Comprova: Diploma de Doutorado (até 20); Diploma de Mestrado (até 15);" in html
+    assert "<li>Diploma de Doutorado (até 20)</li><li>Diploma de Mestrado (até 15)</li>" in html
