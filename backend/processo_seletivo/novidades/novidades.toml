@@ -15,6 +15,24 @@
 # ---- janeiro de 2027 -----------------------------------------------------------------------------
 
 [[nota]]
+id = "passar-parte-das-avaliacoes"
+data = 2027-01-02
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "Passe parte das avaliações a outras pessoas em poucos cliques"
+resumo = """
+Selecione inscrições de várias páginas de uma vez, retire de quem está sobrecarregado e distribua entre os outros. O GPS
+lembra de quem elas saíram, para que não voltem à mesma pessoa.
+"""
+exemplo = """
+Ana vai viajar e não termina as 20 últimas. Você seleciona as 20, retira e confirma a nova divisão: Ana já vem
+desmarcada, e os colegas recebem uma ou duas cada um.
+"""
+documentacao = "passar-parte-do-trabalho"
+prs = [897]
+specs = ["293"]
+
+[[nota]]
 id = "distribuicao-que-orienta"
 data = 2027-01-01
 categoria = "melhoria"
@@ -30,24 +48,6 @@ são.
 """
 documentacao = "distribuicao-que-orienta"
 prs = [894]
-specs = ["293"]
-
-[[nota]]
-id = "passar-parte-das-avaliacoes"
-data = 2027-01-01
-categoria = "melhoria"
-relevancia = "transformadora"
-titulo = "Passe parte das avaliações a outras pessoas em poucos cliques"
-resumo = """
-Selecione inscrições de várias páginas de uma vez, retire de quem está sobrecarregado e distribua entre os outros. O GPS
-lembra de quem elas saíram, para que não voltem à mesma pessoa.
-"""
-exemplo = """
-Ana vai viajar e não termina as 20 últimas. Você seleciona as 20, retira e confirma a nova divisão: Ana já vem
-desmarcada, e os colegas recebem uma ou duas cada um.
-"""
-documentacao = "passar-parte-do-trabalho"
-prs = [897]
 specs = ["293"]
 
 [[nota]]

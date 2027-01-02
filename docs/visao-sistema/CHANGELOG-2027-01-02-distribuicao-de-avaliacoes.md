@@ -1,4 +1,4 @@
-# Atualização de 01/01/2027 da Visão do Sistema: a distribuição de avaliações
+# Atualização de 02/01/2027 da Visão do Sistema: a distribuição de avaliações
 
 Descrita sobre os PRs #894 e #897 (293). Nenhuma migration.
 
