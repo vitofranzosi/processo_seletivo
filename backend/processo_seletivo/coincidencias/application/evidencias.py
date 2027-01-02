@@ -50,7 +50,7 @@ class ContextoDaIdentificacao:
 
 #: A orientação ao candidato, uma só para todo Edital desde a `193` (FR-9552). Era o texto de
 #: reserva da `182`, quando o Edital não escrevia as próprias orientações.
-INSTRUCOES = "Envie um documento oficial de identificação com foto em PDF."
+INSTRUCOES = "Envie um documento oficial de identificação com foto."
 
 
 #: O que a candidata lê quando o caso dela se dissolveu. Não diz por quê: o motivo é o cancelamento

@@ -128,7 +128,7 @@ def test_f_pelo_teclado_a_ordem_e_a_visual_e_o_foco_se_ve(tela, fx):
         passos.append(
             pagina.evaluate(
                 """() => { const e = document.activeElement; const s = getComputedStyle(e);
-                  const alvo = e.matches('input[type=file]') ? e.nextElementSibling : e;
+                  const alvo = e.matches('input[type=file]') ? e.labels[0] : e;
                   const r = alvo.getBoundingClientRect(); const a = getComputedStyle(alvo);
                   return {tag: e.tagName, texto: (e.textContent || e.getAttribute('aria-label')
                             || e.id || '').replace(/\\s+/g, ' ').trim().slice(0, 60),

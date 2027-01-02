@@ -296,6 +296,8 @@
       var remover = no(formulario, "[data-remover-escolha]");
       if (campo) campo.disabled = sim;
       if (remover) remover.disabled = sim;
+      var fotografar = no(formulario, "[data-tirar-foto]");
+      if (fotografar) fotografar.disabled = sim;
     });
     if (botaoDoEnvio) botaoDoEnvio.disabled = sim;
   }
@@ -427,6 +429,7 @@
     if (atual !== null && volta.split("#")[0] === atual) {
       volta = volta.replace("?", "?de-novo=1&");
     }
+    if (window.fotoDoDocumento) window.fotoDoDocumento.enviadas();
     local.assign(volta);
   }
 
