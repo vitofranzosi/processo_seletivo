@@ -335,8 +335,10 @@ def test_as_datas_da_classificacao_saem_no_formato_da_instituicao(client, seleto
         "Nov.",
         "Dec.",
     ):
-        assert mes not in do_ato
-        assert mes not in da_ordem
+        # A palavra inteira: "May" aparece, por acaso, no código sorteado do formulário.
+        inteira = rf"\b{re.escape(mes)}(?!\w)"
+        assert not re.search(inteira, do_ato)
+        assert not re.search(inteira, da_ordem)
 
 
 def test_a_proveniencia_nao_deixa_instante_cru_do_snapshot(client, seletor_ligado, cenario):
