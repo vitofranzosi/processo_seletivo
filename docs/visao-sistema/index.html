@@ -2880,6 +2880,38 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>Especificação</dt><dd><code>specs/136-centro-de-controle-do-edital/</code> · <code>specs/138-centro-como-pagina-do-edital/</code> · <code>specs/262-centro-que-orienta/</code> · estudo em <code>doc/estudo-centro-de-controle-2026-11-09/</code></dd>
     </dl></div></details>
 
+    <h4 id="passagens-da-gestao">De uma tela à seguinte, sem voltar para descobrir o que falta (290) <span class="selo selo-impl">Implementado</span></h4>
+    <p>
+      Um percurso de 01/01/2027 mostrou que cada tela explicava a si mesma, e a passagem entre elas não. Desde 02/01, mudou só a apresentação: nenhuma regra, permissão, rota ou condição de ato.
+    </p>
+    <ul>
+      <li><strong>O necessário antes do que é “se for preciso”.</strong> Chamar o próximo suplente ou mais pessoas da lista saiu da frente do que precisa ser feito. No Centro, fica em <span class="rotulo-ui">Se for preciso</span>, o mesmo nome de <a href="#minhas-atividades">Minhas atividades</a>, e continua contando no alto. A ordem é só a da tela: a ordem de chamada é a do Edital.</li>
+      <li><strong>Depois de um ato</strong>, a tela diz o que as outras listas pedem, começando pelo que é da pessoa. Depois de convocar, a lista espera as respostas. O próximo passo continua na página da lista classificada e na de quem avança para quem volta outro dia.</li>
+      <li><strong>A Etapa de quem avançou</strong> aparece como próximo passo na <a href="#conducao-que-orienta">classificação</a>, e a fase Avaliação não se mostra concluída enquanto ela faltar.</li>
+      <li><strong>O que está com outra pessoa traz o nome dela</strong>, ou o vínculo que falta, a quem já vê os nomes no Centro. Os demais leem o papel.</li>
+      <li><strong>O botão não contradiz a recomendação.</strong> Onde a tela recomenda esperar antes de definir quem avança, o principal é voltar, e definir continua ali, com <em>“mesmo assim”</em>.</li>
+      <li><strong>Uma palavra para cada coisa.</strong> A convocação diz <em>lista</em>, <em>quem avança</em>, <em>até o limite definido</em> e <em>definir as vagas</em>, no lugar de recorte, faixa, corte e apuração. Refazer as vagas é <span class="rotulo-ui">Atualizar quem ocupa cada vaga</span> em toda parte. A ampla perde o complemento <em>“(linha geral do quadro)”</em>, salvo quando outra lista tem o mesmo nome.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que continua como estava</span>
+      <p>O <em>“no GPS: …”</em> do Centro, as recusas dos comandos de convocar e de ocupar, o histórico e os relatórios mantêm os termos do registro. Convocar várias listas numa conferência é só uma especificação, a <code>292</code>, à espera de decisão. Com Etapa a alimentar, quem ainda não tem resultado entra na conta de <em>“inscrições indeferidas”</em> da convocação, defeito anterior e ainda aberto (<code>specs/290-continuidade-entre-as-telas/research.md</code>). Falta o uso por pessoas do Cefor.</p></div>
+
+    <h4 id="resultado-preliminar-antes-de-decidir">O resultado que ainda pode mudar, avisado antes de decidir (291) <span class="selo selo-impl">Implementado</span></h4>
+    <p>
+      O GPS recomendava aguardar o prazo de recurso ao definir quem avança, calava ao definir as vagas e ao convocar, e só voltava ao assunto depois da convocação. Desde 02/01/2027, o aviso vem antes, no Centro, em Minhas atividades, nas telas das vagas e da convocação e nas conferências das duas. <strong>Avisa, e não impede</strong>: nenhum comando o lê, e um teste prende isso.
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>O que está registrado</th><th>O que a pessoa lê</th><th>O botão da conferência</th></tr></thead>
+      <tbody>
+        <tr><td>Preliminar no ar, com o prazo correndo</td><td><em>“Resultado preliminar. O prazo para recursos termina em 06/01/2027, às 23h59. A classificação ainda pode mudar.”</em></td><td>O principal é voltar; o ato fica com <em>“mesmo assim”</em></td></tr>
+        <tr><td>Recurso sem conclusão</td><td>Que há recurso sem conclusão, junto do prazo, se ele ainda corre</td><td>Igual</td></tr>
+        <tr><td>Nenhum resultado divulgado, num marco que admite recurso</td><td>Que o prazo só começa com a divulgação</td><td>Igual</td></tr>
+        <tr><td>Prazo encerrado, sem o definitivo</td><td>Que o prazo terminou e o definitivo ainda não foi publicado</td><td>Não muda</td></tr>
+        <tr><td>Classificação refeita depois do preliminar</td><td>Que a nova ainda não foi divulgada</td><td>Não muda</td></tr>
+        <tr><td>Definitivo publicado</td><td>Nada</td><td>Não muda</td></tr>
+      </tbody>
+    </table></div>
+    <p class="miudo">O prazo e os recursos vêm da mesma leitura que impede a publicação definitiva (<code>o_que_falta_ao_recurso</code>, em <code>divulgacao/domain/publicabilidade.py</code>). Com listas em situações diferentes, o aviso diz de quais fala, e a ação continua uma só. <strong>Dois casos esperam decisão</strong>, e hoje o aviso não fala deles: o definitivo de uma classificação refeita depois, e o recurso contra o resultado de uma Etapa com publicação própria. Especificações: <code>specs/290-continuidade-entre-as-telas/</code> e <code>specs/291-aviso-do-resultado-preliminar/</code>.</p>
+
     <h3 id="quem-faz-o-que">Quem faz o quê neste Edital: quem responde por cada frente (161) <span class="selo selo-impl">Implementado</span></h3>
     <p>
       O Centro diz o que está em aberto e de que papel é (“Quem publica resultado: …”), mas não diz <em>quem</em> é.
@@ -8590,7 +8622,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>O resumo</td><td>Uma barra com o número de cada situação — <em>“N requerem sua ação · N vencida”</em>, <em>“N impedidas”</em>, <em>“N aguardando prazo”</em> e, desde a 200, <em>“N com outros responsáveis”</em> —, cada número um filtro. Some quando a página tem até cinco linhas, somados todos os grupos, e uma base só; as linhas de <em>Aguardando outros responsáveis</em> contam para as cinco (decisão do usuário de 21/12)</td></tr>
           <tr><td>Os filtros</td><td><span class="rotulo-ui">Edital</span>; <span class="rotulo-ui">papel</span>, só para quem tem mais de uma base, com quantas atividades cada uma tem; a situação, pelo resumo. Desde a 200, a opção do Edital diz também <em>“N com outros responsáveis”</em>, e a do papel que só tem linhas desse grupo, <em>“só com outros responsáveis”</em>. Todos por endereço, sem script e sem nada guardado; um valor inválido mostra tudo</td></tr>
           <tr><td><span class="rotulo-ui">Requerem sua ação</span> <small>· N em N Editais</small></td><td>O que a pessoa pode praticar agora, numa linha de cinco colunas — situação, ação e contexto, papel, quando e um botão com o verbo do ato —, que se rearranja pela largura da lista. A ordem: as <strong>vencidas</strong>; depois as com prazo, a mais próxima primeiro; depois as sem prazo, o <em>Obsoleto</em> antes do <em>Pendente</em>; e, em cada nível, o Edital mais antigo. <span class="rotulo-ui">Mostrar mais N</span> a partir de oito linhas</td></tr>
-          <tr><td><span class="rotulo-ui">Se for preciso</span></td><td>Dentro do grupo anterior e fora da contagem: decisões que o estado permite e não exige, como pedir a faixa seguinte ou chamar a próxima da fila</td></tr>
+          <tr><td><span class="rotulo-ui">Se for preciso</span></td><td>Dentro do grupo anterior e fora da contagem: decisões que o estado permite e não exige, como chamar mais pessoas da lista ou a próxima da fila</td></tr>
           <tr><td><span class="rotulo-ui">Impedidas</span> <small>· cada uma diz quem resolve</small></td><td>Desde 31/12 (#830), o título é <em>Pedem atenção</em> quando o sistema aceitaria todos esses atos, e <em>Impedidas ou que pedem atenção</em> quando há dos dois. A célula <em>Impedido</em> do ato que a pessoa praticaria e, para quem conduz, todas as dos Editais que conduz, com quem resolve e a saída: <span class="rotulo-ui">Retificar</span>, quando o Centro a oferece, ou <span class="rotulo-ui">Abrir o Edital</span>. A participação impedida diz que quem resolve é quem conduz</td></tr>
           <tr><td><span class="rotulo-ui">Aguardando prazo</span> <small>· nada a fazer até a data</small></td><td>Recolhido, menos quando nada requer ação. As esperas dos Editais que a pessoa conduz e as atividades dela que só abrem numa data, com a origem da data e sem link de ato. O impedido não fica aqui: até a 196, ele aparecia sob <em>“Ninguém precisa agir até a data”</em></td></tr>
           <tr><td><span class="rotulo-ui">Aguardando outros responsáveis</span> <small>· o que você conduz e está com outro papel</small></td><td>Desde a 200, só para quem conduz: o que está nas mãos de outra pessoa nos Editais que conduz, com quem e, quando o GPS sabe, o nome. Sem botão de ato: <span class="rotulo-ui">Ver no Centro</span>. <a href="#aguardando-outros-responsaveis">Ver abaixo</a></td></tr>
@@ -10650,7 +10682,7 @@ FILA        = chamáveis
     </p>
 <pre class="arte">A ocupação da ampla concorrência precisa ser atualizada.
 A ampla concorrência recebeu 3 vagas das listas reservadas depois da definição.
-[Atualizar a ocupação da ampla concorrência]
+[Atualizar quem ocupa cada vaga da ampla concorrência]
 
 Lista   Vagas  Com ocupante  A ocupar  Aguardando     Por quê, e o que falta
                                        atualização
@@ -13327,11 +13359,11 @@ Em paralelo, se o Edital pede:
     </p>
     <ul>
       <li><strong>O que fazer agora</strong> traz só o que cabe a quem abriu. Havendo uma ação só, o formulário dela já está ali: convocar os titulares, enviar as mensagens ou convocar o próximo suplente. Quem não pratica o ato lê com quem ele está.</li>
-      <li><strong>As mesmas ações, com o mesmo nome</strong>, no Centro, em Minhas atividades e aqui. Com a faixa esgotada, as três dizem <em>“Solicitar a próxima faixa de classificação”</em>; antes, esta tela dizia que não havia nada a praticar.</li>
+      <li><strong>As mesmas ações, com o mesmo nome</strong>, no Centro, em Minhas atividades e aqui. Quando os nomes acabam e ainda há vaga, as três dizem <em>“Chamar mais pessoas da lista”</em> (até a <a href="#passagens-da-gestao">290</a>, <em>“Solicitar a próxima faixa de classificação”</em>); antes, esta tela dizia que não havia nada a praticar.</li>
       <li><strong>A causa só é dita quando se comprova.</strong> <em>“Após desistência”</em> exige que os registros o mostrem; senão, <em>“para nova convocação”</em>. A vaga que a apuração conta e ninguém confirmou não é chamada de ocupada.</li>
       <li><strong>O botão que age no clique diz “agora”</strong>: <span class="rotulo-ui">Enviar agora 3 mensagens de convocação e publicar a relação</span>. O que abre conferência diz isso no verbo.</li>
       <li><strong>O resto, a pedido.</strong> <span class="rotulo-ui">Fila e convocação individual</span>, <span class="rotulo-ui">Convocar para regularizar</span> e <span class="rotulo-ui">De onde vêm os números</span> ficam recolhidos quando não são a vez, com o resumo no título. Avisos, publicação, o texto de depois da vaga e o histórico estão em <span class="rotulo-ui">Precisa fazer outra coisa?</span>.</li>
-      <li><strong>As advertências continuam à vista</strong>: apuração desatualizada com a causa, pessoas a mais do que vagas, mensagem de situação indeterminada.</li>
+      <li><strong>As advertências continuam à vista</strong>: a definição das vagas a atualizar, com a causa, o <a href="#resultado-preliminar-antes-de-decidir">resultado ainda preliminar</a>, pessoas a mais do que vagas, mensagem de situação indeterminada.</li>
     </ul>
     <div class="rolagem"><table>
       <thead><tr><th>Medido em cenários de treinamento e da suíte</th><th>Palavras</th><th>Altura, 1280 px</th><th>Altura, 390 px</th></tr></thead>
@@ -13435,7 +13467,7 @@ Em paralelo, se o Edital pede:
       </table>
     </div>
     <ul>
-      <li><strong>Enviado não é aceito.</strong> Cada documento tem um sinal com palavra: <em>Não enviado</em>, <em>Enviado</em>, <em>Reenviado</em>, <em>Da inscrição</em>, <em>Pendente</em>, <em>Conforme</em>, <em>Facultativo</em>, <em>A verificar</em>
+      <li><strong>Enviado não é aceito.</strong> Cada documento tem um sinal com palavra: <em>A enviar</em> enquanto o prazo corre (290), <em>Não enviado</em> depois dele, <em>Enviado</em>, <em>Reenviado</em>, <em>Da inscrição</em>, <em>Pendente</em>, <em>Conforme</em>, <em>Facultativo</em>, <em>A verificar</em>
         ou <em>Não exigido</em>, entre outros. O ✓ é só do <em>Conforme</em>. O documento que se entrega em outro lugar diz <em>Fora do portal</em>, e não <em>Não enviado</em> (<a href="#como-a-pessoa-atende">217</a>).</li>
       <li><strong>O cabeçalho filtra.</strong> <em>“15 sem enviar”</em>, no documento, abre só aquelas 15 pessoas. Também se filtra por nome ou protocolo, entrega, pendência, Requerimento e próximo passo. O filtro fica no
         endereço, e a lista vai de 25 em 25.</li>
@@ -17458,7 +17490,7 @@ sorteio: não realizado ──realizar──▶ realizado ──anular (relaçã
 
     <h4 id="estados-apuracao">Apuração de ocupação</h4>
     <pre class="arte">NO_VACANCY_TABLE   (sem quadro publicado para o recorte — não há o que apurar)
-NOT_APPRAISED ──"Definir quem ocupa cada vaga"──▶ CURRENT ──(causa)──▶ OBSOLETE ──"Atualizar a ocupação" (motivo)──▶ CURRENT</pre>
+NOT_APPRAISED ──"Definir quem ocupa cada vaga"──▶ CURRENT ──(causa)──▶ OBSOLETE ──"Atualizar quem ocupa cada vaga" (motivo)──▶ CURRENT</pre>
     <p class="miudo">
       Cinco causas de obsolescência: ordem sucedida, corte obsoleto, quadro retificado, movimento
       posterior (reversão de cota) e efeito posterior (desfecho de convocação). Retificar a
@@ -20216,6 +20248,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>02/01/2027</td><td>A continuidade entre as telas da gestão (290; #888, #889, #898) e o aviso do resultado preliminar (291, #890)</td><td><a href="#passagens-da-gestao">De uma tela à seguinte</a> e <a href="#resultado-preliminar-antes-de-decidir">o resultado que ainda pode mudar</a>, trechos novos no Centro de Controle. Também os rótulos da convocação, da ocupação, de Minhas atividades e do quadro do atendimento. Registro em <code>CHANGELOG-2027-01-02-continuidade-da-gestao.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>A inscrição que diz cada coisa uma vez (288, #892)</td><td>Na jornada do candidato, <a href="#inscricao-enxuta">a inscrição enxuta</a>, trecho novo, e os rótulos que mudaram no acesso, em <em>Seus dados</em>, no preenchimento e na conclusão. Também a 180 e a 211. Registro em <code>CHANGELOG-2027-01-01-inscricao-enxuta.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>A foto que vira PDF na convocação e na identificação (287, #887)</td><td><a href="#foto-nas-outras-telas">A foto nas duas telas</a>, seção nova; e, por isso, o envio de vários documentos, a apresentação pelo portal, a tela da identificação e a lacuna da 284. Registro em <code>CHANGELOG-2027-01-01-foto-na-convocacao.md</code>.</td></tr>
           <tr><td>01/01/2027</td><td>A foto que vira PDF no celular (284, #879) e a recusa do PDF que não abre (285, #880)</td><td>Na jornada do candidato, <a href="#foto-que-vira-pdf">a foto</a> e <a href="#pdf-que-nao-abre">o PDF que não abre</a>. Registro em <code>CHANGELOG-2027-01-01-documentos-da-inscricao.md</code>.</td></tr>

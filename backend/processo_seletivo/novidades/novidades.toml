@@ -15,6 +15,57 @@
 # ---- janeiro de 2027 -----------------------------------------------------------------------------
 
 [[nota]]
+id = "aviso-antes-de-convocar"
+data = 2027-01-02
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Saiba que o resultado ainda pode mudar antes de convocar"
+resumo = """
+Se o prazo de recurso ainda corre, você lê isso antes de definir as vagas e antes de convocar, com a data em que ele
+termina. O GPS recomenda aguardar, e a decisão continua sendo sua.
+"""
+exemplo = """
+Você vai convocar 19 pessoas e lê: “Resultado preliminar. O prazo para recursos termina em 06/01/2027, às 23h59”. O
+botão em destaque é o de voltar; convocar continua ali, com “mesmo assim”.
+"""
+onde = "Na página do Edital, na tela das vagas e na da convocação."
+documentacao = "resultado-preliminar-antes-de-decidir"
+prs = [890]
+specs = ["291"]
+
+[[nota]]
+id = "terminou-uma-tarefa-veja-a-proxima"
+data = 2027-01-02
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Terminou uma tarefa? A próxima já aparece, com quem ela está"
+resumo = """
+Você conclui uma lista e vê o que falta nas outras, sem voltar à página do Edital para procurar. O que é obrigatório vem
+primeiro; chamar um suplente, por exemplo, fica em “Se for preciso”.
+"""
+exemplo = """
+Você convoca pela ampla concorrência e lê, logo abaixo, que a lista de PPP ainda tem 4 titulares a convocar. Um clique,
+e você está nela.
+"""
+documentacao = "passagens-da-gestao"
+prs = [888]
+specs = ["290"]
+
+[[nota]]
+id = "convocacao-com-as-mesmas-palavras"
+data = 2027-01-02
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "A convocação fala com as mesmas palavras das outras telas"
+resumo = """
+Você lê “lista”, “quem avança” e “definir as vagas” em toda parte, e “Chamar mais pessoas da lista” quando os nomes
+acabam. Atualizar as vagas também passou a ter um nome só.
+"""
+documentacao = "passagens-da-gestao"
+prs = [889, 898]
+specs = ["290"]
+
+[[nota]]
 id = "inscricao-enxuta"
 data = 2027-01-01
 categoria = "melhoria"

@@ -1,3 +1,5 @@
 # Estado da 291
 
-Implementada em 01/01/2027, em PR sobre o da `290`, sem merge. Vale em todo ambiente, sem migration.
+**Na `main` desde 02/01/2027 (#890).** Vale em todo ambiente, sem migration. Novidades e Visão do Sistema escritas.
+
+Esperam o usuário os dois casos de que o aviso não fala: o definitivo de uma classificação refeita depois, e o recurso contra o resultado de uma Etapa com publicação própria.

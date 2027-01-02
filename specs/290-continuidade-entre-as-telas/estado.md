@@ -1,5 +1,8 @@
 # Estado da 290
 
-Implementada em 01/01/2027, em PR próprio, sem merge. Vale em todo ambiente, sem migration.
+**Na `main` desde 02/01/2027 (#888, #889 e #898).** Vale em todo ambiente, sem migration. Novidades e Visão do Sistema escritas.
 
-Faltam, depois do merge, Novidades e Visão do Sistema, e o uso por três servidores do Cefor.
+## O que falta
+
+1. O uso por três servidores do Cefor.
+2. Decidir sobre a contagem de "inscrições indeferidas" da convocação, que inclui quem ainda não tem resultado na Etapa (D-009 do `research.md`). É anterior a esta entrega.
