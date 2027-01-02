@@ -548,6 +548,11 @@ class MesmoAto:
     def quantas(self):
         return sum(linha.quantas for linha in self.linhas)
 
+    @property
+    def quantas_com_aviso(self):
+        """As linhas com o aviso do resultado preliminar, que só se lê inteiro aberto (291)."""
+        return sum(1 for linha in self.linhas if linha.avisos)
+
 
 def _juntar_o_mesmo_ato(linhas):
     """As linhas de uma fase, com o ato que se repete em mais de `MUITOS` telas numa linha só.

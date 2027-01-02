@@ -10077,6 +10077,11 @@ def _pagina_da_ocupacao(request, edital_id, marco_id):
                             if _ha_vagas_a_definir(recorte, agora_nas_vagas)
                         ],
                         at=momento,
+                        sem_ato=[
+                            recorte["linha"]["rotulo"]
+                            for recorte in recortes
+                            if not _ha_vagas_a_definir(recorte, agora_nas_vagas)
+                        ],
                     )
                     if pode_emitir
                     else []

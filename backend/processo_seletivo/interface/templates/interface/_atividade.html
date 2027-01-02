@@ -12,10 +12,11 @@
     {% if secao == 'aguardando' or secao == 'impedidas' %}{% if grupo.providencia.razao %}<span class="razao-da-atividade">{{ grupo.providencia.razao }}.</span>{% endif %}{% endif %}
     {% if grupo.unico %}{% for aviso, rotulos in grupo.providencia.avisos %}<span class="razao-da-atividade"><strong>{{ aviso.titulo }}{% if rotulos %}: {{ rotulos|join:", " }}{% endif %}.</strong> {{ aviso.frase }}</span>{% endfor %}{% endif %}
     {% if not grupo.unico %}
+    {% if grupo.quantos_com_aviso %}<span class="razao-da-atividade">Em {{ grupo.quantos_com_aviso }} de {{ grupo.quantos_editais }}, o resultado ainda não é definitivo.</span>{% endif %}
     <details class="editais-do-grupo">
       <summary>Ver os {{ grupo.quantos_editais }}</summary>
       <ul>{% for linha in grupo.linhas %}
-        <li>{% if linha.providencia.url and secao != 'aguardando' and secao != 'impedidas' %}<a href="{{ linha.providencia.url }}">{{ linha.contexto }}</a>{% else %}{{ linha.contexto }}{% endif %}{% if not grupo.lugar %} · {{ linha.providencia.onde_por_extenso }}{% endif %}{% for aviso, _ in linha.providencia.avisos %} · {{ aviso.titulo|inicial_minuscula }}{% endfor %}</li>{% endfor %}
+        <li>{% if linha.providencia.url and secao != 'aguardando' and secao != 'impedidas' %}<a href="{{ linha.providencia.url }}">{{ linha.contexto }}</a>{% else %}{{ linha.contexto }}{% endif %}{% if not grupo.lugar %} · {{ linha.providencia.onde_por_extenso }}{% endif %}{% for aviso, rotulos in linha.providencia.avisos %}<span class="razao-da-atividade"><strong>{{ aviso.titulo }}{% if rotulos %}: {{ rotulos|join:", " }}{% endif %}.</strong> {{ aviso.frase }}</span>{% endfor %}</li>{% endfor %}
       </ul>
     </details>
     {% endif %}

@@ -30,6 +30,7 @@ se aplica* ou *Pendente*, pela regra do ato.
 
 import functools
 import logging
+import re
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 
@@ -275,8 +276,9 @@ class Celula:
     #: O ato chama alguém: é o que o aviso do resultado preliminar precisa saber (291).
     convoca: bool = False
     #: O que se sabe e pode mudar o que se vai praticar (`resultado_preliminar.Aviso`, 291). **Não
-    #: muda a situação, nem de quem é, nem o link**: a tela diz, e quem decide continua podendo.
-    ressalva: object = None
+    #: muda a situação, nem de quem é, nem o link**: a tela diz, e quem decide continua podendo. Nem
+    #: separa na tabela duas listas que dizem o mesmo: ela não mostra o aviso.
+    ressalva: object = field(default=None, compare=False)
 
     @property
     def rotulo(self):
@@ -2047,7 +2049,8 @@ def situacoes_da_convocacao(f):
                     + " sem chamada em aberto",
                     url=com_ancora(url, "fila"),
                     condicional=True,
-                    convoca=True,
+                    # Com a fila toda chamada por outra lista não há quem chamar (223).
+                    convoca=f.get("ha_quem_chamar", True),
                     contagem=sem_chamada,
                 )
             )
@@ -3951,7 +3954,7 @@ class _Leitor:
             aviso = resultado_preliminar.compor(natureza="PRELIMINAR", admite_recurso=admite)
         elif definitiva and definitiva.get("codigo") == p.JANELA_ABERTA:
             aviso = resultado_preliminar.compor(
-                natureza="PRELIMINAR", ate=definitiva["ate"], admite_recurso=admite
+                natureza="PRELIMINAR", prazo=definitiva["ate"], admite_recurso=admite
             )
         else:
             aviso = resultado_preliminar.da_lista(self.edital, marco, lista, at=self.agora)
@@ -4103,6 +4106,7 @@ class _Leitor:
             "faltando": faltando,
             "fila": 0 if leitura.get("esgotou") else len(leitura.get("fila") or []),
             "proxima": agora_na_convocacao.nome_da_proxima(leitura),
+            "ha_quem_chamar": any(not x.get("noutra_lista") for x in leitura.get("fila") or []),
             "esgotou": leitura.get("esgotou"),
             "corte_vigente": corte is not None and corte.situacao == FEITO,
             # **O Edital que não admite continuação não tem faixa seguinte** (D-011 e FR-226 da
@@ -4831,6 +4835,9 @@ class _Leitor:
                     celula.situacao,
                     celula.responsavel,
                     celula.ato,
+                    # "Convocar 3 titulares" em duas listas são dois atos, como em `agrupar`: sem a
+                    # lista na chave, Minhas atividades mostrava um e perdia o outro (291).
+                    *((lista,) if lista and re.search(r"\d", celula.ato) else ()),
                 ),
                 marco_id=str(marco.get("id")) if marco else "",
                 perfil_id=str(perfil.get("id")) if perfil else "",

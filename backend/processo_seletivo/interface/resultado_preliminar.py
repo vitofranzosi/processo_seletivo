@@ -25,11 +25,11 @@ class Aviso:
     aguardar: bool
 
 
-def compor(*, natureza, pendente=False, ate=None, admite_recurso=True, refeita=False):
+def compor(*, natureza, pendente=False, prazo=None, admite_recurso=True, refeita=False):
     """O `Aviso`, ou `None` com o definitivo no ar. Pura.
 
     `natureza` é a da publicação vigente, ou `None` sem nenhuma; `pendente`, se há recurso sem
-    conclusão; `ate`, o fim do prazo que corre; `refeita`, se a classificação de hoje é posterior à
+    conclusão; `prazo`, o fim do que corre; `refeita`, se a classificação de hoje é posterior à
     que foi publicada.
     """
     if natureza is None:
@@ -43,10 +43,10 @@ def compor(*, natureza, pendente=False, ate=None, admite_recurso=True, refeita=F
         )
     if natureza != "PRELIMINAR":
         return None
-    if ate or pendente:
+    if prazo or pendente:
         partes = []
-        if ate:
-            fim = timezone.localtime(ate)
+        if prazo:
+            fim = timezone.localtime(prazo)
             quando = f"{fim:%d/%m/%Y}, às {fim:%H}h{fim:%M}"
             partes.append(f"o prazo para recursos termina em {quando}")
         if pendente:
@@ -80,24 +80,24 @@ def da_lista(edital, marco, lista_id, *, at=None):
     if publicada is None or publicada.natureza != "PRELIMINAR":
         return compor(natureza=publicada and publicada.natureza, admite_recurso=admite)
     ato = ato_vigente(edital=edital, marco_id=marco_id, lista_id=lista_id)
-    pendente, ate = publicabilidade.o_que_falta_ao_recurso(
+    pendente, prazo = publicabilidade.o_que_falta_ao_recurso(
         edital=edital, marco=marco, ato=ato or publicada.ato, lista_id=lista_id, at=at
     )
     return compor(
         natureza=publicada.natureza,
         pendente=pendente,
-        ate=ate,
+        prazo=prazo,
         admite_recurso=admite,
         refeita=ato is not None and ato.id != publicada.ato_id,
     )
 
 
-def das_listas(edital, marco, listas, *, at=None):
+def das_listas(edital, marco, listas, *, at=None, sem_ato=()):
     """`[(Aviso, [rótulos])]` de várias listas, sem repetir o mesmo aviso. `listas` é
-    `[(lista_id, rótulo)]`."""
-    return juntar(
-        [(da_lista(edital, marco, lista_id, at=at), [rotulo]) for lista_id, rotulo in listas]
-    )
+    `[(lista_id, rótulo)]`; `sem_ato`, os rótulos das que a página mostra e nada pedem: o aviso não
+    fala delas, e por isso diz de quais fala."""
+    pares = [(da_lista(edital, marco, lista_id, at=at), [rotulo]) for lista_id, rotulo in listas]
+    return juntar([*pares, *((None, [rotulo]) for rotulo in sem_ato)])
 
 
 def juntar(pares):

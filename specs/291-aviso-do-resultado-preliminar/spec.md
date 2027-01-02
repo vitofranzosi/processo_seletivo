@@ -30,7 +30,9 @@ Com o prazo de recurso aberto, o GPS recomendava aguardar ao definir quem avanç
 - **Edital que não prevê recurso**: sem divulgação, nada a avisar; com o preliminar no ar, diz que falta o definitivo.
 - **Listas em situações diferentes**: cada aviso diz a que listas se refere.
 - **Recurso interposto com o prazo ainda correndo**: a frase diz os dois fatos.
-- **Classificação refeita depois do preliminar**: diz que a nova ainda não foi divulgada, e não que o prazo terminou.
+- **Classificação refeita depois do preliminar**: diz que a nova ainda não foi divulgada, e não que o prazo terminou. Não recomenda aguardar: o que falta ali é divulgar, e não esperar.
+- **Só parte das listas tem ato**: na tela das vagas, o aviso diz de quais fala.
+- **O mesmo ato em muitas vagas ou Editais**: fechada, a linha diz em quantas o resultado ainda não é definitivo; aberta, cada uma traz o aviso inteiro.
 - **Lista já definida**: a tela das vagas não avisa sobre ela.
 - **Quem só consulta**: não lê o aviso nas telas da decisão, que não é dele.
 
@@ -39,7 +41,7 @@ Com o prazo de recurso aberto, o GPS recomendava aguardar ao definir quem avanç
 - **FR-19700**: A tela das vagas e a da convocação MUST dizer que o resultado ainda pode mudar, antes do ato, a quem o pratica e só quando há ato a praticar.
 - **FR-19701**: O Centro e Minhas atividades MUST dizer o mesmo junto da ação de definir as vagas e da de convocar. A ação MUST continuar no mesmo grupo, com o mesmo link e a mesma contagem: avisos diferentes em duas listas MUST NOT dividir uma ação em duas.
 - **FR-19702**: As conferências das vagas, de uma lista e de várias, e as da convocação, dos titulares e de uma pessoa, MUST mostrar o aviso antes do botão.
-- **FR-19703**: Com o prazo aberto, recurso sem conclusão ou resultado por divulgar, o botão principal da conferência MUST ser o de voltar. O do ato MUST continuar disponível, com "mesmo assim". Com o prazo encerrado, o aviso MUST ficar e o botão MUST NOT mudar. Numa conferência de várias listas, o botão só muda quando a recomendação é para todas.
+- **FR-19703**: Com o prazo aberto, recurso sem conclusão ou nenhum resultado divulgado, o botão principal da conferência MUST ser o de voltar. O do ato MUST continuar disponível, com "mesmo assim". Com o prazo encerrado, o aviso MUST ficar e o botão MUST NOT mudar. Numa conferência de várias listas, o botão só muda quando a recomendação é para todas.
 - **FR-19704**: O prazo e os recursos sem conclusão MUST vir da leitura que já impede a publicação definitiva. A tela MUST NOT dizer que o prazo terminou sem que essa leitura o diga, e o Centro e a tela MUST dizer o mesmo da mesma lista.
 - **FR-19705**: Nenhum comando MUST consultar o aviso, e nenhuma convocação ou definição que era aceita MUST passar a ser recusada.
 
