@@ -19,6 +19,7 @@ import re
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from processo_seletivo.sorteios.application.ocorrencia import observar_ocorrencia
 from processo_seletivo.sorteios.application.relacao import publicar_relacao
@@ -181,10 +182,14 @@ def com_cotas(gestor, api_client, manager_headers, process_payload):
 
 
 def _congelar_as_tres(certame):
-    return {
-        nome: _congelar(certame, chave=f"portal-145-{nome}", lista_id=lista_id)
-        for nome, lista_id in (("ampla", None), ("ppi", LISTA_PPI), ("pcd", LISTA_PCD))
-    }
+    """No mesmo instante: a página só diz "Listas fechadas em…" uma vez se o minuto for um só."""
+    agora = timezone.now()
+    with pytest.MonkeyPatch.context() as relogio:
+        relogio.setattr(timezone, "now", lambda: agora)
+        return {
+            nome: _congelar(certame, chave=f"portal-145-{nome}", lista_id=lista_id)
+            for nome, lista_id in (("ampla", None), ("ppi", LISTA_PPI), ("pcd", LISTA_PCD))
+        }
 
 
 def _cartao(corpo, certame):
