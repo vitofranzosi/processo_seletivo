@@ -582,8 +582,10 @@ QUEM_CARREGA = {
         "arquivo_de_configuracao.html",
         "exportar_edital.html",
     },
-    # A ocupação de vagas (277): a situação, os números e a tabela por lista.
-    "interface/telas/ocupacao.css": {"ocupacao.html"},
+    # A ocupação de vagas (277): a situação, os números e a tabela por lista. A distribuição (293)
+    # usa as mesmas peças.
+    "interface/telas/ocupacao.css": {"ocupacao.html", "distribuicao.html"},
+    "interface/telas/distribuicao.css": {"distribuicao.html"},
     # A reprogramação do Cronograma (244): uma tela só.
     "interface/telas/reprogramacao.css": {"reprogramar.html"},
     # A biblioteca de Modelos de Edital (188): a lista, o detalhe e o formulário da curadoria; e o

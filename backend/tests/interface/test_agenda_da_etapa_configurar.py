@@ -37,12 +37,13 @@ def formulario(dias=(("2026-11-23", (("08:00", "12:00"), ("13:00", "17:00"))),),
     return dados
 
 
-def test_a_secao_vazia_diz_para_que_serve(presidente, edital_a, etapa_a2):
-    """UX-765 e US1, cenário 1."""
+def test_sem_agenda_a_etapa_diz_para_que_ela_serve(presidente, edital_a, etapa_a2):
+    """UX-765 e US1, cenário 1, revistos pela `293` (FR-20009): a maioria das Etapas não tem agenda,
+    e a seção vazia virou uma linha entre as outras ações da Etapa."""
     corpo = presidente.get(url("distribuicao", edital_a, etapa_a2)).content.decode()
 
-    assert "Esta Etapa ainda não tem agenda." in corpo
-    assert "antes de a lista de participantes estar fechada" in corpo
+    assert "Configurar a agenda</a>" in corpo
+    assert "se cada pessoa comparece num dia e horário" in corpo
     assert url("agenda-configurar", edital_a, etapa_a2) in corpo
 
 
